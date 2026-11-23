@@ -1231,7 +1231,7 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Ne: (a) `panel/yapilacak.mjs:17-27`: `yapilacakEkle` girdisine `personalar` (`{ "<ad>": "agir" | "hayir" }`) ekleme; geçersiz değer/ad `Error` fırlatır, boşsa alan yazılmaz. (b) `panel/sunucu.mjs:647-650`: `ekle` işleminde `girdi.personalar`'ı `persona/takim.json` adlarıyla doğrulayıp geçirme; ikiden az persona kalacaksa (hepsi `hayir`) 400 ve `en az 2 persona çalışmalı` iletisi.
   - Kapı: `node test/yapilacak-persona-ayar.test.mjs`
 
-- [ ] 228. Epic'e çevirirken ayarın `PLAN.md`'ye geçmesi (`- Personalar:` alanı)
+- [x] 228. Epic'e çevirirken ayarın `PLAN.md`'ye geçmesi (`- Personalar:` alanı)
   - Kabul: Persona ayarı olan iş Epic'e çevrilince Epic başlığının altına `- Personalar: Ad=agir, Ad2=hayir` satırı yazılır ve panel bunu Epic verisinde `personaAyar` olarak okur; ayarsız işte satır eklenmez
   - Ne: (a) `panel/plan.mjs:76-96`: alan regex'ine `Personalar` ekleme; `kategori.personaAyar` (`{ad: 'agir'|'hayir'}`, geçersiz parça yok sayılır, varsayılan `null`). (b) `mdk-epic.mjs:97-130`: `ac "<ad>" <is> [--personalar "Ad=agir,Ad2=hayir"]` isteğe bağlı 4. argüman; `setField` ile `Personalar` yazma. (c) `panel/sunucu.mjs:754`: `/api/yapilacak-epic` işin `personalar`'ını `ac` çağrısına aktarma.
   - Kapı: `node test/epic-personalar-alan.test.mjs`

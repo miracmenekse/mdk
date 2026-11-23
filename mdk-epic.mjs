@@ -1,6 +1,6 @@
 // Epic akışı: PLAN.md üzerinde Epic bloklarını okur/yazar.
 // Kullanım:
-//   node mdk-epic.mjs ac "<ad>" <is-dosyası>
+//   node mdk-epic.mjs ac "<ad>" <is-dosyası> [--personalar "Ad=agir,Ad2=hayir"]
 //   node mdk-epic.mjs tartis <no> [--persona …] [--neden …]
 //   node mdk-epic.mjs karar <no> onay
 //   node mdk-epic.mjs gelistir <no>
@@ -57,7 +57,7 @@ function findEpicHeadingIndex(lines, no) {
   return -1;
 }
 
-const ALAN_RE = /^\s*-\s+(Durum|Tartışma|Etki|Figma|Onay|Ana):/;
+const ALAN_RE = /^\s*-\s+(Durum|Tartışma|Etki|Figma|Onay|Ana|Personalar):/;
 
 function setField(text, no, field, value) {
   const lines = String(text).split(/\r?\n/);
@@ -91,9 +91,20 @@ if (argv.length === 0) kullanim('komut eksik');
 const komut = argv[0];
 
 if (komut === 'ac') {
-  if (argv.length !== 3) kullanim('kullanım: mdk-epic.mjs ac "<ad>" <is-dosyası>');
-  const ad = argv[1];
-  const isDosyasi = argv[2];
+  let personalar = null;
+  const args = [];
+  for (let i = 1; i < argv.length; i++) {
+    if (argv[i] === '--personalar') {
+      personalar = argv[++i] || null;
+    } else if (argv[i].startsWith('--personalar=')) {
+      personalar = argv[i].slice('--personalar='.length);
+    } else {
+      args.push(argv[i]);
+    }
+  }
+  if (args.length !== 2) kullanim('kullanım: mdk-epic.mjs ac "<ad>" <is-dosyası> [--personalar "Ad=agir,Ad2=hayir"]');
+  const ad = args[0];
+  const isDosyasi = args[1];
   if (!ad) kullanim('ad eksik');
   let isIcerik;
   try { isIcerik = readFileSync(isDosyasi); } catch (e) { hata(`is dosyası okunamadı: ${isDosyasi}`); }
@@ -120,6 +131,10 @@ if (komut === 'ac') {
     yeniPlan = plan;
     if (!yeniPlan.endsWith('\n')) yeniPlan += '\n';
     yeniPlan += `\n## Epic ${no} — ${ad}\n- Durum: analiz\n\n`;
+  }
+
+  if (personalar && personalar.trim()) {
+    yeniPlan = setField(yeniPlan, no, 'Personalar', personalar.trim());
   }
 
   try {

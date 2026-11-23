@@ -36,7 +36,7 @@ export function parse(text) {
     if (kat) {
       const ad = kat[1].trim();
       const nm = ad.match(/^(?:Epic|Faz)\s+(\d+(?:\.\d+)?)\b/);
-      kategori = { ad, no: nm ? nm[1] : null, durum: null, tartisma: null, etki: null, senaryo: null, odakPersona: null, figma: null, onay: false, adimlar: [] };
+      kategori = { ad, no: nm ? nm[1] : null, durum: null, tartisma: null, etki: null, senaryo: null, odakPersona: null, figma: null, onay: false, personaAyar: null, adimlar: [] };
       sonuc.kategoriler.push(kategori);
       adim = null;
       continue;
@@ -59,7 +59,7 @@ export function parse(text) {
       };
       kabulAlanlari(adim);
       if (!kategori) {
-        kategori = { ad: '', no: null, durum: null, tartisma: null, etki: null, senaryo: null, odakPersona: null, figma: null, onay: false, adimlar: [] };
+        kategori = { ad: '', no: null, durum: null, tartisma: null, etki: null, senaryo: null, odakPersona: null, figma: null, onay: false, personaAyar: null, adimlar: [] };
         sonuc.kategoriler.push(kategori);
       }
       kategori.adimlar.push(adim);
@@ -73,7 +73,7 @@ export function parse(text) {
       continue;
     }
 
-    const alan = satir.match(/^\s*-\s+(Kabul onayı|Kabul|Kapı|Yürütücü|Etki|Değer|Bütçe|Persona|Figma|Durum|Tartışma|Senaryo|Odak-persona|Persona-odak):\s*(.*)$/i);
+    const alan = satir.match(/^\s*-\s+(Kabul onayı|Kabul|Kapı|Yürütücü|Etki|Değer|Bütçe|Persona|Figma|Durum|Tartışma|Senaryo|Odak-persona|Persona-odak|Personalar):\s*(.*)$/i);
     if (alan) {
       const [, anahtar, deger] = alan;
       if (!adim) {
@@ -94,12 +94,25 @@ export function parse(text) {
           } else if (anahtar === 'Figma') {
             const y = deger.trim();
             kategori.figma = /^https:\/\/(www\.)?figma\.com\//.test(y) ? y : null;
+          } else if (/^personalar$/i.test(anahtar)) {
+            const parcalar = deger.split(',');
+            const ayar = {};
+            for (const p of parcalar) {
+              const esit = p.indexOf('=');
+              if (esit === -1) continue;
+              const k = p.slice(0, esit).trim();
+              const v = p.slice(esit + 1).trim();
+              if (k && (v === 'agir' || v === 'hayir')) {
+                ayar[k] = v;
+              }
+            }
+            kategori.personaAyar = Object.keys(ayar).length > 0 ? ayar : null;
           }
         }
         continue;
       }
       // adım altındaki Durum/Tartışma yok sayılır
-      if (anahtar === 'Durum' || anahtar === 'Tartışma') continue;
+      if (anahtar === 'Durum' || anahtar === 'Tartışma' || /^personalar$/i.test(anahtar)) continue;
       if (anahtar === 'Kabul onayı') {
         adim.kabulOnay = /^evet\b/i.test(deger.trim());
         continue;

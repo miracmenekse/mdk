@@ -759,7 +759,16 @@ export async function baslat(dir, port, { calistir } = {}) {
       }
 
       const betik = process.env.MDK_EPIC_BETIK || join(fileURLToPath(new URL('..', import.meta.url)), 'mdk-epic.mjs');
-      const cocuk = spawn(process.execPath, [betik, 'ac', oge.baslik, isDosyasi], { cwd: kok });
+      const epicArgs = [betik, 'ac', oge.baslik, isDosyasi];
+      if (oge.personalar && typeof oge.personalar === 'object') {
+        const parcalar = Object.entries(oge.personalar)
+          .filter(([k, v]) => k && (v === 'agir' || v === 'hayir'))
+          .map(([k, v]) => `${k}=${v}`);
+        if (parcalar.length > 0) {
+          epicArgs.push('--personalar', parcalar.join(', '));
+        }
+      }
+      const cocuk = spawn(process.execPath, epicArgs, { cwd: kok });
       let cikti = '';
       let hatali = '';
       let bitti = false;
