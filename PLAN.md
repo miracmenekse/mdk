@@ -1241,7 +1241,7 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Ne: `epic-tartis.mjs:84-100, 139-146, 163-176`: `parse`'tan `kat.personaAyar` (ya da `--personalar`) okuma; `hayir` personaları `personalar` listesinden çıkarma (`<2` ise `cik2`); `sonuc.personaAyar` yazma; tur 3 istemine çoklu ağırlık ve emniyet cümlesi ekleme; mevcut `odak` mantığına dokunma.
   - Kapı: `node test/tartis-persona-ayar.test.mjs`
 
-- [ ] 230. Yeni iş formunun altında persona seçici
+- [x] 230. Yeni iş formunun altında persona seçici
   - Kabul: "Yeni iş" formunun hemen altında takımdaki tüm personalar düğme olarak çıkar; bir düğmeye her basışta sırayla normal → ağırlıklı (×3) → hariç değişir ve durumu renk/etiketle görünür; seçilen ayar iş eklenince kaydedilir, listede iş satırında özetlenir (ör. "×3: Mimar · hariç: PM"); hepsi hariç yapılırsa ekleme engellenir ve sebebi gösterilir
   - Ne: (a) `panel/ciz.mjs:364-370`: `yapilacaklarHtml(liste, izleyici, personalar)` formun altına `.yap-persona` düğme grubu (`data-persona`, `data-durum`), satırda özet rozeti. (b) `panel/index.html:1538, 1656, 1672-1678`: `d.personaTakim.personalar`'ı çizime verme, düğme tıklamasıyla durum döndürme, `ekle` gövdesine `personalar` ekleme; `:634-638` stil.
   - Kapı: `node test/yapilacak-persona-ui.test.mjs`

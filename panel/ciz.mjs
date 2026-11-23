@@ -361,11 +361,17 @@ export function akisTablosuHtml(plan, simdi, gecmis, incelemeler, etki = []) {
 const EPIC_ETIKET = { analiz: 'Analiz', tasarim: 'Tasarım', gelistirme: 'Geliştirme', tamamlandi: 'Tamamlandı' };
 
 // Yapılacaklar: açık işler sıralı, bitenler kapalı bir başlık altında. izleyici ise form ve düğme yok.
-export function yapilacaklarHtml(liste, izleyici = false) {
+export function yapilacaklarHtml(liste, izleyici = false, personalar = []) {
+  const personaDugmeler = (!izleyici && Array.isArray(personalar) && personalar.length > 0)
+    ? '<div class="yap-persona-grup">' + personalar.map((p) =>
+        `<button type="button" class="yap-persona" data-persona="${esc(p.ad)}" data-durum="normal">${esc(p.ad)}</button>`
+      ).join('') + '</div>'
+    : '';
   const form = izleyici ? '' :
     '<form id="yapilacak-form" class="yapilacak-form">' +
     '<input name="baslik" maxlength="300" placeholder="Yeni iş…" required>' +
     '<textarea name="not" rows="3" placeholder="not (isteğe bağlı)"></textarea>' +
+    personaDugmeler +
     '<button type="submit">Ekle</button></form>';
   if (!liste || liste.length === 0) return `${form}<p class="bos">yapılacak iş yok</p>`;
   const acik = liste.filter((o) => o.durum !== 'bitti');
@@ -373,8 +379,20 @@ export function yapilacaklarHtml(liste, izleyici = false) {
   const dugme = (islem, deger, etiket) =>
     `<button type="button" class="yap-islem${islem === 'sil' ? ' yap-sil' : ''}" data-islem="${islem}" data-deger="${esc(deger)}">${etiket}</button>`;
   const satirlar = acik.map((o) => {
+    let personaRozet = '';
+    if (o.personalar && typeof o.personalar === 'object') {
+      const agir = Object.entries(o.personalar).filter(([, v]) => v === 'agir').map(([k]) => k);
+      const haric = Object.entries(o.personalar).filter(([, v]) => v === 'hayir').map(([k]) => k);
+      const parcalar = [];
+      if (agir.length > 0) parcalar.push(`×3: ${esc(agir.join(', '))}`);
+      if (haric.length > 0) parcalar.push(`hariç: ${esc(haric.join(', '))}`);
+      if (parcalar.length > 0) {
+        personaRozet = ` <span class="rozet yap-persona-ozet">${parcalar.join(' · ')}</span>`;
+      }
+    }
     const rozet = (o.durum === 'ertelendi' ? ' <span class="rozet bekliyor">ertelendi</span>' : '') +
-      (o.epic ? ` <span class="rozet calisiyor">Epic ${esc(o.epic)}</span>` : '');
+      (o.epic ? ` <span class="rozet calisiyor">Epic ${esc(o.epic)}</span>` : '') +
+      personaRozet;
     const not = o.not ? `<small>${esc(o.not)}</small>` : '';
     const dugmeler = izleyici ? '' :
       '<span class="yap-dugmeler">' + [

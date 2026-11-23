@@ -636,6 +636,12 @@ details.kat > summary, details.etki-gecmis > summary { cursor: pointer; font-siz
 .yapilacak-form input[name=baslik] { flex: 2 1 220px; }
 .yapilacak-form textarea { font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--kart); color: var(--metin); flex: 1 1 100%; min-height: 64px; resize: vertical; box-sizing: border-box; }
 .yapilacak-form button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--vurgu); background: var(--vurgu); color: #fff; cursor: pointer; }
+.yap-persona-grup { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin: 2px 0; }
+.yap-persona { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--cizgi); background: var(--kart); color: var(--soluk); cursor: pointer; user-select: none; }
+.yap-persona[data-durum="normal"] { border-color: var(--cizgi); color: var(--soluk); }
+.yap-persona[data-durum="agir"], .yap-persona.agir { border-color: var(--vurgu); background: var(--kart-ust); color: var(--metin); font-weight: 600; }
+.yap-persona[data-durum="hayir"], .yap-persona.hayir { border-color: var(--rozet-eskale-m, #dc2626); color: var(--rozet-eskale-m, #dc2626); opacity: .6; text-decoration: line-through; }
+.yap-persona-ozet { font-size: 11px; }
 .yapilacaklar { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .yapilacak { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 10px; padding: 8px 12px; }
 .yapilacak.ertelendi { opacity: .6; }
@@ -1535,7 +1541,7 @@ function ciz(d) {
   // formda yazı varken ya da odaktayken yeniden çizme: yazılan metin kaybolmasın
   const yapForm = yapilacaklarEl.querySelector('#yapilacak-form');
   const yapYazili = yapForm && yapForm.contains(document.activeElement) && [...yapForm.querySelectorAll('input, textarea')].some((i) => i.value !== '');
-  if (!yapYazili) yapilacaklarEl.innerHTML = yapilacaklarHtml(d.yapilacaklar);
+  if (!yapYazili) yapilacaklarEl.innerHTML = yapilacaklarHtml(d.yapilacaklar, false, d.personaTakim ? d.personaTakim.personalar : []);
   profillerEl.innerHTML = profilHtml(d.profiller);
   gorevModelleriEl.innerHTML = gorevModelleriHtml(d.gorevler, d.serbestModeller);
   kapiUretimEl.innerHTML = kapiUretimHtml(d.kapiUretim);
@@ -1653,7 +1659,7 @@ async function yapilacakIstek(govde, yol = '/api/yapilacak') {
     });
     if (yanit.ok) {
       const j = await yanit.json();
-      yapilacaklarEl.innerHTML = yapilacaklarHtml(j.liste);
+      yapilacaklarEl.innerHTML = yapilacaklarHtml(j.liste, false, sonPersonaTakim?.personalar);
       return true;
     }
     const j = await yanit.json().catch(() => ({}));
@@ -1673,10 +1679,45 @@ yapilacaklarEl.addEventListener('submit', async (e) => {
   const form = e.target.closest('#yapilacak-form');
   if (!form) return;
   e.preventDefault();
+  const dugmeler = [...form.querySelectorAll('.yap-persona')];
+  const personalar = {};
+  let haricSayisi = 0;
+  for (const d of dugmeler) {
+    const ad = d.dataset.persona;
+    const durum = d.dataset.durum || 'normal';
+    if (durum !== 'normal') {
+      personalar[ad] = durum;
+    }
+    if (durum === 'hayir') haricSayisi++;
+  }
+  if (dugmeler.length > 0 && haricSayisi === dugmeler.length) {
+    const p = document.createElement('p');
+    p.className = 'hata yap-hata';
+    p.textContent = 'hepsi hariç yapılamaz (en az 2 persona etkin olmalı)';
+    const eskiHata = form.parentNode.querySelector('.yap-hata');
+    if (eskiHata) eskiHata.remove();
+    form.after(p);
+    return;
+  }
   const veri = new FormData(form);
-  await yapilacakIstek({ islem: 'ekle', baslik: veri.get('baslik'), not: veri.get('not') });
+  await yapilacakIstek({ islem: 'ekle', baslik: veri.get('baslik'), not: veri.get('not'), personalar });
 });
 yapilacaklarEl.addEventListener('click', (e) => {
+  const personaDugme = e.target.closest('.yap-persona');
+  if (personaDugme) {
+    const siradaki = { normal: 'agir', agir: 'hayir', hayir: 'normal' };
+    const yeni = siradaki[personaDugme.dataset.durum || 'normal'] || 'normal';
+    personaDugme.dataset.durum = yeni;
+    const ad = personaDugme.dataset.persona;
+    if (yeni === 'agir') {
+      personaDugme.textContent = `×3: ${ad}`;
+    } else if (yeni === 'hayir') {
+      personaDugme.textContent = `hariç: ${ad}`;
+    } else {
+      personaDugme.textContent = ad;
+    }
+    return;
+  }
   const epicDugme = e.target.closest('.yap-epic');
   if (epicDugme) {
     yapilacakIstek({ id: Number(epicDugme.dataset.id) }, '/api/yapilacak-epic');
