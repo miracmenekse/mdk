@@ -1226,7 +1226,7 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
 - Durum: gelistirme
 - Ana: antigravity
 
-- [ ] 227. Yapılacak işe persona ayarı (veri + sunucu): `personalar` alanı
+- [x] 227. Yapılacak işe persona ayarı (veri + sunucu): `personalar` alanı
   - Kabul: Yeni iş eklenirken her persona için "ağırlıklı (×3)" ya da "bu işte çalışmasın" seçimi kaydedilebilir; seçilmeyen persona normal kalır; takımda olmayan persona adı ya da geçersiz seçim reddedilir; ayar işle birlikte `yapilacaklar.json`'da saklanır
   - Ne: (a) `panel/yapilacak.mjs:17-27`: `yapilacakEkle` girdisine `personalar` (`{ "<ad>": "agir" | "hayir" }`) ekleme; geçersiz değer/ad `Error` fırlatır, boşsa alan yazılmaz. (b) `panel/sunucu.mjs:647-650`: `ekle` işleminde `girdi.personalar`'ı `persona/takim.json` adlarıyla doğrulayıp geçirme; ikiden az persona kalacaksa (hepsi `hayir`) 400 ve `en az 2 persona çalışmalı` iletisi.
   - Kapı: `node test/yapilacak-persona-ayar.test.mjs`

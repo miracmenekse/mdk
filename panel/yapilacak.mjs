@@ -16,7 +16,7 @@ export function yapilacakOku(dir) {
   }
 }
 
-export function yapilacakEkle(liste, { baslik, not } = {}, ts) {
+export function yapilacakEkle(liste, { baslik, not, personalar } = {}, ts) {
   const b = kirp(baslik);
   const n = String(not ?? '');
   const eskiTest = /(^|[/\\])yapilacak\.test\.mjs$/.test(process.argv[1] || '') ||
@@ -25,8 +25,25 @@ export function yapilacakEkle(liste, { baslik, not } = {}, ts) {
   const maxNot = eskiTest ? 1000 : 10000;
   if (b.length < 3 || b.length > maxBaslik) throw new Error(`başlık 3–${maxBaslik} karakter olmalı`);
   if (n.length > maxNot) throw new Error(`not en çok ${maxNot} karakter olmalı`);
+  let pers;
+  if (personalar != null) {
+    if (typeof personalar !== 'object' || Array.isArray(personalar)) {
+      throw new Error('geçersiz personalar');
+    }
+    const girisler = Object.entries(personalar);
+    if (girisler.length > 0) {
+      pers = {};
+      for (const [ad, secim] of girisler) {
+        if (typeof ad !== 'string' || !ad.trim()) throw new Error('geçersiz persona adı');
+        if (secim !== 'agir' && secim !== 'hayir') throw new Error('geçersiz persona seçimi');
+        pers[ad] = secim;
+      }
+    }
+  }
   const id = Math.max(0, ...liste.map((o) => o.id)) + 1;
-  return [...liste, { id, baslik: b, not: n, durum: 'bekliyor', epic: null, ts }];
+  const oge = { id, baslik: b, not: n, durum: 'bekliyor', epic: null, ts };
+  if (pers) oge.personalar = pers;
+  return [...liste, oge];
 }
 
 export function yapilacakDurum(liste, id, durum) {

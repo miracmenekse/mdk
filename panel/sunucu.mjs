@@ -646,7 +646,18 @@ export async function baslat(dir, port, { calistir } = {}) {
       try {
         const eski = yapilacakOku(kok);
         if (girdi?.islem === 'ekle') {
-          liste = yapilacakEkle(eski, { baslik: girdi.baslik, not: girdi.not }, new Date().toISOString());
+          let pers = girdi.personalar;
+          if (pers != null) {
+            if (typeof pers !== 'object' || Array.isArray(pers)) throw new Error('geçersiz personalar');
+            const takim = personaTakim();
+            const adlar = new Set((takim.personalar || []).map((p) => p.ad));
+            for (const [ad, secim] of Object.entries(pers)) {
+              if (!adlar.has(ad)) throw new Error(`takımda olmayan persona: ${ad}`);
+            }
+            const hayirlar = Object.values(pers).filter((s) => s === 'hayir').length;
+            if (adlar.size - hayirlar < 2) throw new Error('en az 2 persona çalışmalı');
+          }
+          liste = yapilacakEkle(eski, { baslik: girdi.baslik, not: girdi.not, personalar: pers }, new Date().toISOString());
           konu = `yapılacak: ekle #${liste.at(-1).id}`;
         } else if (girdi?.islem === 'durum') {
           liste = yapilacakDurum(eski, Number(girdi.id), girdi.durum);
