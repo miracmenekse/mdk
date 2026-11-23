@@ -1236,7 +1236,7 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Ne: (a) `panel/plan.mjs:76-96`: alan regex'ine `Personalar` ekleme; `kategori.personaAyar` (`{ad: 'agir'|'hayir'}`, geçersiz parça yok sayılır, varsayılan `null`). (b) `mdk-epic.mjs:97-130`: `ac "<ad>" <is> [--personalar "Ad=agir,Ad2=hayir"]` isteğe bağlı 4. argüman; `setField` ile `Personalar` yazma. (c) `panel/sunucu.mjs:754`: `/api/yapilacak-epic` işin `personalar`'ını `ac` çağrısına aktarma.
   - Kapı: `node test/epic-personalar-alan.test.mjs`
 
-- [ ] 229. Tartışma ve çözümün yalnız seçili personalarla, ağırlığa göre üretilmesi
+- [x] 229. Tartışma ve çözümün yalnız seçili personalarla, ağırlığa göre üretilmesi
   - Kabul: `hayir` işaretli persona değerlendirme, tartışma ve uzlaşı turlarına hiç girmez; `agir` işaretli personaların görüşü uzlaşıda 3 kat ağırlıkla değerlendirilir; kırmızı kapı ve kota riskleri yine hiçbir ağırlıkla bastırılamaz; çalışacak persona ikiden azsa tartışma başlamaz ve nedeni yazılır; `tartisma.json` hangi personaların hariç, hangilerinin ağırlıklı olduğunu kaydeder; ayar yoksa mevcut davranış (ve tek `Odak-persona`) aynen sürer
   - Ne: `epic-tartis.mjs:84-100, 139-146, 163-176`: `parse`'tan `kat.personaAyar` (ya da `--personalar`) okuma; `hayir` personaları `personalar` listesinden çıkarma (`<2` ise `cik2`); `sonuc.personaAyar` yazma; tur 3 istemine çoklu ağırlık ve emniyet cümlesi ekleme; mevcut `odak` mantığına dokunma.
   - Kapı: `node test/tartis-persona-ayar.test.mjs`
