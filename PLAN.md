@@ -1222,6 +1222,30 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Ne: (a) `mdk-ortak.mjs`: `depoHaritasi({ kok, sorgu, adimBlok, butce })` işlevini dışa aktarma. (b) `mdk-adim.mjs`: `HARITA_IPUCU` hesaplaması ve istem bağlamına eklenmesi.
   - Kapı: `node test/depo-haritasi.test.mjs`
 
+## Epic 56 — Yeni iş girerken persona ağırlığı ve hariç tutma
+- Durum: gelistirme
+- Ana: antigravity
+
+- [ ] 227. Yapılacak işe persona ayarı (veri + sunucu): `personalar` alanı
+  - Kabul: Yeni iş eklenirken her persona için "ağırlıklı (×3)" ya da "bu işte çalışmasın" seçimi kaydedilebilir; seçilmeyen persona normal kalır; takımda olmayan persona adı ya da geçersiz seçim reddedilir; ayar işle birlikte `yapilacaklar.json`'da saklanır
+  - Ne: (a) `panel/yapilacak.mjs:17-27`: `yapilacakEkle` girdisine `personalar` (`{ "<ad>": "agir" | "hayir" }`) ekleme; geçersiz değer/ad `Error` fırlatır, boşsa alan yazılmaz. (b) `panel/sunucu.mjs:647-650`: `ekle` işleminde `girdi.personalar`'ı `persona/takim.json` adlarıyla doğrulayıp geçirme; ikiden az persona kalacaksa (hepsi `hayir`) 400 ve `en az 2 persona çalışmalı` iletisi.
+  - Kapı: `node test/yapilacak-persona-ayar.test.mjs`
+
+- [ ] 228. Epic'e çevirirken ayarın `PLAN.md`'ye geçmesi (`- Personalar:` alanı)
+  - Kabul: Persona ayarı olan iş Epic'e çevrilince Epic başlığının altına `- Personalar: Ad=agir, Ad2=hayir` satırı yazılır ve panel bunu Epic verisinde `personaAyar` olarak okur; ayarsız işte satır eklenmez
+  - Ne: (a) `panel/plan.mjs:76-96`: alan regex'ine `Personalar` ekleme; `kategori.personaAyar` (`{ad: 'agir'|'hayir'}`, geçersiz parça yok sayılır, varsayılan `null`). (b) `mdk-epic.mjs:97-130`: `ac "<ad>" <is> [--personalar "Ad=agir,Ad2=hayir"]` isteğe bağlı 4. argüman; `setField` ile `Personalar` yazma. (c) `panel/sunucu.mjs:754`: `/api/yapilacak-epic` işin `personalar`'ını `ac` çağrısına aktarma.
+  - Kapı: `node test/epic-personalar-alan.test.mjs`
+
+- [ ] 229. Tartışma ve çözümün yalnız seçili personalarla, ağırlığa göre üretilmesi
+  - Kabul: `hayir` işaretli persona değerlendirme, tartışma ve uzlaşı turlarına hiç girmez; `agir` işaretli personaların görüşü uzlaşıda 3 kat ağırlıkla değerlendirilir; kırmızı kapı ve kota riskleri yine hiçbir ağırlıkla bastırılamaz; çalışacak persona ikiden azsa tartışma başlamaz ve nedeni yazılır; `tartisma.json` hangi personaların hariç, hangilerinin ağırlıklı olduğunu kaydeder; ayar yoksa mevcut davranış (ve tek `Odak-persona`) aynen sürer
+  - Ne: `epic-tartis.mjs:84-100, 139-146, 163-176`: `parse`'tan `kat.personaAyar` (ya da `--personalar`) okuma; `hayir` personaları `personalar` listesinden çıkarma (`<2` ise `cik2`); `sonuc.personaAyar` yazma; tur 3 istemine çoklu ağırlık ve emniyet cümlesi ekleme; mevcut `odak` mantığına dokunma.
+  - Kapı: `node test/tartis-persona-ayar.test.mjs`
+
+- [ ] 230. Yeni iş formunun altında persona seçici
+  - Kabul: "Yeni iş" formunun hemen altında takımdaki tüm personalar düğme olarak çıkar; bir düğmeye her basışta sırayla normal → ağırlıklı (×3) → hariç değişir ve durumu renk/etiketle görünür; seçilen ayar iş eklenince kaydedilir, listede iş satırında özetlenir (ör. "×3: Mimar · hariç: PM"); hepsi hariç yapılırsa ekleme engellenir ve sebebi gösterilir
+  - Ne: (a) `panel/ciz.mjs:364-370`: `yapilacaklarHtml(liste, izleyici, personalar)` formun altına `.yap-persona` düğme grubu (`data-persona`, `data-durum`), satırda özet rozeti. (b) `panel/index.html:1538, 1656, 1672-1678`: `d.personaTakim.personalar`'ı çizime verme, düğme tıklamasıyla durum döndürme, `ekle` gövdesine `personalar` ekleme; `:634-638` stil.
+  - Kapı: `node test/yapilacak-persona-ui.test.mjs`
+
 ## Sonraki iyileştirmeler
 - **Yapılacaklar Epic'lere çevrildi (kullanıcı kararı, 2026-11-15).** Sıra mantığı: önce koşturucunun güvenilirliği (boşa giden deneme), sonra kullanıcının gördüğü güven ekranları, sonra iş girişi, en sonda büyük mimari işler ve kurulum. Eski madde numaraları parantezde.
   - Epic 28 Sağlayıcı hataları (8+9) → Epic 29 Koşturucu denetimleri (6+12) → Epic 30 Kapıyı sade dille göster (1) → Epic 31 Maliyet ve deneme göstergesi (3) → Epic 32 Rol → model profilleri (10) → Epic 33 Yapılacaklar listesi ve panelden iş girişi (4+5) → Epic 34 Bağlam bütçesi (13) → Epic 35 Persona bağımsız ilk görüş (14) → Epic 36 Yalıtılmış test ve geri alma (15) → Epic 37 Terminalsiz kurulum (2+11; Windows denemesi 7 bu Epic'in elle adımı).
