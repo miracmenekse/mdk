@@ -28,7 +28,7 @@ function depoKur(t, planIcerik) {
   spawnSync('git', ['config', 'user.name', 't'], { cwd: r });
   spawnSync('git', ['config', 'user.email', 't@t'], { cwd: r });
   writeFileSync(join(r, 'PLAN.md'), planIcerik);
-  writeFileSync(join(r, 'is.txt'), 'is icerigi\n');
+  writeFileSync(join(r, 'is.txt'), 'is icerigi\n\n## Hazır çözüm\n- Aranan: deneme; bulunan: yok\n');
   spawnSync('git', ['add', '-A'], { cwd: r });
   spawnSync('git', ['commit', '-qm', 'ilk'], { cwd: r });
   return r;
