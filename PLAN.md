@@ -505,7 +505,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/kota-ileti.test.mjs`
 
 ## Epic 59 — Orca adaptörü (mdk-orca.mjs)
-- Durum: analiz
+- Durum: gelistirme
 
 - [ ] 236. Orca temel işlemleri: hazır mı, worktree aç, işçi başlat, bitişi bekle (`mdk-orca.mjs`)
   - Kabul: Verilen Orca çalışmıyor, olunca story Orca ile koşulmak istenir, beklenen "Orca açık değil, `orca serve` ile başlat" denir ve hiçbir şey değişmez; Verilen Orca hazır, olunca worktree açılır, beklenen depo bir kez kaydedilir ve worktree yolu ile dalı döner; Verilen worktree ve model, olunca işçi başlatılır, beklenen model iletilir ve effort hiç verilmez; Verilen işçi bitti mesajı, olunca beklenir, beklenen sonuç ve değişen dosyalar okunur; Verilen süre dolar, olunca beklenir, beklenen "işçi bitmedi" döner
