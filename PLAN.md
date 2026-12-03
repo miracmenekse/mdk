@@ -1236,7 +1236,7 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Kapı: `node test/depo-haritasi.test.mjs`
 
 ## Epic 56 — Bağlam diyeti: PLAN arşivi, katman kontrolü, token ölçümü
-- Durum: analiz
+- Durum: gelistirme
 
 - [ ] 227. Bitmiş Epic'lerin `PLAN-arsiv.md`'ye taşınması (`mdk-arsiv.mjs`)
   - Kabul: Bitmiş Epic'ler tek komutla arşiv dosyasına taşınır, böylece plan dosyası küçülür; son iki Epic, açık Epic'ler ve adımsız Epic'ler yerinde kalır; komut ikinci kez koşunca hiçbir şey değiştirmez; arşiv yalnız sonuna eklenerek büyür
