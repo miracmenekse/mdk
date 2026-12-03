@@ -1,11 +1,23 @@
-// Orca temel işlemleri: hazır mı, worktree aç, işçi başlat, bitişi bekle.
-// Kullanım: node mdk-orca.mjs hazir   (hazırsa 0; değilse "Orca açık değil" + çıkış 4)
+// Orca temel işlemleri: hazır mı, worktree aç, işçi başlat, bitişi bekle; story'yi Orca'da koştur.
+// Kullanım: node mdk-orca.mjs hazir            (hazırsa 0; değilse "Orca açık değil" + çıkış 4)
+//           node mdk-orca.mjs kos <no> [plan]  (story'yi Orca işçisine yaptırır; kapı worktree'de koşar; yeşilse ana dala squash)
 // Komut her çağrıda MDK_ORCA'dan okunur (.mjs ise node ile). Her çağrı --json; ok:false → hata nesnesi.
-import { execFile } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { execFile, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync, writeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { adimBlogu, agacKilidi, modelListesi, planSatiri } from './mdk-ortak.mjs';
+import { kabukKos, temizOrtam } from './mdk-adim-kapi.mjs';
+import { senaryoKapisi } from './mdk-senaryo.mjs';
+
+const SELF = dirname(fileURLToPath(import.meta.url));
+const yaz = (s) => writeSync(1, s + '\n');
+const hataYaz = (s) => writeSync(2, s + '\n');
+const oku = (y) => { try { return readFileSync(y, 'utf8'); } catch { return null; } };
+const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 256 << 20 });
+// kurcalama: işçi kapı dosyasına ya da PLAN'a dokunamaz (mdk-rol ile aynı desen)
+const KAPI_RE = /(^|\/)test\/|^kapi\/|\.test\.[a-z]+$|^PLAN\.md$/;
 
 function komutCubugu() {
   const bin = process.env.MDK_ORCA || 'orca';
@@ -72,12 +84,96 @@ export async function bitisiBekle({ runId, zamanMs = 600000 }) {
   return { bitti: true, sonuc: m.payload?.outcome, dosyalar: m.payload?.filesModified || [] };
 }
 
+// PLAN başındaki "Kurallar" bloğu (boş satıra kadar); mdk-rol.mjs ile aynı çıkarım
+function projeKurali(plan) {
+  const c = []; let on = false;
+  for (const l of plan.split(/\r?\n/)) { if (/^Kurallar/.test(l)) on = true; if (on && /^\s*$/.test(l)) break; if (on) c.push(l); }
+  return c.join('\n').replace(/\n+$/, '');
+}
+
+// Story'yi Orca'da koştur. Dönüş: çıkış kodu. Ana dal yalnız kapı yeşilse değişir.
+// Çıkış: 0 geçti · 1 kapı/kurcalama/değişiklik yok (worktree incelemeye bırakılır) · 2 argüman · 4 ön koşul/ortam · 5 onay bekliyor · 6 işçi bitmedi · 8 kilit
+export async function kosCmd(N, planArg) {
+  if (!/^\d+$/.test(N)) { hataYaz('adım no sayı olmalı'); return 2; }
+  const PLAN = planArg || 'PLAN.md';
+  const plan = oku(PLAN);
+  if (plan === null) { yaz(`plan dosyası yok: ${PLAN}`); return 4; }
+  const blok = adimBlogu(plan, Number(N)).replace(/\s+$/, '');
+  if (!blok) { yaz(`adım ${N} bulunamadı`); return 4; }
+  const ilkSatir = blok.split(/\r?\n/)[0];
+  const baslik = ilkSatir.replace(/^- \[.\] [0-9]+\.\s*/, '');
+  if (/^- \[x\]/.test(ilkSatir)) { yaz(`adım ${N} zaten bitmiş`); return 0; }
+  const kapilar = [...blok.matchAll(/^\s*- Kapı: `([^`]+)/gm)].map((m) => m[1]);
+  if (!kapilar.length) { yaz(`adım ${N} için Kapı yok`); return 4; }
+  // zorunlu kabul onayı ve senaryo kapsamı: Orca çağrılmadan önce
+  const sk = senaryoKapisi({ plan, blok, n: N });
+  if (sk) { yaz(sk.ileti); return sk.kod; }
+  // model: adımın Modelleri > Görev <tür>'ün ilki (tür varsayılan kod)
+  const tur = (blok.match(/^\s*- Görev: (\S+)/m) || [])[1] || 'kod';
+  const model = modelListesi((blok.match(/^\s*- Modeller: (.*)/m) || [])[1] || planSatiri(plan, `Görev ${tur}`) || '')[0];
+  if (!model) { yaz(`Görev ${tur} için model yok`); return 4; }
+  if (git(process.cwd(), 'rev-parse', '--git-dir').status !== 0) { yaz('git deposu değil'); return 4; }
+  const AGAC = agacKilidi();
+  if (!AGAC.ok) { yaz(`başka bir koşturucu bu çalışma kopyasında çalışıyor (pid ${AGAC.sahip}); bitmesini bekle`); return 8; }
+  process.on('exit', () => AGAC.birak());
+  if (git(process.cwd(), 'status', '--porcelain').stdout.trim()) { yaz('çalışma ağacı kirli; önce commit et'); return 4; }
+  if (!(await orcaHazir())) { yaz('Orca açık değil; `orca serve` ile başlat'); return 4; }
+  const ANA = process.cwd();
+  const CP = git(ANA, 'rev-parse', 'HEAD').stdout.trim();
+
+  const kurallar = (oku(join(SELF, 'yurutucu-kurallar.md')) || '').trim();
+  const spec = `${kurallar}\n\nAşağıdaki adımı yap, yalnızca onu (PLAN.md adım ${N}; metnin tamamı burada). PLAN.md'yi açma.\n${projeKurali(plan)}\nAdım:\n${blok}\n`;
+  let w, runId;
+  try {
+    w = await worktreeAc({ depo: ANA, ad: `mdk-${N}-${Date.now()}` });
+    ({ runId } = await isciBaslat({ yol: w.yol, ajan: 'opencode', model, spec }));
+  } catch (e) { yaz(e.message); return 4; }
+  const sure = Number(process.env.SURE || 1800);
+  const b = await bitisiBekle({ runId, zamanMs: sure * 1000 });
+  if (!b.bitti) { yaz(`işçi ${sure} sn içinde bitmedi (${model}); worktree incelemeye bırakıldı: ${w.yol}`); return 6; }
+
+  const wt = (...a) => git(w.yol, ...a);
+  // işçi commit etmediyse değişiklik önce worktree'de commit edilir (kurcalama denetimi bunun üstünde)
+  if (wt('status', '--porcelain').stdout.trim()) { wt('add', '-A'); wt('commit', '-qm', `isci: adım ${N} (${model})`); }
+  const kurcalama = wt('diff', '--name-only', '--no-renames', CP, 'HEAD').stdout.split('\n').filter((f) => f && KAPI_RE.test(f));
+  if (kurcalama.length) { yaz(`kurcalama: işçi kapı dosyalarını ya da PLAN'ı değiştirmiş (${kurcalama.join(', ')}); ana dal değişmedi; worktree: ${w.yol}`); return 1; }
+  if (!wt('diff', '--name-only', CP, 'HEAD').stdout.trim()) { yaz(`işçi değişiklik üretmedi; ana dal değişmedi; worktree: ${w.yol}`); return 1; }
+
+  // kapı worktree'de koşar; kırmızıysa ana dal değişmez
+  for (const k of kapilar) {
+    const s = kabukKos(k, { env: temizOrtam(), cwd: w.yol });
+    if (!s.ok) {
+      yaz(s.metin.replace(/\n+$/, '').split('\n').slice(-30).join('\n'));
+      yaz(`adım ${N} worktree'de kırmızı (${model}); ana dal değişmedi; worktree incelemeye bırakıldı: ${w.yol}`);
+      return 1;
+    }
+  }
+
+  // yeşil: değişiklik ana dala squash, PLAN işaretlenir, tek commit
+  const sq = git(ANA, 'merge', '--squash', w.dal);
+  if (sq.status !== 0) { git(ANA, 'reset', '-q', '--merge'); yaz(`squash birleştirme başarısız; ana dal geri alındı: ${(sq.stderr || sq.stdout).trim()}; worktree: ${w.yol}`); return 1; }
+  writeFileSync(PLAN, readFileSync(PLAN, 'utf8').replace(new RegExp(`^- \\[ \\] ${N}\\.`, 'gm'), `- [x] ${N}.`));
+  git(ANA, 'add', '-A');
+  const c = git(ANA, 'commit', '-qm', `adım ${N}: ${baslik} (orca/${model})`);
+  if (c.status !== 0) { yaz(`commit başarısız: ${(c.stderr || c.stdout).trim()}; worktree: ${w.yol}`); return 4; }
+  yaz(`adım ${N} geçti (orca/${model}); worktree: ${w.yol}`);
+  return 0;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   if (process.argv[2] === 'hazir') {
     if (await orcaHazir()) process.exit(0);
-    console.log('Orca açık değil; `orca serve` ile başlat');
+    yaz('Orca açık değil; `orca serve` ile başlat');
     process.exit(4);
   }
-  console.log('Kullanım: node mdk-orca.mjs hazir');
+  if (process.argv[2] === 'kos') {
+    try {
+      process.exit(await kosCmd(process.argv[3], process.argv[4]));
+    } catch (e) {
+      hataYaz(e.message);
+      process.exit(4);
+    }
+  }
+  yaz('Kullanım: node mdk-orca.mjs hazir | kos <no> [plan]');
   process.exit(1);
 }
