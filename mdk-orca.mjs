@@ -3,7 +3,7 @@
 //           node mdk-orca.mjs kos <no> [plan]  (story'yi Orca işçisine yaptırır; kapı worktree'de koşar; yeşilse ana dala squash)
 // Komut her çağrıda MDK_ORCA'dan okunur (.mjs ise node ile). Her çağrı --json; ok:false → hata nesnesi.
 import { execFile, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync, writeSync } from 'node:fs';
+import { mkdtempSync, readFileSync, realpathSync, writeFileSync, rmSync, writeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -66,16 +66,34 @@ export async function worktreeAc({ depo, ad }) {
   if (!r.ok && !/already/i.test(`${r.error?.code || ''} ${r.error?.message || ''}`)) throw hata('repo add', r);
   const w = await orca(['worktree', 'create', '--name', ad, '--repo', `path:${depo}`, '--setup', 'skip', '--no-parent']);
   if (!w.ok) throw hata('worktree create', w);
-  return { yol: w.result.worktree.path, dal: w.result.worktree.branch };
+  return { yol: w.result.worktree.path, dal: w.result.worktree.branch || `t/${ad}` };
+}
+
+// Koordinatör terminali: Orca, orchestration komutunu gönderen terminali bilmek ister (yoksa no_active_sender_terminal).
+// Depoda "mdk-koordinator" başlıklı bağlı terminal varsa o, yoksa yenisi açılır → handle
+const gercek = (y) => { try { return realpathSync(y); } catch { return y; } };
+export async function koordinator(depo) {
+  const l = await orca(['terminal', 'list']);
+  const var_ = (l.ok ? l.result?.terminals || [] : []).find((t) => t.title === 'mdk-koordinator' && t.connected !== false && gercek(t.worktreePath || '') === gercek(depo));
+  if (var_) return var_.handle;
+  const t = await orca(['terminal', 'create', '--worktree', `path:${depo}`, '--title', 'mdk-koordinator']);
+  if (!t.ok) throw hata('terminal create', t);
+  return t.result.terminal.handle;
+}
+
+// İşçiyi durdur (süre dolunca: Orca'da kota beklerken günlerce yeniden denemesin)
+export async function isciDurdur({ dispatchId }) {
+  const r = await orca(['orchestration', 'worker-stop', '--dispatch', dispatchId]);
+  return r.ok === true;
 }
 
 // İşçiyi worktree'de başlat; spec geçici dosyadan iletilir. Effort bilerek verilmez.
-export async function isciBaslat({ yol, ajan, model, spec }) {
+export async function isciBaslat({ yol, ajan, model, spec, kimden }) {
   const dizin = mkdtempSync(join(tmpdir(), 'mdk-orca-spec-'));
   try {
     const dosya = join(dizin, 'spec.md');
     writeFileSync(dosya, spec, 'utf8');
-    const r = await orca(['orchestration', 'worker-start', '--spec-file', dosya, '--worktree', `path:${yol}`, '--agent', ajan, '--model', model]);
+    const r = await orca(['orchestration', 'worker-start', '--spec-file', dosya, '--worktree', `path:${yol}`, '--agent', ajan, '--model', model, ...(kimden ? ['--from', kimden] : [])]);
     if (!r.ok) throw hata('worker-start', r);
     return { dispatchId: r.result.dispatchId, runId: r.result.runId };
   } finally {
@@ -84,8 +102,8 @@ export async function isciBaslat({ yol, ajan, model, spec }) {
 }
 
 // worker_done gelene kadar bekle. Bitmezse ya da zaman aşımında fırlatmaz: { bitti:false }
-export async function bitisiBekle({ runId, zamanMs = 600000 }) {
-  const r = await orca(['orchestration', 'check', '--run', runId, '--wait', '--types', 'worker_done', '--timeout-ms', String(zamanMs)], { zamanMs: zamanMs + 30000 });
+export async function bitisiBekle({ runId, zamanMs = 600000, terminal }) {
+  const r = await orca(['orchestration', 'check', '--run', runId, '--wait', '--types', 'worker_done', '--timeout-ms', String(zamanMs), ...(terminal ? ['--terminal', terminal] : [])], { zamanMs: zamanMs + 30000 });
   if (!r.ok) return { bitti: false };
   const m = (r.result?.messages || []).find((x) => x.type === 'worker_done');
   if (!m) return { bitti: false };
@@ -131,16 +149,17 @@ export async function kosCmd(N, planArg) {
 
   const kurallar = (oku(join(SELF, 'yurutucu-kurallar.md')) || '').trim();
   const spec = `${kurallar}\n\nAşağıdaki adımı yap, yalnızca onu (PLAN.md adım ${N}; metnin tamamı burada). PLAN.md'yi açma.\n${projeKurali(plan)}\nAdım:\n${blok}\n`;
-  let w, runId, t0 = 0;
+  let w, runId, dispatchId, kimden, t0 = 0;
   const olcum = (gecti, neden) => olcumYaz(ANA, { n: N, model, gecti, sure: Math.round((Date.now() - t0) / 100) / 10, neden });
   try {
     w = await worktreeAc({ depo: ANA, ad: `mdk-${N}-${Date.now()}` });
+    kimden = await koordinator(ANA);
     t0 = Date.now();
-    ({ runId } = await isciBaslat({ yol: w.yol, ajan: 'opencode', model, spec }));
+    ({ runId, dispatchId } = await isciBaslat({ yol: w.yol, ajan: 'opencode', model, spec, kimden }));
   } catch (e) { yaz(e.message); return 4; }
   const sure = Number(process.env.SURE || 1800);
-  const b = await bitisiBekle({ runId, zamanMs: sure * 1000 });
-  if (!b.bitti) { olcum(false, 'sure'); yaz(`işçi ${sure} sn içinde bitmedi (${model}); worktree incelemeye bırakıldı: ${w.yol}`); return 6; }
+  const b = await bitisiBekle({ runId, zamanMs: sure * 1000, terminal: kimden });
+  if (!b.bitti) { if (dispatchId) await isciDurdur({ dispatchId }); olcum(false, 'sure'); yaz(`işçi ${sure} sn içinde bitmedi (${model}); işçi durduruldu (model kotası dolmuş olabilir: Orca'da işçinin terminaline bak); worktree incelemeye bırakıldı: ${w.yol}`); return 6; }
 
   const wt = (...a) => git(w.yol, ...a);
   // işçi commit etmediyse değişiklik önce worktree'de commit edilir (kurcalama denetimi bunun üstünde)

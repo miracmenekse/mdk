@@ -24,7 +24,17 @@ if (komut === 'worktree create') {
   if (r.status !== 0) hata('worktree_failed', r.stderr);
   ok({ worktree: { path: wt, branch: 't/' + ad } });
 }
+if (komut === 'terminal list') ok({ terminals: fs.existsSync(D + '/terminaller.json') ? JSON.parse(fs.readFileSync(D + '/terminaller.json', 'utf8')) : [] });
+if (komut === 'terminal create') {
+  const l = fs.existsSync(D + '/terminaller.json') ? JSON.parse(fs.readFileSync(D + '/terminaller.json', 'utf8')) : [];
+  const t = { handle: 'term_k' + (l.length + 1), title: al('--title'), worktreePath: al('--worktree').replace(/^path:/, ''), connected: true };
+  fs.writeFileSync(D + '/terminaller.json', JSON.stringify([...l, t]));
+  ok({ terminal: { handle: t.handle, title: t.title } });
+}
+if (komut === 'orchestration worker-stop') ok({ dispatchId: al('--dispatch'), state: 'stopped' });
 if (komut === 'orchestration worker-start') {
+  // gerçek Orca: gönderen terminal belirsizse reddeder
+  if (!al('--from')) hata('no_active_sender_terminal', 'Could not determine the calling terminal for this orchestration command. Pass --from');
   const wt = al('--worktree').replace(/^path:/, '');
   const spec = al('--spec-file') ? fs.readFileSync(al('--spec-file'), 'utf8') : al('--spec');
   fs.writeFileSync(D + '/spec.txt', spec);

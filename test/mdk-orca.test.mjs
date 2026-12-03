@@ -7,7 +7,7 @@ import { orcaSahte, ayarla } from './orca-sahte.mjs';
 const D = gecici('mdk-orca-');
 process.env.STUB_DIR = D;
 process.env.MDK_ORCA = orcaSahte(D);
-const { orcaHazir, worktreeAc, isciBaslat, bitisiBekle } = await import('../mdk-orca.mjs');
+const { orcaHazir, worktreeAc, isciBaslat, bitisiBekle, koordinator } = await import('../mdk-orca.mjs');
 const cagrilar = () => oku(join(D, 'orca.log')).split('\n').filter(Boolean).map((s) => JSON.parse(s));
 const sifirla = (o = {}) => { ayarla(D, o); rmSync(join(D, 'orca.log'), { force: true }); };
 const hepsi = () => cagrilar().flat();
@@ -41,15 +41,19 @@ const hepsi = () => cagrilar().flat();
   assert.ok(c[0].includes('--path') && c[0].includes(R));
   const wc = c.find((a) => a[0] === 'worktree' && a[1] === 'create');
   for (const x of ['--name', 'mdk-9-1', '--repo', `path:${R}`, '--setup', 'skip', '--no-parent', '--json']) assert.ok(wc.includes(x), `worktree create ${x}`);
+  // koordinatör terminali: depoda bir kez açılır, sonra yeniden kullanılır
+  const h1 = await koordinator(R), h2 = await koordinator(R);
+  assert.equal(h1, h2);
+  assert.equal(cagrilar().filter((a) => a[0] === 'terminal' && a[1] === 'create').length, 1);
 }
 // Senaryo 3: worktree ve model → işçi başlatılır; model iletilir, effort hiç verilmez
 {
   sifirla();
   const yol = join(D, 'wt', 'mdk-9-1');
-  const i = await isciBaslat({ yol, ajan: 'opencode', model: 'opencode-go/deepseek-v4.1-flash', spec: 'İş: `a` yaz\n- Kabul: x' });
+  const i = await isciBaslat({ yol, ajan: 'opencode', model: 'opencode-go/deepseek-v4.1-flash', spec: 'İş: `a` yaz\n- Kabul: x', kimden: 'term_k1' });
   assert.deepEqual({ dispatchId: i.dispatchId, runId: i.runId }, { dispatchId: 'ctx_1', runId: 'run_1' });
   const a = cagrilar().find((x) => x[0] === 'orchestration' && x[1] === 'worker-start');
-  for (const x of ['--worktree', `path:${yol}`, '--agent', 'opencode', '--model', 'opencode-go/deepseek-v4.1-flash', '--json']) assert.ok(a.includes(x), `worker-start ${x}`);
+  for (const x of ['--from', 'term_k1', '--worktree', `path:${yol}`, '--agent', 'opencode', '--model', 'opencode-go/deepseek-v4.1-flash', '--json']) assert.ok(a.includes(x), `worker-start ${x}`);
   assert.equal(oku(join(D, 'spec.txt')), 'İş: `a` yaz\n- Kabul: x', 'spec aynen iletilir');
   assert.ok(!hepsi().some((x) => /effort/i.test(x)), 'effort hiç verilmez');
 }

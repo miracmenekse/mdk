@@ -17,6 +17,7 @@ Görev hakem: opencode-go/minimax-m3.1-flash
 Görev karar: opencode-go/minimax-m3.1-flash
 
 Bütçe: 300000
+Model politikası: sabit
 Kabul onayı: zorunlu
 
 Kurallar (tüm adımlar için):

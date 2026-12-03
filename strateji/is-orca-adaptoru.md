@@ -13,3 +13,12 @@ Koşu düzeni, worktree, paralel işçi ve canlı izleme Orca'ya bırakılır. M
 - Bulunanlar: Orca (MIT), vibe-kanban (panosu emekli), dyad (worktree yalıtımı), MDK'nın kendi `mdk-paralel` ve `mdk-dagit`'i.
 - Seçilen: Orca. Gerekçe: kullanıcı kararı; arayüzsüz çalışıyor; model seçimi ve işçi bitti mesajı doğrulandı.
 - `mdk-paralel` ve `mdk-dagit`, Orca yolu gerçek story'lerde kendini kanıtlayınca emekliye ayrılacak. O ayrı bir story.
+
+## Sonuç (2026-12-04)
+- Bitti: story 236-238, hepsi `mdk-rol kodcu` (Haiku) ile. `node mdk-orca.mjs kos <no>` çalışıyor; MCP'de `mdk_orca_kos` var.
+- **Gerçek Orca ile uçtan uca doğrulandı** (geçici depoda): işçi 14 sn'de bitirdi, kapı worktree'de yeşil, değişiklik ana dala tek commit (`adım 1: … (orca/<model>)`), ölçüm `yurutucu: orca`.
+- Sahte testlerin yakalamadığı iki gerçek davranış, Claude'un elle düzeltmesiyle adaptöre ve sahte Orca'ya eklendi:
+  - Orca, orchestration komutunu gönderen terminali bilmek ister (`no_active_sender_terminal`). Adaptör depoda `mdk-koordinator` başlıklı bir Orca terminali açar (varsa onu kullanır) ve `worker-start --from`, `check --terminal` ile verir.
+  - Model kotası dolunca işçi hata vermez, günlerce yeniden denemeyi bekler. Adaptör süre dolunca işçiyi `worker-stop` ile durdurur, çıkış 6.
+- Worktree yerel HEAD'den açılıyor (push edilmemiş commit'ler dahil); dal `t/<ad>`.
+- Açık: kota dolduğunu süreyi beklemeden anlamak (işçi terminalinin son satırlarında "usage limit"). `SURE` varsayılanı 1800 sn.

@@ -64,4 +64,12 @@ for (const boz of [{ 'test/k.test.mjs': 'process.exit(0)\n' }, { 'PLAN.md': 'boz
   assert.match(q.cikti, /Orca açık değil/);
   assert.ok(!Q.cagrilar().some((a) => a[1] === 'worker-start'));
 }
+// işçi süre içinde bitmez (ör. model kotası doldu) → çıkış 6, işçi durdurulur, ana dal değişmez
+{
+  const P = orcaProje({ bitmez: true });
+  const s = P.kosu();
+  assert.equal(s.kod, 6, s.cikti);
+  assert.ok(P.cagrilar().some((a) => a[1] === 'worker-stop' && a.includes('ctx_1')), 'işçi durdurulur');
+  assert.equal(P.head(), P.CP);
+}
 console.log('mdk-orca-kos.test ok');

@@ -95,7 +95,7 @@ if (!MODELLER.length) { yaz('Modeller satırı yok (adım, Görev ya da PLAN)');
 // ONCE=<model>: listede varsa bu çalıştırmada önce o denenir
 if (e.ONCE && MODELLER.includes(e.ONCE)) MODELLER = [e.ONCE, ...MODELLER.filter((x) => x !== e.ONCE)];
 // "Model politikası: sabit" (plan başı): story başına tek kod modeli (DENEME kez), sonra güçlü listesinin yalnız ilki bir kez
-const SABIT = /^Model politikası:\s*sabit\b/m.test(plan);
+const SABIT = /^Model politikası:\s*sabit\b/m.test(plan.split(/^##\s/m)[0] || '');
 if (SABIT) MODELLER = MODELLER.slice(0, 1);
 // otomatik eskale modelleri: Görev kod/vb. modelleri gerçek hatayla tükenirse kodcu öncesi Görev eskale: denenir
 let ESKALE = [];
