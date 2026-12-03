@@ -34,3 +34,15 @@ Amaç: masa başı araştırmanın göremediğini görmek: araç gerçekten MDK'
 - Not: Claude story'yi PLAN.md'ye ancak sen "denemeye başlıyorum" deyince ekler (temiz ağaç ve numara için).
 
 Doldurduktan sonra Claude'a "deneme formu doldu" demen yeterli.
+
+## Sonuç (2026-12-03, Claude kendi denedi; kullanıcı denemeyi devretti)
+Orca 1.4.273 üzerinde, geçici bir git deposunda, gerçek bir opencode işçisiyle denendi.
+
+| Soru | Yanıt (kanıtlı) |
+|---|---|
+| Arayüz kapalıyken çalışıyor mu? | **Evet.** `orca serve` arayüzsüz çalışma zamanını açar. `orca status` → `runtimeReachable: true`, `runtimeState: ready`. |
+| `--agent opencode` seçilen modele uyuyor mu? | **Evet, ama yalnız var olan worktree'de.** `--worktree new-child --model …` reddedilir (`capability_unsupported: OpenCode model selection requires an existing worktree`). Doğru sıra: (1) `orca repo add --path <depo>` (bir kez); (2) `orca worktree create --name <ad> --repo path:<depo> --setup skip --no-parent --json` → `result.worktree.path`, dal `t/<ad>`; (3) `orca orchestration worker-start --spec … --worktree path:<yol> --agent opencode --model <id> --json` → `dispatchId`, `runId`. İşçi kaydında "DeepSeek V4.1 Flash Free" görüldü. |
+| `worker_done` sonrası MDK kapısı koşabilir mi? | **Evet.** `orca orchestration check --run <runId> --all --json` mesajı `type: worker_done` ve `payload.outcome: succeeded`, `payload.filesModified: ["ok.txt"]` döndürür. Dosya worktree yolunda; kapı orada `cwd` ile koşturulabilir. `worker-show` → `state: succeeded`. |
+| Kullanım ekranı abonelikleri gösteriyor mu? | Denenmedi (arayüz işi). |
+
+Not: `--effort` bayrağı var, MDK bunu hiç vermez (effort hep varsayılan). Kurulu ajanlar: claude, claude-agent-teams, opencode, antigravity, copilot.
