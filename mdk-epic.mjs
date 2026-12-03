@@ -28,6 +28,19 @@ function kullanim(mesaj) {
   process.exit(2);
 }
 
+// İş dosyasında "## Hazır çözüm" (2–3 # düzeyi, büyük/küçük harf duyarsız) bölümü dolu mu?
+// Bölüm, bir sonraki # başlığında ya da dosya sonunda biter; yalnız boşluk dolu sayılmaz.
+function hazirCozumDolu(metin) {
+  if (metin === null) return false;
+  const k = metin.toLocaleLowerCase('tr');
+  const m = /^#{2,3}[ \t]+hazır çözüm[ \t\r]*$/m.exec(k);
+  if (!m) return false;
+  const govde = k.slice(m.index + m[0].length);
+  const sonra = govde.search(/^#/m);
+  const bolum = sonra === -1 ? govde : govde.slice(0, sonra);
+  return /\S/.test(bolum);
+}
+
 function gitDeposuMu(dir) {
   const r = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], { cwd: dir, encoding: 'utf8' });
   return r.status === 0;
@@ -194,6 +207,11 @@ if (komut === 'ac') {
   if (!kat) hata('Epic yok');
   if (!kat.adimlar || kat.adimlar.length === 0) hata('Epic\'te adım yok');
   if (kat.tartisma && !kat.onay) hata('onay yok');
+  let isIcerik = null;
+  try { isIcerik = readFileSync(join('epic', String(no), 'is.md'), 'utf8'); } catch (e) { isIcerik = null; }
+  if (!hazirCozumDolu(isIcerik)) {
+    hata(`epic/${no}/is.md içinde dolu bir "## Hazır çözüm" bölümü yok: ne arandı, ne bulundu, neden yetmedi yaz`);
+  }
 
   try {
     const yeni = setField(plan, no, 'Durum', 'gelistirme');

@@ -1248,7 +1248,7 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Ne: (a) `mdk-epic.mjs:100-111` (`ac`): en büyük Epic numarası `parse(tumPlanMetni('.'))` üzerinden hesaplanır; PLAN.md'ye yazma eskisi gibi yalnız `plan` metniyle (arşiv PLAN.md'ye karışmaz). (b) `panel/durum.mjs:19-26`: `sonuc.plan = parse(tumPlanMetni(dir))`; `planMetni` (Görev satırları, profiller) yalnız PLAN.md olarak kalır. `tumPlanMetni` `./mdk-arsiv.mjs`'den import edilir. Panel görünümü değişmez (panel donduruldu, yeni özellik yok).
   - Kapı: `node test/plan-arsiv-okur.test.mjs`
 
-- [ ] 229. Katman kontrolü: hazır çözüm aranmadan Epic geliştirmeye geçemez
+- [x] 229. Katman kontrolü: hazır çözüm aranmadan Epic geliştirmeye geçemez
   - Kabul: Bir Epic'in iş dosyasında "Hazır çözüm" bölümü (ne arandı, ne bulundu, neden yetmedi) dolu değilse Epic geliştirmeye geçirilemez ve neden açıkça yazılır; kural planlayıcı hangi YZ olursa olsun aynı işler
   - Ne: (a) `mdk-epic.mjs:183-192` (`gelistir`): `epic/<no>/is.md` okunur; `/^#{2,3}\s+hazır çözüm\s*$/im` başlığından sonraki ilk `#` başlığına (ya da dosya sonuna) kadar boşluk dışı bir karakter yoksa ya da dosya yoksa stderr'e `epic/<no>/is.md içinde dolu bir "## Hazır çözüm" bölümü yok: ne arandı, ne bulundu, neden yetmedi yaz` + çıkış 1 (PLAN ve git değişmez). Büyük/küçük harf duyarsız (`İ`/`ı` için `toLocaleLowerCase('tr')` ile karşılaştır). (b) `esit/planlayici.md` "Akış" bölümüne bir madde: yeni Epic'in iş dosyasına `## Hazır çözüm` bölümü yazılır (ne arandı, ne bulundu, neden yetmedi); `mdk_epic gelistir` bu bölüm doluysa geçer.
   - Kapı: `node test/katman-kontrol.test.mjs`

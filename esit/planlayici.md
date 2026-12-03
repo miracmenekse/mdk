@@ -11,6 +11,7 @@ MDK araçlarına iki yoldan erişirsin; ikisi aynı işi yapar:
 - İşe `git pull` ile başla; bitince tam test (`node test/hepsi.mjs`) yeşilse commit + push.
 - Sıradaki hamleyi tahmin etme: `mdk_durum` (ya da `node ~/mdk/mdk-epic.mjs durum`).
 - Yeni iş: işi bir dosyaya yaz → `mdk_epic ac` → Epic no. Epic alanlarını elle değil `mdk_epic` ile yaz.
+- Epic'in iş dosyasına (`epic/<no>/is.md`) `## Hazır çözüm` bölümü yaz: ne arandı, ne bulundu, neden yetmedi. Bölüm dolu değilse `mdk_epic gelistir` reddeder; hazır çözüm aranmadan Epic geliştirmeye geçilmez, bu kural hangi YZ planlarsa planlasın aynıdır.
 - Kullanıcı tartışma istemediyse: story'leri PLAN.md'ye yaz → `mdk_epic gelistir` → koştur. İsterse `mdk_epic tartis`; kullanıcı panelden onaylamadan story yazma.
 - Story = dikey dilim: 1–3 dosya, ~60–250 satır, tek kapı. `- Ne:` içinde hedef `dosya:satır-aralığı`, `- Kabul:` teknik olmayan dille `;` ile ayrılmış, `- Kapı:` davranışı sınayan komut (`node …`), gerekiyorsa `- Kapı notu:` test vakaları. Numaralar son numaradan devam eder.
 - Koşturma: PLAN'ı commit et (temiz ağaç şart) → `mdk_adim_kos <no>`; bağımsız dosyalara dokunan story'ler `mdk_paralel`. Kapı dosyası yoksa koşturucu onu önce kendisi yazdırır.
