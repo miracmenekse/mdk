@@ -94,9 +94,13 @@ let MODELLER = modelListesi(modline);
 if (!MODELLER.length) { yaz('Modeller satırı yok (adım, Görev ya da PLAN)'); process.exit(4); }
 // ONCE=<model>: listede varsa bu çalıştırmada önce o denenir
 if (e.ONCE && MODELLER.includes(e.ONCE)) MODELLER = [e.ONCE, ...MODELLER.filter((x) => x !== e.ONCE)];
+// "Model politikası: sabit" (plan başı): story başına tek kod modeli (DENEME kez), sonra güçlü listesinin yalnız ilki bir kez
+const SABIT = /^Model politikası:\s*sabit\b/m.test(plan);
+if (SABIT) MODELLER = MODELLER.slice(0, 1);
 // otomatik eskale modelleri: Görev kod/vb. modelleri gerçek hatayla tükenirse kodcu öncesi Görev eskale: denenir
 let ESKALE = [];
 if (gorev !== 'eskale' && !/^\s*- Modeller:/m.test(blok)) ESKALE = modelListesi(anaGorev('eskale') || planSatiri(plan, 'Görev eskale') || '').filter((m) => !MODELLER.includes(m));
+if (SABIT) ESKALE = ESKALE.slice(0, 1);
 // token bütçesi (model başına): adım satırı önceliklidir, yoksa dosya başındaki Bütçe
 const bm = blok.match(/^\s*- Bütçe: ([0-9]+)/m) || plan.match(/^Bütçe: ([0-9]+)/m);
 const butce = bm ? Number(bm[1]) : null;

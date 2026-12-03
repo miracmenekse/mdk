@@ -492,7 +492,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 58 — Maliyet politikası: abonelik modelleri, sabit model, kota saati
 - Durum: gelistirme
 
-- [ ] 234. Story başına sabit model: tek model en çok 2 deneme, sonra güçlü model, sonra kodcu
+- [x] 234. Story başına sabit model: tek model en çok 2 deneme, sonra güçlü model, sonra kodcu
   - Kabul: Verilen plan başında "Model politikası: sabit" ve üç kod modeli, olunca ilk model iki denemede de kapıyı geçemez, beklenen diğer kod modelleri hiç denenmez ve güçlü (eskale) listesinin yalnız ilk modeli bir kez dener; Verilen güçlü model de geçemez, olunca koşu biter, beklenen iş kodcuya devredilir (çıkış 2); Verilen ilk model ikinci denemede geçer, olunca koşu biter, beklenen story her zamanki gibi işaretlenir; Verilen politika satırı yok, olunca koşulur, beklenen eski davranış (tüm modeller sırayla)
   - Kabul onayı: evet
   - Ne: `mdk-adim.mjs` model döngüsü (yaklaşık `:90-100` model listesi ve `:420-447` eskale): plan başında `/^Model politikası:\s*sabit\b/m` varsa `MODELLER` yalnız ilk öğeye indirilir; deneme sayısı `DENEME` (varsayılan 2) aynı kalır; eskale aşamasında yalnız ilk eskale modeli, 1 deneme. Politika yoksa hiçbir şey değişmez.
