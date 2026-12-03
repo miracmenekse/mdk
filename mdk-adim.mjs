@@ -249,7 +249,7 @@ async function calistir(cm, bas, ist, log, bd) {
 // otomatik kapı üretimi: adımdaki kapı dosyası diskte yoksa ve PLAN'da Görev kapi: varsa önce kapıyı yazdır
 const EKSIK = eksikKapilar(KAPILAR);
 if (EKSIK.length && (planSatiri(plan, 'Görev kapi') !== null || anaGorev('kapi'))) {
-  const yeni = await kapiUret({ n: N, blok, kapilar: KAPILAR, planMetni: plan, kurallar: KURALLAR, projeKural: PROJE_KURAL, cp: CP, logd: LOGD, calistir, yazDurum, yazMetrik, selfDir: SELF, sade: SADE, graf: GRAF_IPUCU, yazLog: (p, m) => writeFileSync(p, m), modeller: modelListesi(anaGorev('kapi') || planSatiri(plan, 'Görev kapi') || '') });
+  const yeni = await kapiUret({ n: N, blok, kapilar: KAPILAR, planMetni: plan, kurallar: KURALLAR, projeKural: PROJE_KURAL, cp: CP, logd: LOGD, calistir, yazDurum, yazMetrik, selfDir: SELF, sade: SADE, graf: GRAF_IPUCU, yazLog: (p, m) => writeFileSync(p, m), senaryoZorunlu: /^Kabul onayı:\s*zorunlu\b/m.test(plan.split(/^##\s/m)[0] || ''), modeller: modelListesi(anaGorev('kapi') || planSatiri(plan, 'Görev kapi') || '') });
   if (!yeni) { yazDurum('', 0, 'kapi_hata'); yaz(`adım ${N}: eksik kapı (${EKSIK.join(' ')}) üretilemedi veya kırmızı doğrulanamadı`); process.exit(4); }
   CP = yeni;
 }

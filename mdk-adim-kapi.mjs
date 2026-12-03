@@ -3,6 +3,7 @@ import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { modelListesi, olaylariTopla, planSatiri } from './mdk-ortak.mjs';
+import { kapsamDenetle, senaryoIstemi } from './mdk-senaryo.mjs';
 
 const WIN = process.platform === 'win32';
 const IC_DEGISKENLER = ['MDK_DONMUS', 'MDK_METRIK', 'MDK_DURUM', 'MDK_PLAN_DOKUNMA', 'MDK_KILIT'];
@@ -83,7 +84,7 @@ Görev: KAPI ÜRETME. Aşağıdaki adım için YALNIZCA şu eksik kapı test dos
 Yazdığın test mevcut kodda KIRMIZI (çıkış != 0) olmalı, adımın 'Ne:' maddesi uygulandığında YEŞİL (çıkış 0) olmalı.
 Kapı metnindeki her iddiayı ayrı bir assert ile ve davranışı ÇALIŞTIRARAK doğrula (modülü içe aktar, süreci ya da sunucuyu başlat); yalnız kaynak dosyada metin arayan test zayıf kapıdır. Başarı, hata ve sınır durumunu kapsa.
 ${ctx.graf || ''}${projeKural}
-Adım (PLAN.md adım ${n}; metnin tamamı burada):
+${ctx.senaryoZorunlu ? senaryoIstemi(blok) + '\n' : ''}Adım (PLAN.md adım ${n}; metnin tamamı burada):
 ${blok}`;
       const r = await calistir(km, `kapi-${n}`, kistem, klog, false);
       let kneden = r.neden || '';
@@ -100,6 +101,11 @@ ${blok}`;
             if (tf.endsWith('.mjs')) ok = spawnSync(process.execPath, ['--check', tf], { stdio: 'ignore' }).status === 0;
             else if (tf.endsWith('.sh') && bashVar()) ok = spawnSync(bashYolu(), ['-n', tf], { stdio: 'ignore' }).status === 0;
             if (!ok) kneden = 'kapi_sozdizimi';
+          }
+          // senaryo zorunluysa her "Senaryo N" kapıda bulunmalı; eksik ya da fazla numara kapıyı reddeder
+          if (!kneden && ctx.senaryoZorunlu) {
+            const sd = kapsamDenetle(blok);
+            if (sd.eksik.length || sd.fazla.length) kneden = 'kapi_senaryo';
           }
           if (!kneden) {
             let kirmizi = false;
