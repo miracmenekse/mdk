@@ -27,12 +27,17 @@ export function izinYapilandirmasi(tur, kapilar, eksik = [], sade = false) {
   return JSON.stringify(c);
 }
 
-// adımdaki .test.mjs/.test.sh ya da kapi/* dosyalarından diskte olmayanlar (kapi/derle.sh hariç), sıralı tekil
-export function eksikKapilar(kapilar, kok = '.') {
+// adımdaki .test.mjs/.test.sh ya da kapi/* dosyaları (kapi/derle.sh hariç), sıralı tekil
+export function kapiDosyalari(kapilar) {
   const re = /([A-Za-z0-9_./-]+\.test\.(mjs|sh)|kapi\/[A-Za-z0-9_./-]+\.(sh|py|mjs|java))/g;
   const hepsi = new Set();
   for (const k of kapilar) for (const m of k.matchAll(re)) if (m[0] !== 'kapi/derle.sh') hepsi.add(m[0]);
-  return [...hepsi].sort().filter((f) => !existsSync(join(kok, f)));
+  return [...hepsi].sort();
+}
+
+// kapiDosyalari'nın diskte olmayanları
+export function eksikKapilar(kapilar, kok = '.') {
+  return kapiDosyalari(kapilar).filter((f) => !existsSync(join(kok, f)));
 }
 
 // kapı ve regresyon komutları bash sözdizimindedir. POSIX'te bash; Windows'ta MDK_BASH ya da Git Bash'in
