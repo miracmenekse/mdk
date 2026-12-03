@@ -157,7 +157,7 @@ Bu bir başarısızlık değil, doğal sonuç: bu katmanlar artık herkesin işi
 ## Güncel yapılacaklar (sıra ve kim)
 | Sıra | İş | Çözdüğü acılar | Kim |
 |---|---|---|---|
-| 0 | Epic 0: bağlam diyeti. `PLAN.md`'yi Epic başına böl, planlayıcı yalnız ilgili Epic'i okusun, yürütücü istemi küçülsün | c1, a4 | Claude planlar, yürütücü yazar |
+| 0 | Epic 0 (= MDK Epic 56, **bitti 2026-12-03**): bağlam diyeti. `PLAN.md`'yi Epic başına böl, planlayıcı yalnız ilgili Epic'i okusun, yürütücü istemi küçülsün | c1, a4 | Claude planlar, yürütücü yazar |
 | 1 | Epic 1: senaryo kapısı | c3, b6 | " |
 | 1b | Epic 1b: maliyet politikası + Orca (A)(B) kota bekleme | a1, a2, a3, a5 | " |
 | 2 | Epic 2: Orca adaptörü (`mdk-orca.mjs`): story'yi Orca worktree'sinde işçiye ver, `worker_done` gelince MDK kapısını koş; `mdk-paralel`/`mdk-dagit` emekliye ayrılır | b1, b2, c2 | " |

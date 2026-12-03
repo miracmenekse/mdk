@@ -20,3 +20,13 @@ Kaynak: `.mdk-log/adim*.jsonl`, son 39 opencode koşusu.
 - Aranan: depo/plan arşivleme ve bağlam bütçesi.
 - Bulunanlar: Aider repomap (Story 226'da zaten alındı), spec-kit (özellik başına ayrı spec klasörü), Orca (worktree ve koşu düzeni).
 - Neden yetmedi: hiçbiri MDK'nın `PLAN.md` biçimini bilmiyor. Arşivleme 1 dosyalık bir iş. spec-kit'in "özellik başına dosya" fikri ileride Orca adaptörüyle birlikte yeniden değerlendirilecek.
+
+## Sonuç (2026-12-03)
+- Bitti: story 227-230, hepsi `mdk-rol kodcu` (Haiku) ile, ilk denemede.
+- `PLAN.md` 290 KB'tan 29 KB'a indi (−%90). 44 Epic `PLAN-gecmis.md`'ye taşındı. Panelin verisi ve sırası önceki hâliyle birebir aynı (57 bölüm, 221 story).
+- **Hedef tutmadı:** hedef < 20 KB'tı. Kalan 29 KB, Epic/Faz başlığı taşımayan eski bölümlerden geliyor (`## Panel`, karar notları).
+- **Kabul henüz doğrulanmadı:** "sonra" ölçümü yok. Bu Epic'teki koşular kodcu ile yapıldığı için opencode kaydı oluşmadı; `mdk-olc.mjs` şimdilik yalnız opencode `adim*.jsonl` okuyor. Planlayıcı token'ı (c1) hiç ölçülmedi. Takip: `mdk-olc`'a kodcu/agy kayıt biçimini öğretmek.
+- Plandan sapmalar:
+  - Epic başına bölme yerine arşivleme yapıldı, çünkü daha az okuyucu etkileniyor.
+  - Yürütücü istemi ayrıca küçültülmedi. Sorun istem değil, `PLAN.md`'nin okunmasıydı; arşiv bunu çözüyor.
+  - Arşiv dosyasının adı ve panel sırası düzeltmesi Claude'un elle yaptığı küçük düzeltmeler.
