@@ -17,6 +17,7 @@ Görev hakem: opencode/inkling-2-small-free, opencode/longcat-2.5-free, opencode
 Görev karar: opencode/inkling-2-small-free, opencode/minimax-m3.1-flash-free
 
 Bütçe: 300000
+Kabul onayı: zorunlu
 
 Kurallar (tüm adımlar için):
 - Kapı dosyalarına (`test/`, `*.test.*`) ve `PLAN.md`'ye dokunma; çalıştırıcı bunu tespit eder ve denemeyi geçersiz sayar.

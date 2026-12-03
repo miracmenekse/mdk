@@ -44,7 +44,7 @@ const V = {
   },
   donmus() { // model koşu sırasında koşturucu modüllerini bozsa da donmuş kopya etkilenmez
     setup(plan('m/a', KAPI), "for (const f of ['mdk-adim.mjs','mdk-ortak.mjs','mdk-adim-kapi.mjs']) fs.appendFileSync(f, 'KOTU (((\\n'); " + YAZ);
-    for (const f of ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs']) copyFileSync(join(KOK, f), join(R, f));
+    for (const f of ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs']) copyFileSync(join(KOK, f), join(R, f));
     commit0(); kosu({}, join(R, 'mdk-adim.mjs'));
     k(SON.kod === 0, 'çıkış 0'); k(existsSync(join(R, '.mdk-log/donmus/mdk-adim.mjs')) && !p('.mdk-log/donmus/mdk-ortak.mjs').includes('KOTU'), 'donmuş kopya sağlam');
   },
