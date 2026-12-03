@@ -1,20 +1,20 @@
 # MDK (MM Development Kit)
 
-Amaç: Claude planlar, OpenCode (ücretsiz modellerle) geliştirir; kalite kapıdan geçerek garanti edilir.
+Amaç: Claude planlar, OpenCode (Go aboneliği modelleriyle) geliştirir; kalite kapıdan geçerek garanti edilir.
 Bu plan bu aracın kendi canlı kontrol panelini ve etki görünümünü yapar.
 
 Yürütücü: opencode
-Modeller: opencode/deepseek-v4.1-flash-free, opencode/glm-5.3-flash-free, opencode/beam-free
-Görev kod: opencode/deepseek-v4.1-flash-free, opencode/glm-5.3-flash-free, opencode/beam-free
-Görev tasarim: opencode/glm-5.3-flash-free, opencode/minimax-m3.1-flash-free, opencode/mimo-v2.6-flash-free
+Modeller: opencode-go/deepseek-v4.1-flash, opencode-go/glm-5.3-flash
+Görev kod: opencode-go/deepseek-v4.1-flash, opencode-go/glm-5.3-flash
+Görev tasarim: opencode-go/glm-5.3-flash, opencode-go/mimo-v2.6-flash
 Görev persona: agy/gemini-3.8-flash-medium, agy/gemini-4-hydrogen-medium
-Görev kapi: opencode/beam-free, opencode/deepseek-v4.1-flash-free
-Görev inceleme: opencode/minimax-m3.1-flash-free, opencode/inkling-2-small-free
-Görev eskale: opencode/longcat-2.5-free, opencode/minimax-m3.1-flash-free, opencode/big-pickle
-Görev mekanik: opencode/nemotron-3.5-lightning-free, opencode/flint-40b-free, opencode/iceman-free
-Görev arastirma: opencode/inkling-2-small-free, opencode/nemotron-3.5-super-vl-free
-Görev hakem: opencode/inkling-2-small-free, opencode/longcat-2.5-free, opencode/minimax-m3.1-flash-free
-Görev karar: opencode/inkling-2-small-free, opencode/minimax-m3.1-flash-free
+Görev kapi: opencode-go/qwen3.8-flash
+Görev inceleme: opencode-go/minimax-m3.1-flash
+Görev eskale: opencode-go/glm-5.4
+Görev mekanik: opencode-go/qwen3.8-flash
+Görev arastirma: opencode-go/minimax-m3.1-flash
+Görev hakem: opencode-go/minimax-m3.1-flash
+Görev karar: opencode-go/minimax-m3.1-flash
 
 Bütçe: 300000
 Kabul onayı: zorunlu
@@ -494,29 +494,34 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 
 - [ ] 234. Story başına sabit model: tek model en çok 2 deneme, sonra güçlü model, sonra kodcu
   - Kabul: Verilen plan başında "Model politikası: sabit" ve üç kod modeli, olunca ilk model iki denemede de kapıyı geçemez, beklenen diğer kod modelleri hiç denenmez ve güçlü (eskale) listesinin yalnız ilk modeli bir kez dener; Verilen güçlü model de geçemez, olunca koşu biter, beklenen iş kodcuya devredilir (çıkış 2); Verilen ilk model ikinci denemede geçer, olunca koşu biter, beklenen story her zamanki gibi işaretlenir; Verilen politika satırı yok, olunca koşulur, beklenen eski davranış (tüm modeller sırayla)
+  - Kabul onayı: evet
   - Ne: `mdk-adim.mjs` model döngüsü (yaklaşık `:90-100` model listesi ve `:420-447` eskale): plan başında `/^Model politikası:\s*sabit\b/m` varsa `MODELLER` yalnız ilk öğeye indirilir; deneme sayısı `DENEME` (varsayılan 2) aynı kalır; eskale aşamasında yalnız ilk eskale modeli, 1 deneme. Politika yoksa hiçbir şey değişmez.
   - Kapı: `node test/sabit-model.test.mjs`
 
 - [ ] 235. Kota iletileri: Go aylık kotası ve kotanın yenilenme saati
-  - Kabul: Verilen Go kota hatası ("go usage limit"), olunca kullanıcıya ileti üretilir, beklenen "aylık Go kotası doldu; abonelik modellerine (Claude/Antigravity) geç" denir; Verilen ücretsiz günlük kota hatası, olunca ileti üretilir, beklenen eski ileti aynen kalır; Verilen hata metninde "resets at 3pm" ya da "try again in 45 minutes" gibi bir saat bilgisi, olunca ileti üretilir, beklenen iletiye kotanın ne zaman yenileneceği eklenir; Verilen saat bilgisi olmayan hata, olunca ileti üretilir, beklenen saat eklenmez
-  - Ne: `mdk-hata.mjs`: `KURALLAR`'da `go usage limit` ve `gousagelimiterror` ayrı bir sınıfa (`kota_go`) alınır, iletisi yukarıdaki gibi; yeni `export function yenilenme(metin, simdi=new Date())` → `{ saat: 'SS:DD' } | null` (`resets at <saat>(am|pm)?`, `try again in <n> (minutes|hours)`, `reset in <n>h`); `iletiBul` sonucu kota sınıflarında yenilenme varsa iletiye ` (yenilenme: SS:DD)` ekler.
+  - Kabul: Verilen Go kota hatası ("go usage limit"), olunca kullanıcıya ileti üretilir, beklenen "aylık Go kotası doldu, abonelik modellerine (Claude/Antigravity) geç" denir; Verilen ücretsiz günlük kota hatası, olunca ileti üretilir, beklenen eski ileti aynen kalır; Verilen hata metninde "resets at 3pm" ya da "try again in 45 minutes" gibi bir saat bilgisi, olunca ileti üretilir, beklenen iletiye kotanın ne zaman yenileneceği eklenir; Verilen saat bilgisi olmayan hata, olunca ileti üretilir, beklenen saat eklenmez
+  - Kabul onayı: evet
+  - Ne: `mdk-hata.mjs`: yeni `export function yenilenme(metin, simdi=new Date())` → `{ saat: 'SS:DD' } | null` (`resets at <saat>(am|pm)?`, `try again in <n> (minutes|hours)`, `reset in <n>h`); `iletiBul(durum, neden, metin?, simdi?)`: `neden === 'kota'` ve `metin` Go kalıbıysa yeni Go iletisi/önerisi döner (sınıf adı `kota` kalır; koşturucu ve panel ona bakıyor); kota iletilerinde `yenilenme(metin, simdi)` saat verirse iletiye ` (yenilenme: SS:DD)` eklenir (kopya nesne; `ILETILER` değişmez). Üçüncü argümansız çağrılar eskisi gibi. `mdk-adim.mjs:443` çağrısına sağlayıcı hata metni üçüncü argüman olarak geçer.
   - Kapı: `node test/kota-ileti.test.mjs`
 
 ## Epic 59 — Orca adaptörü (mdk-orca.mjs)
 - Durum: analiz
 
 - [ ] 236. Orca temel işlemleri: hazır mı, worktree aç, işçi başlat, bitişi bekle (`mdk-orca.mjs`)
-  - Kabul: Verilen Orca çalışmıyor, olunca story Orca ile koşulmak istenir, beklenen "Orca açık değil; `orca serve` ile başlat" denir ve hiçbir şey değişmez; Verilen Orca hazır, olunca worktree açılır, beklenen depo bir kez kaydedilir ve worktree yolu ile dalı döner; Verilen worktree ve model, olunca işçi başlatılır, beklenen model iletilir ve effort hiç verilmez; Verilen işçi bitti mesajı, olunca beklenir, beklenen sonuç ve değişen dosyalar okunur; Verilen süre dolar, olunca beklenir, beklenen "işçi bitmedi" döner
-  - Ne: yeni `mdk-orca.mjs` (~120 satır). Orca komutu `process.env.MDK_ORCA || 'orca'` (`.mjs` ise node ile); her çağrı `--json`, çıktı JSON ayrıştırılır, `ok:false` → hata nesnesi. Dışa aktarılanlar: `orcaHazir()` (`status --json` → `runtimeReachable`); `worktreeAc({ depo, ad })` (`repo add --path`, `repo_already` benzeri hata yok sayılır; `worktree create --name --repo path:<depo> --setup skip --no-parent` → `{ yol, dal }`); `isciBaslat({ yol, ajan, model, spec })` (`orchestration worker-start --spec --worktree path:<yol> --agent --model`; `--effort` asla) → `{ dispatchId, runId }`; `bitisiBekle({ runId, zamanMs })` (`orchestration check --run --wait --types worker_done --timeout-ms`; `worker_done` → `{ bitti:true, sonuc: payload.outcome, dosyalar: payload.filesModified }`, yoksa `{ bitti:false }`).
+  - Kabul: Verilen Orca çalışmıyor, olunca story Orca ile koşulmak istenir, beklenen "Orca açık değil, `orca serve` ile başlat" denir ve hiçbir şey değişmez; Verilen Orca hazır, olunca worktree açılır, beklenen depo bir kez kaydedilir ve worktree yolu ile dalı döner; Verilen worktree ve model, olunca işçi başlatılır, beklenen model iletilir ve effort hiç verilmez; Verilen işçi bitti mesajı, olunca beklenir, beklenen sonuç ve değişen dosyalar okunur; Verilen süre dolar, olunca beklenir, beklenen "işçi bitmedi" döner
+  - Kabul onayı: evet
+  - Ne: yeni `mdk-orca.mjs` (~120 satır). Orca komutu her çağrıda `process.env.MDK_ORCA || 'orca'` okunur (`.mjs` ise node ile; sahte: `test/orca-sahte.mjs`); her çağrı `--json`, çıktı JSON ayrıştırılır, `ok:false` → hata nesnesi. Dışa aktarılanlar (async olabilir): `orcaHazir()` (`status --json` → `result.runtime.reachable`); `worktreeAc({ depo, ad })` (`repo add --path`, `repo_already` benzeri hata yok sayılır; `worktree create --name --repo path:<depo> --setup skip --no-parent` → `{ yol, dal }`); `isciBaslat({ yol, ajan, model, spec })` (spec geçici dosyaya yazılır: `orchestration worker-start --spec-file <dosya> --worktree path:<yol> --agent --model`; `--effort` asla) → `{ dispatchId, runId }`; `bitisiBekle({ runId, zamanMs })` (`orchestration check --run --wait --types worker_done --timeout-ms`; `worker_done` → `{ bitti:true, sonuc: payload.outcome, dosyalar: payload.filesModified }`, yoksa ya da `ok:false` (zaman aşımı) ise `{ bitti:false }`, fırlatmaz). Komut satırı `node mdk-orca.mjs hazir`: hazırsa 0, değilse "Orca açık değil; `orca serve` ile başlat" + çıkış 4.
   - Kapı: `node test/mdk-orca.test.mjs`
 
 - [ ] 237. Story'yi Orca'da koşturmak: `node mdk-orca.mjs kos <no>`
   - Kabul: Verilen onaylı ve kapısı senaryoları kapsayan story, olunca Orca işçisi işi yapar, beklenen kapı işçinin worktree'sinde koşar, yeşilse değişiklik ana dala alınır, story işaretlenir ve commit atılır; Verilen işçinin bıraktığı kapı kırmızı, olunca denetlenir, beklenen ana dal değişmez, worktree incelemeye bırakılır ve kapı çıktısı gösterilir; Verilen işçi test ya da plan dosyasına dokunmuş, olunca denetlenir, beklenen kurcalama denir ve ana dal değişmez; Verilen onaysız story, olunca koşulmak istenir, beklenen Orca hiç çağrılmaz
-  - Ne: `mdk-orca.mjs` komut satırı `kos <no> [plan=PLAN.md]`: `mdk-rol.mjs` kodcu akışının aynısı (kirli ağaç → 4; `senaryoKapisi` → 5/4; istem = `yurutucu-kurallar.md` + blok), sonra `worktreeAc` (ad `mdk-<no>-<zaman>`, ana dalın HEAD'inden), `isciBaslat` (ajan `opencode`, model `Görev kod`'un ilk modeli), `bitisiBekle` (`SURE` sn). Bitince worktree'de: `test/`, `kapi/`, `*.test.*`, `PLAN.md` değişmişse kurcalama → 1; kapılar `kabukKos(k, { cwd: yol })`; yeşilse worktree dalındaki commit'ler ana dala `git merge --squash` + PLAN `- [x]` + commit `adım N: <başlık> (orca/<model>)`; kırmızıysa 1. İşçi commit etmediyse worktree'deki değişiklik önce orada commit edilir.
+  - Kabul onayı: evet
+  - Ne: `mdk-orca.mjs` komut satırı `kos <no> [plan=PLAN.md]`: `mdk-rol.mjs` kodcu akışının aynısı (kirli ağaç → 4; `senaryoKapisi` → 5/4; bunlarda Orca hiç çağrılmaz; istem = `yurutucu-kurallar.md` + blok), sonra `orcaHazir` (değilse "Orca açık değil" → 4), `worktreeAc` (ad `mdk-<no>-<zaman>`, ana dalın HEAD'inden), `isciBaslat` (ajan `opencode`, model `Görev kod`'un ilk modeli), `bitisiBekle` (`SURE` sn, varsayılan 1800). Bitince worktree'de: `test/`, `kapi/`, `*.test.*`, `PLAN.md` değişmişse kurcalama → 1; kapılar `kabukKos(k, { cwd: yol })`; yeşilse worktree dalındaki commit'ler ana dala `git merge --squash` + PLAN `- [x]` + commit `adım N: <başlık> (orca/<model>)`; kırmızıysa 1, kapı çıktısı ve worktree yolu yazılır, worktree silinmez. İşçi commit etmediyse worktree'deki değişiklik önce orada commit edilir.
   - Kapı: `node test/mdk-orca-kos.test.mjs`
 
 - [ ] 238. Orca koşusunun ölçülmesi ve MCP'den çağrılması
   - Kabul: Verilen Orca ile biten ya da kalan story, olunca koşu biter, beklenen ölçüm kaydına yürütücü "orca", model, süre ve sonuç yazılır; Verilen planlayıcı MCP üzerinden, olunca story'yi Orca ile koşturmak ister, beklenen bunun için bir araç vardır ve aynı komutu çağırır
+  - Kabul onayı: evet
   - Ne: (a) `mdk-orca.mjs` `kos` sonunda `mdk-kayit.mjs` ile kayıt (`--yurutucu orca --model <m> --gecti … --sure …`). (b) `mdk-mcp.mjs` `ARAC`'a `mdk_orca_kos` (`no`, `arka` varsayılan true; `mdk_adim_kos` ile aynı kalıp, `mdk-orca.mjs kos <no>`).
   - Kapı: `node test/mdk-orca-olcum.test.mjs`
 
