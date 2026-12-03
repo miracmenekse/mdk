@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parse, epicDurum } from './panel/plan.mjs';
 import { anaOku, anaBul } from './mdk-ana.mjs';
+import { tumPlanMetni } from './mdk-arsiv.mjs';
 
 const betikDizini = dirname(fileURLToPath(import.meta.url));
 
@@ -100,7 +101,10 @@ if (komut === 'ac') {
   let plan;
   try { plan = readFileSync('PLAN.md', 'utf8'); } catch (e) { hata('PLAN.md okunamadı'); }
 
-  const parsed = parse(plan);
+  // Numara arşivdeki Epic'lerden de devam eder; yazma yalnız PLAN.md metniyle yapılır
+  let tumu = plan;
+  try { tumu = tumPlanMetni('.'); } catch (e) { tumu = plan; }
+  const parsed = parse(tumu);
   let maxNo = 0;
   for (const k of parsed.kategoriler) {
     if (k.no && /^\d+$/.test(k.no)) {

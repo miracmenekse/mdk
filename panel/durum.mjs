@@ -12,6 +12,7 @@ import { kararlar } from './karar.mjs';
 import { iletiBul } from '../mdk-hata.mjs';
 import { profilOzeti } from './profil.mjs';
 import { yapilacakOku } from './yapilacak.mjs';
+import { tumPlanMetni } from '../mdk-arsiv.mjs';
 
 export function snapshot(dir) {
   const sonuc = { plan: null, simdi: null, modeller: [], etki: [], epikler: [], incelemeler: {}, hakem: {}, gecmis: [], matris: { adimlar: [], modeller: [] }, claude: null, kararIzleyici: false, kapiUretim: [], sinir: { deneme: 0, butce: null }, profiller: [], yapilacaklar: [] };
@@ -19,7 +20,7 @@ export function snapshot(dir) {
   let planMetni = null;
   try {
     planMetni = readFileSync(join(dir, 'PLAN.md'), 'utf8');
-    sonuc.plan = parse(planMetni);
+    sonuc.plan = parse(tumPlanMetni(dir));
   } catch {
     sonuc.plan = null;
     planMetni = null;
