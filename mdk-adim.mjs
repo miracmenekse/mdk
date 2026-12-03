@@ -269,7 +269,7 @@ const kapiImzasi = kapiImza();
 const sonBayt = (yol, n) => { try { const b = readFileSync(yol); return kirp(b.subarray(Math.max(0, b.length - n)).toString('utf8')); } catch { return ''; } };
 
 let sonKapiLog = '';
-let ipucu = '', SAGLAYICI = true, durdu = '', kotaGoruldu = false, sorunIcerik = '', eskaleDenendi = false, saglayiciNeden = '';
+let ipucu = '', SAGLAYICI = true, durdu = '', kotaGoruldu = false, sorunIcerik = '', eskaleDenendi = false, saglayiciNeden = '', saglayiciMetin = '';
 // model kilidi: paralel koşularda aynı model aynı anda denenmesin; süreç ölürse bayat kilit sonraki koşuda temizlenir
 const KILIT_DIR = e.MDK_KILIT || join(homedir(), '.cache', 'mdk', 'kilit'); mkdirSync(KILIT_DIR, { recursive: true });
 const KILIT_BEKLE = Number(e.MDK_KILIT_BEKLE || 30), KILIT_TAVAN = Number(e.MDK_KILIT_TAVAN || 600);
@@ -376,7 +376,7 @@ while (aday.length) {
         yaz(`adım ${N} geçti (${m}, deneme ${d})`); process.exit(0);
       }
       if (GECICI_TURLER.includes(neden)) {
-        saglayiciNeden = neden;
+        saglayiciNeden = neden; saglayiciMetin = oku(log) + '\n' + oku(log + '.err');
         if (geciciTekrar < GECICI_TEKRAR) {
           geciciTekrar++;
           sifirla();
@@ -405,7 +405,7 @@ while (aday.length) {
       else if (neden === 'sorun') ipucu = `Önceki deneme SORUN.md bıraktı; sorunu gider ve adımı yeniden yap. SORUN.md:\n${sorunIcerik}`;
       sifirla(); // temiz başlangıç (ignore'lanan metrik/log dosyaları kalır)
       if (neden === 'kota') kotaGoruldu = true;
-      if (SAGLAYICI_TURLER.includes(neden)) saglayiciNeden = neden;
+      if (SAGLAYICI_TURLER.includes(neden)) { saglayiciNeden = neden; saglayiciMetin = oku(log) + '\n' + oku(log + '.err'); }
       yaz(`adım ${N}: ${m} deneme ${d} başarısız (${neden})`);
       if (neden !== 'yanit_yok' && !SAGLAYICI_TURLER.includes(neden)) SAGLAYICI = false; // sağlayıcı sorunu: eskale etme
       if (neden === 'sorun' && d === DENEME) { durdu = 'sorun'; break; } // SORUN.md çözülmediyse diğer modelleri boşuna deneme
@@ -444,7 +444,7 @@ if (SAGLAYICI) {
   if (kotaGoruldu) yaz(`adım ${N}: ücretsiz kota dolu (tüm modeller kota/sessizlik verdi)`);
   else if (saglayiciNeden) yaz(`adım ${N}: sağlayıcı sorunu (tüm modeller ${saglayiciNeden})`);
   else yaz(`adım ${N}: sağlayıcı yanıt vermiyor (tüm modeller ${ILK} sn içinde olay üretmedi)`);
-  const bilgi = saglayiciNeden && iletiBul('saglayici', saglayiciNeden);
+  const bilgi = saglayiciNeden && iletiBul('saglayici', saglayiciNeden, saglayiciMetin);
   if (bilgi) { yaz(bilgi.ileti); yaz(bilgi.oneri); }
   process.exit(6);
 }

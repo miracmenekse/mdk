@@ -216,8 +216,53 @@ const ILETILER = {
   },
 };
 
-export function iletiBul(durum, neden) {
-  if (neden && ILETILER[neden]) return ILETILER[neden];
-  if (!neden && durum && ILETILER[durum]) return ILETILER[durum];
+const GO_KALIPLARI = ['go usage limit', 'gousagelimiterror'];
+
+const GO_KOTA = {
+  ileti: 'Bu ay için aylık Go kotası doldu.',
+  oneri: 'Abonelik modellerine (Claude/Antigravity) geç ya da ayın yenilenmesini bekle.',
+};
+
+const SS_DD = (dakika) => {
+  const d = ((dakika % 1440) + 1440) % 1440;
+  return `${String(Math.floor(d / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}`;
+};
+
+// Hata metninden kotanın ne zaman yenileneceğini çıkarır: "resets at 3pm", "try again in 45 minutes", "reset in 5h".
+export function yenilenme(metin, simdi = new Date()) {
+  if (!metin) return null;
+  const s = String(metin);
+  const saatMatch = s.match(/resets?\s+at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
+  if (saatMatch) {
+    let saat = Number(saatMatch[1]);
+    const dk = Number(saatMatch[2] || 0);
+    const ek = (saatMatch[3] || '').toLowerCase();
+    if (ek === 'pm' && saat < 12) saat += 12;
+    if (ek === 'am' && saat === 12) saat = 0;
+    if (saat > 23 || dk > 59) return null;
+    return { saat: SS_DD(saat * 60 + dk) };
+  }
+  const sureMatch = s.match(/(?:try\s+again\s+in|reset\s+in)\s+(\d+(?:\.\d+)?)\s*(hours?|h|minutes?|mins?|m)\b/i);
+  if (sureMatch) {
+    const n = Number(sureMatch[1]);
+    if (!Number.isFinite(n) || n <= 0) return null;
+    const birim = sureMatch[2].toLowerCase();
+    const dakika = birim.startsWith('h') ? n * 60 : n;
+    const simdiDk = simdi.getHours() * 60 + simdi.getMinutes();
+    return { saat: SS_DD(simdiDk + Math.round(dakika)) };
+  }
   return null;
+}
+
+export function iletiBul(durum, neden, metin, simdi = new Date()) {
+  let kayit = null;
+  if (neden && ILETILER[neden]) kayit = ILETILER[neden];
+  else if (!neden && durum && ILETILER[durum]) kayit = ILETILER[durum];
+  if (!kayit) return null;
+  if (neden !== 'kota') return kayit;
+  const kucuk = String(metin || '').toLowerCase();
+  const go = GO_KALIPLARI.some((p) => kucuk.includes(p));
+  const temel = go ? GO_KOTA : kayit;
+  const yen = metin ? yenilenme(metin, simdi) : null;
+  return yen ? { ...temel, ileti: `${temel.ileti} (yenilenme: ${yen.saat})` } : { ...temel };
 }

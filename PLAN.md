@@ -498,7 +498,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `mdk-adim.mjs` model döngüsü (yaklaşık `:90-100` model listesi ve `:420-447` eskale): plan başında `/^Model politikası:\s*sabit\b/m` varsa `MODELLER` yalnız ilk öğeye indirilir; deneme sayısı `DENEME` (varsayılan 2) aynı kalır; eskale aşamasında yalnız ilk eskale modeli, 1 deneme. Politika yoksa hiçbir şey değişmez.
   - Kapı: `node test/sabit-model.test.mjs`
 
-- [ ] 235. Kota iletileri: Go aylık kotası ve kotanın yenilenme saati
+- [x] 235. Kota iletileri: Go aylık kotası ve kotanın yenilenme saati
   - Kabul: Verilen Go kota hatası ("go usage limit"), olunca kullanıcıya ileti üretilir, beklenen "aylık Go kotası doldu, abonelik modellerine (Claude/Antigravity) geç" denir; Verilen ücretsiz günlük kota hatası, olunca ileti üretilir, beklenen eski ileti aynen kalır; Verilen hata metninde "resets at 3pm" ya da "try again in 45 minutes" gibi bir saat bilgisi, olunca ileti üretilir, beklenen iletiye kotanın ne zaman yenileneceği eklenir; Verilen saat bilgisi olmayan hata, olunca ileti üretilir, beklenen saat eklenmez
   - Kabul onayı: evet
   - Ne: `mdk-hata.mjs`: yeni `export function yenilenme(metin, simdi=new Date())` → `{ saat: 'SS:DD' } | null` (`resets at <saat>(am|pm)?`, `try again in <n> (minutes|hours)`, `reset in <n>h`); `iletiBul(durum, neden, metin?, simdi?)`: `neden === 'kota'` ve `metin` Go kalıbıysa yeni Go iletisi/önerisi döner (sınıf adı `kota` kalır; koşturucu ve panel ona bakıyor); kota iletilerinde `yenilenme(metin, simdi)` saat verirse iletiye ` (yenilenme: SS:DD)` eklenir (kopya nesne; `ILETILER` değişmez). Üçüncü argümansız çağrılar eskisi gibi. `mdk-adim.mjs:443` çağrısına sağlayıcı hata metni üçüncü argüman olarak geçer.
