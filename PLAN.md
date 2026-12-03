@@ -492,8 +492,33 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 58 — Maliyet politikası: abonelik modelleri, sabit model, kota saati
 - Durum: analiz
 
+- [ ] 234. Story başına sabit model: tek model en çok 2 deneme, sonra güçlü model, sonra kodcu
+  - Kabul: Verilen plan başında "Model politikası: sabit" ve üç kod modeli, olunca ilk model iki denemede de kapıyı geçemez, beklenen diğer kod modelleri hiç denenmez ve güçlü (eskale) listesinin yalnız ilk modeli bir kez dener; Verilen güçlü model de geçemez, olunca koşu biter, beklenen iş kodcuya devredilir (çıkış 2); Verilen ilk model ikinci denemede geçer, olunca koşu biter, beklenen story her zamanki gibi işaretlenir; Verilen politika satırı yok, olunca koşulur, beklenen eski davranış (tüm modeller sırayla)
+  - Ne: `mdk-adim.mjs` model döngüsü (yaklaşık `:90-100` model listesi ve `:420-447` eskale): plan başında `/^Model politikası:\s*sabit\b/m` varsa `MODELLER` yalnız ilk öğeye indirilir; deneme sayısı `DENEME` (varsayılan 2) aynı kalır; eskale aşamasında yalnız ilk eskale modeli, 1 deneme. Politika yoksa hiçbir şey değişmez.
+  - Kapı: `node test/sabit-model.test.mjs`
+
+- [ ] 235. Kota iletileri: Go aylık kotası ve kotanın yenilenme saati
+  - Kabul: Verilen Go kota hatası ("go usage limit"), olunca kullanıcıya ileti üretilir, beklenen "aylık Go kotası doldu; abonelik modellerine (Claude/Antigravity) geç" denir; Verilen ücretsiz günlük kota hatası, olunca ileti üretilir, beklenen eski ileti aynen kalır; Verilen hata metninde "resets at 3pm" ya da "try again in 45 minutes" gibi bir saat bilgisi, olunca ileti üretilir, beklenen iletiye kotanın ne zaman yenileneceği eklenir; Verilen saat bilgisi olmayan hata, olunca ileti üretilir, beklenen saat eklenmez
+  - Ne: `mdk-hata.mjs`: `KURALLAR`'da `go usage limit` ve `gousagelimiterror` ayrı bir sınıfa (`kota_go`) alınır, iletisi yukarıdaki gibi; yeni `export function yenilenme(metin, simdi=new Date())` → `{ saat: 'SS:DD' } | null` (`resets at <saat>(am|pm)?`, `try again in <n> (minutes|hours)`, `reset in <n>h`); `iletiBul` sonucu kota sınıflarında yenilenme varsa iletiye ` (yenilenme: SS:DD)` ekler.
+  - Kapı: `node test/kota-ileti.test.mjs`
+
 ## Epic 59 — Orca adaptörü (mdk-orca.mjs)
 - Durum: analiz
+
+- [ ] 236. Orca temel işlemleri: hazır mı, worktree aç, işçi başlat, bitişi bekle (`mdk-orca.mjs`)
+  - Kabul: Verilen Orca çalışmıyor, olunca story Orca ile koşulmak istenir, beklenen "Orca açık değil; `orca serve` ile başlat" denir ve hiçbir şey değişmez; Verilen Orca hazır, olunca worktree açılır, beklenen depo bir kez kaydedilir ve worktree yolu ile dalı döner; Verilen worktree ve model, olunca işçi başlatılır, beklenen model iletilir ve effort hiç verilmez; Verilen işçi bitti mesajı, olunca beklenir, beklenen sonuç ve değişen dosyalar okunur; Verilen süre dolar, olunca beklenir, beklenen "işçi bitmedi" döner
+  - Ne: yeni `mdk-orca.mjs` (~120 satır). Orca komutu `process.env.MDK_ORCA || 'orca'` (`.mjs` ise node ile); her çağrı `--json`, çıktı JSON ayrıştırılır, `ok:false` → hata nesnesi. Dışa aktarılanlar: `orcaHazir()` (`status --json` → `runtimeReachable`); `worktreeAc({ depo, ad })` (`repo add --path`, `repo_already` benzeri hata yok sayılır; `worktree create --name --repo path:<depo> --setup skip --no-parent` → `{ yol, dal }`); `isciBaslat({ yol, ajan, model, spec })` (`orchestration worker-start --spec --worktree path:<yol> --agent --model`; `--effort` asla) → `{ dispatchId, runId }`; `bitisiBekle({ runId, zamanMs })` (`orchestration check --run --wait --types worker_done --timeout-ms`; `worker_done` → `{ bitti:true, sonuc: payload.outcome, dosyalar: payload.filesModified }`, yoksa `{ bitti:false }`).
+  - Kapı: `node test/mdk-orca.test.mjs`
+
+- [ ] 237. Story'yi Orca'da koşturmak: `node mdk-orca.mjs kos <no>`
+  - Kabul: Verilen onaylı ve kapısı senaryoları kapsayan story, olunca Orca işçisi işi yapar, beklenen kapı işçinin worktree'sinde koşar, yeşilse değişiklik ana dala alınır, story işaretlenir ve commit atılır; Verilen işçinin bıraktığı kapı kırmızı, olunca denetlenir, beklenen ana dal değişmez, worktree incelemeye bırakılır ve kapı çıktısı gösterilir; Verilen işçi test ya da plan dosyasına dokunmuş, olunca denetlenir, beklenen kurcalama denir ve ana dal değişmez; Verilen onaysız story, olunca koşulmak istenir, beklenen Orca hiç çağrılmaz
+  - Ne: `mdk-orca.mjs` komut satırı `kos <no> [plan=PLAN.md]`: `mdk-rol.mjs` kodcu akışının aynısı (kirli ağaç → 4; `senaryoKapisi` → 5/4; istem = `yurutucu-kurallar.md` + blok), sonra `worktreeAc` (ad `mdk-<no>-<zaman>`, ana dalın HEAD'inden), `isciBaslat` (ajan `opencode`, model `Görev kod`'un ilk modeli), `bitisiBekle` (`SURE` sn). Bitince worktree'de: `test/`, `kapi/`, `*.test.*`, `PLAN.md` değişmişse kurcalama → 1; kapılar `kabukKos(k, { cwd: yol })`; yeşilse worktree dalındaki commit'ler ana dala `git merge --squash` + PLAN `- [x]` + commit `adım N: <başlık> (orca/<model>)`; kırmızıysa 1. İşçi commit etmediyse worktree'deki değişiklik önce orada commit edilir.
+  - Kapı: `node test/mdk-orca-kos.test.mjs`
+
+- [ ] 238. Orca koşusunun ölçülmesi ve MCP'den çağrılması
+  - Kabul: Verilen Orca ile biten ya da kalan story, olunca koşu biter, beklenen ölçüm kaydına yürütücü "orca", model, süre ve sonuç yazılır; Verilen planlayıcı MCP üzerinden, olunca story'yi Orca ile koşturmak ister, beklenen bunun için bir araç vardır ve aynı komutu çağırır
+  - Ne: (a) `mdk-orca.mjs` `kos` sonunda `mdk-kayit.mjs` ile kayıt (`--yurutucu orca --model <m> --gecti … --sure …`). (b) `mdk-mcp.mjs` `ARAC`'a `mdk_orca_kos` (`no`, `arka` varsayılan true; `mdk_adim_kos` ile aynı kalıp, `mdk-orca.mjs kos <no>`).
+  - Kapı: `node test/mdk-orca-olcum.test.mjs`
 
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.
