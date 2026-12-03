@@ -1,4 +1,4 @@
-// Bitmiş Epic'leri PLAN.md'den PLAN-arsiv.md'ye taşır; plan dosyası küçülür.
+// Bitmiş Epic'leri PLAN.md'den PLAN-gecmis.md'ye taşır; plan dosyası küçülür.
 // Kullanım: node mdk-arsiv.mjs [kök=.] [--tut N]
 // Yerinde kalır: baş kısım, açık Epic'ler, adımsız Epic'ler, son N adım içeren Epic (varsayılan 2).
 // Commit etmez. Arşiv yalnız sonuna eklenerek büyür.
@@ -7,7 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const ARSIV = 'PLAN-arsiv.md';
+export const ARSIV = 'PLAN-gecmis.md';
 
 const EPIC_BASLIK = /^## (Epic|Faz) /;
 const ACIK_ADIM = /^- \[ \] \d+\./m;
@@ -59,8 +59,16 @@ export function tumPlanMetni(kok) {
   const satirlar = readFileSync(arsivYolu, 'utf8').split('\n');
   const ilk = satirlar.findIndex((s) => s.startsWith('# '));
   if (ilk >= 0) satirlar.splice(ilk, 1);
-  const p = plan.endsWith('\n') ? plan : `${plan}\n`;
-  return p + satirlar.join('\n');
+  // Panel sırası korunsun: arşiv, planda kalan ilk Epic/Faz bölümünün önüne (yoksa "Sonraki iyileştirmeler"in önüne) girer
+  const arsivMetni = satirlar.join('\n').replace(/^\n+/, '').replace(/\n*$/, '\n\n');
+  const planSatir = plan.split('\n');
+  let yer = planSatir.findIndex((s) => /^## (Epic|Faz) /.test(s));
+  if (yer < 0) yer = planSatir.findIndex((s) => /^## Sonraki iyileştirmeler/.test(s));
+  if (yer < 0) {
+    const p = plan.endsWith('\n') ? plan : `${plan}\n`;
+    return p + arsivMetni;
+  }
+  return [...planSatir.slice(0, yer), arsivMetni + planSatir.slice(yer).join('\n')].join('\n');
 }
 
 function calistir(argv) {
@@ -90,7 +98,7 @@ function calistir(argv) {
   const arsivYolu = join(kok, ARSIV);
   let arsiv = existsSync(arsivYolu)
     ? readFileSync(arsivYolu, 'utf8')
-    : "# PLAN arşivi (mdk-arsiv.mjs; bitmiş Epic'ler)\n";
+    : "# PLAN geçmişi (mdk-arsiv.mjs; bitmiş Epic'ler)\n";
   if (!arsiv.endsWith('\n')) arsiv += '\n';
   // Önce arşiv, sonra plan: aradaki kesintide Epic kaybolmaz, en fazla çift kalır
   writeFileSync(arsivYolu, arsiv + tasinan.join('\n'));

@@ -17,7 +17,7 @@ Görev kod: m/a
 ## Sonraki iyileştirmeler
 - madde
 `;
-const ARSIV = `# PLAN arşivi (mdk-arsiv.mjs; bitmiş Epic'ler)
+const ARSIV = `# PLAN geçmişi (mdk-arsiv.mjs; bitmiş Epic'ler)
 
 ## Epic 11 — Eski
 - [x] 10. a
@@ -29,7 +29,7 @@ git(D, 'init', '-q');
 git(D, 'config', 'user.name', 't');
 git(D, 'config', 'user.email', 't@t');
 writeFileSync(join(D, 'PLAN.md'), PLAN);
-writeFileSync(join(D, 'PLAN-arsiv.md'), ARSIV);
+writeFileSync(join(D, 'PLAN-gecmis.md'), ARSIV);
 writeFileSync(join(D, 'is.txt'), 'is\n');
 commit(D);
 
@@ -40,7 +40,7 @@ commit(D);
   assert.ok(eski, 'arşivdeki Epic 11 panelde yok');
   assert.equal(eski.adimlar.length, 2);
   assert.ok(s.plan.kategoriler.find((k) => k.no === '9'));
-  assert.ok(!s.plan.kategoriler.some((k) => /PLAN arşivi/.test(k.ad)));
+  assert.ok(!s.plan.kategoriler.some((k) => /PLAN geçmişi/.test(k.ad)));
 }
 // yeni Epic numarası arşivdeki en büyük numaradan devam eder; arşiv değişmez
 {
@@ -48,7 +48,7 @@ commit(D);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout.trim(), '12');
   assert.ok(readFileSync(join(D, 'PLAN.md'), 'utf8').includes('## Epic 12 — Yeni'));
-  assert.equal(readFileSync(join(D, 'PLAN-arsiv.md'), 'utf8'), ARSIV);
+  assert.equal(readFileSync(join(D, 'PLAN-gecmis.md'), 'utf8'), ARSIV);
 }
 // arşiv yoksa eski davranış
 {

@@ -11,7 +11,7 @@ Kaynak: `.mdk-log/adim*.jsonl`, son 39 opencode koşusu.
 - Önceki "sabit 55-110k" yorumu yanlıştı. Sabit yük küçük; asıl yük tur sayısı ile o turlarda okunan büyük dosyalardan geliyor.
 
 ## Kapsam
-1. Bitmiş Epic'ler `PLAN-arsiv.md`'ye taşınacak (`mdk-arsiv.mjs`). Hedef: `PLAN.md` < 20 KB.
+1. Bitmiş Epic'ler `PLAN-gecmis.md`'ye taşınacak (`mdk-arsiv.mjs`). Hedef: `PLAN.md` < 20 KB.
 2. Geçmişe ihtiyaç duyan okuyucular arşivi de okuyacak: `mdk-epic ac` (sıradaki no) ve panel (geçmiş Epic'ler). Panelin görünümü değişmeyecek (panel donduruldu).
 3. Katman kontrolü kodda olacak: `mdk-epic gelistir`, `epic/<no>/is.md`'de dolu bir `## Hazır çözüm` bölümü yoksa reddedecek. Planlayıcı Claude da olsa Antigravity de olsa aynı kontrol çalışır.
 4. Yürütücü token'ı story başına ölçülecek (`mdk-olc.mjs`). Kabul, bununla önce/sonra karşılaştırılarak doğrulanacak.

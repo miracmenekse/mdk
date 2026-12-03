@@ -1,4 +1,4 @@
-// Kapı: story 227 — bitmiş Epic'lerin PLAN-arsiv.md'ye taşınması (mdk-arsiv.mjs)
+// Kapı: story 227 — bitmiş Epic'lerin PLAN-gecmis.md'ye taşınması (mdk-arsiv.mjs)
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -36,7 +36,7 @@ Kurallar (tüm adımlar için):
 - madde
 `;
 
-assert.equal(ARSIV, 'PLAN-arsiv.md');
+assert.equal(ARSIV, 'PLAN-gecmis.md');
 
 // tut=2: son iki Epic bölümü (5 ve 6) yerinde kalır; açık olan (4) ve adımsız olan (6) hiç taşınmaz
 {
@@ -66,7 +66,7 @@ assert.deepEqual(arsivle(PLAN).adlar, ['## Epic 1 — Bir', '## Faz 2 — İki',
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /taşındı: 3 Epic/);
   const arsiv = readFileSync(join(D, ARSIV), 'utf8');
-  assert.ok(arsiv.startsWith('# PLAN arşivi'));
+  assert.ok(arsiv.startsWith('# PLAN geçmişi'));
   assert.ok(arsiv.includes('## Epic 1 — Bir') && arsiv.includes('## Epic 3 — Üç'));
   const plan1 = readFileSync(join(D, 'PLAN.md'), 'utf8');
   assert.ok(!plan1.includes('## Epic 1 — Bir') && plan1.includes('## Epic 4 — Dört'));
@@ -82,7 +82,7 @@ assert.deepEqual(arsivle(PLAN).adlar, ['## Epic 1 — Bir', '## Faz 2 — İki',
   assert.ok(arsiv2.startsWith(arsiv) && arsiv2.includes('## Epic 5 — Beş'));
   const tum = tumPlanMetni(D);
   for (const s of ['## Epic 1 — Bir', '## Epic 4 — Dört', '## Epic 5 — Beş', 'Görev kod: m/a']) assert.ok(tum.includes(s), s);
-  assert.ok(!tum.includes('# PLAN arşivi'));
+  assert.ok(!tum.includes('# PLAN geçmişi'));
 }
 // arşiv yoksa tumPlanMetni yalnız PLAN.md; PLAN.md yoksa komut çıkış 4
 {
