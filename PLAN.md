@@ -471,7 +471,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/mdk-olc.test.mjs`
 
 ## Epic 57 — Senaryo kapısı: onaylı senaryodan kapı
-- Durum: analiz
+- Durum: gelistirme
 
 - [ ] 231. Senaryo ayrıştırma ve kapı kapsama denetimi (`mdk-senaryo.mjs`)
   - Kabul: Verilen bir story'nin kabul satırı, olunca senaryolar okunur, beklenen her ";" parçası numaralı bir senaryo olur; Verilen kapı test dosyaları, olunca kapsama denetlenir, beklenen hangi senaryonun test vakası olmadığı ve hangi numaranın senaryo dışı olduğu söylenir; Verilen senaryolar, olunca kapı istemi hazırlanır, beklenen numaralı liste ve etiket kuralı istemde yer alır
