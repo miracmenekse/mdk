@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const BURASI = dirname(fileURLToPath(import.meta.url));
-const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs'];
+const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs'];
 // donmuş kopya: bir adım koşturucuyu değiştirse ya da git geri alsa da çalışan koşturucu etkilenmez
 if (!process.env.MDK_DONMUS) {
   const asil = process.env.MDK_SELF_DIR || BURASI, d = join('.mdk-log', 'donmus');
@@ -21,6 +21,7 @@ if (!process.env.MDK_DONMUS) {
 
 const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, depoHaritasi, epicBlogu, grafDilimi, kilitAl, kilitBirak, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
 const { eksikKapilar, izinYapilandirmasi, kabukKos, kapiUret, temizOrtam } = await import('./mdk-adim-kapi.mjs');
+const { senaryoKapisi } = await import('./mdk-senaryo.mjs');
 // donmuş kopya elde mdk-hata.mjs yoksa (ör. eski bir depo) koşturucu yine açılsın: hata yönetimi devre dışı kalır
 const hata = await import('./mdk-hata.mjs').catch(() => ({ gunlukHatasi: () => null, iletiBul: () => null, bekleMs: (t, b = 5000, c = 60000) => Math.min(c, b * 3 ** (t - 1)) }));
 const { gunlukHatasi, iletiBul, bekleMs } = hata;
@@ -118,9 +119,8 @@ if (/^\s*- Etki:/m.test(blok) && !/^\s*- Onay: evet\b/m.test(blok)) { yaz(`adım
 const epik = epicBlogu(plan, N);
 if (/^- Tartışma:/m.test(epik) && !/^- Onay: evet/m.test(epik)) { yaz(`adım ${N}: Epic çözüm onayı bekliyor (panelden onayla; node mdk-epic.mjs karar <no> onay)`); process.exit(5); }
 // Kabul ölçütleri onayı: PLAN başında zorunlu ise onaylanmadan adım koşmaz
-const planIlkKisim = plan.split(/^##\s/m)[0] || '';
-const kabulZorunlu = /^Kabul onayı:\s*zorunlu\b/m.test(planIlkKisim);
-if (kabulZorunlu && !/^\s*- Kabul onayı:\s*evet\b/m.test(blok)) { yaz(`adım ${N} kabul ölçütleri onay bekliyor (panelde story kartından onayla)`); process.exit(5); }
+const sk = senaryoKapisi({ plan, blok, n: N });
+if (sk) { yaz(sk.ileti); process.exit(sk.kod); }
 if (!/^\s*- Kabul:/m.test(blok)) { yaz(`UYARI: adım ${N} için kabul ölçütü yazılmamış`); }
 const GRAF_ADIM = /^\s*-\s*Graf:\s*evet\b/im.test(blok) || /^Graf:\s*evet\b/im.test(plan.split(/^##\s/m)[0] || '');
 if (GRAF_ADIM && e.MDK_ONKONTROL_YOK === undefined) e.MDK_ONKONTROL_YOK = '1';

@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { anaOku, anaSec, rolModeli } from './mdk-ana.mjs';
 import { adimBlogu, agacKilidi, kos } from './mdk-ortak.mjs';
 import { kabukKos, temizOrtam } from './mdk-adim-kapi.mjs';
+import { senaryoKapisi } from './mdk-senaryo.mjs';
 
 const SELF = dirname(fileURLToPath(import.meta.url));
 const yaz = (s) => writeSync(1, s + '\n');
@@ -83,6 +84,9 @@ async function main() {
   if (/^- \[x\]/.test(ilkSatir)) { yaz(`adım ${N} zaten bitmiş`); cik(0); }
   const kapilar = [...blok.matchAll(/^\s*- Kapı: `([^`]+)/gm)].map((m) => m[1]);
   if (!kapilar.length) { yaz(`adım ${N} için Kapı yok`); cik(4); }
+  // zorunlu kabul onayı ve senaryo kapsamı: model çağrılmadan önce
+  const sk = senaryoKapisi({ plan, blok, n: N });
+  if (sk) { yaz(sk.ileti); cik(sk.kod); }
   const model = rolModeli(ana, 'kodcu');
   if (!model || !rolKomutu(model, '', ana)) { yaz(`tanımsız ya da bilinmeyen kodcu modeli: ${model ?? '(yok)'}`); cik(4); }
   if (git('rev-parse', '--git-dir').status !== 0) { yaz('git deposu değil'); cik(4); }

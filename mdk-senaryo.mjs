@@ -36,6 +36,21 @@ export function kapsamDenetle(blok, kok = '.') {
   return { gerekli: true, sayi, ...kapsam(sayi, metin) };
 }
 
+// zorunlu kabul onayı + senaryo kapsamı kapısı: null (geç) ya da { kod, ileti } (dur, model çağrılmaz)
+// plan başında "Kabul onayı: zorunlu" yoksa eski davranış (null). Kapı dosyası diskte yoksa yalnız onay denetlenir.
+export function senaryoKapisi({ plan, blok, n, kok = '.' }) {
+  const ilk = plan.split(/^##\s/m)[0] || '';
+  if (!/^Kabul onayı:\s*zorunlu\b/m.test(ilk)) return null;
+  if (!/^\s*-\s*Kabul onayı:\s*evet\b/m.test(blok))
+    return { kod: 5, ileti: `adım ${n} kabul ölçütleri onay bekliyor (panelde story kartından onayla)` };
+  const kapilar = [...blok.matchAll(/^\s*-\s*Kapı:\s*(.*)$/gm)].map((m) => m[1]);
+  if (!kapiDosyalari(kapilar).some((f) => existsSync(join(kok, f)))) return null;
+  const sd = kapsamDenetle(blok, kok);
+  if (sd.gerekli && (sd.eksik.length || sd.fazla.length))
+    return { kod: 4, ileti: `adım ${n}: kapı senaryoları kapsamıyor (eksik: ${sd.eksik.join(', ') || 'yok'}; senaryo dışı: ${sd.fazla.join(', ') || 'yok'})` };
+  return null;
+}
+
 // kapı istemine eklenecek senaryo bölümü; senaryo yoksa boş metin
 export function senaryoIstemi(blok) {
   const liste = senaryolar(blok);
