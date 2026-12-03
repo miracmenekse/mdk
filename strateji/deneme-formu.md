@@ -22,7 +22,7 @@ Amaç: masa başı araştırmanın göremediğini görmek: araç gerçekten MDK'
 ### Orca'ya özgü sorular (katmanlar.md'deki 6. ve 7. katman kararı bunlara bağlı)
 | Soru | Sonuç |
 |---|---|
-| `orca orchestration worker-start` arayüz (GUI) kapalıyken de çalışıyor mu? (Belgeye göre hayır, açık uygulamayı yönetiyor; doğrula) | |
+| `orca orchestration worker-start` arayüz (GUI) kapalıyken de çalışıyor mu? (Belgeye göre hayır. Ama kurulu 1.4.273 CLI'ında `orca serve` = "headless Orca runtime server" var: uygulama kapalıyken `orca serve` + `orca status` ile `runtimeReachable: true` oluyor mu, worker-start çalışıyor mu? doğrula) | |
 | `--agent opencode` (ve model seçimi) seçtiğim modeli gerçekten kullandı mı? | |
 | İşçi `worker_done` dedikten sonra MDK kapısını (aşağıdaki kapı komutunu) Orca'ya dokunmadan koşabildim mi? | |
 | Kullanım ekranı aboneliklerimi (Claude, Antigravity, OpenCode Go) gösterdi mi? | |
