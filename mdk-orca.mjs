@@ -40,6 +40,14 @@ function orca(args, { zamanMs = 60000 } = {}) {
   });
 }
 
+// Ölçüm: işçi koşusu bitince metrikler.jsonl'a yürütücü "orca" kaydı (mdk-kayit.mjs); ana dalı değiştirmez
+function olcumYaz(dizin, { n, model, gecti, sure, neden }) {
+  const a = [join(SELF, 'mdk-kayit.mjs'), String(n), '--yurutucu', 'orca', '--model', model, '--gecti', String(gecti), '--sure', String(sure), '--dizin', dizin];
+  if (neden) a.push('--neden', neden);
+  const r = spawnSync(process.execPath, a, { encoding: 'utf8' });
+  if (r.status !== 0) hataYaz(`ölçüm kaydı yazılamadı: ${(r.stderr || '').trim()}`);
+}
+
 function hata(adim, r) {
   const e = new Error(`Orca ${adim} başarısız: ${r.error?.message || r.error?.code || 'bilinmeyen hata'}`);
   e.kod = r.error?.code;
@@ -123,26 +131,29 @@ export async function kosCmd(N, planArg) {
 
   const kurallar = (oku(join(SELF, 'yurutucu-kurallar.md')) || '').trim();
   const spec = `${kurallar}\n\nAşağıdaki adımı yap, yalnızca onu (PLAN.md adım ${N}; metnin tamamı burada). PLAN.md'yi açma.\n${projeKurali(plan)}\nAdım:\n${blok}\n`;
-  let w, runId;
+  let w, runId, t0 = 0;
+  const olcum = (gecti, neden) => olcumYaz(ANA, { n: N, model, gecti, sure: Math.round((Date.now() - t0) / 100) / 10, neden });
   try {
     w = await worktreeAc({ depo: ANA, ad: `mdk-${N}-${Date.now()}` });
+    t0 = Date.now();
     ({ runId } = await isciBaslat({ yol: w.yol, ajan: 'opencode', model, spec }));
   } catch (e) { yaz(e.message); return 4; }
   const sure = Number(process.env.SURE || 1800);
   const b = await bitisiBekle({ runId, zamanMs: sure * 1000 });
-  if (!b.bitti) { yaz(`işçi ${sure} sn içinde bitmedi (${model}); worktree incelemeye bırakıldı: ${w.yol}`); return 6; }
+  if (!b.bitti) { olcum(false, 'sure'); yaz(`işçi ${sure} sn içinde bitmedi (${model}); worktree incelemeye bırakıldı: ${w.yol}`); return 6; }
 
   const wt = (...a) => git(w.yol, ...a);
   // işçi commit etmediyse değişiklik önce worktree'de commit edilir (kurcalama denetimi bunun üstünde)
   if (wt('status', '--porcelain').stdout.trim()) { wt('add', '-A'); wt('commit', '-qm', `isci: adım ${N} (${model})`); }
   const kurcalama = wt('diff', '--name-only', '--no-renames', CP, 'HEAD').stdout.split('\n').filter((f) => f && KAPI_RE.test(f));
-  if (kurcalama.length) { yaz(`kurcalama: işçi kapı dosyalarını ya da PLAN'ı değiştirmiş (${kurcalama.join(', ')}); ana dal değişmedi; worktree: ${w.yol}`); return 1; }
-  if (!wt('diff', '--name-only', CP, 'HEAD').stdout.trim()) { yaz(`işçi değişiklik üretmedi; ana dal değişmedi; worktree: ${w.yol}`); return 1; }
+  if (kurcalama.length) { olcum(false, 'kurcalama'); yaz(`kurcalama: işçi kapı dosyalarını ya da PLAN'ı değiştirmiş (${kurcalama.join(', ')}); ana dal değişmedi; worktree: ${w.yol}`); return 1; }
+  if (!wt('diff', '--name-only', CP, 'HEAD').stdout.trim()) { olcum(false, 'eskale'); yaz(`işçi değişiklik üretmedi; ana dal değişmedi; worktree: ${w.yol}`); return 1; }
 
   // kapı worktree'de koşar; kırmızıysa ana dal değişmez
   for (const k of kapilar) {
     const s = kabukKos(k, { env: temizOrtam(), cwd: w.yol });
     if (!s.ok) {
+      olcum(false, 'kapi');
       yaz(s.metin.replace(/\n+$/, '').split('\n').slice(-30).join('\n'));
       yaz(`adım ${N} worktree'de kırmızı (${model}); ana dal değişmedi; worktree incelemeye bırakıldı: ${w.yol}`);
       return 1;
@@ -156,6 +167,7 @@ export async function kosCmd(N, planArg) {
   git(ANA, 'add', '-A');
   const c = git(ANA, 'commit', '-qm', `adım ${N}: ${baslik} (orca/${model})`);
   if (c.status !== 0) { yaz(`commit başarısız: ${(c.stderr || c.stdout).trim()}; worktree: ${w.yol}`); return 4; }
+  olcum(true, '');
   yaz(`adım ${N} geçti (orca/${model}); worktree: ${w.yol}`);
   return 0;
 }

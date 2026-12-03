@@ -519,7 +519,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `mdk-orca.mjs` komut satırı `kos <no> [plan=PLAN.md]`: `mdk-rol.mjs` kodcu akışının aynısı (kirli ağaç → 4; `senaryoKapisi` → 5/4; bunlarda Orca hiç çağrılmaz; istem = `yurutucu-kurallar.md` + blok), sonra `orcaHazir` (değilse "Orca açık değil" → 4), `worktreeAc` (ad `mdk-<no>-<zaman>`, ana dalın HEAD'inden), `isciBaslat` (ajan `opencode`, model `Görev kod`'un ilk modeli), `bitisiBekle` (`SURE` sn, varsayılan 1800). Bitince worktree'de: `test/`, `kapi/`, `*.test.*`, `PLAN.md` değişmişse kurcalama → 1; kapılar `kabukKos(k, { cwd: yol })`; yeşilse worktree dalındaki commit'ler ana dala `git merge --squash` + PLAN `- [x]` + commit `adım N: <başlık> (orca/<model>)`; kırmızıysa 1, kapı çıktısı ve worktree yolu yazılır, worktree silinmez. İşçi commit etmediyse worktree'deki değişiklik önce orada commit edilir.
   - Kapı: `node test/mdk-orca-kos.test.mjs`
 
-- [ ] 238. Orca koşusunun ölçülmesi ve MCP'den çağrılması
+- [x] 238. Orca koşusunun ölçülmesi ve MCP'den çağrılması
   - Kabul: Verilen Orca ile biten ya da kalan story, olunca koşu biter, beklenen ölçüm kaydına yürütücü "orca", model, süre ve sonuç yazılır; Verilen planlayıcı MCP üzerinden, olunca story'yi Orca ile koşturmak ister, beklenen bunun için bir araç vardır ve aynı komutu çağırır
   - Kabul onayı: evet
   - Ne: (a) `mdk-orca.mjs` `kos` sonunda `mdk-kayit.mjs` ile kayıt (`--yurutucu orca --model <m> --gecti … --sure …`). (b) `mdk-mcp.mjs` `ARAC`'a `mdk_orca_kos` (`no`, `arka` varsayılan true; `mdk_adim_kos` ile aynı kalıp, `mdk-orca.mjs kos <no>`).

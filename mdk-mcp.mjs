@@ -70,6 +70,15 @@ const ARAC = {
       return calistir('mdk-epic.mjs', [a.islem, String(a.no)]);
     },
   },
+  mdk_orca_kos: {
+    aciklama: 'Story\'yi Orca işçisiyle koşar (mdk-orca.mjs kos). arka varsayılan true: uzun koşu arka planda başlar, durum mdk_durum ile sorulur; arka false ise bitmesi beklenir.',
+    sema: { type: 'object', properties: { no: { type: 'integer' }, arka: { type: 'boolean' } }, required: ['no'] },
+    async cagir(a) {
+      if (!tamSayi(a.no)) return gecersiz('no');
+      const no = String(a.no);
+      return a.arka === false ? calistir('mdk-orca.mjs', ['kos', no]) : arkaKos('mdk-orca.mjs', ['kos', no], `orca adım ${no}`, `orca-${no}`);
+    },
+  },
   mdk_adim_kos: {
     aciklama: 'Story koşar (mdk-adim.mjs). arka varsayılan true: uzun koşu arka planda başlar, durum mdk_durum ile sorulur; arka false ise bitmesi beklenir.',
     sema: { type: 'object', properties: { no: { type: 'integer' }, arka: { type: 'boolean' } }, required: ['no'] },
