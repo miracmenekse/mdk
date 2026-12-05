@@ -4,6 +4,7 @@
 //   node mdk-epic.mjs tartis <no> [--persona …] [--neden …]
 //   node mdk-epic.mjs karar <no> onay
 //   node mdk-epic.mjs gelistir <no>
+//   node mdk-epic.mjs plan-onay <no> <plan-dosyası>
 //   node mdk-epic.mjs figma <no> <url>
 //   node mdk-epic.mjs ana <no> <ad>
 //   node mdk-epic.mjs durum [no]
@@ -15,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { parse, epicDurum } from './panel/plan.mjs';
 import { anaOku, anaBul } from './mdk-ana.mjs';
 import { tumPlanMetni } from './mdk-arsiv.mjs';
+import { planStoryleri, hazirCozumBolumu, planiUygula } from './mdk-plan-onay.mjs';
 
 const betikDizini = dirname(fileURLToPath(import.meta.url));
 
@@ -39,6 +41,19 @@ function hazirCozumDolu(metin) {
   const sonra = govde.search(/^#/m);
   const bolum = sonra === -1 ? govde : govde.slice(0, sonra);
   return /\S/.test(bolum);
+}
+
+// is.md'ye Hazır çözüm gövdesini yazar: varsa boş başlığın altına, yoksa dosya sonuna bölüm olarak ekler.
+function hazirCozumYaz(isIcerik, govde) {
+  const metin = isIcerik ?? '';
+  const satirlar = metin.split(/\r?\n/);
+  const i = satirlar.findIndex((s) => /^#{2,3}[ \t]+hazır çözüm[ \t\r]*$/.test(s.toLocaleLowerCase('tr')));
+  if (i >= 0) {
+    satirlar.splice(i + 1, 0, '', ...govde.split('\n'));
+    return satirlar.join('\n');
+  }
+  const taban = metin.trimEnd();
+  return (taban ? taban + '\n\n' : '') + `## Hazır çözüm\n${govde}\n`;
 }
 
 function gitDeposuMu(dir) {
@@ -220,6 +235,62 @@ if (komut === 'ac') {
     hata(e.message);
   }
   commitEt(no, 'gelistir');
+  process.exit(0);
+} else if (komut === 'plan-onay') {
+  if (argv.length !== 3) kullanim('kullanım: mdk-epic.mjs plan-onay <no> <plan-dosyası>');
+  const no = argv[1];
+  let plan;
+  try { plan = readFileSync('PLAN.md', 'utf8'); } catch (e) { hata('PLAN.md okunamadı'); }
+  const parsed = parse(plan);
+  const kat = parsed.kategoriler.find((k) => k.no === no);
+  if (!kat) hata('Epic yok');
+  let planMetni;
+  try { planMetni = readFileSync(argv[2], 'utf8'); } catch (e) { hata(`plan okunamadı: ${argv[2]}`); }
+  const storyler = planStoryleri(planMetni);
+  if (storyler.length === 0) hata('planda story yok');
+
+  // Numara yalnız PLAN.md'de değil arşivde de yeniden kullanılmasın
+  let tumu = plan;
+  try { tumu = tumPlanMetni('.'); } catch (e) { tumu = plan; }
+  let enBuyuk = 0;
+  for (const m of tumu.matchAll(/^- \[[ xX]\] (\d+)\./gm)) enBuyuk = Math.max(enBuyuk, Number(m[1]));
+  for (const s of storyler) {
+    if (s.no <= enBuyuk) hata(`story numarası çakışıyor: ${s.no}`);
+  }
+  for (const s of storyler) {
+    if (!s.kabul) hata(`story ${s.no}: Kabul eksik`);
+    if (!s.kapi) hata(`story ${s.no}: Kapı eksik`);
+  }
+
+  let isIcerik = null;
+  try { isIcerik = readFileSync(join('epic', String(no), 'is.md'), 'utf8'); } catch (e) { isIcerik = null; }
+  const isDolu = hazirCozumDolu(isIcerik);
+  const planBolum = hazirCozumBolumu(planMetni);
+  if (!isDolu && !planBolum) {
+    hata('Hazır çözüm yok: is.md\'ye ya da plana "## Hazır çözüm" bölümü yaz');
+  }
+
+  let yeniIs = null;
+  if (!isDolu) yeniIs = hazirCozumYaz(isIcerik, planBolum);
+
+  let yeni;
+  try {
+    yeni = planiUygula(plan, no, storyler);
+    if (kat.tartisma) yeni = setField(yeni, no, 'Onay', 'evet');
+    yeni = setField(yeni, no, 'Durum', 'gelistirme');
+  } catch (e) {
+    hata(e.message);
+  }
+  try {
+    mkdirSync(join('epic', String(no)), { recursive: true });
+    if (yeniIs !== null) writeFileSync(join('epic', String(no), 'is.md'), yeniIs);
+    writeFileSync(join('epic', String(no), 'plan.md'), planMetni);
+    writeFileSync('PLAN.md', yeni);
+  } catch (e) {
+    hata(`yazma hatası: ${e.message}`);
+  }
+  commitEt(no, 'plan onayı');
+  process.stdout.write(`${storyler.length} story yazıldı\n`);
   process.exit(0);
 } else if (komut === 'figma') {
   if (argv.length !== 3) kullanim('kullanım: mdk-epic.mjs figma <no> <url>');

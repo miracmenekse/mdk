@@ -646,7 +646,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: gelistirme
 - Ana: claude
 
-- [ ] 254. Onaylanan plandan story yazımı: `node mdk-epic.mjs plan-onay <no> <plan-dosyası>`
+- [x] 254. Onaylanan plandan story yazımı: `node mdk-epic.mjs plan-onay <no> <plan-dosyası>`
   - Kabul: Verilen plan metninde iki story bloğu (`- [ ] N.` + Kabul + Ne + Kapı) var ve Epic analizde, olunca plan onaylanır, beklenen iki story Epic başlığının altına her birinde `- Kabul onayı: evet` ile yazılır, plan `epic/<no>/plan.md`'ye kaydedilir, Epic geliştirmeye geçer ve tek commit atılır; Verilen plan metninde story bloğu yok, olunca plan onaylanır, beklenen PLAN.md değişmez ve "planda story yok" iletisiyle çıkış 1 verilir; Verilen bir story numarası PLAN.md ya da arşivdeki en büyük numaradan büyük değil, olunca plan onaylanır, beklenen hiçbir story yazılmaz ve çakışan numara söylenir; Verilen bir story'de Kabul ya da Kapı satırı eksik, olunca plan onaylanır, beklenen hiçbir story yazılmaz ve eksik story'nin numarası söylenir; Verilen is.md'de dolu Hazır çözüm yok ama planda `## Hazır çözüm` bölümü var, olunca plan onaylanır, beklenen bölüm is.md'ye eklenir ve Epic geliştirmeye geçer; Verilen ne is.md'de ne planda dolu Hazır çözüm var, olunca plan onaylanır, beklenen hiçbir şey yazılmaz ve neden söylenir
   - Kabul onayı: evet
   - Not: Kabul onayı kullanıcının bu oturumda planı ve senaryoları onaylamasından (2026-12-05, sohbette ExitPlanMode). Bkz. `epic/63/is.md`.
