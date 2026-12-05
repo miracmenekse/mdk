@@ -16,3 +16,4 @@ etki/.karar-uyandirici
 kararmodel.jsonl
 graphify-out/
 docs/diyagram/*.delivery*.json
+epic/*/oturum.json
