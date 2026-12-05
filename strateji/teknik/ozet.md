@@ -32,3 +32,6 @@ Tarih: 2026-11-15. Altı depo GitHub Copilot CLI ile salt okuma kipinde incelend
 
 ## Maliyet ve yöntem
 Depo başına Copilot ile ~1 dakika, ilk inceleme 0,66 AI kredisi. Yöntem: sığ klon → `copilot -p <istem> --deny-tool shell --deny-tool write`; istem mdk'nin sorunlu alanlarını ve "dosya/işlev adı ver, emin değilsen doğrulanamadı yaz" şartını içerir. Radar bir depoyu "değişti" diye işaretlediğinde aynı yöntemle yeniden incelenebilir.
+
+## Sonradan incelenenler
+- **Archify** (`archify.md`, 2026-12-05): görselleştirme skill'i + CLI. Hiçbir MDK işinin yerini almaz; README diyagramları için kullanılıyor (`docs/diyagram/`).

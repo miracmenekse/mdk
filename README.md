@@ -54,6 +54,15 @@ Sources: `strateji/rakipler.md` (2026-11-15), `strateji/katman-raporu.md` (2026-
 
 ## 🏗 Architecture and Data Flow
 
+Diagrams are generated with [Archify](https://github.com/tt-a1i/archify). Sources live in `docs/diyagram/*.json`; every box links to the matching lines of code on GitHub (in the interactive `*.html` versions). How to update them: `docs/diyagram/README.md`.
+
+![MDK at a glance: from request to main branch](docs/diyagram/mimari.en.svg)
+
+Boxes and arrows show the `mdk-orca.mjs` path; open `docs/diyagram/mimari.en.html` in a browser for details and links to the code.
+
+<details>
+<summary>Mermaid source (all paths: Orca, single tree, kodcu)</summary>
+
 ```mermaid
 flowchart TD
   U([User: request]) --> P[Planner: Claude Code or Antigravity]
@@ -76,6 +85,8 @@ flowchart TD
   L --> PN[Panel and mdk-epic durum]
 ```
 
+</details>
+
 1. The user states a request and the planner opens an Epic with `node mdk-epic.mjs ac`. Before development can start, the work file must have a filled `## Hazır çözüm` (existing solution) section. In other words, "does a tool already do this?" has to be answered first.
 2. The planner writes stories into `PLAN.md`: `Ne:` (target file:lines), `Kabul:` (scenarios), `Kapı:` (gate command).
 3. The user approves the scenarios, either with the "Kabul onayla" button in the panel or in chat. The story then gets `- Kabul onayı: evet`.
@@ -86,6 +97,11 @@ flowchart TD
 ### From chat to delivery: the end-to-end flow (Orca path)
 
 Everything that happens in the system from the moment you type a request in chat until you get the finished work. Dashed arrows are replies or results. `alt` blocks show the possible outcomes.
+
+![From chat to delivery: one story end to end](docs/diyagram/akis.en.svg)
+
+<details>
+<summary>Detailed Mermaid sequence diagram (every branch and precondition)</summary>
 
 ```mermaid
 sequenceDiagram
@@ -166,6 +182,8 @@ sequenceDiagram
   P-->>You: Delivery: what changed, which scenarios passed, attempts, model, duration
   You->>You: Try it, accept it, or ask for a fix as new work
 ```
+
+</details>
 
 Known gaps on the Orca path (2026-12-05): model-written gates, regression before and after the gate, the judge and escalation exist only on the `mdk-adim.mjs` path today. On the Orca path the planner writes the gate, and the full regression runs before push. Per-story tokens and cost aren't recorded yet (Cost ledger Epic).
 
@@ -255,6 +273,8 @@ The worker's model comes from the story's `- Modeller:` line, or else from the f
 | 6 | worker didn't finish in time (usually quota); worker stopped |
 | 8 | another runner is active in this working copy |
 
+![Where is my story? States and exit codes](docs/diyagram/story-durum.en.svg)
+
 ### Other common commands
 
 ```bash
@@ -313,3 +333,4 @@ Contribution rules are in `CLAUDE.md` (Turkish). In short: a story is a vertical
 | — | 2026-12-04 | Fixed-model policy on subscription models and the Orca adapter: stories run in an Orca worktree and only green results reach main |
 | — | 2026-12-05 | README in English and Turkish |
 | — | 2026-12-05 | Cost ledger (Epic 60): `node mdk-maliyet.mjs` reports tokens, API-equivalent cost and subscription share per day, Epic, story and executor |
+| — | 2026-12-05 | Architecture, end-to-end flow and story states shown as Archify diagrams (SVG); sources in `docs/diyagram/` |

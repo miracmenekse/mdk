@@ -52,6 +52,15 @@ Kaynak: `strateji/rakipler.md` (2026-11-15), `strateji/katman-raporu.md` (2026-1
 
 ## 🏗 Mimari ve veri akışı
 
+Diyagramlar [Archify](https://github.com/tt-a1i/archify) ile üretildi. Kaynakları `docs/diyagram/*.json`; her kutu GitHub'daki ilgili kod satırlarına bağlıdır (etkileşimli `*.html` sürümlerinde). Nasıl güncelleneceği: `docs/diyagram/README.md`.
+
+![MDK bir bakışta: iş isteğinden ana dala](docs/diyagram/mimari.tr.svg)
+
+Kutular ve oklar `mdk-orca.mjs` yolunu gösterir; ayrıntı ve koda bağlantılar için `docs/diyagram/mimari.tr.html` dosyasını tarayıcıda aç.
+
+<details>
+<summary>Mermaid kaynağı (tüm yollar: Orca, tek ağaç, kodcu)</summary>
+
 ```mermaid
 flowchart TD
   U([Kullanıcı: iş isteği]) --> P[Planlayıcı: Claude Code ya da Antigravity]
@@ -74,6 +83,8 @@ flowchart TD
   L --> PN[Panel ve mdk-epic durum]
 ```
 
+</details>
+
 1. Kullanıcı isteğini söyler. Planlayıcı `node mdk-epic.mjs ac` ile bir Epic açar. Yeni Epic'ten önce iş dosyasında dolu bir `## Hazır çözüm` bölümü zorunludur: "Bunu zaten yapan bir araç var mı?" sorusu yanıtlanmadan geliştirme başlamaz.
 2. Planlayıcı story'leri `PLAN.md`'ye yazar: `Ne:` (hedef dosya:satır), `Kabul:` (senaryolar), `Kapı:` (test komutu).
 3. Kullanıcı senaryoları onaylar (panelde "Kabul onayla" düğmesi ya da sohbette). Story'ye `- Kabul onayı: evet` yazılır.
@@ -84,6 +95,11 @@ flowchart TD
 ### Sohbetten teslime: uçtan uca akış (Orca yolu)
 
 Sohbette işi yazdığın andan işi teslim aldığın ana kadar sistemde olan her şey. Kesik çizgili oklar yanıt ya da sonuçtur. `alt` blokları farklı sonuçları gösterir.
+
+![Sohbetten teslime: bir story'nin uçtan uca yolu](docs/diyagram/akis.tr.svg)
+
+<details>
+<summary>Ayrıntılı Mermaid sıra diyagramı (bütün dallar ve ön koşullar)</summary>
 
 ```mermaid
 sequenceDiagram
@@ -164,6 +180,8 @@ sequenceDiagram
   P-->>Sen: Teslim: ne değişti, hangi senaryolar geçti, kaç deneme, hangi model, süre
   Sen->>Sen: Dener, kabul eder ya da yeni iş olarak düzeltme ister
 ```
+
+</details>
 
 Bilinen eksikler (Orca yolu, 2026-12-05): kapıyı modele yazdırma, kapı öncesi ve sonrası regresyon, hakem ve eskale bugün yalnız `mdk-adim.mjs` yolunda var. Orca yolunda kapıyı planlayıcı yazar, regresyonun tamamı push öncesinde koşar. Story'nin token ve maliyeti henüz kaydedilmiyor (Maliyet defteri Epic'i).
 
@@ -253,6 +271,8 @@ macOS'ta `MDK-Baslat.command`, Windows'ta `MDK-Baslat.cmd` doktoru ve paneli tek
 | 6 | işçi süre içinde bitmedi (çoğu zaman kota); işçi durduruldu |
 | 8 | bu çalışma kopyasında başka bir koşturucu çalışıyor |
 
+![Bir story nerede? Durumlar ve çıkış kodları](docs/diyagram/story-durum.tr.svg)
+
 ### Diğer sık komutlar
 
 ```bash
@@ -311,3 +331,4 @@ Katkı kuralları `CLAUDE.md`'de. Kısaca: story bir dikey dilimdir (1-3 dosya, 
 | — | 2026-12-04 | Abonelik modelleriyle sabit model politikası ve Orca adaptörü: story'ler Orca worktree'sinde koşar, ana dala yalnız yeşil sonuç girer |
 | — | 2026-12-05 | README ve Türkçe karşılığı eklendi |
 | — | 2026-12-05 | Maliyet defteri (Epic 60): `node mdk-maliyet.mjs` gün, Epic, story ve yürütücü bazında token, API eşdeğeri maliyet ve abonelik payını raporlar |
+| — | 2026-12-05 | Mimari, uçtan uca akış ve story durumları Archify diyagramlarıyla (SVG) gösteriliyor; kaynaklar `docs/diyagram/` |

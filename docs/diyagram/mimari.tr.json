@@ -1,0 +1,310 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "MDK bir bakışta: iş isteğinden ana dala",
+  "output": "docs/diyagram/mimari.tr.html",
+  "quality_profile": "showcase",
+  "locale": "tr",
+  "repository": {
+   "url": "https://github.com/miracmenekse/mdk.git",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "7881423c13fc748ff7900ec3f7e8c345a3af369c"
+  },
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "İnsan ya da dış ajan"
+    },
+    "frontend": {
+     "label": "Ekran"
+    },
+    "backend": {
+     "label": "MDK betiği"
+    },
+    "database": {
+     "label": "Kayıt (dosya, git)"
+    },
+    "security": {
+     "label": "Kapı (geçmeden ilerlemez)"
+    },
+    "cloud": {
+     "label": "Orca (hazır araç)"
+    }
+   }
+  },
+  "translations": {
+   "legend.title": "Açıklama"
+  }
+ },
+ "layout": {
+  "mode": "grid",
+  "cols": 3,
+  "gapX": 110,
+  "gapY": 80
+ },
+ "components": [
+  {
+   "id": "sen",
+   "type": "external",
+   "label": "Sen",
+   "sublabel": "iş ister, senaryoyu onaylar",
+   "explanation": "Kullanıcı işi sohbette anlatır. Story'nin senaryolarını (Kabul satırı) yalnız kullanıcı onaylayabilir; planlayıcı onayı kendi yazamaz.",
+   "row": 0,
+   "col": 1
+  },
+  {
+   "id": "planlayici",
+   "type": "external",
+   "label": "Planlayıcı",
+   "sublabel": "Claude Code / Antigravity",
+   "explanation": "İşi anlar, Epic açar, story'leri sade dilli senaryolarla yazar, kapı testini yazar ve kırmızı sonucu yorumlar. MDK'yı MCP sunucusu (mdk-mcp.mjs) üzerinden yönetir.",
+   "sources": [
+    {
+     "path": "mdk-mcp.mjs",
+     "line": 73,
+     "end_line": 90,
+     "label": "MCP araçları: mdk_orca_kos, mdk_adim_kos"
+    }
+   ],
+   "row": 1,
+   "col": 1
+  },
+  {
+   "id": "epic",
+   "type": "backend",
+   "label": "mdk-epic.mjs",
+   "sublabel": "Epic aç, PLAN'a yazar",
+   "explanation": "Epic akışının sahibi. 'gelistir' komutu, iş dosyasında dolu bir '## Hazır çözüm' bölümü yoksa reddeder: önce 'bunu yapan hazır araç var mı' sorusu yanıtlanmalı.",
+   "sources": [
+    {
+     "path": "mdk-epic.mjs",
+     "line": 200,
+     "end_line": 222,
+     "label": "gelistir: Hazır çözüm şartı"
+    }
+   ],
+   "row": 1,
+   "col": 0
+  },
+  {
+   "id": "plan",
+   "type": "database",
+   "label": "PLAN.md + git",
+   "sublabel": "story, Kabul, Kapı, commit",
+   "explanation": "Tek doğruluk kaynağı. Her story: Ne (dosya:satır), Kabul (Verilen…, olunca…, beklenen…), Kapı (test komutu). Biten story [x] olur ve ana dala tek commit girer.",
+   "row": 1,
+   "col": 2
+  },
+  {
+   "id": "panel",
+   "type": "frontend",
+   "label": "Panel :4747",
+   "sublabel": "Kabul onayla düğmesi",
+   "explanation": "Yerel panel (yalnız 127.0.0.1). 'Kabul onayla' PLAN.md'de story'nin altına '- Kabul onayı: evet' satırını ekler. Panel şu an dondurulmuş, küçültülecek.",
+   "sources": [
+    {
+     "path": "panel/sunucu.mjs",
+     "line": 797,
+     "end_line": 884,
+     "label": "POST /api/kabul-onay"
+    }
+   ],
+   "row": 0,
+   "col": 2
+  },
+  {
+   "id": "orcaad",
+   "type": "backend",
+   "label": "mdk-orca.mjs",
+   "sublabel": "kos N: varsayılan koşu yolu",
+   "explanation": "Story'yi Orca'da koşturan tek adaptör. Sırayla: ön koşullar → worktree → işçi → bitişi bekle → kurcalama denetimi → kapı → yeşilse squash birleştirme. Çıkış: 0 geçti, 1 kırmızı, 4 ön koşul, 5 onay bekliyor, 6 süre doldu, 8 kilit.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 124,
+     "end_line": 196,
+     "label": "kosCmd"
+    }
+   ],
+   "row": 2,
+   "col": 1
+  },
+  {
+   "id": "senaryo",
+   "type": "security",
+   "label": "Senaryo kapısı",
+   "sublabel": "onay yoksa çıkış 5",
+   "explanation": "PLAN başında 'Kabul onayı: zorunlu' açıkken story'de '- Kabul onayı: evet' yoksa koşu başlamaz. Kapı dosyası her senaryoyu 'Senaryo N' vakasıyla kapsamalı.",
+   "sources": [
+    {
+     "path": "mdk-senaryo.mjs",
+     "line": 41,
+     "end_line": 52,
+     "label": "senaryoKapisi"
+    }
+   ],
+   "row": 2,
+   "col": 0
+  },
+  {
+   "id": "orca",
+   "type": "cloud",
+   "label": "Orca",
+   "sublabel": "worktree + işçi + canlı izleme",
+   "explanation": "Hazır, MIT lisanslı araç (stablyai/orca). Paralel işçi, worktree ve canlı terminali MDK yazmaz, Orca'ya bırakır. Orca değişirse yalnız mdk-orca.mjs değişir.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 61,
+     "end_line": 115,
+     "label": "Orca CLI sarmalayıcıları"
+    }
+   ],
+   "row": 3,
+   "col": 1
+  },
+  {
+   "id": "isci",
+   "type": "external",
+   "label": "İşçi",
+   "sublabel": "OpenCode + Görev kod modeli",
+   "explanation": "Kodu yalnız kendi worktree'sinde yazar. İstem: yurutucu-kurallar.md + PLAN Kurallar bloğu + story metni. Model PLAN.md'deki 'Görev kod:' satırından gelir.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 154,
+     "end_line": 162,
+     "label": "işçi istemi ve başlatma"
+    }
+   ],
+   "row": 3,
+   "col": 2
+  },
+  {
+   "id": "kapi",
+   "type": "security",
+   "label": "Kurcalama + kapı",
+   "sublabel": "worktree'de koşar",
+   "explanation": "İşçi test/, kapi/, *.test.* ya da PLAN.md'ye dokunduysa deneme geçersiz. Sonra kapı testi worktree'de koşar; kırmızıysa ana dal hiç değişmez, worktree incelemeye kalır.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 168,
+     "end_line": 184,
+     "label": "kurcalama ve kapı"
+    }
+   ],
+   "row": 2,
+   "col": 2
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Orca (dış araç)",
+   "wraps": [
+    "orca",
+    "isci"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "istek",
+   "from": "sen",
+   "to": "planlayici",
+   "label": "iş isteği",
+   "variant": "emphasis"
+  },
+  {
+   "id": "epic-ac",
+   "from": "planlayici",
+   "to": "epic",
+   "label": "ac / gelistir"
+  },
+  {
+   "id": "onay",
+   "from": "sen",
+   "to": "panel",
+   "label": "Kabul onayla",
+   "variant": "security"
+  },
+  {
+   "id": "onay-yaz",
+   "from": "panel",
+   "to": "plan",
+   "label": "Kabul onayı: evet"
+  },
+  {
+   "id": "kos",
+   "from": "planlayici",
+   "to": "orcaad",
+   "label": "kos N",
+   "variant": "emphasis"
+  },
+  {
+   "id": "onay-sor",
+   "from": "orcaad",
+   "to": "senaryo",
+   "label": "onay var mı?",
+   "variant": "security"
+  },
+  {
+   "id": "isci-baslat",
+   "from": "orcaad",
+   "to": "orca",
+   "label": "worktree + işçi",
+   "variant": "emphasis"
+  },
+  {
+   "id": "isci-kos",
+   "from": "orca",
+   "to": "isci",
+   "label": "başlatır"
+  },
+  {
+   "id": "kapi-kos",
+   "from": "orcaad",
+   "to": "kapi",
+   "label": "işçi bitti",
+   "variant": "emphasis"
+  },
+  {
+   "id": "birlestir",
+   "from": "kapi",
+   "to": "plan",
+   "label": "yeşilse squash",
+   "variant": "emphasis"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "MDK'nın kendisi tutar",
+   "items": [
+    "Onaylı senaryodan kapı",
+    "Kurcalama koruması",
+    "Story başına sabit model ve maliyet"
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Hazır araçlara bırakılır",
+   "items": [
+    "Orca: worktree, paralel işçi, canlı izleme",
+    "OpenCode: kodu yazan işçi"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Diğer yollar ve kayıt",
+   "items": [
+    "mdk-adim.mjs: tek ağaç, kapıyı modele yazdırma, eskale",
+    "mdk-rol.mjs kodcu: kota doluyken planlayıcının ucuz modeli",
+    "Her deneme metrikler.jsonl'a; rapor: mdk-maliyet.mjs"
+   ]
+  }
+ ]
+}

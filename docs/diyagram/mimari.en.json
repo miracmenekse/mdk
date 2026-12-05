@@ -1,0 +1,307 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "MDK at a glance: from request to main branch",
+  "output": "docs/diyagram/mimari.en.html",
+  "quality_profile": "showcase",
+  "locale": "en",
+  "repository": {
+   "url": "https://github.com/miracmenekse/mdk.git",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "7881423c13fc748ff7900ec3f7e8c345a3af369c"
+  },
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Person or external agent"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "MDK script"
+    },
+    "database": {
+     "label": "Record (file, git)"
+    },
+    "security": {
+     "label": "Gate (nothing passes until green)"
+    },
+    "cloud": {
+     "label": "Orca (existing tool)"
+    }
+   }
+  }
+ },
+ "layout": {
+  "mode": "grid",
+  "cols": 3,
+  "gapX": 110,
+  "gapY": 80
+ },
+ "components": [
+  {
+   "id": "sen",
+   "type": "external",
+   "label": "You",
+   "sublabel": "asks for work, approves",
+   "explanation": "The user describes the work in chat. Only the user can approve a story's scenarios (the Kabul line); the planner cannot write the approval itself.",
+   "row": 0,
+   "col": 1
+  },
+  {
+   "id": "planlayici",
+   "type": "external",
+   "label": "Planner",
+   "sublabel": "Claude Code / Antigravity",
+   "explanation": "Understands the work, opens the Epic, writes stories with plain-language scenarios, writes the gate test and interprets red results. Drives MDK through the MCP server (mdk-mcp.mjs).",
+   "sources": [
+    {
+     "path": "mdk-mcp.mjs",
+     "line": 73,
+     "end_line": 90,
+     "label": "MCP tools: mdk_orca_kos, mdk_adim_kos"
+    }
+   ],
+   "row": 1,
+   "col": 1
+  },
+  {
+   "id": "epic",
+   "type": "backend",
+   "label": "mdk-epic.mjs",
+   "sublabel": "opens Epics, writes PLAN",
+   "explanation": "Owns the Epic flow. 'gelistir' refuses unless the work file has a filled '## Hazır çözüm' (existing solution) section: 'is there a tool that already does this?' must be answered first.",
+   "sources": [
+    {
+     "path": "mdk-epic.mjs",
+     "line": 200,
+     "end_line": 222,
+     "label": "gelistir: existing-solution check"
+    }
+   ],
+   "row": 1,
+   "col": 0
+  },
+  {
+   "id": "plan",
+   "type": "database",
+   "label": "PLAN.md + git",
+   "sublabel": "story, Kabul, Kapı, commit",
+   "explanation": "Single source of truth. Each story: Ne (file:lines), Kabul (Given…, when…, expect…), Kapı (test command). A finished story becomes [x] and lands on main as one commit.",
+   "row": 1,
+   "col": 2
+  },
+  {
+   "id": "panel",
+   "type": "frontend",
+   "label": "Panel :4747",
+   "sublabel": "'approve Kabul' button",
+   "explanation": "Local panel (127.0.0.1 only). 'Kabul onayla' adds '- Kabul onayı: evet' under the story in PLAN.md. The panel is currently frozen and will be slimmed down.",
+   "sources": [
+    {
+     "path": "panel/sunucu.mjs",
+     "line": 797,
+     "end_line": 884,
+     "label": "POST /api/kabul-onay"
+    }
+   ],
+   "row": 0,
+   "col": 2
+  },
+  {
+   "id": "orcaad",
+   "type": "backend",
+   "label": "mdk-orca.mjs",
+   "sublabel": "kos N: default run path",
+   "explanation": "The single adapter that runs a story in Orca. In order: preconditions → worktree → worker → wait → tamper check → gate → squash merge if green. Exit: 0 passed, 1 red, 4 precondition, 5 awaiting approval, 6 timed out, 8 lock.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 124,
+     "end_line": 196,
+     "label": "kosCmd"
+    }
+   ],
+   "row": 2,
+   "col": 1
+  },
+  {
+   "id": "senaryo",
+   "type": "security",
+   "label": "Scenario gate",
+   "sublabel": "no approval → exit 5",
+   "explanation": "With 'Kabul onayı: zorunlu' at the top of PLAN, no run starts unless the story has '- Kabul onayı: evet'. The gate file must cover every scenario with a 'Senaryo N' case.",
+   "sources": [
+    {
+     "path": "mdk-senaryo.mjs",
+     "line": 41,
+     "end_line": 52,
+     "label": "senaryoKapisi"
+    }
+   ],
+   "row": 2,
+   "col": 0
+  },
+  {
+   "id": "orca",
+   "type": "cloud",
+   "label": "Orca",
+   "sublabel": "worktree + worker + live view",
+   "explanation": "An existing MIT-licensed tool (stablyai/orca). MDK does not build parallel workers, worktrees or live terminals; Orca does. If Orca changes, only mdk-orca.mjs changes.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 61,
+     "end_line": 115,
+     "label": "Orca CLI wrappers"
+    }
+   ],
+   "row": 3,
+   "col": 1
+  },
+  {
+   "id": "isci",
+   "type": "external",
+   "label": "Worker",
+   "sublabel": "OpenCode + Görev kod model",
+   "explanation": "Writes code only in its own worktree. Prompt: yurutucu-kurallar.md + the PLAN Kurallar block + the story text. The model comes from the 'Görev kod:' line in PLAN.md.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 154,
+     "end_line": 162,
+     "label": "worker prompt and start"
+    }
+   ],
+   "row": 3,
+   "col": 2
+  },
+  {
+   "id": "kapi",
+   "type": "security",
+   "label": "Tamper check + gate",
+   "sublabel": "runs in the worktree",
+   "explanation": "If the worker touched test/, kapi/, *.test.* or PLAN.md the attempt is void. Then the gate test runs in the worktree; if red, main is untouched and the worktree is kept for review.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 168,
+     "end_line": 184,
+     "label": "tamper check and gate"
+    }
+   ],
+   "row": 2,
+   "col": 2
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Orca (external tool)",
+   "wraps": [
+    "orca",
+    "isci"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "istek",
+   "from": "sen",
+   "to": "planlayici",
+   "label": "request",
+   "variant": "emphasis"
+  },
+  {
+   "id": "epic-ac",
+   "from": "planlayici",
+   "to": "epic",
+   "label": "ac / gelistir"
+  },
+  {
+   "id": "onay",
+   "from": "sen",
+   "to": "panel",
+   "label": "approve Kabul",
+   "variant": "security"
+  },
+  {
+   "id": "onay-yaz",
+   "from": "panel",
+   "to": "plan",
+   "label": "Kabul onayı: evet"
+  },
+  {
+   "id": "kos",
+   "from": "planlayici",
+   "to": "orcaad",
+   "label": "kos N",
+   "variant": "emphasis"
+  },
+  {
+   "id": "onay-sor",
+   "from": "orcaad",
+   "to": "senaryo",
+   "label": "approved?",
+   "variant": "security"
+  },
+  {
+   "id": "isci-baslat",
+   "from": "orcaad",
+   "to": "orca",
+   "label": "worktree + worker",
+   "variant": "emphasis"
+  },
+  {
+   "id": "isci-kos",
+   "from": "orca",
+   "to": "isci",
+   "label": "starts"
+  },
+  {
+   "id": "kapi-kos",
+   "from": "orcaad",
+   "to": "kapi",
+   "label": "worker done",
+   "variant": "emphasis"
+  },
+  {
+   "id": "birlestir",
+   "from": "kapi",
+   "to": "plan",
+   "label": "squash if green",
+   "variant": "emphasis"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "MDK keeps for itself",
+   "items": [
+    "Gate derived from approved scenarios",
+    "Tamper protection",
+    "Fixed model and cost per story"
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Left to existing tools",
+   "items": [
+    "Orca: worktrees, parallel workers, live view",
+    "OpenCode: the worker that writes code"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Other paths and records",
+   "items": [
+    "mdk-adim.mjs: single tree, model-written gate, escalation",
+    "mdk-rol.mjs kodcu: the planner's cheap model when quota runs out",
+    "Every attempt goes to metrikler.jsonl; report: mdk-maliyet.mjs"
+   ]
+  }
+ ]
+}

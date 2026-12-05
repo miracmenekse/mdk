@@ -1,0 +1,283 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Bir story nerede? Orca yolunda durumlar ve çıkış kodları",
+  "output": "docs/diyagram/story-durum.tr.html",
+  "quality_profile": "showcase",
+  "locale": "tr",
+  "translations": {
+   "legend.title": "Açıklama"
+  },
+  "repository": {
+   "url": "https://github.com/miracmenekse/mdk.git",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "7881423c13fc748ff7900ec3f7e8c345a3af369c"
+  },
+  "legend": {
+   "entries": {
+    "start": {
+     "label": "başlangıç"
+    },
+    "active": {
+     "label": "iş sürüyor"
+    },
+    "waiting": {
+     "label": "seni bekliyor"
+    },
+    "decision": {
+     "label": "kapı kararı"
+    },
+    "success": {
+     "label": "bitti"
+    },
+    "failure": {
+     "label": "geçmedi, ana dal değişmedi"
+    },
+    "neutral": {
+     "label": "ön koşul"
+    },
+    "final": {
+     "label": "son durum"
+    }
+   }
+  }
+ },
+ "mainPath": [
+  "yazildi",
+  "onayli",
+  "kosuyor",
+  "kapi",
+  "bitti"
+ ],
+ "states": [
+  {
+   "id": "yazildi",
+   "type": "start",
+   "label": "Yazıldı",
+   "sublabel": "Ne, Kabul, Kapı",
+   "tag": "PLAN.md",
+   "explanation": "Planlayıcı story'yi PLAN.md'ye yazar: hedef dosya, sade dilli senaryolar (Kabul) ve kapı testi komutu. Kapı satırı yoksa koşu başlamaz (çıkış 4).",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 131,
+     "end_line": 137,
+     "label": "story bloğu ve Kapı"
+    }
+   ]
+  },
+  {
+   "id": "bekliyor",
+   "type": "waiting",
+   "label": "Onay bekliyor",
+   "sublabel": "senaryoları sen onaylarsın",
+   "tag": "çıkış 5",
+   "explanation": "PLAN başında 'Kabul onayı: zorunlu' açıkken story'de '- Kabul onayı: evet' yoksa Orca hiç çağrılmaz. Onay panelden ya da sohbetten verilir; planlayıcı kendi yazamaz.",
+   "sources": [
+    {
+     "path": "mdk-senaryo.mjs",
+     "line": 41,
+     "end_line": 52,
+     "label": "senaryoKapisi"
+    }
+   ]
+  },
+  {
+   "id": "onayli",
+   "type": "active",
+   "label": "Onaylı, sırada",
+   "sublabel": "kapı yazıldı, kırmızı",
+   "tag": "hazır",
+   "explanation": "Senaryolar onaylandı, kapı dosyası her senaryo için 'Senaryo N' vakası içeriyor ve kod yokken kırmızı.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 138,
+     "end_line": 144,
+     "label": "onay, kapsam, model"
+    }
+   ]
+  },
+  {
+   "id": "onkosul",
+   "type": "neutral",
+   "label": "Ön koşul tutmadı",
+   "sublabel": "kirli ağaç, Orca kapalı, kilit",
+   "tag": "çıkış 4 / 8",
+   "explanation": "Git deposu değil, çalışma ağacı kirli, Orca kapalı (4) ya da aynı kopyada başka koşturucu çalışıyor (8). Orca'ya hiçbir şey gönderilmez.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 145,
+     "end_line": 150,
+     "label": "ön koşullar"
+    }
+   ]
+  },
+  {
+   "id": "kosuyor",
+   "type": "active",
+   "label": "Orca'da koşuyor",
+   "sublabel": "işçi kendi worktree'sinde",
+   "tag": "canlı izlenir",
+   "explanation": "mdk-orca.mjs worktree açar, mdk-koordinator terminalini bulur ya da açar, işçiyi (OpenCode + Görev kod modeli) başlatır ve worker_done mesajını en çok SURE saniye (varsayılan 1800) bekler.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 154,
+     "end_line": 165,
+     "label": "worktree, işçi, bekleme"
+    }
+   ]
+  },
+  {
+   "id": "sure",
+   "type": "failure",
+   "label": "Süre doldu",
+   "sublabel": "çoğu zaman model kotası",
+   "tag": "çıkış 6",
+   "explanation": "İşçi süre içinde bitmezse durdurulur; kota dolunca işçi hata vermeden beklediği için en sık neden budur. Worktree incelemeye kalır.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 166,
+     "end_line": 166,
+     "label": "süre aşımı"
+    }
+   ]
+  },
+  {
+   "id": "kapi",
+   "type": "decision",
+   "label": "Kurcalama + kapı",
+   "sublabel": "worktree'de koşar",
+   "tag": "karar",
+   "explanation": "Önce işçinin test/, kapi/, *.test.* ya da PLAN.md'ye dokunup dokunmadığına, sonra değişiklik üretip üretmediğine bakılır. Ardından kapı testi worktree'de koşar.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 168,
+     "end_line": 184,
+     "label": "kurcalama ve kapı"
+    }
+   ]
+  },
+  {
+   "id": "kirmizi",
+   "type": "failure",
+   "label": "Geçmedi",
+   "sublabel": "ana dal hiç değişmedi",
+   "tag": "çıkış 1",
+   "explanation": "Kurcalama, değişiklik yok ya da kapı kırmızı. Kapı çıktısının son 30 satırı gösterilir; planlayıcı nedeni okur, yeniden dener, modeli değiştirir ya da işi kodcuya verir.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 171,
+     "end_line": 183,
+     "label": "geçmeme nedenleri"
+    }
+   ]
+  },
+  {
+   "id": "bitti",
+   "type": "success",
+   "label": "Bitti",
+   "sublabel": "ana dala tek commit, [x]",
+   "tag": "çıkış 0",
+   "explanation": "Worktree'deki değişiklik ana dala squash ile alınır, story '- [x]' olur, commit iletisi 'adım N: başlık (orca/model)'. Ölçüm metrikler.jsonl'a yazılır.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 186,
+     "end_line": 195,
+     "label": "squash ve commit"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t-onay",
+   "from": "yazildi",
+   "to": "onayli",
+   "label": "sen onayladın",
+   "variant": "security"
+  },
+  {
+   "id": "t-bekle",
+   "from": "yazildi",
+   "to": "bekliyor",
+   "label": "onay yok",
+   "variant": "dashed"
+  },
+  {
+   "id": "t-bekle-onay",
+   "from": "bekliyor",
+   "to": "onayli",
+   "label": "Kabul onayı: evet",
+   "variant": "security"
+  },
+  {
+   "id": "t-kos",
+   "from": "onayli",
+   "to": "kosuyor",
+   "label": "kos N"
+  },
+  {
+   "id": "t-onkosul",
+   "from": "onayli",
+   "to": "onkosul",
+   "label": "ön koşul yok"
+  },
+  {
+   "id": "t-bitis",
+   "from": "kosuyor",
+   "to": "kapi",
+   "label": "worker_done"
+  },
+  {
+   "id": "t-sure",
+   "from": "kosuyor",
+   "to": "sure",
+   "label": "SURE aşıldı"
+  },
+  {
+   "id": "t-yesil",
+   "from": "kapi",
+   "to": "bitti",
+   "label": "yeşil",
+   "variant": "emphasis"
+  },
+  {
+   "id": "t-kirmizi",
+   "from": "kapi",
+   "to": "kirmizi",
+   "label": "kırmızı"
+  },
+  {
+   "id": "t-yeniden",
+   "from": "kirmizi",
+   "to": "onayli",
+   "label": "yeniden dene"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Değişmeyen kural",
+   "items": [
+    "Ana dala yalnız yeşil kapı girer",
+    "Geçmeyen her durumda worktree incelemeye kalır"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Seni bekleyen tek durum",
+   "items": [
+    "Onay bekliyor: senaryoları panelden ya da sohbetten onayla"
+   ]
+  }
+ ]
+}

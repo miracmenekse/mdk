@@ -1,0 +1,275 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "From chat to delivery: one story end to end (Orca)",
+  "output": "docs/diyagram/akis.en.html",
+  "quality_profile": "showcase",
+  "locale": "en",
+  "repository": {
+   "url": "https://github.com/miracmenekse/mdk.git",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "7881423c13fc748ff7900ec3f7e8c345a3af369c"
+  },
+  "legend": {
+   "entries": {
+    "default": {
+     "label": "request"
+    },
+    "emphasis": {
+     "label": "main path"
+    },
+    "security": {
+     "label": "approval / check"
+    },
+    "return": {
+     "label": "reply"
+    }
+   }
+  }
+ },
+ "participants": [
+  {
+   "id": "sen",
+   "type": "external",
+   "label": "You",
+   "sublabel": "requests, approves"
+  },
+  {
+   "id": "planlayici",
+   "type": "external",
+   "label": "Planner",
+   "sublabel": "Claude Code / Antigravity",
+   "sources": [
+    {
+     "path": "mdk-mcp.mjs",
+     "line": 73,
+     "end_line": 90,
+     "label": "MCP: mdk_orca_kos"
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "type": "database",
+   "label": "PLAN.md + git",
+   "sublabel": "story, approval, commit",
+   "sources": [
+    {
+     "path": "mdk-epic.mjs",
+     "line": 200,
+     "end_line": 222,
+     "label": "gelistir"
+    },
+    {
+     "path": "panel/sunucu.mjs",
+     "line": 797,
+     "end_line": 884,
+     "label": "Kabul onayı line"
+    }
+   ]
+  },
+  {
+   "id": "orcaad",
+   "type": "backend",
+   "label": "mdk-orca.mjs",
+   "sublabel": "kos N",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 124,
+     "end_line": 196,
+     "label": "kosCmd"
+    }
+   ]
+  },
+  {
+   "id": "orca",
+   "type": "cloud",
+   "label": "Orca",
+   "sublabel": "worktree + live view",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 61,
+     "end_line": 115,
+     "label": "Orca CLI wrappers"
+    }
+   ]
+  },
+  {
+   "id": "isci",
+   "type": "external",
+   "label": "Worker",
+   "sublabel": "OpenCode + model",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 154,
+     "end_line": 162,
+     "label": "worker prompt"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "from": 152,
+   "to": 276,
+   "label": "Plan"
+  },
+  {
+   "from": 298,
+   "to": 392,
+   "label": "Approval"
+  },
+  {
+   "from": 414,
+   "to": 726,
+   "label": "Run"
+  },
+  {
+   "from": 738,
+   "to": 862,
+   "label": "Delivery"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m-istek",
+   "from": "sen",
+   "to": "planlayici",
+   "y": 162,
+   "label": "request",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m-story",
+   "from": "planlayici",
+   "to": "plan",
+   "y": 192,
+   "label": "Epic + story: Kabul, Kapı",
+   "variant": "default",
+   "note": "mdk-epic.mjs ac / gelistir; refuses if '## Hazır çözüm' is empty"
+  },
+  {
+   "id": "m-oku",
+   "from": "planlayici",
+   "to": "sen",
+   "y": 266,
+   "label": "reads scenarios in plain words",
+   "variant": "return"
+  },
+  {
+   "id": "m-onay",
+   "from": "sen",
+   "to": "plan",
+   "y": 308,
+   "label": "Kabul onayı: evet",
+   "variant": "security",
+   "note": "from the panel or chat; the planner cannot write this itself"
+  },
+  {
+   "id": "m-kapi",
+   "from": "planlayici",
+   "to": "plan",
+   "y": 382,
+   "label": "gate test: red before code",
+   "variant": "default"
+  },
+  {
+   "id": "m-kos",
+   "from": "planlayici",
+   "to": "orcaad",
+   "y": 424,
+   "label": "kos N (MCP, background)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m-onkosul",
+   "from": "orcaad",
+   "to": "plan",
+   "y": 454,
+   "label": "preconditions: approval, gate, clean tree",
+   "variant": "security",
+   "note": "if not met, Orca is never called (exit 4 / 5 / 8)"
+  },
+  {
+   "id": "m-wt",
+   "from": "orcaad",
+   "to": "orca",
+   "y": 528,
+   "label": "worktree + worker-start",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m-isci",
+   "from": "orca",
+   "to": "isci",
+   "y": 558,
+   "label": "starts the worker",
+   "variant": "default",
+   "note": "writes code only in its own worktree; you watch it live in Orca"
+  },
+  {
+   "id": "m-done",
+   "from": "isci",
+   "to": "orca",
+   "y": 632,
+   "label": "worker_done",
+   "variant": "return"
+  },
+  {
+   "id": "m-bitti",
+   "from": "orca",
+   "to": "orcaad",
+   "y": 662,
+   "label": "done (or timed out)",
+   "variant": "return",
+   "note": "past SURE the worker is stopped, exit 6"
+  },
+  {
+   "id": "m-squash",
+   "from": "orcaad",
+   "to": "plan",
+   "y": 748,
+   "label": "squash if green, story [x]",
+   "variant": "emphasis",
+   "note": "tamper check + gate first, in the worktree; if red, main is untouched (exit 1)"
+  },
+  {
+   "id": "m-kod",
+   "from": "orcaad",
+   "to": "planlayici",
+   "y": 822,
+   "label": "exit code + measurement",
+   "variant": "return"
+  },
+  {
+   "id": "m-teslim",
+   "from": "planlayici",
+   "to": "sen",
+   "y": 852,
+   "label": "delivery: what changed, which scenarios passed",
+   "variant": "return"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Repeated for every story",
+   "items": [
+    "From writing the gate to the squash merge",
+    "When every story is done, the Epic becomes Completed on its own"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Not yet on the Orca path",
+   "items": [
+    "Model-written gates, regression and escalation: only on the mdk-adim.mjs path"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,280 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Where is my story? States and exit codes on the Orca path",
+  "output": "docs/diyagram/story-durum.en.html",
+  "quality_profile": "showcase",
+  "locale": "en",
+  "repository": {
+   "url": "https://github.com/miracmenekse/mdk.git",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "7881423c13fc748ff7900ec3f7e8c345a3af369c"
+  },
+  "legend": {
+   "entries": {
+    "start": {
+     "label": "start"
+    },
+    "active": {
+     "label": "in progress"
+    },
+    "waiting": {
+     "label": "waiting on you"
+    },
+    "decision": {
+     "label": "gate decision"
+    },
+    "success": {
+     "label": "done"
+    },
+    "failure": {
+     "label": "not passed, main untouched"
+    },
+    "neutral": {
+     "label": "precondition"
+    },
+    "final": {
+     "label": "final state"
+    }
+   }
+  }
+ },
+ "mainPath": [
+  "yazildi",
+  "onayli",
+  "kosuyor",
+  "kapi",
+  "bitti"
+ ],
+ "states": [
+  {
+   "id": "yazildi",
+   "type": "start",
+   "label": "Written",
+   "sublabel": "Ne, Kabul, Kapı",
+   "tag": "PLAN.md",
+   "explanation": "The planner writes the story into PLAN.md: target file, plain-language scenarios (Kabul) and the gate test command. Without a Kapı line no run starts (exit 4).",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 131,
+     "end_line": 137,
+     "label": "story block and Kapı"
+    }
+   ]
+  },
+  {
+   "id": "bekliyor",
+   "type": "waiting",
+   "label": "Awaiting approval",
+   "sublabel": "you approve the scenarios",
+   "tag": "exit 5",
+   "explanation": "With 'Kabul onayı: zorunlu' at the top of PLAN, Orca is never called unless the story has '- Kabul onayı: evet'. Approval comes from the panel or chat; the planner cannot write it.",
+   "sources": [
+    {
+     "path": "mdk-senaryo.mjs",
+     "line": 41,
+     "end_line": 52,
+     "label": "senaryoKapisi"
+    }
+   ]
+  },
+  {
+   "id": "onayli",
+   "type": "active",
+   "label": "Approved, queued",
+   "sublabel": "gate written, red",
+   "tag": "ready",
+   "explanation": "Scenarios approved; the gate file has a 'Senaryo N' case for each scenario and is red before any code exists.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 138,
+     "end_line": 144,
+     "label": "approval, coverage, model"
+    }
+   ]
+  },
+  {
+   "id": "onkosul",
+   "type": "neutral",
+   "label": "Precondition failed",
+   "sublabel": "dirty tree, Orca down, lock",
+   "tag": "exit 4 / 8",
+   "explanation": "Not a git repo, dirty working tree, Orca not running (4), or another runner is active in this checkout (8). Nothing is sent to Orca.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 145,
+     "end_line": 150,
+     "label": "preconditions"
+    }
+   ]
+  },
+  {
+   "id": "kosuyor",
+   "type": "active",
+   "label": "Running in Orca",
+   "sublabel": "worker in its own worktree",
+   "tag": "watched live",
+   "explanation": "mdk-orca.mjs opens a worktree, finds or opens the mdk-koordinator terminal, starts the worker (OpenCode + Görev kod model) and waits up to SURE seconds (default 1800) for worker_done.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 154,
+     "end_line": 165,
+     "label": "worktree, worker, wait"
+    }
+   ]
+  },
+  {
+   "id": "sure",
+   "type": "failure",
+   "label": "Timed out",
+   "sublabel": "usually model quota",
+   "tag": "exit 6",
+   "explanation": "If the worker does not finish in time it is stopped; this is usually quota, because the worker waits silently when quota runs out. The worktree is kept for review.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 166,
+     "end_line": 166,
+     "label": "timeout"
+    }
+   ]
+  },
+  {
+   "id": "kapi",
+   "type": "decision",
+   "label": "Tamper check + gate",
+   "sublabel": "runs in the worktree",
+   "tag": "decision",
+   "explanation": "First checks whether the worker touched test/, kapi/, *.test.* or PLAN.md, then whether it produced any change. Then the gate test runs in the worktree.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 168,
+     "end_line": 184,
+     "label": "tamper check and gate"
+    }
+   ]
+  },
+  {
+   "id": "kirmizi",
+   "type": "failure",
+   "label": "Not passed",
+   "sublabel": "main branch untouched",
+   "tag": "exit 1",
+   "explanation": "Tampering, no change, or a red gate. The last 30 lines of gate output are shown; the planner reads the cause, retries, switches model or hands the work to the kodcu.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 171,
+     "end_line": 183,
+     "label": "failure reasons"
+    }
+   ]
+  },
+  {
+   "id": "bitti",
+   "type": "success",
+   "label": "Done",
+   "sublabel": "one commit on main, [x]",
+   "tag": "exit 0",
+   "explanation": "The worktree change is squash-merged to main, the story becomes '- [x]', commit message 'adım N: title (orca/model)'. The measurement goes to metrikler.jsonl.",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 186,
+     "end_line": 195,
+     "label": "squash and commit"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t-onay",
+   "from": "yazildi",
+   "to": "onayli",
+   "label": "you approved",
+   "variant": "security"
+  },
+  {
+   "id": "t-bekle",
+   "from": "yazildi",
+   "to": "bekliyor",
+   "label": "no approval",
+   "variant": "dashed"
+  },
+  {
+   "id": "t-bekle-onay",
+   "from": "bekliyor",
+   "to": "onayli",
+   "label": "Kabul onayı: evet",
+   "variant": "security"
+  },
+  {
+   "id": "t-kos",
+   "from": "onayli",
+   "to": "kosuyor",
+   "label": "kos N"
+  },
+  {
+   "id": "t-onkosul",
+   "from": "onayli",
+   "to": "onkosul",
+   "label": "precondition fails"
+  },
+  {
+   "id": "t-bitis",
+   "from": "kosuyor",
+   "to": "kapi",
+   "label": "worker_done"
+  },
+  {
+   "id": "t-sure",
+   "from": "kosuyor",
+   "to": "sure",
+   "label": "SURE exceeded"
+  },
+  {
+   "id": "t-yesil",
+   "from": "kapi",
+   "to": "bitti",
+   "label": "green",
+   "variant": "emphasis"
+  },
+  {
+   "id": "t-kirmizi",
+   "from": "kapi",
+   "to": "kirmizi",
+   "label": "red"
+  },
+  {
+   "id": "t-yeniden",
+   "from": "kirmizi",
+   "to": "onayli",
+   "label": "retry"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Fixed rule",
+   "items": [
+    "Only a green gate reaches the main branch",
+    "On any failure the worktree is kept for review"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "The only state waiting on you",
+   "items": [
+    "Awaiting approval: approve the scenarios in the panel or in chat"
+   ]
+  }
+ ]
+}

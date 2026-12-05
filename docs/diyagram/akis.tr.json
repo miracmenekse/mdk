@@ -1,0 +1,278 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "Sohbetten teslime: bir story'nin uçtan uca yolu (Orca)",
+  "output": "docs/diyagram/akis.tr.html",
+  "quality_profile": "showcase",
+  "locale": "tr",
+  "translations": {
+   "legend.title": "Açıklama"
+  },
+  "repository": {
+   "url": "https://github.com/miracmenekse/mdk.git",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "7881423c13fc748ff7900ec3f7e8c345a3af369c"
+  },
+  "legend": {
+   "entries": {
+    "default": {
+     "label": "istek"
+    },
+    "emphasis": {
+     "label": "ana yol"
+    },
+    "security": {
+     "label": "onay / denetim"
+    },
+    "return": {
+     "label": "yanıt"
+    }
+   }
+  }
+ },
+ "participants": [
+  {
+   "id": "sen",
+   "type": "external",
+   "label": "Sen",
+   "sublabel": "iş ister, onaylar"
+  },
+  {
+   "id": "planlayici",
+   "type": "external",
+   "label": "Planlayıcı",
+   "sublabel": "Claude Code / Antigravity",
+   "sources": [
+    {
+     "path": "mdk-mcp.mjs",
+     "line": 73,
+     "end_line": 90,
+     "label": "MCP: mdk_orca_kos"
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "type": "database",
+   "label": "PLAN.md + git",
+   "sublabel": "story, onay, commit",
+   "sources": [
+    {
+     "path": "mdk-epic.mjs",
+     "line": 200,
+     "end_line": 222,
+     "label": "gelistir"
+    },
+    {
+     "path": "panel/sunucu.mjs",
+     "line": 797,
+     "end_line": 884,
+     "label": "Kabul onayı satırı"
+    }
+   ]
+  },
+  {
+   "id": "orcaad",
+   "type": "backend",
+   "label": "mdk-orca.mjs",
+   "sublabel": "kos N",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 124,
+     "end_line": 196,
+     "label": "kosCmd"
+    }
+   ]
+  },
+  {
+   "id": "orca",
+   "type": "cloud",
+   "label": "Orca",
+   "sublabel": "worktree + izleme",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 61,
+     "end_line": 115,
+     "label": "Orca CLI sarmalayıcıları"
+    }
+   ]
+  },
+  {
+   "id": "isci",
+   "type": "external",
+   "label": "İşçi",
+   "sublabel": "OpenCode + model",
+   "sources": [
+    {
+     "path": "mdk-orca.mjs",
+     "line": 154,
+     "end_line": 162,
+     "label": "işçi istemi"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "from": 152,
+   "to": 276,
+   "label": "Plan"
+  },
+  {
+   "from": 298,
+   "to": 392,
+   "label": "Onay"
+  },
+  {
+   "from": 414,
+   "to": 726,
+   "label": "Koşu"
+  },
+  {
+   "from": 738,
+   "to": 862,
+   "label": "Teslim"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m-istek",
+   "from": "sen",
+   "to": "planlayici",
+   "y": 162,
+   "label": "iş isteği",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m-story",
+   "from": "planlayici",
+   "to": "plan",
+   "y": 192,
+   "label": "Epic + story: Kabul, Kapı",
+   "variant": "default",
+   "note": "mdk-epic.mjs ac / gelistir; '## Hazır çözüm' boşsa reddeder"
+  },
+  {
+   "id": "m-oku",
+   "from": "planlayici",
+   "to": "sen",
+   "y": 266,
+   "label": "senaryoları sade dille okur",
+   "variant": "return"
+  },
+  {
+   "id": "m-onay",
+   "from": "sen",
+   "to": "plan",
+   "y": 308,
+   "label": "Kabul onayı: evet",
+   "variant": "security",
+   "note": "panelden ya da sohbetten; planlayıcı bunu kendi yazamaz"
+  },
+  {
+   "id": "m-kapi",
+   "from": "planlayici",
+   "to": "plan",
+   "y": 382,
+   "label": "kapı testi: kod yokken kırmızı",
+   "variant": "default"
+  },
+  {
+   "id": "m-kos",
+   "from": "planlayici",
+   "to": "orcaad",
+   "y": 424,
+   "label": "kos N (MCP, arka planda)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m-onkosul",
+   "from": "orcaad",
+   "to": "plan",
+   "y": 454,
+   "label": "ön koşul: onay, kapı, temiz ağaç",
+   "variant": "security",
+   "note": "tutmazsa Orca hiç çağrılmaz (çıkış 4 / 5 / 8)"
+  },
+  {
+   "id": "m-wt",
+   "from": "orcaad",
+   "to": "orca",
+   "y": 528,
+   "label": "worktree + worker-start",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m-isci",
+   "from": "orca",
+   "to": "isci",
+   "y": 558,
+   "label": "işçiyi başlatır",
+   "variant": "default",
+   "note": "kodu yalnız kendi worktree'sinde yazar; Orca'da canlı izlersin"
+  },
+  {
+   "id": "m-done",
+   "from": "isci",
+   "to": "orca",
+   "y": 632,
+   "label": "worker_done",
+   "variant": "return"
+  },
+  {
+   "id": "m-bitti",
+   "from": "orca",
+   "to": "orcaad",
+   "y": 662,
+   "label": "bitti (ya da süre doldu)",
+   "variant": "return",
+   "note": "SURE aşılırsa işçi durdurulur, çıkış 6"
+  },
+  {
+   "id": "m-squash",
+   "from": "orcaad",
+   "to": "plan",
+   "y": 748,
+   "label": "yeşilse squash, story [x]",
+   "variant": "emphasis",
+   "note": "önce kurcalama + kapı worktree'de; kırmızıysa ana dal değişmez (çıkış 1)"
+  },
+  {
+   "id": "m-kod",
+   "from": "orcaad",
+   "to": "planlayici",
+   "y": 822,
+   "label": "çıkış kodu + ölçüm",
+   "variant": "return"
+  },
+  {
+   "id": "m-teslim",
+   "from": "planlayici",
+   "to": "sen",
+   "y": 852,
+   "label": "teslim: ne değişti, hangi senaryo geçti",
+   "variant": "return"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Her story için tekrarlanır",
+   "items": [
+    "Kapı yazımından squash'a kadar",
+    "Bütün story'ler bitince Epic kendiliğinden Tamamlandı"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Orca yolunda henüz yok",
+   "items": [
+    "Kapıyı modele yazdırma, regresyon, eskale: yalnız mdk-adim.mjs yolunda"
+   ]
+  }
+ ]
+}
