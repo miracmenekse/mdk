@@ -571,26 +571,31 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 
 - [ ] 244. Uygulama iskeleti: pencere açılır, panel sunucusu arka planda kendiliğinden çalışır
   - Kabul: Verilen uygulama başlatılır, olunca açılır, beklenen panel sunucusu boş bir yerel portta kendiliğinden çalışır ve pencere onun verisiyle dolar; Verilen uygulama kapatılır, olunca kapanır, beklenen sunucu da durur ve arkada süreç kalmaz; Verilen 4747 portu doluysa, olunca başlatılır, beklenen başka bir boş port seçilir ve uygulama yine açılır; Verilen ekran bir veri ister, olunca köprüden sorar, beklenen yanıt yalnız yerel sunucudan gelir (internete çıkılmaz)
+  - Kabul onayı: evet
   - Ne: yeni `uygulama/package.json` (ad `mdk-masaustu`, `main: ana.mjs`, betikler `start: electron .`; electron yalnız devDependency, sürüm `npm install -D electron` ile belirlenir); yeni `uygulama/kopru.mjs` (~80 satır, Electron'suz, test edilebilir): `uygulamaBaslat({ kok })` → `panel/sunucu.mjs:25` `baslat(kok, 0)` ile sunucu açar, `{ taban: 'http://127.0.0.1:<port>', kapat }` döner; `apiCagir(taban, yol, govde?)` yalnız `taban` ile başlayan adreslere `fetch` (GET/POST JSON); `olayDinle(taban, geriCagir)` `/olay` SSE akışını satır satır okur, `{ durdur }` döner. Yeni `uygulama/ana.mjs` (~60 satır): `app.whenReady` → `uygulamaBaslat({ kok: MDK_PROJE || process.cwd() })` → `BrowserWindow` (1440×900, koyu zemin, `contextIsolation: true`, `nodeIntegration: false`, preload) → `loadFile('ekran/index.html')`; `before-quit`'te `kapat()`. Yeni `uygulama/preload.cjs`: `contextBridge.exposeInMainWorld('mdk', { api, olay })` (ipcRenderer ↔ ana süreçteki `apiCagir`/`olayDinle`). `uygulama/ekran/index.html` şimdilik boş iskelet (sol / orta / sağ bölmeler + durum çubuğu). Kök `.gitignore` zaten `node_modules/` içeriyor.
   - Kapı: `node test/uygulama-kopru.test.mjs`
 
 - [ ] 245. Pano ekranı: istek kutusu, onay bekleyenler, çalışan koşular, bu ay maliyet, son olaylar
   - Kabul: Verilen onay bekleyen bir Epic var, olunca Pano açılır, beklenen "Onay bekleyenler" kartında o Epic ve story/senaryo sayısı görünür; Verilen hiç onay bekleyen yok, olunca Pano açılır, beklenen kartta "Onay bekleyen yok" yazar; Verilen istek kutusuna bir iş yazılıp "Plan modunda başlat"a basılır, olunca gönderilir, beklenen iş yapılacaklara eklenip Epic'e çevrilir ve yeni Epic listede görünür; Verilen son commit'ler, olunca Pano açılır, beklenen "Son olaylar"da en yeni dört olay tarihiyle görünür
+  - Kabul onayı: evet
   - Ne: yeni `uygulama/ekran/pano.mjs` (~150 satır, saf işlevler + DOM bağlama): `panoVerisi(durum)` → `{ onayBekleyen: [...], kosular: [...], maliyet, olaylar: [...] }` (`/api/durum` alanlarından: `epikler`, `simdi`, `gecmis`, `claude`); `panoHtml(veri)` Figma 103:108 düzeni (başlık "Ne geliştirmek istiyorsun?", istek kutusu, üç kart, son olaylar). Gönder: `mdk.api('/api/yapilacak', { islem:'ekle', baslik })` ardından `mdk.api('/api/yapilacak-epic', { id })`. Stil `uygulama/ekran/stil.css` (Figma renkleri: zemin #1E1E1E, bölme #252526, kenar #333, vurgu #D97757, sarı #D29922, yeşil #3FB950).
   - Kapı: `node test/uygulama-pano.test.mjs`
 
 - [ ] 246. Epic ekranı: Epic listesi, Epic ayrıntısı, senaryolar ve kararlar
   - Kabul: Verilen solda bir Epic seçilir, olunca ayrıntı açılır, beklenen sağda durum adımları, story'ler, her story'nin senaryoları ve Kabul onayı durumu görünür; Verilen onay bekleyen story'de "Kabul onayla"ya basılır, olunca gönderilir, beklenen story'ye onay yazılır ve ekran kendiliğinden yenilenir; Verilen Epic için "Yorum" yazılıp gönderilir, olunca kaydedilir, beklenen yorum karar olarak kaydedilir ve onay sayılmaz; Verilen yorum boş, olunca gönderilmek istenir, beklenen gönderilmez ve uyarı görünür
+  - Kabul onayı: evet
   - Ne: yeni `uygulama/ekran/epic.mjs` (~180 satır): `epicListesi(durum)` (proje → Epic, durum noktası, "onay bekliyor" rozeti), `epicAyrinti(durum, no)` (story'ler, `- Kabul:` `;` parçaları senaryo olarak, onay durumu); `epicHtml(...)` Figma 103:30 sol + sağ bölme. Ortada bu Epic'te iş dosyası (`epic/<no>/is.md`) okunur gösterilir (sohbet sonraki Epic'te). Kararlar var olan API'lerle: `/api/kabul-onay`, `/api/karar` (`onay|red|yorum`, `red/yorum` metin zorunlu, `panel/karar.mjs:40`). Ekran `/olay` ile kendiliğinden yenilenir. Sunucuda iş dosyası için yoksa `GET /api/epic-is?no=` (yalnız `epic/<no>/is.md`, yol dışına çıkış yok) `panel/sunucu.mjs`'e eklenir.
   - Kapı: `node test/uygulama-epic.test.mjs`
 
 - [ ] 247. Durum çubuğu: abonelik payı, kota, Orca ve git durumu
   - Kabul: Verilen bu ayın maliyet verisi, olunca uygulama açılır, beklenen durum çubuğunda Claude Pro payı ve her aboneliğin durumu görünür; Verilen bir aboneliğin ücreti girilmemiş, olunca gösterilir, beklenen tutar uydurulmaz ve "ücret girilmedi" yazar; Verilen Orca kapalı, olunca durum çubuğu yenilenir, beklenen "Orca kapalı" görünür ve uygulama çalışmaya devam eder
+  - Kabul onayı: evet
   - Ne: `panel/sunucu.mjs`: `GET /api/maliyet?ay=YYYY-AA` → `node mdk-maliyet.mjs --ay <ay> --json` çıktısı (60 sn önbellek, hata olursa `{ hata }`); `GET /api/orca` → `node mdk-orca.mjs hazir` çıkış koduna göre `{ hazir: bool }` (30 sn önbellek). Yeni `uygulama/ekran/durum-cubugu.mjs` (~70 satır): `cubukVerisi(maliyet, orca, depo)` → metin parçaları; `null` ücret → "ücret girilmedi".
   - Kapı: `node test/uygulama-durum-cubugu.test.mjs`
 
 - [ ] 248. Paketleme: macOS .dmg ve Windows .exe
   - Kabul: Verilen Mac'te paketleme komutu, olunca çalışır, beklenen açılabilir bir .dmg üretilir; Verilen paket ayarları, olunca denetlenir, beklenen hem macOS hem Windows hedefi tanımlıdır ve uygulama MDK betiklerini paketin içinden bulur; Verilen paket uygulama açılır, olunca proje klasörü seçilmemişse, beklenen klasör seçme penceresi çıkar ve seçim hatırlanır
+  - Kabul onayı: evet
   - Ne: `uygulama/package.json`: electron-builder devDependency, `build` alanı (`appId`, `mac.target: dmg`, `win.target: nsis`, `extraResources`: MDK kökündeki `*.mjs`, `panel/`, `esit/`), betik `paket`. `uygulama/ana.mjs`: proje klasörü `app.getPath('userData')/ayar.json`'dan; yoksa `dialog.showOpenDialog` ile seçilir ve kaydedilir. Yeni `uygulama/ayar.mjs` (saf: oku/yaz/doğrula). İmza ve otomatik güncelleme yok. Windows paketi Windows PC'de elle denenir.
   - Kapı: `node test/uygulama-paket.test.mjs`
 
