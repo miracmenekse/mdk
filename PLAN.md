@@ -619,7 +619,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Ana: claude
 - Figma: https://www.figma.com/design/ov6dUo0vLvaZXGgBout9L2/?node-id=103-30
 
-- [ ] 251. Oturum yöneticisi: uygulama Claude Code'u arka planda plan modunda başlatır, olayları sade biçimde verir
+- [x] 251. Oturum yöneticisi: uygulama Claude Code'u arka planda plan modunda başlatır, olayları sade biçimde verir
   - Kabul: Verilen bir Epic ve ilk istem, olunca oturum açılır, beklenen Claude plan modunda proje klasöründe başlar ve yanıtı parça parça gelir; Verilen Claude bir soru soruyor (AskUserQuestion), olunca soru gelir, beklenen seçenekleriyle "soru" olayı çıkar ve verilen cevap Claude'a iletilir; Verilen Claude bir araç için izin istiyor, olunca izin gelir, beklenen "izin" olayı çıkar, "İzin ver" aracı çalıştırır, "Reddet" notla geri çevirir; Verilen Claude planını sunuyor (ExitPlanMode), olunca plan gelir, beklenen "plan" olayı plan metniyle çıkar, onay planı kabul eder, yorum geri çevirip yorumu iletir; Verilen oturum bitti ve uygulama kapandı, olunca aynı Epic için "devam" istenir, beklenen kaydedilmiş oturum kimliğiyle aynı oturum sürer
   - Kabul onayı: evet
   - Kabul onayı: evet
