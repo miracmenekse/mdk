@@ -566,7 +566,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/mdk-maliyet.test.mjs`
 
 ## Epic 61 — Masaüstü uygulaması: kabuk ve ekranlar
-- Durum: analiz
+- Durum: gelistirme
 - Figma: https://www.figma.com/design/ov6dUo0vLvaZXGgBout9L2/?node-id=103-30
 
 - [ ] 244. Uygulama iskeleti: pencere açılır, panel sunucusu arka planda kendiliğinden çalışır
