@@ -27,4 +27,22 @@ contextBridge.exposeInMainWorld('mdk', {
       return () => ipcRenderer.removeListener('oturum:olay', dinle);
     },
   },
+  // Terminal (story 257): Epic başına gerçek claude terminali; veri/cikis dinleyici döndürür
+  terminal: {
+    ac: (govde) => ipcRenderer.invoke('terminal:ac', govde),
+    yaz: (govde) => ipcRenderer.invoke('terminal:yaz', govde),
+    boyut: (govde) => ipcRenderer.invoke('terminal:boyut', govde),
+    tampon: (govde) => ipcRenderer.invoke('terminal:tampon', govde),
+    durdur: (govde) => ipcRenderer.invoke('terminal:durdur', govde),
+    veri: (geriCagir) => {
+      const dinle = (_olay, veri) => geriCagir(veri);
+      ipcRenderer.on('terminal:veri', dinle);
+      return () => ipcRenderer.removeListener('terminal:veri', dinle);
+    },
+    cikis: (geriCagir) => {
+      const dinle = (_olay, veri) => geriCagir(veri);
+      ipcRenderer.on('terminal:cikis', dinle);
+      return () => ipcRenderer.removeListener('terminal:cikis', dinle);
+    },
+  },
 });

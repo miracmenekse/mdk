@@ -9,10 +9,12 @@ import { uygulamaBaslat, apiCagir, olayDinle } from './kopru.mjs';
 import { ayarOku, ayarYaz, projeGecerli } from './ayar.mjs';
 import { oturumAc } from './oturum.mjs';
 import { planOnayla } from './tek-onay.mjs';
+import { ptyYukle, claudeBul, terminalYoneticisi } from './terminal.mjs';
 
 const burada = dirname(fileURLToPath(import.meta.url));
 let sunucu = null;
 let dinleyici = null;
+let terminal = null;
 
 const mdkKok = app.isPackaged ? join(process.resourcesPath, 'mdk') : join(burada, '..');
 const ayarDosyasi = () => join(app.getPath('userData'), 'ayar.json');
@@ -102,6 +104,28 @@ app.whenReady().then(async () => {
     return { tamam: true };
   });
 
+  // Terminal (story 257): Epic başına gerçek claude; olaylar { epic, parca } / { epic, kod } ile pencereye gider
+  const pencereyeGonder = (kanal, veri) => {
+    if (!pencere.isDestroyed()) pencere.webContents.send(kanal, veri);
+  };
+  terminal = terminalYoneticisi({
+    kok,
+    pty: ptyYukle(),
+    claude: claudeBul(),
+    veri: (epic, parca) => pencereyeGonder('terminal:veri', { epic, parca }),
+    cikis: (epic, kod) => pencereyeGonder('terminal:cikis', { epic, kod }),
+  });
+  ipcMain.handle('terminal:ac', (_olay, { epic, istem, devam, cols, rows }) =>
+    terminal.ac({ epic, istem, devam: Boolean(devam), cols, rows }));
+  ipcMain.handle('terminal:yaz', (_olay, { epic, veri }) => terminal.yaz(epic, veri));
+  ipcMain.handle('terminal:boyut', (_olay, { epic, cols, rows }) => terminal.boyut(epic, cols, rows));
+  ipcMain.handle('terminal:tampon', (_olay, { epic }) => ({
+    acik: terminal.acikMi(epic),
+    tampon: terminal.tampon(epic),
+  }));
+  ipcMain.handle('terminal:durdur', (_olay, { epic }) => terminal.durdur(epic));
+  pencere.on('closed', () => terminal?.hepsiniDurdur());
+
   // Karar ve komut kanalları: oturum yoksa { tamam:false }; varsa ilgili yönteme iletir
   const oturumKanali = (ad, is) => ipcMain.handle(`oturum:${ad}`, async (_olay, govde) => {
     const o = oturumlar.get(String(govde?.epic));
@@ -127,5 +151,6 @@ app.whenReady().then(async () => {
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit', () => {
   dinleyici?.durdur();
+  terminal?.hepsiniDurdur();
   sunucu?.kapat();
 });

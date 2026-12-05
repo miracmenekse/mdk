@@ -670,7 +670,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: gelistirme
 - Ana: claude
 
-- [ ] 257. Terminal yöneticisi: uygulama gerçek `claude`'u Epic başına bir terminalde (node-pty) çalıştırır
+- [x] 257. Terminal yöneticisi: uygulama gerçek `claude`'u Epic başına bir terminalde (node-pty) çalıştırır
   - Kabul: Verilen bir Epic için oturum açılıyor, olunca terminal başlar, beklenen claude proje klasöründe plan modunda ve ilk istemle açılır, oturum kimliği `epic/N/oturum.json`'a yazılır; Verilen kullanıcı terminale yazıyor, olunca tuşlar gönderilir, beklenen Claude'a ulaşır; Verilen kullanıcı Epic ekranından çıkıp geri dönüyor, olunca terminal yeniden bağlanır, beklenen önceki ekran görünür ve Claude yeniden başlamaz; Verilen "Devam et"e basılıyor, olunca terminal açılır, beklenen aynı konuşma `--resume` ile sürer; Verilen uygulama kapanıyor, olunca pencere kapanır, beklenen bütün Claude süreçleri kapanır; Verilen bilgisayarda claude kurulu değil, olunca oturum açılmak istenir, beklenen terminalde "Claude Code kurulu değil" ve kurulum yolu yazar
   - Kabul onayı: evet
   - Not: Kullanıcı kararı (2026-12-06): Epic 62'nin SDK sohbeti yerine Claude Code'un kendi terminal arayüzü. `node-pty`, `@xterm/xterm`, `@xterm/addon-fit` `uygulama/package.json`'a kuruldu (planlayıcı). Bkz. `epic/64/is.md`.
