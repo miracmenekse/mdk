@@ -19,9 +19,13 @@ mkdirSync(join(R, 'epic', '7'), { recursive: true });
 writeFileSync(join(R, 'epic', '7', 'is.md'), '# Deneme işi\n');
 commit(R, 'ilk');
 
+// Story 253'ten beri gönderim Claude oturumu açar: gerçek Claude çağrılmasın diye sessiz sahte verilir.
+const SAHTE = join(R, '.sahte-sorgu.mjs');
+writeFileSync(SAHTE, "export function query() { const it = (async function* () { await new Promise(() => {}); })(); it.setPermissionMode = async () => {}; it.interrupt = async () => {}; return it; }\n");
+
 const PORT = 9400 + Math.floor(Math.random() * 400);
 const kullanici = join(R, '.electron-veri');
-const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici}`], { cwd: join(KOK, 'uygulama'), env: { ...process.env, MDK_PROJE: R }, stdio: 'ignore' });
+const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici}`], { cwd: join(KOK, 'uygulama'), env: { ...process.env, MDK_PROJE: R, MDK_OTURUM_SAHTE: SAHTE }, stdio: 'ignore' });
 
 async function sayfaBul() {
   for (let i = 0; i < 80; i++) {
@@ -65,11 +69,13 @@ try {
   // Senaryo 2: "Plan modunda başlat"a basılır → iş yapılacaklara eklenip Epic'e çevrilir, sonuç görünür kalır
   const once = sayi();
   await degerlendir(`document.querySelector('#istek button[type=submit]').click()`);
-  await bekle(`/Epic \\d+ oluşturuldu/.test(document.getElementById('istek-durum')?.textContent || '')`, 'sonuç mesajı');
+  // Story 253'ten beri başarıda uygulama yeni Epic'e geçer (sonuç = seçili yeni Epic) ve güncellemeden sonra orada kalır
+  await bekle(`!!document.querySelector('.epic-sec.secili') && document.querySelector('.epic-sec.secili').innerText.includes('Pencereden gelen deneme işi')`, 'yeni Epic seçili');
   assert.equal(sayi(), once + 1, "PLAN'a yeni Epic eklendi");
-  await bekle(`document.getElementById('sol').innerText.includes('Pencereden gelen deneme işi')`, 'yeni Epic solda');
   dokun(3); await uyu(2500);
-  assert.match(await degerlendir(`document.getElementById('istek-durum')?.textContent || ''`), /Epic \d+ oluşturuldu/, 'mesaj güncellemeden sonra da duruyor');
+  assert.ok(await degerlendir(`(document.querySelector('.epic-sec.secili')?.innerText || '').includes('Pencereden gelen deneme işi')`), 'güncellemeden sonra yeni Epic seçili kalır');
+  await degerlendir(`document.querySelector('[data-pano]').click()`);
+  await bekle(`!!document.getElementById('istek-metin')`, 'Pano');
   assert.equal(await degerlendir(`document.getElementById('istek-metin')?.value`), '', 'başarıdan sonra kutu boşalır');
 
   // Senaryo 3: kutu boşken basılır → gönderilmez, uyarı görünür ve güncellemede kaybolmaz
@@ -83,7 +89,7 @@ try {
   // Senaryo 4: gönderim sürerken düğme tekrar basılamaz ("Gönderiliyor…"), çift Epic açılmaz
   const once3 = sayi();
   await degerlendir(`(() => { document.getElementById('istek-metin').value = 'Çift tıklama denemesi'; const b = document.querySelector('#istek button[type=submit]'); b.click(); b.click(); })()`);
-  await bekle(`/Epic \\d+ oluşturuldu/.test(document.getElementById('istek-durum')?.textContent || '')`, 'ikinci sonuç');
+  await bekle(`(document.querySelector('.epic-sec.secili')?.innerText || '').includes('Çift tıklama denemesi')`, 'ikinci sonuç');
   await uyu(1500);
   assert.equal(sayi(), once3 + 1, 'çift tıklama tek Epic açar');
   assert.deepEqual(hatalar.filter(Boolean), [], 'konsol hatası olmamalı');

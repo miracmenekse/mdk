@@ -55,6 +55,7 @@ export async function ekraniKur({ belge, mdk }) {
   let gorunum = { tur: 'pano' }; // ya da { tur: 'epic', no }
   let gonderiyor = false; // istek gönderimi sürerken ikinci gönderim yok sayılır
   let sohbetBirak = null; // açık Epic'in sohbet bağı; orta bölme yeniden çizilince bırakılır
+  let cizimSirasi = 0; // yalnız en son başlayan çizim ekrana yazar (canlı olayla gelen eski Pano çizimi Epic'i ezmesin)
 
   const sohbetKapat = () => { sohbetBirak?.(); sohbetBirak = null; };
   const hata = (el, neden) => { el.innerHTML = `<p class="bos">Veri alınamadı: ${kac(neden?.message ?? neden)}</p>`; };
@@ -74,7 +75,10 @@ export async function ekraniKur({ belge, mdk }) {
   }
 
   async function panoGoster() {
+    const sira = ++cizimSirasi;
+    gorunum = { tur: 'pano' }; // niyet hemen yazılır: araya giren canlı olay doğru ekranı yeniler
     const [d, maliyet] = await Promise.all([api('/api/durum'), dene(api(`/api/maliyet?ay=${buAy()}`))]);
+    if (sira !== cizimSirasi) return;
     gorunum = { tur: 'pano' };
     sohbetKapat();
     solYaz(d, null);
@@ -89,11 +93,16 @@ export async function ekraniKur({ belge, mdk }) {
 
   // Epic ekranı. Aynı Epic yeniden çizilirse (canlı PLAN olayı) sohbet ve yazma kutusu korunur; yalnız iş dosyası ve sağ bölme yenilenir.
   async function epicGoster(no) {
+    const sira = ++cizimSirasi;
+    const onceki = gorunum;
+    gorunum = { tur: 'epic', no: String(no) }; // niyet hemen yazılır
     const d = await api('/api/durum');
     const ayrinti = epicAyrinti(d, no);
+    if (sira !== cizimSirasi) return;
     if (!ayrinti) return panoGoster();
-    const ayni = gorunum.tur === 'epic' && String(gorunum.no) === String(ayrinti.no) && sohbetBirak;
+    const ayni = onceki.tur === 'epic' && String(onceki.no) === String(ayrinti.no) && sohbetBirak;
     const bilgi = (await dene(epicIsBilgi(ayrinti.no, api))) ?? { is: null, oturum: false };
+    if (sira !== cizimSirasi) return;
     gorunum = { tur: 'epic', no: ayrinti.no };
     solYaz(d, ayrinti);
     if (ayni) {
