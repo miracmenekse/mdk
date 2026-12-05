@@ -12,4 +12,19 @@ contextBridge.exposeInMainWorld('mdk', {
     ipcRenderer.on('mdk:olay', dinle);
     return () => ipcRenderer.removeListener('mdk:olay', dinle);
   },
+  // Claude oturumu (story 252): her çağrı { epic, ... } alır; olay(cb) { epic, ...olay } verir
+  oturum: {
+    ac: (govde) => ipcRenderer.invoke('oturum:ac', govde),
+    gonder: (govde) => ipcRenderer.invoke('oturum:gonder', govde),
+    izin: (govde) => ipcRenderer.invoke('oturum:izin', govde),
+    soru: (govde) => ipcRenderer.invoke('oturum:soru', govde),
+    plan: (govde) => ipcRenderer.invoke('oturum:plan', govde),
+    mod: (govde) => ipcRenderer.invoke('oturum:mod', govde),
+    durdur: (govde) => ipcRenderer.invoke('oturum:durdur', govde),
+    olay: (geriCagir) => {
+      const dinle = (_olay, veri) => geriCagir(veri);
+      ipcRenderer.on('oturum:olay', dinle);
+      return () => ipcRenderer.removeListener('oturum:olay', dinle);
+    },
+  },
 });

@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { uygulamaBaslat, apiCagir, olayDinle } from './kopru.mjs';
 import { ayarOku, ayarYaz, projeGecerli } from './ayar.mjs';
+import { oturumAc } from './oturum.mjs';
 
 const burada = dirname(fileURLToPath(import.meta.url));
 let sunucu = null;
@@ -62,7 +63,45 @@ app.whenReady().then(async () => {
   dinleyici = olayDinle(sunucu.taban, (veri) => {
     if (!pencere.isDestroyed()) pencere.webContents.send('mdk:olay', veri);
   });
-  pencere.on('closed', () => dinleyici?.durdur());
+  // Claude oturumları (story 252): Epic no → oturum. Olaylar pencereye "oturum:olay" ile gider, { epic, ...olay }.
+  const oturumlar = new Map();
+  pencere.on('closed', () => {
+    dinleyici?.durdur();
+    for (const o of oturumlar.values()) o.durdur().catch(() => {});
+    oturumlar.clear();
+  });
+
+  ipcMain.handle('oturum:ac', (_olay, { epic, istem, devam }) => {
+    const anahtar = String(epic);
+    if (oturumlar.has(anahtar)) return { tamam: false, hata: 'Bu Epic için oturum zaten açık' };
+    const o = oturumAc({
+      kok,
+      epic,
+      istem,
+      devam: Boolean(devam),
+      olay: (veri) => {
+        // hata olan oturum kapanmış sayılır: aynı Epic için yeniden açılabilsin
+        if (veri.tur === 'hata') oturumlar.delete(anahtar);
+        if (!pencere.isDestroyed()) pencere.webContents.send('oturum:olay', { epic, ...veri });
+      },
+    });
+    oturumlar.set(anahtar, o);
+    return { tamam: true };
+  });
+
+  // Karar ve komut kanalları: oturum yoksa { tamam:false }; varsa ilgili yönteme iletir
+  const oturumKanali = (ad, is) => ipcMain.handle(`oturum:${ad}`, async (_olay, govde) => {
+    const o = oturumlar.get(String(govde?.epic));
+    if (!o) return { tamam: false };
+    await is(o, govde);
+    return { tamam: true };
+  });
+  oturumKanali('gonder', (o, { metin }) => o.gonder(metin));
+  oturumKanali('izin', (o, { id, izin, not }) => o.izinYanit(id, izin, not));
+  oturumKanali('soru', (o, { id, cevaplar }) => o.soruYanit(id, cevaplar));
+  oturumKanali('plan', (o, { id, onay, not }) => o.planYanit(id, onay, not));
+  oturumKanali('mod', (o, { mod }) => o.modDegistir(mod));
+  oturumKanali('durdur', (o, { epic }) => { oturumlar.delete(String(epic)); return o.durdur(); });
 
   await pencere.loadFile(join(burada, 'ekran', 'index.html'));
 }).catch((hata) => {
