@@ -132,6 +132,9 @@ const bekle = (kosul, ms = 3000) => new Promise((coz, red) => {
   assert.equal(kayit.kararlar.bash.behavior, 'allow');
   assert.deepEqual(kayit.kararlar.bash.updatedInput, { command: 'rm -rf x' });
   assert.equal(kayit.kararlar.plan.behavior, 'allow');
+  // Plan onayından sonra oturum terminaldeki gibi Auto moda geçer ve ekrana bildirilir
+  assert.deepEqual(kayit.kararlar.plan.updatedPermissions, [{ type: 'setMode', mode: 'auto', destination: 'session' }]);
+  assert.ok(olaylar.some((x) => x.tur === 'mod' && x.mod === 'auto'), 'mod olayı');
 }
 
 // 3. hata: sorgu atarsa hata olayı

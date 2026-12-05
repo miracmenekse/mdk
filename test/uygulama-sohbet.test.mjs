@@ -10,6 +10,9 @@ assert.match(h, /id="sohbet-metin"/, 'yazma kutusu');
 assert.match(h, /id="sohbet-mod"/, 'mod seçici');
 assert.match(h, /value="plan"/);
 assert.match(h, /value="acceptEdits"/);
+assert.match(h, /value="auto"/, 'otomatik mod');
+assert.match(h, /value="plan" selected/, 'başta plan');
+assert.match(sohbetHtml(olayIsle(d, { tur: 'mod', mod: 'auto' })), /value="auto" selected/, 'plan onayında otomatiğe geçer');
 assert.match(h, /Gönder/);
 assert.match(h, /Durdur/);
 

@@ -18,7 +18,7 @@ function claudeEkle(iletiler, oge) {
   return [...iletiler.slice(0, -1), { rol: 'claude', ogeler: yeniOgeler }];
 }
 
-// Olay → yeni durum. Olay türleri: basladi, metin, arac, soru, izin, plan, bitti, hata, kullanici (kullanıcı iletisi).
+// Olay → yeni durum. Olay türleri: basladi, metin, arac, soru, izin, plan, bitti, hata, mod, kullanici (kullanıcı iletisi).
 export function olayIsle(durum, olay) {
   const iletiler = durum.iletiler;
   switch (olay?.tur) {
@@ -26,6 +26,8 @@ export function olayIsle(durum, olay) {
       return { ...durum, iletiler: [...iletiler, { rol: 'kullanici', metin: olay.metin }] };
     case 'basladi':
       return { ...durum, calisiyor: true };
+    case 'mod':
+      return { ...durum, mod: olay.mod };
     case 'metin':
       return { ...durum, iletiler: claudeEkle(iletiler, { tur: 'metin', metin: olay.parca ?? '' }) };
     case 'arac':
@@ -95,12 +97,14 @@ export function akisHtml(durum) {
   return bos + balonlar + calisiyor;
 }
 
+// Mod seçici: Plan → (plan onayında kendiliğinden) Otomatik; terminaldeki auto mod gibi.
+const MODLAR = [['plan', 'Plan'], ['auto', 'Otomatik'], ['acceptEdits', 'Düzenlemeleri kabul et'], ['default', 'Her şeyi sor']];
+
 export function sohbetHtml(durum) {
   return `<div class="sohbet"><div class="sohbet-akis" id="sohbet-akis">${akisHtml(durum)}</div><div class="sohbet-giris">`
     + '<textarea id="sohbet-metin" placeholder="Claude\'a yaz…"></textarea>'
     + '<div class="sohbet-satir"><select id="sohbet-mod">'
-    + `<option value="plan"${durum.mod !== 'acceptEdits' ? ' selected' : ''}>Plan</option>`
-    + `<option value="acceptEdits"${durum.mod === 'acceptEdits' ? ' selected' : ''}>Düzenlemeleri kabul et</option>`
+    + MODLAR.map(([deger, ad]) => `<option value="${deger}"${durum.mod === deger ? ' selected' : ''}>${ad}</option>`).join('')
     + '</select><button type="button" data-sohbet="durdur">Durdur</button><button type="button" data-sohbet="gonder">Gönder</button></div>'
     + '</div></div>';
 }
@@ -125,7 +129,12 @@ export function sohbetBagla({ kap, mdk, epic }) {
     akis.innerHTML = akisHtml(durum);
     akis.scrollTop = akis.scrollHeight;
   };
-  const uygula = (olay) => { durum = olayIsle(durum, olay); yeniden(); };
+  const uygula = (olay) => {
+    durum = olayIsle(durum, olay);
+    yeniden();
+    const secici = kap.querySelector('#sohbet-mod');
+    if (secici && olay?.tur === 'mod') secici.value = durum.mod;
+  };
   const cagri = (is) => is.catch((e) => uygula({ tur: 'hata', ileti: e?.message ?? String(e) }));
 
   kur();

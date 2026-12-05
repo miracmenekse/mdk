@@ -55,6 +55,8 @@ function kuyrukYarat(ilk) {
   return it;
 }
 
+export const ONAY_SONRASI_MOD = 'auto';
+
 export function oturumAc({ kok, epic, istem, mod = 'plan', devam = false, olay, sorgu }) {
   const dosya = KIMLIK_DOSYASI(kok, epic);
   const kuyruk = kuyrukYarat(istem);
@@ -130,9 +132,12 @@ export function oturumAc({ kok, epic, istem, mod = 'plan', devam = false, olay, 
 
     planYanit(id, onay, not) {
       const s = al(id); if (!s) return;
+      // Onaylanan plan terminaldeki gibi kendiliğinden ilerler: oturum Auto moda geçer
+      // (güvenli işler sorulmaz, riskli işler yine izin kartı olur).
       s.coz(onay
-        ? { behavior: 'allow', updatedInput: s.girdi }
+        ? { behavior: 'allow', updatedInput: s.girdi, updatedPermissions: [{ type: 'setMode', mode: ONAY_SONRASI_MOD, destination: 'session' }] }
         : { behavior: 'deny', message: not || 'Plan reddedildi' });
+      if (onay) yay({ tur: 'mod', mod: ONAY_SONRASI_MOD });
     },
 
     async modDegistir(yeniMod) {

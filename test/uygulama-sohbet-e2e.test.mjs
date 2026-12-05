@@ -113,6 +113,8 @@ try {
   await degerlendir(`[...document.querySelectorAll('[data-plan] button')].find((b) => b.textContent.includes('Planı onayla')).click()`);
   await kayitBekle((k) => k.kararlar.plan, 'plan kararı');
   assert.equal(kayit().kararlar.plan.behavior, 'allow');
+  assert.equal(kayit().kararlar.plan.updatedPermissions?.[0]?.mode, 'auto', 'onayla Auto moda geçer');
+  await bekle(`document.getElementById('sohbet-mod').value === 'auto'`, 'mod seçici Otomatik');
 
   // Senaryo 5: yazma kutusundan mesaj sohbete eklenir ve Claude'a gider
   await degerlendir(`(() => { document.getElementById('sohbet-metin').value = 'Story taslağını kısalt'; [...document.querySelectorAll('#orta button')].find((b) => b.textContent.trim() === 'Gönder').click(); })()`);
