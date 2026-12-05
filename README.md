@@ -262,6 +262,7 @@ node mdk-epic.mjs durum        # what's the next move
 node mdk-geri-al.mjs <no>      # undo a finished story via git revert
 node mdk-olc.mjs               # executor token measurement
 node karsilastir.mjs           # results per model
+node mdk-maliyet.mjs [--epic N] [--ay YYYY-MM] [--json]   # cost ledger: per day, Epic, story, executor; subscription share
 node mdk-arsiv.mjs             # move finished Epics to PLAN-gecmis.md
 node test/hepsi.mjs            # full test suite (required before push, ~3 min)
 ```
@@ -273,18 +274,22 @@ node test/hepsi.mjs            # full test suite (required before push, ~3 min)
 | Orca end-to-end trial | worker finished in 14 s, gate green in the worktree, one commit on main | `strateji/is-orca-adaptoru.md` |
 | `PLAN.md` size (context diet) | 290 KB → 29 KB (−90%; the < 20 KB target was missed) | `strateji/is-baglam-diyeti.md` |
 | Executor baseline (before) | median 12 turns, ~326k tokens per story; 33% of runs read `PLAN.md` | same |
+| Claude tokens bound to stories (Dec 2026, this repo) | 53.9M in total: ~15.0M stories, ~10.6M Epic planning, ~4.1M kodcu runs, ~24.0M outside any story window | `node mdk-maliyet.mjs --ay 2026-12` |
 | Stories finished by a cheap model + gate | ~33–38% of 226 stories | `strateji/kullanilamazlik.md` |
 
 ## 🗺 Roadmap
 
-Order, approved by the user on 2026-12-03: context diet → scenario gate → cost policy → Orca adapter → ACP + "Claude out" → panel shrink.
+Order, approved by the user on 2026-12-03: context diet → scenario gate → cost policy → Orca adapter → cost ledger → ACP + "Claude out" → panel shrink.
 
 - [x] Epic 56: context diet (PLAN archive, "existing solution" check enforced in code, token measurement)
 - [x] Epic 57: scenario gate (gates derived from approved scenarios)
 - [x] Epic 58: cost policy (subscription models, one fixed model per story, quota reset time)
 - [x] Epic 59: Orca adapter (`mdk-orca.mjs`, MCP `mdk_orca_kos`), verified against real Orca
-- [ ] Epic 60: ACP and "Claude out", so the system runs the same with a planner other than Claude (e.g. Antigravity)
-- [ ] Epic 61: shrink the panel to one intent-check screen (request, scenarios, gate result, cost, approval); sketch first
+- [x] Epic 60: cost ledger (`mdk-maliyet.mjs`): tokens on every executor record (Claude JSON output, Orca worker from opencode's database), Claude sessions bound to story time windows, subscriptions and share of fee in `fiyat.json`
+- [ ] Enter the missing subscription fees and quotas (OpenCode Go, Google AI) and Claude Pro's renewal day
+- [ ] Epic 61: ACP and "Claude out", so the system runs the same with a planner other than Claude (e.g. Antigravity)
+- [ ] Epic 62: shrink the panel to one intent-check screen (request, scenarios, gate result, cost from `mdk-maliyet.mjs --json`, approval); sketch first
+- [ ] Panel-driven Epic session: a request typed in the panel opens a Claude session in plan mode and the flow continues from there
 - [ ] Retire `mdk-paralel` and `mdk-dagit` once the Orca path is proven
 - [ ] Detect a full quota without waiting for the timeout ("usage limit" in the worker terminal)
 - [ ] Teach `mdk-olc` coder/agy records; take the context diet's "after" measurement
@@ -307,3 +312,4 @@ Contribution rules are in `CLAUDE.md` (Turkish). In short: a story is a vertical
 | — | 2026-12-03 | Context diet (`PLAN.md` −90%) and scenario gate: no story runs without user approval |
 | — | 2026-12-04 | Fixed-model policy on subscription models and the Orca adapter: stories run in an Orca worktree and only green results reach main |
 | — | 2026-12-05 | README in English and Turkish |
+| — | 2026-12-05 | Cost ledger (Epic 60): `node mdk-maliyet.mjs` reports tokens, API-equivalent cost and subscription share per day, Epic, story and executor |

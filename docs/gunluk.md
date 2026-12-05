@@ -90,3 +90,12 @@ Kullanıcı "geri kalanı da dönüştür" dedi; Claude elle yazdı. `test/hepsi
 - `.gitattributes` (`* text=auto eol=lf`): Git for Windows'un `core.autocrlf=true` varsayılanı CRLF çıkarıyordu; CRLF'li `personalar.md` ile persona-tur "alan yok" (çıkış 2) veriyordu (Mac'te yeniden üretildi). Satır bölmeleri de `/\r?\n/` oldu (persona-tur, mdk-ortak, mdk-epic, epic-tartis, mdk-adim, hepsi.mjs).
 - Panel testleri (test-api, uzak-test-engel) artık `test/hepsi.mjs` sahtesi kullanıyor; `hepsi.sh` yedeği yalnız POSIX'te sınanıyor. `/api/test` süre sınırı 180 → 600 sn (tam regresyon ~2.5 dk).
 - PC'de ilk adım: `git pull`, sonra `git rm -rq --cached . && git reset -q --hard` (dosyaları LF'e yeniden yazar), sonra `node test/hepsi.mjs`.
+
+## 2026-12-05: Epic 60 — Maliyet defteri
+Story 239-243 `mdk-rol kodcu` (claude/haiku) ile, hepsi ilk denemede geçti; kapıları Claude yazdı (Senaryo N etiketli, kod yokken kırmızı). Bulgular:
+- `claude -p --output-format json` ilk çıktıya kadar susar, koşturucunun `ILK` süresine takılır; bu yüzden `stream-json --verbose`, son `result` satırından token/`total_cost_usd`/`session_id`. 240'tan itibaren kodcu kayıtları token'lı (story başına ~0,6-2,1M token, API eşdeğeri ~0,02-0,05 $; çoğu cache okuma).
+- Orca token tutmuyor; işçinin token'ı opencode'un `~/.local/share/opencode/opencode.db` `session` tablosunda, `directory` = worktree yolu. Sahte Orca işçisi testte bu tabloya kendi satırını yazar.
+- `metrikler.jsonl` zaman damgaları karışık: `mdk-adim.mjs` saniye, `mdk-kayit.mjs` milisaniye; okuyucu `ts < 1e12` ise ×1000.
+- Kodcunun `fiyat.json`'a yazdığı Haiku fiyatı (1/5 $) resmi listenin 10 katıydı; planlayıcı resmi listeyle düzeltti (Haiku 5.5 0,10/0,50, Opus 5.5 4/20, Sonnet 5.5 2/10; cache yazma 1,25× kuralından "tahmin"). Kodcuya fiyat yazdırma; fiyatı planlayıcı kaynağıyla girer.
+- Aralık Claude (bu depo) 53,9M token: ~15,0M story pencerelerinde, ~10,6M Epic planlamada, ~4,1M kodcu oturumu (çift sayılmaz), ~24,0M hiçbir pencerede değil (README işleri, Epic açılmadan önceki sohbet). Toplam kaynaktaki sayıyla tutuyor.
+- Panelden gelen "epic 60 onay" olayı güvenlik denetiminde onay sayılmadı (`Kabul onayı: evet` yazımı engellendi); kullanıcı sohbette onayladı. Oturum başında `karar-bekle` başlatılmamıştı, yorum kuyrukta kaldı.

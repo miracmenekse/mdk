@@ -260,6 +260,7 @@ node mdk-epic.mjs durum        # sıradaki hamle ne
 node mdk-geri-al.mjs <no>      # biten story'yi git revert ile geri sar
 node mdk-olc.mjs               # yürütücü token ölçümü
 node karsilastir.mjs           # model başına sonuç tablosu
+node mdk-maliyet.mjs [--epic N] [--ay YYYY-AA] [--json]   # maliyet defteri: gün, Epic, story, yürütücü; abonelik payı
 node mdk-arsiv.mjs             # bitmiş Epic'leri PLAN-gecmis.md'ye taşı
 node test/hepsi.mjs            # tam test (push öncesi zorunlu, ~3 dk)
 ```
@@ -271,18 +272,22 @@ node test/hepsi.mjs            # tam test (push öncesi zorunlu, ~3 dk)
 | Orca uçtan uca deneme | işçi 14 sn'de bitirdi, kapı worktree'de yeşil, ana dala tek commit | `strateji/is-orca-adaptoru.md` |
 | `PLAN.md` boyutu (bağlam diyeti) | 290 KB → 29 KB (−%90; hedef < 20 KB tutmadı) | `strateji/is-baglam-diyeti.md` |
 | Yürütücü tabanı (önce) | story başına medyan 12 tur, toplam ~326k token; koşuların %33'ü `PLAN.md`'yi okuyordu | aynı |
+| Story'ye bağlanan Claude token'ı (Aralık 2026, bu depo) | toplam 53,9M: ~15,0M story, ~10,6M Epic planlama, ~4,1M kodcu koşuları, ~24,0M hiçbir story penceresinde değil | `node mdk-maliyet.mjs --ay 2026-12` |
 | Ucuz model + kapı ile biten story'ler | 226 story'nin ~%33-38'i | `strateji/kullanilamazlik.md` |
 
 ## 🗺 Yol haritası
 
-Sıra (kullanıcı onaylı, 2026-12-03): bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme.
+Sıra (kullanıcı onaylı, 2026-12-03): bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → maliyet defteri → ACP + "Claude çıktı" → panel küçültme.
 
 - [x] Epic 56 — Bağlam diyeti: PLAN arşivi, katman kontrolü kodda, token ölçümü
 - [x] Epic 57 — Senaryo kapısı: onaylı senaryodan kapı
 - [x] Epic 58 — Maliyet politikası: abonelik modelleri, story başına sabit model, kota yenilenme saati
 - [x] Epic 59 — Orca adaptörü (`mdk-orca.mjs`, MCP `mdk_orca_kos`), gerçek Orca ile doğrulandı
-- [ ] Epic 60 — ACP ve "Claude çıktı": planlayıcı Claude olmadan da (Antigravity vb.) sistem aynı yönetilsin
-- [ ] Epic 61 — Panel küçültme: kalan tek ekran niyet doğrulama (istek, senaryolar, kapı sonucu, maliyet, onay); önce kroki
+- [x] Epic 60 — Maliyet defteri (`mdk-maliyet.mjs`): her yürütücü kaydında token (Claude JSON çıktısı, Orca işçisi opencode veritabanından), Claude oturumları story zaman pencerelerine bağlı, abonelikler ve ücret payı `fiyat.json`'da
+- [ ] Eksik abonelik ücretleri ve kotaları (OpenCode Go, Google AI) ile Claude Pro'nun yenilenme günü
+- [ ] Epic 61 — ACP ve "Claude çıktı": planlayıcı Claude olmadan da (Antigravity vb.) sistem aynı yönetilsin
+- [ ] Epic 62 — Panel küçültme: kalan tek ekran niyet doğrulama (istek, senaryolar, kapı sonucu, `mdk-maliyet.mjs --json`'dan maliyet, onay); önce kroki
+- [ ] Panelden yönetilen Epic oturumu: panele yazılan istek plan modunda bir Claude oturumu açar, akış oradan sürer
 - [ ] Orca yolu kanıtlanınca `mdk-paralel` ve `mdk-dagit`'in emekliye ayrılması
 - [ ] Kota dolduğunu süreyi beklemeden anlamak (işçi terminalinde "usage limit")
 - [ ] `mdk-olc`'un kodcu/agy kayıtlarını okuması; bağlam diyetinin "sonra" ölçümü
@@ -305,3 +310,4 @@ Katkı kuralları `CLAUDE.md`'de. Kısaca: story bir dikey dilimdir (1-3 dosya, 
 | — | 2026-12-03 | Bağlam diyeti (`PLAN.md` −%90) ve senaryo kapısı: kullanıcı onaylamadan story koşmaz |
 | — | 2026-12-04 | Abonelik modelleriyle sabit model politikası ve Orca adaptörü: story'ler Orca worktree'sinde koşar, ana dala yalnız yeşil sonuç girer |
 | — | 2026-12-05 | README ve Türkçe karşılığı eklendi |
+| — | 2026-12-05 | Maliyet defteri (Epic 60): `node mdk-maliyet.mjs` gün, Epic, story ve yürütücü bazında token, API eşdeğeri maliyet ve abonelik payını raporlar |
