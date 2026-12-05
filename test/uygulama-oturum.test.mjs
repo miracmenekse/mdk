@@ -69,6 +69,7 @@ const bekle = (kosul, ms = 3000) => new Promise((coz, red) => {
   assert.equal(kayit.iletiler[0].message.content, 'Epic 7 için planla', 'ilk istem akışın ilk öğesi');
   assert.equal(kayit.iletiler[1]?.message?.content, 'ikinci ileti', 'gonder kuyruğa ekler');
 
+  // Senaryo 1: plan modunda proje klasöründe başlar, yanıt parça parça gelir
   const metin = olaylar.filter((x) => x.tur === 'metin').map((x) => x.parca).join('');
   assert.equal(metin, 'Merhaba', 'metin parça parça');
   const arac = olaylar.find((x) => x.tur === 'arac');
@@ -76,6 +77,7 @@ const bekle = (kosul, ms = 3000) => new Promise((coz, red) => {
   assert.match(arac.ozet, /epic\/7\/is\.md/);
   assert.ok(olaylar.some((x) => x.tur === 'basladi' && x.oturum === 'oturum-abc'));
 
+  // Senaryo 2: soru seçenekleriyle gelir, cevap Claude'a iletilir
   const soru = olaylar.find((x) => x.tur === 'soru');
   assert.equal(soru.sorular[0].question, 'Hangi ekran?');
   assert.equal(soru.sorular[0].options[1].label, 'Epic');
@@ -83,12 +85,14 @@ const bekle = (kosul, ms = 3000) => new Promise((coz, red) => {
   assert.deepEqual(kayit.kararlar.soru.updatedInput.answers, { 'Hangi ekran?': 'Epic' });
   assert.equal(kayit.kararlar.soru.updatedInput.questions[0].question, 'Hangi ekran?', 'sorular korunur');
 
+  // Senaryo 3: izin olayı; reddet notla geri çevirir (izin ver: aşağıda devam bölümünde)
   const izin = olaylar.find((x) => x.tur === 'izin');
   assert.equal(izin.ad, 'Bash');
   assert.match(izin.ozet, /rm -rf x/);
   assert.equal(kayit.kararlar.bash.behavior, 'deny');
   assert.equal(kayit.kararlar.bash.message, 'silme yok');
 
+  // Senaryo 4: plan olayı; yorum geri çevirir (onay: aşağıda devam bölümünde)
   const plan = olaylar.find((x) => x.tur === 'plan');
   assert.match(plan.plan, /1\. adım/);
   assert.equal(kayit.kararlar.plan.behavior, 'deny');
@@ -108,6 +112,7 @@ const bekle = (kosul, ms = 3000) => new Promise((coz, red) => {
   assert.equal(kayit.durdu, true);
 }
 
+// Senaryo 5: devam kaydedilen oturum kimliğiyle sürer
 // 2. devam: kaydedilen kimlikle resume; izin ve plan onayı allow döner
 {
   const { sorgu, kayit } = sahteYap('oturum-abc');
