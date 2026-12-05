@@ -1,0 +1,36 @@
+/* Pano ekranı stili. Renkler Figma panel tasarımından: zemin, bölme, kenar, vurgu, sarı, yeşil. */
+:root {
+  --zemin: #1e1e1e;
+  --bolme: #252526;
+  --kenar: #333333;
+  --vurgu: #d97757;
+  --sari: #d29922;
+  --yesil: #3fb950;
+  --metin: #e6e8ec;
+  --soluk: #9aa3b2;
+}
+
+html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--metin); font: 14px -apple-system, system-ui, sans-serif; }
+
+.pano { max-width: 960px; margin: 0 auto; padding: 32px 24px; box-sizing: border-box; }
+.pano h1 { margin: 0 0 16px; font-size: 22px; font-weight: 600; }
+
+.istek { display: flex; gap: 8px; }
+.istek input { flex: 1; padding: 10px 12px; background: var(--bolme); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; font: inherit; }
+.istek input:focus { outline: none; border-color: var(--vurgu); }
+.istek button { padding: 10px 16px; background: var(--vurgu); color: #fff; border: 0; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; }
+
+.kartlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+.kart { background: var(--bolme); border: 1px solid var(--kenar); border-radius: 8px; padding: 14px; margin-top: 20px; }
+.kartlar .kart { margin-top: 0; }
+.kart h2 { margin: 0 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--soluk); }
+
+.liste { list-style: none; margin: 0; padding: 0; }
+.liste li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--kenar); }
+.liste li:last-child { border-bottom: 0; }
+.sayi { color: var(--soluk); font-size: 12px; white-space: nowrap; }
+
+.bos { color: var(--soluk); margin: 0; }
+.buyuk { font-size: 24px; font-weight: 600; margin: 0; }
+
+#istek-durum { margin: 8px 0 0; min-height: 1em; font-size: 12px; }
