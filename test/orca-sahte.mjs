@@ -40,6 +40,16 @@ if (komut === 'orchestration worker-start') {
   fs.writeFileSync(D + '/spec.txt', spec);
   for (const [f, c] of Object.entries(ayar.yaz || {})) { fs.mkdirSync(path.dirname(path.join(wt, f)), { recursive: true }); fs.writeFileSync(path.join(wt, f), c); }
   if (ayar.commit) { git(wt, 'add', '-A'); git(wt, 'commit', '-qm', 'isci'); }
+  // opencodeDb: işçi opencode oturumunu OPENCODE_DB'ye yazar (bu worktree + başka bir worktree'nin oturumu)
+  if (ayar.opencodeDb && process.env.OPENCODE_DB) {
+    const { DatabaseSync } = await import('node:sqlite');
+    const db = new DatabaseSync(process.env.OPENCODE_DB);
+    db.exec('create table if not exists session (id text primary key, parent_id text, directory text, cost real, tokens_input integer, tokens_output integer, tokens_reasoning integer, tokens_cache_read integer, tokens_cache_write integer, time_created integer)');
+    const ek = db.prepare('insert into session values (?,?,?,?,?,?,?,?,?,?)');
+    ek.run('ses_isci', null, wt, 0.25, 100, 20, 5, 1000, 50, Date.now());
+    ek.run('ses_baska', null, wt + '-baska', 9, 9000, 900, 90, 90000, 900, Date.now());
+    db.close();
+  }
   ok({ dispatchId: 'ctx_1', runId: 'run_1', taskId: 'task_1' });
 }
 if (komut === 'orchestration check') {
