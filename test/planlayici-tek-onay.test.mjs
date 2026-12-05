@@ -12,7 +12,7 @@ const { ilkIstem } = await import('../uygulama/ekran/ekran.mjs');
   assert.match(istem, /Verilen…, olunca…, beklenen…/, 'Senaryo 1: senaryo biçimi korunur');
   assert.match(istem, /PLAN\.md biçim/, 'Senaryo 1: story\'lerin PLAN.md biçiminde verilmesi istenir');
   assert.ok(istem.includes('- [ ] N.'), 'Senaryo 1: story satırı biçimi (- [ ] N.) söylenir');
-  for (const alan of ['Kabul', 'Ne', 'Kapı']) assert.match(istem, new RegExp(`\\b${alan}\\b`), `Senaryo 1: ${alan} alanı söylenir`);
+  for (const alan of ['- Kabul:', '- Ne:', '- Kapı:']) assert.ok(istem.includes(alan), `Senaryo 1: ${alan} alanı söylenir`);
   assert.match(istem, /## Hazır çözüm/, 'Senaryo 1: planda Hazır çözüm bölümü istenir');
   assert.match(istem, /onay[^.]*story[^.]*yazma|story[^.]*yazma[^.]*onay/i, 'Senaryo 1: onaydan sonra story yazmaması söylenir');
 }
