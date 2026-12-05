@@ -16,7 +16,7 @@ const PLAN = ['Kurallar (tüm adımlar için):', '- x', '', '## Epic 7 — Denem
   '- [ ] 1. Deneme story', '  - Kabul: Verilen x, olunca y, beklenen z', '  - Kapı: `node -e 0`', ''].join('\n');
 const R = depo({ 'PLAN.md': PLAN });
 mkdirSync(join(R, 'epic', '7'), { recursive: true });
-writeFileSync(join(R, 'epic', '7', 'is.md'), '# Deneme işi\n');
+writeFileSync(join(R, 'epic', '7', 'is.md'), '# Deneme işi\n\n## Hazır çözüm\n- Aranan: x; bulunan: y\n');
 commit(R, 'ilk');
 
 // Sahte query: kararları ve iletileri kayıt dosyasına yazar.
@@ -37,7 +37,7 @@ export function query({ prompt, options }) {
     const s = { signal: new AbortController().signal };
     kayit.kararlar.soru = await options.canUseTool('AskUserQuestion', { questions: [{ question: 'Hangi ekran?', options: [{ label: 'Pano', description: 'a' }, { label: 'Epic', description: 'b' }] }] }, s); yaz();
     kayit.kararlar.izin = await options.canUseTool('Bash', { command: 'npm test' }, s); yaz();
-    kayit.kararlar.plan = await options.canUseTool('ExitPlanMode', { plan: '# Plan\\n1. ilk adım' }, s); yaz();
+    kayit.kararlar.plan = await options.canUseTool('ExitPlanMode', { plan: '# Plan\\n1. ilk adım\\n\\n- [ ] 2. Pencere story\\n  - Kabul: Verilen a, olunca b, beklenen c\\n  - Ne: x.mjs\\n  - Kapı: node -e 0\\n' }, s); yaz();
     const ikinci = await girdi.next(); if (!ikinci.done) kayit.iletiler.push(ikinci.value?.message?.content); yaz();
     yield { type: 'result', subtype: 'success', total_cost_usd: 0.05, session_id: 'sahte-1' };
     await new Promise(() => {}); // oturum açık kalır (durdurulana kadar)
@@ -106,7 +106,7 @@ try {
   await kayitBekle((k) => k.kararlar.izin, 'izin kararı');
   assert.equal(kayit().kararlar.izin.behavior, 'allow');
 
-  // Senaryo 4: plan kartı; "Planı onayla" çalışır
+  // Senaryo 4: plan kartı; "Planı onayla" çalışır (story 255'ten beri tek onay: story'ler PLAN.md'ye Kabul onaylı yazılır)
   await bekle(`!!document.querySelector('[data-plan] pre')`, 'plan kartı');
   assert.match(await degerlendir(`document.querySelector('[data-plan] pre').textContent`), /1\. ilk adım/);
   await bekle(`[...document.querySelectorAll('[data-plan] button')].some((b) => b.textContent.includes('Yorum yaz'))`, 'yorum düğmesi');
@@ -115,6 +115,8 @@ try {
   assert.equal(kayit().kararlar.plan.behavior, 'allow');
   assert.equal(kayit().kararlar.plan.updatedPermissions?.[0]?.mode, 'auto', 'onayla Auto moda geçer');
   await bekle(`document.getElementById('sohbet-mod').value === 'auto'`, 'mod seçici Otomatik');
+  await bekle(`document.getElementById('orta').innerText.includes('Plan onaylandı · 1 story yazıldı')`, 'tek onay satırı');
+  assert.match(readFileSync(join(R, 'PLAN.md'), 'utf8'), /- \[ \] 2\. Pencere story\n  - Kabul: [^\n]*\n  - Kabul onayı: evet/, 'tek onay: story PLAN.md\'ye Kabul onaylı yazılır');
 
   // Senaryo 5: yazma kutusundan mesaj sohbete eklenir ve Claude'a gider
   await degerlendir(`(() => { document.getElementById('sohbet-metin').value = 'Story taslağını kısalt'; [...document.querySelectorAll('#orta button')].find((b) => b.textContent.trim() === 'Gönder').click(); })()`);
