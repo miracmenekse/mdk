@@ -329,7 +329,7 @@ vaka('5. yurutuculer.json: hakem ve inceleme ilk modeli kod modelinden farklı')
   const hakem = gorevModelleri(agy, 'hakem');
   const inceleme = gorevModelleri(agy, 'inceleme');
 
-  k(Array.isArray(kod) && kod[0] === 'agy/gemini-3.8-flash-medium', `kod[0] flash olmalı, alınan: ${JSON.stringify(kod)}`);
+  k(Array.isArray(kod) && kod[0] === 'agy/gemini-4-carbon-medium', `kod[0] flash olmalı, alınan: ${JSON.stringify(kod)}`);
   k(Array.isArray(hakem) && hakem[0] === 'agy/gemini-4-neon-medium', `hakem[0] neon olmalı, alınan: ${JSON.stringify(hakem)}`);
   k(Array.isArray(inceleme) && inceleme[0] === 'agy/gemini-4-neon-medium', `inceleme[0] neon olmalı, alınan: ${JSON.stringify(inceleme)}`);
   k(Array.isArray(hakem) && Array.isArray(kod) && hakem[0] !== kod[0], 'hakem[0] kod[0] ile aynı olmamalı');

@@ -7,7 +7,7 @@ Yürütücü: opencode
 Modeller: opencode-go/deepseek-v4.1-flash, opencode-go/glm-5.3-flash
 Görev kod: opencode-go/deepseek-v4.1-flash, opencode-go/glm-5.3-flash
 Görev tasarim: opencode-go/glm-5.3-flash, opencode-go/mimo-v2.6-flash
-Görev persona: agy/gemini-3.8-flash-medium, agy/gemini-4-hydrogen-medium
+Görev persona: agy/gemini-4-carbon-medium, agy/gemini-4-hydrogen-medium
 Görev kapi: opencode-go/qwen3.8-flash
 Görev inceleme: opencode-go/minimax-m3.1-flash
 Görev eskale: opencode-go/glm-5.4

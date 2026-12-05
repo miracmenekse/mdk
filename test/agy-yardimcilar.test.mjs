@@ -396,20 +396,20 @@ vaka('6. yurutuculer.json: antigravity görev modelleri (hakem, inceleme, karar,
   const persona = gorevModelleri(agy, 'persona');
 
   k(
-    Array.isArray(hakem) && hakem.includes('agy/gemini-3.8-flash-medium'),
-    `antigravity.gorevler.hakem 'agy/gemini-3.8-flash-medium' içermeli, alınan: ${JSON.stringify(hakem)}`
+    Array.isArray(hakem) && hakem.includes('agy/gemini-4-carbon-medium'),
+    `antigravity.gorevler.hakem 'agy/gemini-4-carbon-medium' içermeli, alınan: ${JSON.stringify(hakem)}`
   );
   k(
-    Array.isArray(inceleme) && inceleme.includes('agy/gemini-3.8-flash-medium'),
-    `antigravity.gorevler.inceleme 'agy/gemini-3.8-flash-medium' içermeli, alınan: ${JSON.stringify(inceleme)}`
+    Array.isArray(inceleme) && inceleme.includes('agy/gemini-4-carbon-medium'),
+    `antigravity.gorevler.inceleme 'agy/gemini-4-carbon-medium' içermeli, alınan: ${JSON.stringify(inceleme)}`
   );
   k(
-    Array.isArray(karar) && karar.includes('agy/gemini-3.8-flash-medium'),
-    `antigravity.gorevler.karar 'agy/gemini-3.8-flash-medium' içermeli, alınan: ${JSON.stringify(karar)}`
+    Array.isArray(karar) && karar.includes('agy/gemini-4-carbon-medium'),
+    `antigravity.gorevler.karar 'agy/gemini-4-carbon-medium' içermeli, alınan: ${JSON.stringify(karar)}`
   );
   k(
-    Array.isArray(persona) && persona.includes('agy/gemini-3.8-flash-medium'),
-    `antigravity.gorevler.persona 'agy/gemini-3.8-flash-medium' içermeli, alınan: ${JSON.stringify(persona)}`
+    Array.isArray(persona) && persona.includes('agy/gemini-4-carbon-medium'),
+    `antigravity.gorevler.persona 'agy/gemini-4-carbon-medium' içermeli, alınan: ${JSON.stringify(persona)}`
   );
 }
 
