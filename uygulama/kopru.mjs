@@ -1,10 +1,16 @@
 // Masaüstü uygulamasının köprüsü: panel sunucusunu boş yerel portta açar, yalnız o sunucuya sorar.
 // Electron'a bağımlı değildir; ana.mjs bu fonksiyonları IPC üzerinden ekrana açar.
 
-import { baslat } from '../panel/sunucu.mjs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+// MDK kökü: geliştirmede bu dosyanın bir üstü; paketlenmiş uygulamada ana.mjs process.resourcesPath/mdk verir.
+const VARSAYILAN_MDK = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // Panel sunucusunu boş bir yerel portta (0) açar. 4747 doluysa işletim sistemi başka port verir.
-export async function uygulamaBaslat({ kok }) {
+// Panel MDK kökünden yüklenir (paketin içinde uygulama.asar dışında, resources/mdk altında).
+export async function uygulamaBaslat({ kok, mdkKok = VARSAYILAN_MDK }) {
+  const { baslat } = await import(pathToFileURL(join(mdkKok, 'panel', 'sunucu.mjs')).href);
   const sunucu = await baslat(kok, 0);
   const taban = `http://127.0.0.1:${sunucu.port}`;
   return { taban, kapat: () => sunucu.kapat() };

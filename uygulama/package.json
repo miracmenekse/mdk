@@ -4,10 +4,49 @@
   "version": "0.1.0",
   "main": "ana.mjs",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "paket": "electron-builder --mac dmg --win nsis"
   },
   "devDependencies": {
     "electron": "^45.6.1",
     "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.mirac.mdk",
+    "productName": "MDK",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "ana.mjs",
+      "kopru.mjs",
+      "ayar.mjs",
+      "preload.cjs",
+      "ekran/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "mdk",
+        "filter": [
+          "*.mjs",
+          "panel/**/*",
+          "esit/**/*",
+          "!panel/**/*.test.mjs"
+        ]
+      }
+    ],
+    "mac": {
+      "target": "dmg",
+      "identity": null
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
