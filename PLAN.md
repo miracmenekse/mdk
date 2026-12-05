@@ -568,6 +568,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 61 — Masaüstü uygulaması: kabuk ve ekranlar
 - Durum: gelistirme
 - Figma: https://www.figma.com/design/ov6dUo0vLvaZXGgBout9L2/?node-id=103-30
+- Ana: claude
 
 - [ ] 244. Uygulama iskeleti: pencere açılır, panel sunucusu arka planda kendiliğinden çalışır
   - Kabul: Verilen uygulama başlatılır, olunca açılır, beklenen panel sunucusu boş bir yerel portta kendiliğinden çalışır ve pencere onun verisiyle dolar; Verilen uygulama kapatılır, olunca kapanır, beklenen sunucu da durur ve arkada süreç kalmaz; Verilen 4747 portu doluysa, olunca başlatılır, beklenen başka bir boş port seçilir ve uygulama yine açılır; Verilen ekran bir veri ister, olunca köprüden sorar, beklenen yanıt yalnız yerel sunucudan gelir (internete çıkılmaz)
