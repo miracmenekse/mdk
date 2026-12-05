@@ -643,7 +643,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/uygulama-oturum-e2e.test.mjs && node test/uygulama-ekran.test.mjs` (gerçek pencere + `MDK_OTURUM_SAHTE`: iş gönder → seçili Epic değişir, sahteye giden ilk istem Epic no'sunu ve is.md'yi içerir; sahte ikinci açılışta `resume` aldığını kaydeder)
 
 ## Epic 63 — bu panelde geliştirilecek başka ne kaldı?
-- Durum: analiz
+- Durum: gelistirme
 - Ana: claude
 
 - [ ] 254. Onaylanan plandan story yazımı: `node mdk-epic.mjs plan-onay <no> <plan-dosyası>`
