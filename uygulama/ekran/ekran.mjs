@@ -1,10 +1,10 @@
-// Masaüstü ekranı: sol Epic listesi, orta Pano ya da Epic (iş dosyası + Claude sohbeti), sağ Epic ayrıntısı, alt durum çubuğu.
+// Masaüstü ekranı: sol Epic listesi, orta Pano ya da Epic (iş dosyası + Claude Code terminali), sağ Epic ayrıntısı, alt durum çubuğu.
 // Veri yalnız window.mdk köprüsünden (yerel panel sunucusu) gelir. İçe aktarılınca DOM'a dokunmaz.
 
 import { panoVerisi, panoHtml, panoKartlarHtml, istekGonder } from './pano.mjs';
 import { epicListesi, epicAyrinti, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder } from './epic.mjs';
 import { cubukVerisi } from './durum-cubugu.mjs';
-import { sohbetBagla } from './sohbet.mjs';
+import { terminalBagla } from './terminal-ekran.mjs';
 
 const kac = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -42,9 +42,10 @@ export function ilkIstem(no, baslik) {
   return `Epic ${no}${ad ? ` (${ad})` : ''} için planlayıcısın. epic/${no}/is.md dosyasını oku ve \`node mdk-epic.mjs durum\` ile başla. Önce sorularını sor, sonra planı ve senaryolu ('Verilen…, olunca…, beklenen…') story taslağını sun. Plandaki story'leri PLAN.md biçiminde yaz (\`- [ ] N.\` satırı, altında \`- Kabul:\`, \`- Ne:\`, \`- Kapı:\`), planın sonuna \`## Hazır çözüm\` bölümü koy. Planı onayladığımda uygulama story'leri PLAN.md'ye kendisi yazar; onaydan sonra story'leri yeniden yazma.`;
 }
 
-// Orta bölmede iş dosyası, katlanabilir; altında Claude sohbeti (#sohbet-kap).
+// Orta bölmede iş dosyası, katlanabilir; altında Claude Code terminali (#terminal-kap) bölmeyi doldurur.
+// Oturumu olan Epic'te iş dosyası kapalı açılır.
 const isIcerik = (is) => (is ? `<pre class="is">${kac(is)}</pre>` : '<p class="bos">İş dosyası yok</p>');
-const epicOrtasi = (is) => `<section class="epic-orta"><details class="is-katla" open><summary>İş dosyası</summary><div id="is-kutu">${isIcerik(is)}</div></details><div id="sohbet-kap"></div></section>`;
+const epicOrtasi = (is, oturum) => `<section class="epic-orta"><details class="is-katla"${oturum ? '' : ' open'}><summary>İş dosyası</summary><div id="is-kutu">${isIcerik(is)}</div></details><div id="terminal-kap"></div></section>`;
 
 export async function ekraniKur({ belge, mdk }) {
   const sol = belge.getElementById('sol');
@@ -54,7 +55,7 @@ export async function ekraniKur({ belge, mdk }) {
   const api = (yol, govde) => mdk.api(yol, govde);
   let gorunum = { tur: 'pano' }; // ya da { tur: 'epic', no }
   let gonderiyor = false; // istek gönderimi sürerken ikinci gönderim yok sayılır
-  let sohbetBirak = null; // açık Epic'in sohbet bağı; orta bölme yeniden çizilince bırakılır
+  let sohbetBirak = null; // açık Epic'in terminal bağı; orta bölme yeniden çizilince bırakılır
   let cizimSirasi = 0; // yalnız en son başlayan çizim ekrana yazar (canlı olayla gelen eski Pano çizimi Epic'i ezmesin)
 
   const sohbetKapat = () => { sohbetBirak?.(); sohbetBirak = null; };
@@ -110,9 +111,9 @@ export async function ekraniKur({ belge, mdk }) {
       if (kutu) kutu.innerHTML = isIcerik(bilgi.is);
     } else {
       sohbetKapat();
-      orta.innerHTML = epicOrtasi(bilgi.is);
-      // Sohbet yalnız oturum API'si olan pencerede kurulur
-      if (mdk.oturum) sohbetBirak = sohbetBagla({ kap: orta.querySelector('#sohbet-kap'), mdk, epic: ayrinti.no });
+      orta.innerHTML = epicOrtasi(bilgi.is, bilgi.oturum);
+      // Terminal yalnız terminal köprüsü olan pencerede kurulur
+      if (mdk.terminal) sohbetBirak = terminalBagla({ kap: orta.querySelector('#terminal-kap'), mdk, epic: ayrinti.no });
     }
     sag.innerHTML = epicSagHtml(ayrinti, bilgi.oturum);
   }
@@ -123,8 +124,11 @@ export async function ekraniKur({ belge, mdk }) {
     const ayrinti = epicAyrinti(d ?? {}, no);
     const bilgi = (metin) => { const el = sag.querySelector?.('.karar-durum'); if (el) el.textContent = metin; };
     try {
-      const sonuc = await mdk.oturum.ac({ epic: String(no), istem: ilkIstem(no, ayrinti?.ad ?? ''), devam });
+      const sonuc = await mdk.terminal.ac({ epic: String(no), istem: ilkIstem(no, ayrinti?.ad ?? ''), devam, cols: 100, rows: 30 });
+      // Terminal Epic gösterilirken bağlandıysa canlı veri zaten akar; değilse (başka Epic açıksa) dokunulmaz
       if (sonuc?.tamam === false) bilgi(sonuc.hata ?? 'Oturum açılamadı');
+      // Oturum başladı: o Epic açıksa iş dosyası katlanır, terminale yer kalır
+      else if (gorunum.tur === 'epic' && String(gorunum.no) === String(no)) orta.querySelector?.('details.is-katla')?.removeAttribute('open');
     } catch (e) {
       bilgi(e?.message ?? String(e));
     }
@@ -183,7 +187,7 @@ export async function ekraniKur({ belge, mdk }) {
         if (kutu) kutu.value = '';
         await panoGoster();
         mesaj(`Epic ${sonuc.epic} oluşturuldu`);
-        // Yeni Epic açılır, sohbet bağlanır ve plan modunda Claude oturumu başlar (sohbet, epicGoster'da hazır olmalı)
+        // Yeni Epic açılır, terminal bağlanır ve plan modunda Claude başlar (terminal, epicGoster'da hazır olmalı)
         await epicGoster(String(sonuc.epic));
         await oturumBaslat(sonuc.epic, false);
       })

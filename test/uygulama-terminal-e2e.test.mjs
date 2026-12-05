@@ -95,11 +95,10 @@ try {
   await gonder('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   await bekle(`${terminalMetni}.includes('ALDIM: merhaba')`, 'yazılan claude\'a ulaştı');
 
-  // Senaryo 2: pencere boyutu değişince terminal yeni boyuta uyar (claude yeni sütun sayısını görür)
+  // Senaryo 2: pencere (terminal kutusu) daralınca terminal yeni boyuta uyar (claude yeni sütun sayısını görür)
   const ilkBoyut = (await boyutlar()).at(-1);
-  const { windowId } = (await gonder('Browser.getWindowForTarget')).result ?? {};
-  assert.ok(windowId, 'pencere kimliği');
-  await gonder('Browser.setWindowBounds', { windowId, bounds: { width: 1000, height: 800 } });
+  // Electron CDP'de Browser.setWindowBounds yok: pencere küçülünce olan şey (terminal kutusunun daralması) doğrudan yapılır
+  await degerlendir(`document.getElementById('terminal-kap').style.width = '55%'`);
   await bekle(`(() => { const b = [...${terminalMetni}.matchAll(/BOYUT (\\d+)/g)].map((m) => Number(m[1])); return b.length > 1 && b.at(-1) !== ${ilkBoyut}; })()`, 'yeni boyut claude\'a ulaştı');
   assert.ok((await boyutlar()).at(-1) < ilkBoyut, 'daralan pencerede sütun azalır');
 

@@ -16,7 +16,8 @@ const KURULUM_METNI =
 export function ptyYukle() {
   if (process.platform !== 'win32') {
     const yardimci = join(burada, 'node_modules', 'node-pty', 'prebuilds', `${process.platform}-${process.arch}`, 'spawn-helper');
-    if (existsSync(yardimci) && (statSync(yardimci).mode & 0o111) === 0) chmodSync(yardimci, 0o755);
+    // paketli uygulamada yol asar içinde olabilir: izin verilemezse node-pty kendi açılmış kopyasını kullanır
+    try { if (existsSync(yardimci) && (statSync(yardimci).mode & 0o111) === 0) chmodSync(yardimci, 0o755); } catch { /* yok say */ }
   }
   return createRequire(import.meta.url)('node-pty');
 }

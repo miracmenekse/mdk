@@ -2,7 +2,7 @@
 // Electron ikilisi yoksa ya da macOS dışındaysa atlanır (çıkış 0, "atlandı" basar). Bu Mac'te gerçek koşar.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KOK, depo, commit, uyu } from './yardim.mjs';
 
@@ -21,7 +21,11 @@ commit(R, 'ilk');
 
 const PORT = 9400 + Math.floor(Math.random() * 400);
 const kullanici = join(R, '.electron-veri');
-const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici}`], { cwd: join(KOK, 'uygulama'), env: { ...process.env, MDK_PROJE: R }, stdio: 'ignore' });
+// Gerçek Claude asla açılmasın: terminal (story 258) sahte claude'u çalıştırır
+const SAHTE_CLAUDE = join(R, '.sahte-claude');
+writeFileSync(SAHTE_CLAUDE, '#!/usr/bin/env node\nprocess.stdout.write("SAHTE\\r\\n"); process.stdin.resume();\n');
+chmodSync(SAHTE_CLAUDE, 0o755);
+const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici}`], { cwd: join(KOK, 'uygulama'), env: { ...process.env, MDK_CLAUDE: SAHTE_CLAUDE, MDK_PROJE: R }, stdio: 'ignore' });
 
 async function sayfaBul() {
   for (let i = 0; i < 80; i++) {
