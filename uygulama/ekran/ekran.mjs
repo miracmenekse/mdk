@@ -1,7 +1,7 @@
 // Masaüstü ekranı: sol Epic listesi, orta Pano ya da Epic iş dosyası, sağ Epic ayrıntısı, alt durum çubuğu.
 // Veri yalnız window.mdk köprüsünden (yerel panel sunucusu) gelir. İçe aktarılınca DOM'a dokunmaz.
 
-import { panoVerisi, panoHtml, istekGonder } from './pano.mjs';
+import { panoVerisi, panoHtml, panoKartlarHtml, istekGonder } from './pano.mjs';
 import { epicListesi, epicAyrinti, epicListeHtml, epicOrtaHtml, epicSagHtml, epicIsYukle, kabulOnayla, kararGonder } from './epic.mjs';
 import { cubukVerisi } from './durum-cubugu.mjs';
 
@@ -42,9 +42,18 @@ export async function ekraniKur({ belge, mdk }) {
   const durum = belge.getElementById('durum');
   const api = (yol, govde) => mdk.api(yol, govde);
   let gorunum = { tur: 'pano' }; // ya da { tur: 'epic', no }
+  let gonderiyor = false; // istek gönderimi sürerken ikinci gönderim yok sayılır
 
   const hata = (el, neden) => { el.innerHTML = `<p class="bos">Veri alınamadı: ${kac(neden?.message ?? neden)}</p>`; };
   const guvenli = (el, is) => is.catch((e) => hata(el, e));
+
+  // İstek düğmesi: gönderim sürerken "Gönderiliyor…" ve devre dışı.
+  function gonderimGoster() {
+    const dugme = orta.querySelector?.('#istek button[type=submit]');
+    if (!dugme) return;
+    dugme.disabled = gonderiyor;
+    dugme.textContent = gonderiyor ? 'Gönderiliyor…' : 'Plan modunda başlat';
+  }
 
   // Sol bölme her zaman Epic listesi ve Pano dönüşü taşır.
   function solYaz(d, secili) {
@@ -55,7 +64,12 @@ export async function ekraniKur({ belge, mdk }) {
     const [d, maliyet] = await Promise.all([api('/api/durum'), dene(api(`/api/maliyet?ay=${buAy()}`))]);
     gorunum = { tur: 'pano' };
     solYaz(d, null);
-    orta.innerHTML = panoHtml(panoVerisi({ ...d, maliyet: maliyetOzeti(maliyet) }));
+    const veri = panoVerisi({ ...d, maliyet: maliyetOzeti(maliyet) });
+    // Pano zaten açıksa yalnız kartlar yenilenir: istek kutusundaki metin, odak ve sonuç mesajı kalır.
+    const kartlar = orta.querySelector?.('#pano-kartlar');
+    if (kartlar) kartlar.innerHTML = panoKartlarHtml(veri);
+    else orta.innerHTML = panoHtml(veri);
+    gonderimGoster();
     sag.innerHTML = epicSagHtml(null);
   }
 
@@ -102,18 +116,27 @@ export async function ekraniKur({ belge, mdk }) {
   });
 
   // Pano'daki istek formu: boş istek gönderilmez, başarıda Pano yenilenir ve sonuç yazılır.
+  // Gönderim bitene kadar düğme kilitli; başarıda kutu boşalır, sonuç mesajı bir sonraki gönderime kadar kalır.
   orta.addEventListener('submit', (olay) => {
     olay.preventDefault();
     const form = olay.target;
-    if (form.id !== 'istek') return;
-    const girdi = form.querySelector('input');
-    istekGonder(girdi.value, api)
+    if (form.id !== 'istek' || gonderiyor) return;
+    const metin = form.querySelector('input').value;
+    const mesaj = (yazi) => { const bilgi = orta.querySelector?.('#istek-durum'); if (bilgi) bilgi.textContent = yazi; };
+    gonderiyor = true;
+    gonderimGoster();
+    mesaj('');
+    istekGonder(metin, api)
       .then(async (sonuc) => {
-        if (sonuc.tamam) await panoGoster();
-        const bilgi = orta.querySelector('#istek-durum');
-        if (bilgi) bilgi.textContent = sonuc.tamam ? `Epic ${sonuc.epic} oluşturuldu` : sonuc.hata;
+        if (sonuc.tamam) {
+          const kutu = orta.querySelector?.('#istek-metin');
+          if (kutu) kutu.value = '';
+          await panoGoster();
+        }
+        mesaj(sonuc.tamam ? `Epic ${sonuc.epic} oluşturuldu` : sonuc.hata);
       })
-      .catch((e) => hata(orta, e));
+      .catch((e) => mesaj(e?.message ?? String(e)))
+      .finally(() => { gonderiyor = false; gonderimGoster(); });
   });
 
   // Epic'teki karar formu (yorum): metin boşsa sunucuya gitmez.

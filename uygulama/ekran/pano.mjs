@@ -44,7 +44,8 @@ export function panoVerisi(durum = {}) {
 
 const kart = (baslik, icerik) => `<section class="kart"><h2>${kac(baslik)}</h2>${icerik}</section>`;
 
-export function panoHtml(veri) {
+// Canlı güncellemede yalnız bu bölüm yenilenir; istek formu ve yazılan metin ona dokunmaz.
+export function panoKartlarHtml(veri) {
   const onay = veri.onayBekleyen.length
     ? `<ul class="liste">${veri.onayBekleyen.map((e) => `<li><strong>${kac(e.ad)}</strong><span class="sayi">${e.story} story · ${e.senaryo} senaryo</span></li>`).join('')}</ul>`
     : '<p class="bos">Onay bekleyen yok</p>';
@@ -57,6 +58,15 @@ export function panoHtml(veri) {
   const olaylar = veri.olaylar.length
     ? `<ul class="liste">${veri.olaylar.map((o) => `<li><span>${kac(o.mesaj)}</span><span class="sayi">${kac(o.tarih)}</span></li>`).join('')}</ul>`
     : '<p class="bos">Henüz olay yok</p>';
+  return `<div class="kartlar">
+    ${kart('Onay bekleyenler', onay)}
+    ${kart('Çalışan koşular', kosu)}
+    ${kart('Bu ay maliyet', maliyet)}
+  </div>
+  ${kart('Son olaylar', olaylar)}`;
+}
+
+export function panoHtml(veri) {
   return `
 <div class="pano">
   <h1>Ne geliştirmek istiyorsun?</h1>
@@ -65,12 +75,7 @@ export function panoHtml(veri) {
     <button type="submit">Plan modunda başlat</button>
   </form>
   <p id="istek-durum" class="bos"></p>
-  <div class="kartlar">
-    ${kart('Onay bekleyenler', onay)}
-    ${kart('Çalışan koşular', kosu)}
-    ${kart('Bu ay maliyet', maliyet)}
-  </div>
-  ${kart('Son olaylar', olaylar)}
+  <div id="pano-kartlar">${panoKartlarHtml(veri)}</div>
 </div>`;
 }
 
