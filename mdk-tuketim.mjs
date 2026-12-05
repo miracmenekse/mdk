@@ -91,6 +91,74 @@ export function storyPencereleri(commitler, storyEpic = {}) {
   return { storyler, planlama };
 }
 
+// Abonelik: model adı en uzun `kapsar` öneki hangi abonelikteyse o. Eşleşme yoksa null.
+export function abonelikBul(fiyat, model) {
+  let en = null;
+  let uzunluk = -1;
+  if (typeof model !== 'string') return null;
+  for (const a of fiyat?.abonelikler ?? []) {
+    for (const on of a.kapsar ?? []) {
+      if (model.startsWith(on) && on.length > uzunluk) {
+        en = a;
+        uzunluk = on.length;
+      }
+    }
+  }
+  return en;
+}
+
+// Abonelik dönemi (yerel gün, YYYY-AA-GG). Yenileme günü ayın gün sayısını aşarsa ayın son günü.
+// Yenileme günü bilinmiyorsa null.
+export function donem(abonelik, tarih) {
+  const g = abonelik?.yenilemeGunu;
+  if (!Number.isInteger(g) || g < 1 || g > 31) return null;
+  const gunSayisi = (yil, ay) => new Date(yil, ay + 1, 0).getDate();
+  const donemBasi = (yil, ay) => new Date(yil, ay, Math.min(g, gunSayisi(yil, ay)));
+  const bicim = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  const y = tarih.getFullYear();
+  const m = tarih.getMonth();
+  let bas = donemBasi(y, m);
+  if (tarih.getDate() < bas.getDate()) bas = donemBasi(y, m - 1);
+  const sonraki = donemBasi(bas.getFullYear(), bas.getMonth() + 1);
+  const bit = new Date(sonraki.getFullYear(), sonraki.getMonth(), sonraki.getDate() - 1);
+  return { bas: bicim(bas), bit: bicim(bit) };
+}
+
+// Bir modelin tek kaydının maliyeti. paydalar: { [abonelik.ad]: dönemdeki tüm token } (dönem zaten seçilmiş).
+// pay = ücret × kayıt token / dönem toplamı; kotaYuzde = kayıt token / kota × 100; apiUsd = USD/1M token fiyatıyla.
+export function maliyetHesapla(kayit, fiyat, paydalar = {}) {
+  const abonelik = abonelikBul(fiyat, kayit.model);
+  const token = Number(kayit.token ?? 0);
+  let pay = null;
+  let payNot = null;
+  let kotaYuzde = null;
+  if (!abonelik) {
+    payNot = 'abonelik yok';
+  } else if (abonelik.ucret == null) {
+    payNot = 'ücret girilmedi';
+  } else {
+    const toplam = Number(paydalar?.[abonelik.ad] ?? 0);
+    if (toplam > 0) pay = (abonelik.ucret * token) / toplam;
+    else payNot = 'dönem toplamı yok';
+  }
+  if (abonelik && abonelik.kota != null && abonelik.kotaBirimi != null && abonelik.kota > 0) {
+    kotaYuzde = (token * 100) / abonelik.kota;
+  }
+  const f = fiyat?.claude?.[kayit.model] ?? fiyat?.api?.[kayit.model] ?? null;
+  const alanlar = ['giris', 'cikis', 'cacheOkuma', 'cacheYazma'];
+  let apiUsd = null;
+  if (f && alanlar.every((a) => typeof f[a] === 'number')) {
+    apiUsd =
+      (Number(kayit.giris ?? 0) * f.giris +
+        Number(kayit.cikis ?? 0) * f.cikis +
+        Number(kayit.cacheOkuma ?? 0) * f.cacheOkuma +
+        Number(kayit.cacheYazma ?? 0) * f.cacheYazma) / 1e6;
+  }
+  let kaynak = f?.kaynak ?? null;
+  if (typeof kaynak === 'string' && kaynak.includes('tahmin')) kaynak = 'tahmin';
+  return { abonelik: abonelik?.ad ?? null, pay, payNot, kotaYuzde, apiUsd, kaynak };
+}
+
 const kova = () => ({ ana: 0, altajan: 0, modeller: {} });
 
 // Claude oturum satırlarını pencerelere bağlar. Story penceresi (bas, bit], planlama [bas, bit).

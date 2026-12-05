@@ -8,12 +8,69 @@
     "cacheYazma": 2.5,
     "kaynak": "models.dev (neon sağlayıcısı listesi, 2026-10-19); anthropic'in kendi listesi doğrulanamadı: tahmin"
   },
+  "abonelikler": [
+    {
+      "ad": "Claude Pro",
+      "ucret": 20,
+      "paraBirimi": "USD",
+      "yenilemeGunu": null,
+      "kotaBirimi": null,
+      "kota": null,
+      "kaynak": "tahmin: 20 USD varsayıldı, doğrulanmadı; yenileme günü girilmedi",
+      "kapsar": ["claude/", "claude-"]
+    },
+    {
+      "ad": "OpenCode Go",
+      "ucret": null,
+      "paraBirimi": "USD",
+      "yenilemeGunu": null,
+      "kotaBirimi": null,
+      "kota": null,
+      "kaynak": "ücret ve kota girilmedi",
+      "kapsar": ["opencode-go/"]
+    },
+    {
+      "ad": "OpenCode ücretsiz",
+      "ucret": 0,
+      "paraBirimi": "USD",
+      "yenilemeGunu": null,
+      "kotaBirimi": null,
+      "kota": null,
+      "kaynak": "ücretsiz modeller",
+      "kapsar": ["opencode/"]
+    },
+    {
+      "ad": "Cursor",
+      "ucret": null,
+      "paraBirimi": "USD",
+      "yenilemeGunu": null,
+      "kotaBirimi": null,
+      "kota": null,
+      "kaynak": "ücret ve kota girilmedi",
+      "kapsar": ["cursor/"]
+    }
+  ],
   "claude": {
     "claude-sonnet-5-5": {
       "giris": 2,
       "cikis": 10,
       "cacheOkuma": 0.2,
-      "cacheYazma": 2.5
+      "cacheYazma": 2.5,
+      "kaynak": "models.dev (neon, 2026-10-19); tahmin"
+    },
+    "claude-haiku-5-5": {
+      "giris": 1,
+      "cikis": 5,
+      "cacheOkuma": 0.1,
+      "cacheYazma": 1.25,
+      "kaynak": "tahmin: anthropic listesi doğrulanamadı"
+    },
+    "claude-opus-5-5": {
+      "giris": 5,
+      "cikis": 25,
+      "cacheOkuma": 0.5,
+      "cacheYazma": 6.25,
+      "kaynak": "tahmin: anthropic listesi doğrulanamadı"
     }
   }
 }
