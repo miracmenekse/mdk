@@ -4,17 +4,17 @@ Amaç: Claude planlar, OpenCode (Go aboneliği modelleriyle) geliştirir; kalite
 Bu plan bu aracın kendi canlı kontrol panelini ve etki görünümünü yapar.
 
 Yürütücü: opencode
-Modeller: opencode-go/deepseek-v4.1-flash, opencode-go/glm-5.3-flash
-Görev kod: opencode-go/deepseek-v4.1-flash, opencode-go/glm-5.3-flash
-Görev tasarim: opencode-go/glm-5.3-flash, opencode-go/mimo-v2.6-flash
+Modeller: opencode/deepseek-v4.1-flash-free, opencode/mimo-v2.6-flash-free
+Görev kod: opencode/deepseek-v4.1-flash-free, opencode/mimo-v2.6-flash-free
+Görev tasarim: opencode/deepseek-v4.1-flash-free
 Görev persona: agy/gemini-4-carbon-medium, agy/gemini-4-hydrogen-medium
-Görev kapi: opencode-go/qwen3.8-flash
-Görev inceleme: opencode-go/minimax-m3.1-flash
-Görev eskale: opencode-go/glm-5.4
-Görev mekanik: opencode-go/qwen3.8-flash
-Görev arastirma: opencode-go/minimax-m3.1-flash
-Görev hakem: opencode-go/minimax-m3.1-flash
-Görev karar: opencode-go/minimax-m3.1-flash
+Görev kapi: opencode/deepseek-v4.1-flash-free
+Görev inceleme: opencode/deepseek-v4.1-flash-free
+Görev eskale: opencode/mimo-v2.6-flash-free
+Görev mekanik: opencode/deepseek-v4.1-flash-free
+Görev arastirma: opencode/deepseek-v4.1-flash-free
+Görev hakem: opencode/deepseek-v4.1-flash-free
+Görev karar: opencode/deepseek-v4.1-flash-free
 
 Bütçe: 300000
 Model politikası: sabit

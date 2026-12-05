@@ -3,7 +3,7 @@
 // Kullanım: node test/uygulama-kosu.test.mjs
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import vm from 'node:vm';
@@ -200,7 +200,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
   const kayitlar = kayitlarOku(kok);
   assert.equal(kayitlar.length, 1);
   assert.equal(kayitlar[0].no, '101');
-  assert.equal(kayitlar[0].cwd, kok, 'işçi proje klasöründe çalışmalı');
+  assert.equal(realpathSync(kayitlar[0].cwd), realpathSync(kok), 'işçi proje klasöründe çalışmalı (macOS /var → /private/var bağı çözülür)');
   assert.equal(kayitlar[0].electronRunAsNode, '1', 'ELECTRON_RUN_AS_NODE=1 verilmeli');
   if (process.platform !== 'win32') {
     assert.ok(kayitlar[0].path.split(delimiter).includes('/opt/homebrew/bin'), 'spawn yolGenislet ortamıyla yapılmalı');
