@@ -46,11 +46,11 @@ try {
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') hatalar.push(m.params.entry.text);
   };
   await new Promise((coz) => (ws.onopen = coz));
-  const gonder = (method, params = {}) => new Promise((coz) => { const i = ++id; bek.set(i, coz); ws.send(JSON.stringify({ id: i, method, params })); });
+  const gonder = (method, params = {}) => new Promise((coz) => { const i = ++id; bek.set(i, coz); ws.send(JSON.stringify({ id: i, method, params })); setTimeout(() => { if (bek.delete(i)) coz({}); }, 5000); });
+  ws.onclose = () => { for (const [i, coz] of bek) { bek.delete(i); coz({}); } };
   await gonder('Runtime.enable'); await gonder('Log.enable');
-  await gonder('Page.reload');
   const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
-  const bekle = async (ifade, ad) => { for (let i = 0; i < 60; i++) { if (await degerlendir(ifade)) return; await uyu(250); } throw new Error('beklenen olmadı: ' + ad); };
+  const bekle = async (ifade, ad) => { for (let i = 0; i < 60; i++) { if (await degerlendir(ifade)) return; await uyu(250); } throw new Error('beklenen olmadı: ' + ad + ' · ekran: ' + JSON.stringify(String(await degerlendir('document.body.innerText')).slice(0, 400)) + ' · hatalar: ' + JSON.stringify(hatalar)); };
 
   // Senaryo 1: açılınca Pano gerçek pencerede görünür, konsol hatası yok
   await bekle(`document.body.innerText.includes('Ne geliştirmek istiyorsun?')`, 'Pano');
