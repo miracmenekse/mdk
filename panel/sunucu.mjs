@@ -969,6 +969,61 @@ export async function baslat(dir, port, { calistir } = {}) {
     });
   };
 
+  // Alt süreç (node betik args): stdout+stderr ve çıkış kodu; süre dolarsa öldürülür. Hata fırlatmaz.
+  const altSurec = (betik, args, sureMs) => new Promise((cozum) => {
+    const cocuk = spawn(process.execPath, [betik, ...args], { cwd: kok, env: { ...process.env, MDK_DIZIN: kok } });
+    let cikti = '';
+    cocuk.stdout.on('data', (d) => { cikti += d; });
+    cocuk.stderr.on('data', (d) => { cikti += d; });
+    const saat = setTimeout(() => cocuk.kill('SIGKILL'), sureMs);
+    cocuk.on('error', () => { clearTimeout(saat); cozum({ kod: 1, cikti }); });
+    cocuk.on('close', (kod) => { clearTimeout(saat); cozum({ kod: kod ?? 1, cikti }); });
+  });
+
+  // Kısa önbellek: durum çubuğu sık istenir, alt süreci her seferinde koşturmaz.
+  const onbellek = new Map();
+  const onbellekli = async (anahtar, tutmaMs, uret) => {
+    const simdi = Date.now();
+    const o = onbellek.get(anahtar);
+    if (o && simdi - o.zaman < tutmaMs) return o.veri;
+    const veri = await uret();
+    onbellek.set(anahtar, { zaman: simdi, veri });
+    return veri;
+  };
+
+  // GET /api/maliyet?ay=YYYY-AA: mdk-maliyet.mjs --ay <ay> --json (60 sn önbellek); hata olursa { hata }
+  const maliyetAl = async (istek, yanit) => {
+    const ay = new URL(istek.url, 'http://x').searchParams.get('ay') ?? '';
+    if (!/^\d{4}-\d{2}$/.test(ay)) {
+      hata(yanit, 400, 'ay YYYY-AA biçiminde olmalı');
+      return;
+    }
+    const veri = await onbellekli('maliyet:' + ay, 60000, async () => {
+      const betik = join(fileURLToPath(new URL('..', import.meta.url)), 'mdk-maliyet.mjs');
+      const sonuc = await altSurec(betik, ['--ay', ay, '--json'], 60000);
+      if (sonuc.kod !== 0) return { hata: sonuc.cikti.trim().split('\n').pop() || 'maliyet alınamadı' };
+      try {
+        return JSON.parse(sonuc.cikti);
+      } catch {
+        return { hata: 'maliyet çıktısı okunamadı' };
+      }
+    });
+    yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+    yanit.end(JSON.stringify(veri));
+  };
+
+  // GET /api/orca: mdk-orca.mjs hazir çıkış kodu 0 ise { hazir: true } (30 sn önbellek).
+  // MDK_ORCA alt süreçte ortamdan devralınır.
+  const orcaAl = async (yanit) => {
+    const veri = await onbellekli('orca', 30000, async () => {
+      const betik = join(fileURLToPath(new URL('..', import.meta.url)), 'mdk-orca.mjs');
+      const sonuc = await altSurec(betik, ['hazir'], 20000);
+      return { hazir: sonuc.kod === 0 };
+    });
+    yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+    yanit.end(JSON.stringify(veri));
+  };
+
   const sunucu = createServer((istek, yanit) => {
     const { pathname } = new URL(istek.url, 'http://x');
 
@@ -1056,6 +1111,16 @@ export async function baslat(dir, port, { calistir } = {}) {
     if (pathname === '/api/durum') {
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       yanit.end(JSON.stringify(durum()));
+      return;
+    }
+
+    if (istek.method === 'GET' && pathname === '/api/maliyet') {
+      maliyetAl(istek, yanit).catch(() => hata(yanit, 500, 'maliyet alınamadı'));
+      return;
+    }
+
+    if (istek.method === 'GET' && pathname === '/api/orca') {
+      orcaAl(yanit).catch(() => hata(yanit, 500, 'orca durumu alınamadı'));
       return;
     }
 
