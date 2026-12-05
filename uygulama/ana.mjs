@@ -112,6 +112,7 @@ app.whenReady().then(async () => {
     kok,
     pty: ptyYukle(),
     claude: claudeBul(),
+    mdkKok,
     veri: (epic, parca) => pencereyeGonder('terminal:veri', { epic, parca }),
     cikis: (epic, kod) => pencereyeGonder('terminal:cikis', { epic, kod }),
   });

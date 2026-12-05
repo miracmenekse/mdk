@@ -3,7 +3,8 @@
 
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,6 +41,7 @@ export function terminalYoneticisi({
   kok,
   pty,
   claude,
+  mdkKok = join(burada, '..'),
   kimlikUret = randomUUID,
   sinir = 1_000_000,
   veri = () => {},
@@ -48,6 +50,18 @@ export function terminalYoneticisi({
   const terminaller = new Map();
   const anahtar = (epic) => String(epic);
   const oturumDosyasi = (epic) => join(kok, 'epic', anahtar(epic), 'oturum.json');
+
+  // Plan onayı kancası (story 259): ExitPlanMode sonrası mdk-plan-kanca.mjs <epic> çalışır (claude'a --settings ile verilir)
+  function kancaAyarYaz(epic) {
+    const dizin = join(tmpdir(), 'mdk-kanca');
+    mkdirSync(dizin, { recursive: true });
+    const yol = join(dizin, `${anahtar(epic)}-${createHash('sha1').update(kok).digest('hex').slice(0, 8)}.json`);
+    const komut = `node "${join(mdkKok, 'mdk-plan-kanca.mjs')}" ${anahtar(epic)}`;
+    writeFileSync(yol, JSON.stringify({
+      hooks: { PostToolUse: [{ matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: komut }] }] },
+    }, null, 2));
+    return yol;
+  }
 
   function kayitliKimlik(epic) {
     try {
@@ -80,18 +94,14 @@ export function terminalYoneticisi({
     }
 
     const kayitli = devam ? kayitliKimlik(epic) : null;
-    let kimlik;
-    let args;
-    if (kayitli) {
-      kimlik = kayitli;
-      args = ['--resume', kimlik];
-    } else {
-      kimlik = kimlikUret();
-      args = ['--permission-mode', 'plan', '--session-id', kimlik, istem];
-    }
+    const kimlik = kayitli ?? kimlikUret();
 
     let surec;
     try {
+      const ayar = kancaAyarYaz(epic);
+      const args = kayitli
+        ? ['--resume', kimlik, '--settings', ayar]
+        : ['--permission-mode', 'plan', '--session-id', kimlik, '--settings', ayar, istem];
       surec = pty.spawn(claude, args, { name: 'xterm-256color', cols, rows, cwd: kok, env: process.env });
     } catch (hata) {
       const ileti = hata?.message ?? String(hata);
