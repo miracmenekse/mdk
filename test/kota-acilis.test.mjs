@@ -6,7 +6,7 @@ import { KOK, commit, depo, gecici, join, kos, oku, stub } from './yardim.mjs';
 const yerel = (y, a, g, s, d = 0) => new Date(y, a, g, s, d, 0, 0);
 const ms = (iso) => new Date(iso).getTime();
 
-// Senaryo 1: saat biçimi, saat ileride → aynı gün
+// Senaryo 1: kota iletisinde açılış saati → açılış zamanı (saat ileride → aynı gün)
 {
   const simdi = yerel(2026, 11, 6, 10, 0);
   const iso = acilisZamani('limit hit, resets at 3pm', simdi);
@@ -19,7 +19,7 @@ const ms = (iso) => new Date(iso).getTime();
   const simdi = yerel(2026, 11, 6, 16, 0);
   assert.equal(ms(acilisZamani('limit hit, resets at 3pm', simdi)), yerel(2026, 11, 7, 15, 0).getTime(), 'ertesi gün 15:00');
 }
-// Senaryo 3: süre biçimleri → şimdi + süre (gerçek Go iletisi "resets in 1d 9h" dahil)
+// Senaryo 1 (devam): süre biçimleri → şimdi + süre (gerçek Go iletisi "resets in 1d 9h" dahil)
 {
   const simdi = yerel(2026, 11, 6, 10, 0);
   const t = simdi.getTime();
@@ -29,7 +29,7 @@ const ms = (iso) => new Date(iso).getTime();
   assert.equal(ms(acilisZamani('limit reached (monthly, resets in 1d 9h). To keep going now, turn on Extra Usage', simdi)), t + 33 * 3600e3, 'gün + saat');
   assert.equal(ms(acilisZamani('resets in 3d', simdi)), t + 72 * 3600e3, 'yalnız gün');
 }
-// Senaryo 4: bilgi yok → null; yenilenme'nin dönüşü değişmez (story 235 sözleşmesi)
+// Senaryo 3: bilgi yok → null; yenilenme'nin dönüşü değişmez (story 235 sözleşmesi)
 {
   const simdi = yerel(2026, 11, 6, 10, 0);
   assert.equal(acilisZamani('GoUsageLimitError: go usage limit reached for this month', simdi), null);
@@ -38,7 +38,7 @@ const ms = (iso) => new Date(iso).getTime();
   assert.deepEqual(yenilenme('limit hit, resets at 3pm', simdi), { saat: '15:00' });
 }
 
-// Senaryo 5-6: koşturucu kota yüzünden çıkış 6 verince durum.json'a acilis yazar / yazmaz
+// Senaryo 1 ve 3 (koşturucu): kota yüzünden çıkış 6 verince durum.json'a acilis yazar / yazmaz
 const VAR = (f) => `node -e "process.exit(require('fs').existsSync('${f}')?0:1)"`;
 const plan = `Yürütücü: opencode\nModeller: m/a\n\n## K\n- [ ] 1. İş\n  - Kapı: \`${VAR('cikti.txt')}\`\n`;
 function kotaKosusu(ileti) {
