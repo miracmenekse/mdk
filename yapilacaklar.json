@@ -86,5 +86,13 @@
     "durum": "bekliyor",
     "epic": 63,
     "ts": "2026-12-05T20:48:24.657Z"
+  },
+  {
+    "id": 15,
+    "baslik": "geri kalan işlerin tamamını bitirelim.",
+    "not": "",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-05T22:50:42.633Z"
   }
 ]
