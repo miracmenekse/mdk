@@ -17,3 +17,4 @@ kararmodel.jsonl
 graphify-out/
 docs/diyagram/*.delivery*.json
 epic/*/oturum.json
+.mdk-bekleyen.json

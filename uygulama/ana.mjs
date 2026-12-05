@@ -10,11 +10,13 @@ import { ayarOku, ayarYaz, projeGecerli } from './ayar.mjs';
 import { oturumAc } from './oturum.mjs';
 import { planOnayla } from './tek-onay.mjs';
 import { ptyYukle, claudeBul, terminalYoneticisi } from './terminal.mjs';
+import { kosuYoneticisi } from './kosu.mjs';
 
 const burada = dirname(fileURLToPath(import.meta.url));
 let sunucu = null;
 let dinleyici = null;
 let terminal = null;
+let kosu = null;
 
 const mdkKok = app.isPackaged ? join(process.resourcesPath, 'mdk') : join(burada, '..');
 const ayarDosyasi = () => join(app.getPath('userData'), 'ayar.json');
@@ -127,6 +129,17 @@ app.whenReady().then(async () => {
   ipcMain.handle('terminal:durdur', (_olay, { epic }) => terminal.durdur(epic));
   pencere.on('closed', () => terminal?.hepsiniDurdur());
 
+  // Koşu yöneticisi (story 261): pencere kapanınca süren koşu öldürülmez (işçi kaydını yazar), yalnız zamanlayıcı bırakılır
+  kosu = kosuYoneticisi({
+    kok,
+    mdkKok,
+    olay: (veri) => pencereyeGonder('kosu:olay', veri),
+  });
+  ipcMain.handle('kosu:baslat', (_olay, govde) => kosu.kostur(Array.isArray(govde) ? govde : govde?.nolar));
+  ipcMain.handle('kosu:durdur', () => kosu.durdur());
+  ipcMain.handle('kosu:durum', () => kosu.durum());
+  pencere.on('closed', () => kosu?.zamanlayiciBirak());
+
   // Karar ve komut kanalları: oturum yoksa { tamam:false }; varsa ilgili yönteme iletir
   const oturumKanali = (ad, is) => ipcMain.handle(`oturum:${ad}`, async (_olay, govde) => {
     const o = oturumlar.get(String(govde?.epic));
@@ -153,5 +166,6 @@ app.on('window-all-closed', () => app.quit());
 app.on('before-quit', () => {
   dinleyici?.durdur();
   terminal?.hepsiniDurdur();
+  kosu?.zamanlayiciBirak();
   sunucu?.kapat();
 });

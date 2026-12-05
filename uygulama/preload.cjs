@@ -45,4 +45,15 @@ contextBridge.exposeInMainWorld('mdk', {
       return () => ipcRenderer.removeListener('terminal:cikis', dinle);
     },
   },
+  // Koşu yöneticisi (story 261): story sırası koşturma, durdurma, durum ve canlı olaylar
+  kosu: {
+    baslat: (govde) => ipcRenderer.invoke('kosu:baslat', govde),
+    durdur: () => ipcRenderer.invoke('kosu:durdur'),
+    durum: () => ipcRenderer.invoke('kosu:durum'),
+    olay: (geriCagir) => {
+      const dinle = (_olay, veri) => geriCagir(veri);
+      ipcRenderer.on('kosu:olay', dinle);
+      return () => ipcRenderer.removeListener('kosu:olay', dinle);
+    },
+  },
 });
