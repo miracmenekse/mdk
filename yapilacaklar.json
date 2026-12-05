@@ -78,5 +78,13 @@
     "durum": "bitti",
     "epic": null,
     "ts": "2026-11-21T08:50:46.672Z"
+  },
+  {
+    "id": 14,
+    "baslik": "bu panelde geliştirilecek başka ne kaldı?",
+    "not": "",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-05T20:48:24.657Z"
   }
 ]
