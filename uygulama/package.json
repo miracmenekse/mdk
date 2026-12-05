@@ -1,0 +1,9 @@
+{
+  "name": "mdk-masaustu",
+  "private": true,
+  "version": "0.1.0",
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}
