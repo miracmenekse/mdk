@@ -75,7 +75,7 @@ assert.equal(y.tampon(8), '', 'oturumu olmayan Epic boş');
 // Tampon sınırı: yalnız son `sinir` karakter tutulur
 {
   const p2 = sahtePty();
-  const k = terminalYoneticisi({ kok, pty: p2, claude: '/c', mdkKok: KOK, sinir: 10, kimlikUret: () => 'k' });
+  const k = terminalYoneticisi({ kok: gecici('sinir-'), pty: p2, claude: '/c', mdkKok: KOK, sinir: 10, kimlikUret: () => 'k' });
   k.ac({ epic: 7, istem: 'x' });
   p2.surecler[0].ver('0123456789ABCDEF');
   assert.equal(k.tampon(7), '6789ABCDEF');
