@@ -79,6 +79,7 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 .calisiyor { color: var(--soluk); font-size: 12px; margin: 0; align-self: flex-start; }
 .hata { color: #f85149; white-space: pre-wrap; }
 .durum-satir { color: var(--yesil); font-size: 12px; margin-top: 6px; }
+.onay { color: #3FB950; }
 .kart { background: var(--bolme); border: 1px solid var(--kenar); border-radius: 8px; padding: 10px; margin: 6px 0; }
 .kart.yanitlandi { opacity: .6; }
 .kart pre { white-space: pre-wrap; font: 12px ui-monospace, Menlo, monospace; margin: 0 0 8px; max-height: 320px; overflow: auto; }

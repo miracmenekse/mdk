@@ -1,8 +1,11 @@
 // Oturum yöneticisi (story 251): uygulama, Claude Code'u arka planda plan modunda başlatır ve olayları sade biçimde verir.
 // Gerçek SDK yalnız `sorgu` verilmezse ya da MDK_OTURUM_SAHTE ile sahte modül seçilmezse dinamik yüklenir; içe aktarımda yan etki yok.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { planOzeti } from './tek-onay.mjs';
+
+const burada = dirname(fileURLToPath(import.meta.url));
 
 const KIMLIK_DOSYASI = (kok, epic) => join(kok, 'epic', String(epic), 'oturum.json');
 
@@ -57,7 +60,13 @@ function kuyrukYarat(ilk) {
 
 export const ONAY_SONRASI_MOD = 'auto';
 
-export function oturumAc({ kok, epic, istem, mod = 'plan', devam = false, olay, sorgu }) {
+// Plan metni: girdide `plan` varsa o, yoksa `planFilePath` dosyası (okunamazsa '').
+const planMetni = (girdi) => {
+  if (typeof girdi.plan === 'string') return girdi.plan;
+  try { return readFileSync(girdi.planFilePath, 'utf8'); } catch { return ''; }
+};
+
+export function oturumAc({ kok, epic, istem, mod = 'plan', devam = false, olay, sorgu, mdkKok = join(burada, '..'), planOnay }) {
   const dosya = KIMLIK_DOSYASI(kok, epic);
   const kuyruk = kuyrukYarat(istem);
   const bekleyen = new Map();
@@ -67,13 +76,22 @@ export function oturumAc({ kok, epic, istem, mod = 'plan', devam = false, olay, 
   const yay = (o) => { try { olay(o); } catch { /* olay işleyicisi hatası oturumu düşürmesin */ } };
 
   // canUseTool: karar, söz olarak bekler; yanıt izinYanit/soruYanit/planYanit ile çözülür
-  const canUseTool = (ad, girdi) => new Promise((coz) => {
+  const bekle = (ad, girdi, plan, bildir) => new Promise((coz) => {
     const id = ++sayac;
-    bekleyen.set(id, { coz, girdi, ad });
-    if (ad === 'AskUserQuestion') yay({ tur: 'soru', id, sorular: girdi.questions });
-    else if (ad === 'ExitPlanMode') yay({ tur: 'plan', id, plan: girdi.plan });
-    else yay({ tur: 'izin', id, ad, ozet: ozetle(girdi) });
+    bekleyen.set(id, { coz, girdi, ad, plan });
+    bildir(id);
   });
+  const canUseTool = async (ad, girdi) => {
+    if (ad === 'ExitPlanMode') {
+      const plan = planMetni(girdi);
+      const ozet = await planOzeti(plan, mdkKok).catch(() => null);
+      return bekle(ad, girdi, plan, (id) => yay({ tur: 'plan', id, plan, ozet }));
+    }
+    return bekle(ad, girdi, null, (id) => {
+      if (ad === 'AskUserQuestion') yay({ tur: 'soru', id, sorular: girdi.questions });
+      else yay({ tur: 'izin', id, ad, ozet: ozetle(girdi) });
+    });
+  };
 
   const al = (id) => { const s = bekleyen.get(id); if (s) bekleyen.delete(id); return s; };
 
@@ -130,8 +148,25 @@ export function oturumAc({ kok, epic, istem, mod = 'plan', devam = false, olay, 
       s.coz({ behavior: 'allow', updatedInput: { ...s.girdi, answers: cevaplar } });
     },
 
-    planYanit(id, onay, not) {
-      const s = al(id); if (!s) return;
+    async planYanit(id, onay, not) {
+      const s = bekleyen.get(id); if (!s) return;
+      // Uygulamada tek onay: önce story'ler PLAN.md'ye yazılır; yazılamazsa plan Claude'a geri çevrilir, mod değişmez.
+      if (onay && planOnay) {
+        const sonuc = await planOnay(s.plan);
+        if (!bekleyen.has(id)) return; // bu arada durdurulduysa karar zaten verildi
+        al(id);
+        if (!sonuc.tamam) {
+          s.coz({ behavior: 'deny', message: `Plan onaylanamadı: ${sonuc.hata}. Story'leri PLAN.md biçiminde (- [ ] N. + Kabul + Ne + Kapı) yeniden sun.` });
+          // kapanmaz: oturum açık kalır, Claude planı düzeltip yeniden sunabilir
+          yay({ tur: 'hata', ileti: `Plan onaylanamadı: ${sonuc.hata}`, kapanmaz: true });
+          return;
+        }
+        s.coz({ behavior: 'allow', updatedInput: s.girdi, updatedPermissions: [{ type: 'setMode', mode: ONAY_SONRASI_MOD, destination: 'session' }] });
+        yay({ tur: 'mod', mod: ONAY_SONRASI_MOD });
+        yay({ tur: 'plan-onay', story: sonuc.story, senaryo: sonuc.senaryo });
+        return;
+      }
+      al(id);
       // Onaylanan plan terminaldeki gibi kendiliğinden ilerler: oturum Auto moda geçer
       // (güvenli işler sorulmaz, riskli işler yine izin kartı olur).
       s.coz(onay

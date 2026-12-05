@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { uygulamaBaslat, apiCagir, olayDinle } from './kopru.mjs';
 import { ayarOku, ayarYaz, projeGecerli } from './ayar.mjs';
 import { oturumAc } from './oturum.mjs';
+import { planOnayla } from './tek-onay.mjs';
 
 const burada = dirname(fileURLToPath(import.meta.url));
 let sunucu = null;
@@ -85,11 +86,14 @@ app.whenReady().then(async () => {
       epic,
       istem,
       devam: Boolean(devam),
+      mdkKok,
+      // "Planı onayla" story'leri PLAN.md'ye yazar; yazılamazsa plan geri çevrilir
+      planOnay: (plan) => planOnayla({ kok, mdkKok, epic, plan }),
       olay: (veri) => {
         // durdurulmuş ya da yerini almış oturumun olayları yok sayılır
         if (oturumlar.get(anahtar) !== bu) return;
-        // hata olan oturum kapanmış sayılır: aynı Epic için yeniden açılabilsin
-        if (veri.tur === 'hata') oturumlar.delete(anahtar);
+        // hata olan oturum kapanmış sayılır: aynı Epic için yeniden açılabilsin (plan hatası hariç: oturum sürer)
+        if (veri.tur === 'hata' && !veri.kapanmaz) oturumlar.delete(anahtar);
         if (!pencere.isDestroyed()) pencere.webContents.send('oturum:olay', { epic, ...veri });
       },
     });

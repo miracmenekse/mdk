@@ -37,7 +37,9 @@ export function olayIsle(durum, olay) {
     case 'izin':
       return { ...durum, iletiler: claudeEkle(iletiler, { tur: 'izin', id: olay.id, ad: olay.ad, ozet: olay.ozet ?? '', yanit: false }) };
     case 'plan':
-      return { ...durum, iletiler: claudeEkle(iletiler, { tur: 'plan', id: olay.id, plan: olay.plan ?? '', yanit: false }) };
+      return { ...durum, iletiler: claudeEkle(iletiler, { tur: 'plan', id: olay.id, plan: olay.plan ?? '', ozet: olay.ozet ?? null, yanit: false }) };
+    case 'plan-onay':
+      return { ...durum, iletiler: claudeEkle(iletiler, { tur: 'plan-onay', story: olay.story ?? 0, senaryo: olay.senaryo ?? 0 }) };
     case 'bitti':
       return { ...durum, calisiyor: false, iletiler: claudeEkle(iletiler, { tur: 'bitti', maliyet: olay.maliyet }) };
     case 'hata':
@@ -72,7 +74,7 @@ const soruHtml = (oge) => `<div class="kart soru${oge.yanit ? ' yanitlandi' : ''
 
 const izinHtml = (oge) => `<div class="kart izin${oge.yanit ? ' yanitlandi' : ''}" data-izin="${oge.id}"><p class="soru-metin">${kac(oge.ad)}${oge.ozet ? ` · <code>${kac(oge.ozet)}</code>` : ''}</p>${oge.yanit ? '' : '<div class="secenekler"><button type="button" data-karar="izin-ver">İzin ver</button><button type="button" data-karar="reddet">Reddet</button></div>'}</div>`;
 
-const planHtml = (oge) => `<div class="kart plan${oge.yanit ? ' yanitlandi' : ''}" data-plan="${oge.id}"><pre>${kac(oge.plan)}</pre>${oge.yanit ? '' : `<div class="secenekler"><button type="button" data-plan-karar="onay">Planı onayla</button><button type="button" data-plan-karar="yorum-ac">Yorum yaz</button></div><div class="yorum-kutu" hidden><textarea data-plan-yorum placeholder="Plana yorum"></textarea><button type="button" data-plan-karar="yorum">Yorumu gönder</button></div>`}</div>`;
+const planHtml = (oge) => `<div class="kart plan${oge.yanit ? ' yanitlandi' : ''}" data-plan="${oge.id}">${oge.ozet ? `<p class="plan-ozet">${kac(oge.ozet.story)} story · ${kac(oge.ozet.senaryo)} senaryo</p>` : ''}<pre>${kac(oge.plan)}</pre>${oge.yanit ? '' : `<div class="secenekler"><button type="button" data-plan-karar="onay">Planı onayla</button><button type="button" data-plan-karar="yorum-ac">Yorum yaz</button></div><div class="yorum-kutu" hidden><textarea data-plan-yorum placeholder="Plana yorum"></textarea><button type="button" data-plan-karar="yorum">Yorumu gönder</button></div>`}</div>`;
 
 const ogeHtml = (oge) => {
   switch (oge.tur) {
@@ -81,6 +83,7 @@ const ogeHtml = (oge) => {
     case 'soru': return soruHtml(oge);
     case 'izin': return izinHtml(oge);
     case 'plan': return planHtml(oge);
+    case 'plan-onay': return `<div class="durum-satir onay">Plan onaylandı · ${kac(oge.story)} story yazıldı</div>`;
     case 'bitti': return `<div class="durum-satir">Hazır${typeof oge.maliyet === 'number' ? ` · $${oge.maliyet.toFixed(2)}` : ''}</div>`;
     case 'hata': return `<div class="hata">${kac(oge.ileti)}</div>`;
     default: return '';
