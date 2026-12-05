@@ -1147,6 +1147,26 @@ export async function baslat(dir, port, { calistir } = {}) {
       return;
     }
 
+    if (istek.method === 'GET' && pathname === '/api/epic-is') {
+      // ?no=<epic> : epic/<no>/is.md (iş dosyası); yalnız sayısal no, dosya yoksa is: null
+      const no = new URL(istek.url, 'http://x').searchParams.get('no') ?? '';
+      if (!/^\d+(\.\d+)?$/.test(no)) {
+        hata(yanit, 400, 'no sayısal olmalı');
+        return;
+      }
+      let is = null;
+      try {
+        const kokGercek = realpathSync(kok);
+        const tam = realpathSync(join(kok, 'epic', no, 'is.md'));
+        if (tam === kokGercek || tam.startsWith(kokGercek + sep)) is = readFileSync(tam, 'utf8');
+      } catch {
+        // dosya yoksa is null kalır
+      }
+      yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      yanit.end(JSON.stringify({ no, is }));
+      return;
+    }
+
     if (pathname === '/api/epic') {
       // ?no=<epic> : o epic'in `- Tartışma:` yolundaki tartisma.json
       const no = new URL(istek.url, 'http://x').searchParams.get('no');
