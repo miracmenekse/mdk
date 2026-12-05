@@ -81,6 +81,92 @@ flowchart TD
 5. Story üç yoldan biriyle koşar (aşağıda), kapı yeşilse ana dala alınır.
 6. Ölçüm kaydı düşer. Epic'in bütün story'leri bitince Epic kendiliğinden "Tamamlandı" olur.
 
+### Sohbetten teslime: uçtan uca akış (Orca yolu)
+
+Sohbette işi yazdığın andan işi teslim aldığın ana kadar sistemde olan her şey. Kesik çizgili oklar yanıt ya da sonuçtur. `alt` blokları farklı sonuçları gösterir.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Sen
+  participant P as Planlayıcı<br/>(Claude Code / Antigravity)
+  participant E as mdk-epic.mjs
+  participant G as PLAN.md + git
+  participant PN as Panel :4747
+  participant O as mdk-orca.mjs
+  participant OR as Orca
+  participant I as İşçi<br/>(OpenCode + Görev kod modeli)
+
+  Sen->>P: Sohbette iş isteği
+  opt Plan modu açıksa
+    P->>P: Depoyu yalnız okur, planı yazar
+    P-->>Sen: Plan
+    Sen->>P: Planı onayla
+  end
+  P->>E: durum (sıradaki hamle ne)
+  P->>G: epic/NO/is.md yazar (Amaç, Kapsam, Hazır çözüm)
+  P->>E: ac "ad" is.md
+  E->>G: Epic bloğu + commit
+  E-->>P: Epic no
+  opt Sen tartışma istersen
+    P->>E: tartis NO (persona modelleri 3 tur)
+    E-->>P: Çözüm önerisi + tahmini story listesi
+    P-->>Sen: Etki krokisi, onay bekler
+  end
+  P->>G: Story yazar: Ne (dosya:satır), Kabul (Verilen, olunca, beklenen), Kapı
+  P->>E: gelistir NO
+  Note over E: Hazır çözüm bölümü boşsa reddeder
+  E->>G: Durum = gelistirme + commit
+  P-->>Sen: Senaryoları sade dille okur, onay ister
+  alt Panelden
+    Sen->>PN: Story kartında Kabul onayla
+    PN->>G: Kabul onayı: evet satırı
+  else Sohbetten
+    Sen->>P: Onaylıyorum
+    P->>G: Kabul onayı: evet satırı
+  end
+  Note over P,G: Onayı yalnız sen verebilirsin, planlayıcı kendiliğinden yazamaz
+  P->>G: Kapı testini yazar (her senaryo için Senaryo N vakası), kod yokken kırmızı olduğunu görür, commit
+  P->>O: MCP mdk_orca_kos NO (arka planda) = node mdk-orca.mjs kos NO
+  O->>G: Ön koşullar: story açık mı, Kapı var mı, onay var mı, kapı senaryoları kapsıyor mu, ağaç kilidi, ağaç temiz mi
+  alt Ön koşul tutmadı
+    O-->>P: Çıkış 4 / 5 / 8, Orca hiç çağrılmaz
+  end
+  O->>OR: status (Orca açık mı)
+  O->>OR: repo add, worktree create (dal t/mdk-NO-zaman, yerel HEAD'den)
+  O->>OR: mdk-koordinator terminali (yoksa açar)
+  O->>OR: worker-start: opencode, model, istem = yurutucu-kurallar + Kurallar + story
+  OR->>I: İşçiyi worktree'de başlatır
+  Note over Sen,OR: Orca'da işçinin terminalini canlı izlersin
+  I->>I: Kodu yazar (yalnız worktree'de)
+  I-->>OR: worker_done (sonuç, değişen dosyalar)
+  O->>OR: check --wait worker_done (en çok SURE = 1800 sn)
+  alt Süre doldu (çoğu zaman kota)
+    O->>OR: worker-stop
+    O->>G: Ölçüm: orca, model, süre, neden=sure
+    O-->>P: Çıkış 6, worktree incelemeye kalır
+  else İşçi bitti
+    O->>O: Kurcalama denetimi (test/, kapi/, *.test.*, PLAN.md değişti mi)
+    O->>O: Kapıyı worktree'de koşar
+    alt Kurcalama, değişiklik yok ya da kapı kırmızı
+      O->>G: Ölçüm (geçmedi)
+      O-->>P: Çıkış 1, ana dal değişmedi, kapı çıktısının son 30 satırı
+      P->>P: Nedeni okur, yeniden dener, model değiştirir ya da kodcuya verir
+    else Kapı yeşil
+      O->>G: Squash birleştirme, story [x], commit "adım NO: başlık (orca/model)"
+      O->>G: Ölçüm metrikler.jsonl (yürütücü orca)
+      O-->>P: Çıkış 0
+    end
+  end
+  Note over P,G: Kapı yazımından buraya kadarki adımlar her story için tekrarlanır
+  E->>G: Bütün story'ler bitince Epic kendiliğinden Tamamlandı
+  P->>G: Tam test (node test/hepsi.mjs), yeşilse git push
+  P-->>Sen: Teslim: ne değişti, hangi senaryolar geçti, kaç deneme, hangi model, süre
+  Sen->>Sen: Dener, kabul eder ya da yeni iş olarak düzeltme ister
+```
+
+Bilinen eksikler (Orca yolu, 2026-12-05): kapıyı modele yazdırma, kapı öncesi ve sonrası regresyon, hakem ve eskale bugün yalnız `mdk-adim.mjs` yolunda var. Orca yolunda kapıyı planlayıcı yazar, regresyonun tamamı push öncesinde koşar. Story'nin token ve maliyeti henüz kaydedilmiyor (Maliyet defteri Epic'i).
+
 ## 🚀 Hızlı başlangıç
 
 **Ön koşullar:** güncel Node.js (geliştirmede 26 kullanıldı; en düşük sürüm sınanmadı), Git, en az bir yapay zekâ CLI'ı (Claude Code ya da Antigravity), OpenCode (Go aboneliği önerilir), Orca masaüstü uygulaması.

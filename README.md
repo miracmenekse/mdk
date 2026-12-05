@@ -83,6 +83,92 @@ flowchart TD
 5. The story runs on one of three paths (below). If the gate is green, the change is merged to main.
 6. A metrics record is written. When all of an Epic's stories are done, the Epic flips to "Tamamlandı" (done) on its own.
 
+### From chat to delivery: the end-to-end flow (Orca path)
+
+Everything that happens in the system from the moment you type a request in chat until you get the finished work. Dashed arrows are replies or results. `alt` blocks show the possible outcomes.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor You
+  participant P as Planner<br/>(Claude Code / Antigravity)
+  participant E as mdk-epic.mjs
+  participant G as PLAN.md + git
+  participant PN as Panel :4747
+  participant O as mdk-orca.mjs
+  participant OR as Orca
+  participant W as Worker<br/>(OpenCode + Görev kod model)
+
+  You->>P: Request in chat
+  opt If plan mode is on
+    P->>P: Reads the repo only, drafts a plan
+    P-->>You: Plan
+    You->>P: Approve the plan
+  end
+  P->>E: durum (what is the next move)
+  P->>G: Writes epic/NO/is.md (goal, scope, existing solution)
+  P->>E: ac "name" is.md
+  E->>G: Epic block + commit
+  E-->>P: Epic number
+  opt If you ask for a discussion
+    P->>E: tartis NO (persona models, 3 rounds)
+    E-->>P: Proposed solution + estimated story list
+    P-->>You: Impact sketch, waits for approval
+  end
+  P->>G: Writes stories: Ne (file:lines), Kabul (Given, when, expect), Kapı
+  P->>E: gelistir NO
+  Note over E: Rejects if the existing-solution section is empty
+  E->>G: Status = development + commit
+  P-->>You: Reads the scenarios back in plain words, asks for approval
+  alt From the panel
+    You->>PN: Kabul onayla on the story card
+    PN->>G: Kabul onayı: evet line
+  else From chat
+    You->>P: Approved
+    P->>G: Kabul onayı: evet line
+  end
+  Note over P,G: Only you can approve, the planner cannot write it on its own
+  P->>G: Writes the gate test (a Senaryo N case per scenario), sees it red with no code, commits
+  P->>O: MCP mdk_orca_kos NO (background) = node mdk-orca.mjs kos NO
+  O->>G: Preconditions: story open, gate present, approved, gate covers scenarios, tree lock, clean tree
+  alt A precondition fails
+    O-->>P: Exit 4 / 5 / 8, Orca is never called
+  end
+  O->>OR: status (is Orca running)
+  O->>OR: repo add, worktree create (branch t/mdk-NO-time, from local HEAD)
+  O->>OR: mdk-koordinator terminal (opens one if missing)
+  O->>OR: worker-start: opencode, model, prompt = executor rules + Kurallar + story
+  OR->>W: Starts the worker in the worktree
+  Note over You,OR: You can watch the worker's terminal live in Orca
+  W->>W: Writes the code (only inside the worktree)
+  W-->>OR: worker_done (outcome, changed files)
+  O->>OR: check --wait worker_done (up to SURE = 1800 s)
+  alt Timed out (usually quota)
+    O->>OR: worker-stop
+    O->>G: Metrics: orca, model, duration, reason=timeout
+    O-->>P: Exit 6, worktree kept for review
+  else Worker finished
+    O->>O: Tamper check (did test/, kapi/, *.test.*, PLAN.md change)
+    O->>O: Runs the gate inside the worktree
+    alt Tampering, no change, or gate red
+      O->>G: Metrics (failed)
+      O-->>P: Exit 1, main untouched, last 30 lines of gate output
+      P->>P: Reads the cause, retries, switches model or hands it to the coder
+    else Gate green
+      O->>G: Squash merge, story [x], commit "adım NO: title (orca/model)"
+      O->>G: Metrics in metrikler.jsonl (executor orca)
+      O-->>P: Exit 0
+    end
+  end
+  Note over P,G: The steps from writing the gate to here repeat for every story
+  E->>G: When all stories are done, the Epic becomes Tamamlandı on its own
+  P->>G: Full test run (node test/hepsi.mjs), push if green
+  P-->>You: Delivery: what changed, which scenarios passed, attempts, model, duration
+  You->>You: Try it, accept it, or ask for a fix as new work
+```
+
+Known gaps on the Orca path (2026-12-05): model-written gates, regression before and after the gate, the judge and escalation exist only on the `mdk-adim.mjs` path today. On the Orca path the planner writes the gate, and the full regression runs before push. Per-story tokens and cost aren't recorded yet (Cost ledger Epic).
+
 ## 🚀 Quick Start
 
 **Prerequisites:** a recent Node.js, Git, at least one AI CLI (Claude Code or Antigravity), OpenCode (a Go subscription is recommended), and the Orca desktop app.
