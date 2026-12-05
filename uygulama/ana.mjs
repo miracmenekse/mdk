@@ -12,10 +12,6 @@ const burada = dirname(fileURLToPath(import.meta.url));
 let sunucu = null;
 let dinleyici = null;
 
-// Paketliyken panel çocuk süreçleri process.execPath ile (node gibi) çalışır; Electron'u Node modunda açmak için bu ortam değişkeni gerekir.
-// Ana süreç zaten açılmış olduğundan bu değişken yalnız çocuk süreçleri etkiler.
-if (app.isPackaged) process.env.ELECTRON_RUN_AS_NODE = '1';
-
 const mdkKok = app.isPackaged ? join(process.resourcesPath, 'mdk') : join(burada, '..');
 const ayarDosyasi = () => join(app.getPath('userData'), 'ayar.json');
 

@@ -1,19 +1,82 @@
 // Masaüstü uygulamasının köprüsü: panel sunucusunu boş yerel portta açar, yalnız o sunucuya sorar.
 // Electron'a bağımlı değildir; ana.mjs bu fonksiyonları IPC üzerinden ekrana açar.
 
+import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 // MDK kökü: geliştirmede bu dosyanın bir üstü; paketlenmiş uygulamada ana.mjs process.resourcesPath/mdk verir.
 const VARSAYILAN_MDK = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SUNUCU_COCUK = join(dirname(fileURLToPath(import.meta.url)), 'sunucu-cocuk.mjs');
+const ACILIS_ZAMAN_ASIMI_MS = 15000;
 
-// Panel sunucusunu boş bir yerel portta (0) açar. 4747 doluysa işletim sistemi başka port verir.
+// Panel sunucusunu ayrı bir süreçte (Node kipi) boş bir yerel portta (0) açar. 4747 doluysa işletim sistemi başka port verir.
+// Süreç process.execPath ile çalışır: Electron'da ELECTRON_RUN_AS_NODE ile Node gibi, düz Node'da doğrudan.
 // Panel MDK kökünden yüklenir (paketin içinde uygulama.asar dışında, resources/mdk altında).
-export async function uygulamaBaslat({ kok, mdkKok = VARSAYILAN_MDK }) {
-  const { baslat } = await import(pathToFileURL(join(mdkKok, 'panel', 'sunucu.mjs')).href);
-  const sunucu = await baslat(kok, 0);
-  const taban = `http://127.0.0.1:${sunucu.port}`;
-  return { taban, kapat: () => sunucu.kapat() };
+export function uygulamaBaslat({ kok, mdkKok = VARSAYILAN_MDK }) {
+  const cocuk = spawn(process.execPath, [SUNUCU_COCUK, kok, mdkKok], {
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+    stdio: ['pipe', 'pipe', 'inherit'],
+  });
+
+  // süreç çoktan çıkmışken stdin'e yazmak hata verir; bu hata yutulur (kapatma zaten çıkışı bekler)
+  cocuk.stdin.on('error', () => {});
+
+  let hazir = false;
+  let tampon = '';
+  let zamanAsimi = null;
+
+  const taban = new Promise((coz, reddet) => {
+    const bitir = (f) => (deger) => {
+      if (hazir) return;
+      hazir = true;
+      clearTimeout(zamanAsimi);
+      f(deger);
+    };
+    const basarisiz = bitir(reddet);
+    zamanAsimi = setTimeout(() => {
+      basarisiz(new Error('panel sunucusu açılmadı (zaman aşımı)'));
+      cocuk.kill('SIGKILL');
+    }, ACILIS_ZAMAN_ASIMI_MS);
+
+    cocuk.stdout.setEncoding('utf8');
+    cocuk.stdout.on('data', (parca) => {
+      // açıldıktan sonra da akış boşaltılır; yoksa süreç dolu boruda takılır
+      if (hazir) return;
+      tampon += parca;
+      let sira;
+      while ((sira = tampon.indexOf('\n')) !== -1) {
+        const satir = tampon.slice(0, sira);
+        tampon = tampon.slice(sira + 1);
+        let veri = null;
+        try { veri = JSON.parse(satir); } catch { continue; }
+        if (Number.isInteger(veri?.port) && veri.port > 0) {
+          bitir(coz)(`http://127.0.0.1:${veri.port}`);
+          return;
+        }
+      }
+    });
+    cocuk.on('error', basarisiz);
+    cocuk.once('exit', (kod) => basarisiz(new Error(`panel sunucusu açılmadan çıktı (kod ${kod})`)));
+  });
+
+  let kapanis = null;
+  // Süreci kapatır ve çıkmasını bekler; zaten çıktıysa hemen döner.
+  const kapat = () => {
+    kapanis ??= new Promise((coz) => {
+      if (cocuk.exitCode !== null || cocuk.signalCode !== null) return coz();
+      cocuk.once('exit', () => { clearTimeout(zorla); coz(); });
+      cocuk.stdin.end();
+      cocuk.kill('SIGTERM');
+      const zorla = setTimeout(() => cocuk.kill('SIGKILL'), 4000);
+    });
+    return kapanis;
+  };
+
+  return taban.then((adres) => ({ taban: adres, kapat }), (hata) => {
+    cocuk.kill('SIGKILL');
+    throw hata;
+  });
 }
 
 // Yalnız tabanın kendi kökenine (origin) giden, "/" ile başlayan yollar kabul edilir.

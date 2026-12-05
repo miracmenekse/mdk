@@ -37,7 +37,8 @@ export function epicAyrinti(durum = {}, no) {
 
 const asamaDizini = (durum) => ASAMALAR.findIndex(([, re]) => re.test(String(durum ?? '')));
 
-const liste = (epicler, ayrinti) => {
+// Sol bölmenin Epic listesi (ekran.mjs de kullanır).
+export const epicListeHtml = (epicler, ayrinti) => {
   if (!epicler.length) return '<p class="bos">Numaralı Epic yok</p>';
   return `<ul class="liste">${epicler.map((e) => `<li><button type="button" class="epic-sec${ayrinti && String(ayrinti.no) === String(e.no) ? ' secili' : ''}" data-epic="${kac(e.no)}"><strong>${kac(e.ad)}</strong></button>${e.onayBekliyor ? '<span class="rozet">Onay bekliyor</span>' : ''}</li>`).join('')}</ul>`;
 };
@@ -52,18 +53,24 @@ const storyHtml = (s) => {
   return `<div class="story"><strong>${kac(s.no)} · ${kac(s.baslik)}</strong>${s.bitti ? ' <span class="sayi">bitti</span>' : ''}${senaryo}<div class="onay">${onay}</div></div>`;
 };
 
-export function epicHtml(epicler, ayrinti, is = null) {
-  const sol = `<aside class="epic-sol"><h2>Epic'ler</h2>${liste(epicler, ayrinti)}</aside>`;
-  const orta = `<section class="epic-orta"><h2>İş dosyası</h2>${is ? `<pre class="is">${kac(is)}</pre>` : '<p class="bos">İş dosyası yok</p>'}</section>`;
-  if (!ayrinti) {
-    return `<div class="epic-kok">${sol}${orta}<section class="epic-sag"><p class="bos">Bir Epic seç</p></section></div>`;
-  }
+// Orta bölme: Epic'in iş dosyası (yoksa açıklama).
+export function epicOrtaHtml(is = null) {
+  return `<section class="epic-orta"><h2>İş dosyası</h2>${is ? `<pre class="is">${kac(is)}</pre>` : '<p class="bos">İş dosyası yok</p>'}</section>`;
+}
+
+// Sağ bölme: Epic ayrıntısı (durum adımları, story'ler, senaryolar, Kabul onayı, karar formu). Seçim yoksa ipucu.
+export function epicSagHtml(ayrinti) {
+  if (!ayrinti) return '<section class="epic-sag"><p class="bos">Bir Epic seç</p></section>';
   const aktif = asamaDizini(ayrinti.durum);
   const asamalar = `<ol class="asamalar">${ASAMALAR.map(([ad], i) => `<li class="${i === aktif ? 'aktif' : i < aktif ? 'tamam' : ''}">${kac(ad)}</li>`).join('')}</ol>`;
   const storyler = ayrinti.adimlar.length ? ayrinti.adimlar.map(storyHtml).join('') : '<p class="bos">Story yok</p>';
   const karar = `<form class="karar" data-epic="${kac(ayrinti.no)}"><textarea name="metin" placeholder="Yorum yaz…"></textarea><button type="submit" data-tur="yorum">Yorum</button></form><p class="bos karar-durum"></p>`;
-  const sag = `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2>${asamalar}${storyler}${karar}</section>`;
-  return `<div class="epic-kok">${sol}${orta}${sag}</div>`;
+  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2>${asamalar}${storyler}${karar}</section>`;
+}
+
+export function epicHtml(epicler, ayrinti, is = null) {
+  const sol = `<aside class="epic-sol"><h2>Epic'ler</h2>${epicListeHtml(epicler, ayrinti)}</aside>`;
+  return `<div class="epic-kok">${sol}${epicOrtaHtml(is)}${epicSagHtml(ayrinti)}</div>`;
 }
 
 // Story'ye Kabul onayı yazar (PLAN.md'de - Kabul onayı: evet). Sunucu yanıtı döner.

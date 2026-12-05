@@ -4,23 +4,15 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
   <title>MDK</title>
-  <style>
-    html, body { margin: 0; height: 100%; background: #14161a; color: #e6e8ec; font: 14px -apple-system, system-ui, sans-serif; }
-    .izgara { display: grid; grid-template-columns: 260px 1fr 320px; grid-template-rows: 1fr 28px; height: 100vh; }
-    .bolme { border-right: 1px solid #272b33; overflow: auto; padding: 12px; box-sizing: border-box; }
-    .bolme:last-of-type { border-right: 0; }
-    .orta { grid-column: 2; }
-    .durum { grid-column: 1 / -1; border-top: 1px solid #272b33; padding: 4px 12px; font-size: 12px; color: #9aa3b2; display: flex; align-items: center; }
-    h2 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #9aa3b2; }
-  </style>
+  <link rel="stylesheet" href="stil.css">
 </head>
 <body>
   <div class="izgara">
-    <section class="bolme" id="sol"><h2>Epic'ler</h2></section>
-    <section class="bolme orta" id="orta"><h2>Story'ler</h2></section>
-    <section class="bolme" id="sag"><h2>Detay</h2></section>
+    <section class="bolme" id="sol"></section>
+    <section class="bolme" id="orta"></section>
+    <section class="bolme" id="sag"></section>
     <footer class="durum" id="durum">Bağlanıyor…</footer>
   </div>
-  <script src="ekran.js"></script>
+  <script type="module" src="ekran.mjs"></script>
 </body>
 </html>

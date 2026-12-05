@@ -34,3 +34,35 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--met
 .buyuk { font-size: 24px; font-weight: 600; margin: 0; }
 
 #istek-durum { margin: 8px 0 0; min-height: 1em; font-size: 12px; }
+
+/* Pencere ızgarası: sol Epic listesi, orta Pano/iş dosyası, sağ Epic ayrıntısı, alt durum çubuğu */
+.izgara { display: grid; grid-template-columns: 260px 1fr 340px; grid-template-rows: 1fr 28px; height: 100vh; }
+.bolme { border-right: 1px solid var(--kenar); background: var(--zemin); overflow: auto; padding: 12px; box-sizing: border-box; }
+#sag { border-right: 0; background: var(--bolme); }
+.durum { grid-column: 1 / -1; border-top: 1px solid var(--kenar); padding: 4px 12px; font-size: 12px; color: var(--soluk); display: flex; align-items: center; gap: 8px; background: var(--bolme); }
+.durum .ayrac { color: var(--kenar); }
+.durum .uyari { color: var(--sari); }
+h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--soluk); }
+
+/* Sol bölme: Pano dönüşü ve Epic düğmeleri */
+.pano-don, .epic-sec { display: block; width: 100%; text-align: left; background: none; color: var(--metin); border: 0; border-radius: 6px; padding: 6px 8px; font: inherit; cursor: pointer; }
+.pano-don { color: var(--soluk); margin-bottom: 8px; }
+.epic-sec:hover, .pano-don:hover { background: var(--bolme); }
+.epic-sec.secili { background: var(--bolme); box-shadow: inset 2px 0 0 var(--vurgu); }
+.liste .rozet { align-self: center; }
+.rozet { font-size: 11px; color: var(--sari); border: 1px solid var(--sari); border-radius: 10px; padding: 1px 6px; white-space: nowrap; }
+
+/* Epic ayrıntısı */
+.is { white-space: pre-wrap; font: 12px ui-monospace, Menlo, monospace; color: var(--metin); margin: 0; }
+.asamalar { list-style: none; display: flex; gap: 6px; padding: 0; margin: 0 0 12px; flex-wrap: wrap; }
+.asamalar li { font-size: 12px; color: var(--soluk); border: 1px solid var(--kenar); border-radius: 10px; padding: 2px 8px; }
+.asamalar li.tamam { color: var(--yesil); border-color: var(--yesil); }
+.asamalar li.aktif { color: var(--vurgu); border-color: var(--vurgu); }
+.story { border-top: 1px solid var(--kenar); padding: 10px 0; }
+.senaryolar { margin: 6px 0; padding-left: 18px; color: var(--soluk); font-size: 13px; }
+.kabul-onay { background: var(--vurgu); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.kabul-onay:disabled { opacity: .6; cursor: default; }
+.karar { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.karar textarea { min-height: 64px; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 8px; font: inherit; }
+.karar button { align-self: flex-end; background: var(--bolme); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.karar-durum { font-size: 12px; min-height: 1em; }

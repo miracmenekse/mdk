@@ -20,6 +20,7 @@
     "files": [
       "ana.mjs",
       "kopru.mjs",
+      "sunucu-cocuk.mjs",
       "ayar.mjs",
       "preload.cjs",
       "ekran/**/*",
