@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etki taslağı: maliyet defteri (terminal raporu)</title>
+<style>
+  body { font-family: system-ui, sans-serif; color: #333; margin: 1rem; }
+  figure { margin: 0 0 1.25rem; }
+  figcaption { font-size: .85rem; color: #666; margin-bottom: .35rem; }
+  svg { display: block; width: 100%; max-width: 640px; height: auto; background: #f7f7f7; border: 1px solid #ccc; }
+  text { font-family: ui-monospace, monospace; font-size: 11px; fill: #424242; }
+  .degisen { stroke: #c2410c; fill: #ffedd5; }
+  .degisen-text { fill: #9a3412; }
+</style>
+</head>
+<body>
+<p>Panel değişmez (donduruldu). Görünen değişiklik terminalde: yeni <b>node mdk-maliyet.mjs</b> raporu. Sayılar düzen örneğidir; "—" = bugün kayıt yok.</p>
+
+<figure>
+  <figcaption>Önce — node karsilastir.mjs: model başına deneme ve token; para, Epic, story, abonelik yok</figcaption>
+  <svg id="once" viewBox="0 0 640 200" role="img" aria-label="Önce: karsilastir çıktısı">
+    <rect x="8" y="8" width="624" height="184" fill="#e0e0e0"/>
+    <text x="20" y="30">yürütücü  model                deneme  token     uyum%</text>
+    <text x="20" y="50">opencode  opencode-go/glm-…    9       2,6M      86</text>
+    <text x="20" y="70">agy       agy/gemini-3.8-…     29      9,4M      100</text>
+    <text x="20" y="90">claude    claude/haiku         14      —         —</text>
+    <text x="20" y="110">kodcu     haiku                8       —         —</text>
+    <text x="20" y="140">(maliyet hep 0; planlayıcı ve Orca işçisi hiç görünmez)</text>
+  </svg>
+</figure>
+
+<figure>
+  <figcaption>Sonra — node mdk-maliyet.mjs --ay 2026-12 (ayrıca --epic N, --json)</figcaption>
+  <svg id="sonra" viewBox="0 0 640 400" role="img" aria-label="Sonra: maliyet raporu">
+    <rect x="8" y="8" width="624" height="384" fill="#e0e0e0"/>
+    <rect class="degisen" x="14" y="16" width="612" height="56" stroke-width="2"/>
+    <text class="degisen-text" x="20" y="32">ABONELİKLER   dönem          token    pay       kota</text>
+    <text class="degisen-text" x="20" y="48">Claude Pro    ?–? (gün?)     …        20 USD    bilinmiyor</text>
+    <text class="degisen-text" x="20" y="64">OpenCode Go   7 Kas–6 Ara    …        ücret girilmedi</text>
+    <rect class="degisen" x="14" y="80" width="612" height="56" stroke-width="2"/>
+    <text class="degisen-text" x="20" y="96">EPIC  story  yürütücü/model      token   pay     API eşd.</text>
+    <text class="degisen-text" x="20" y="112">60    239    claude/haiku        …       … USD   … USD</text>
+    <text class="degisen-text" x="20" y="128">60    plan.  planlayıcı (yaklaşık) …     … USD</text>
+    <rect x="14" y="144" width="612" height="40" fill="#eeeeee"/>
+    <text x="20" y="160">GÜN          token     pay</text>
+    <text x="20" y="176">2026-12-04   …         … USD</text>
+    <rect class="degisen" x="14" y="192" width="612" height="40" stroke-width="2"/>
+    <text class="degisen-text" x="20" y="208">YÜRÜTÜCÜ / MODEL: opencode, agy, claude, orca, planlayıcı, alt ajan</text>
+    <text class="degisen-text" x="20" y="224">ORTALAMA: biten story başına … token · … USD</text>
+    <rect class="degisen" x="14" y="240" width="612" height="40" stroke-width="2"/>
+    <text class="degisen-text" x="20" y="256">BİLİNMEYEN: token'sız 23 kayıt · pencere dışı Claude … token</text>
+    <text class="degisen-text" x="20" y="272">(sıfır sayılmaz; "tahmin" fiyatlar işaretli)</text>
+  </svg>
+</figure>
+</body>
+</html>

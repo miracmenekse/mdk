@@ -30,3 +30,6 @@ Sistemdeki bütün maliyet tek yerden izlenir: hangi Epic/story ne kadar tuttu, 
 
 ## Kapsam dışı
 - Panele görünüm. Copilot ve agy yerel veritabanları. Panelden yönetilen Epic oturumu (ayrı Epic).
+
+## Kullanıcı yorumu (2026-12-05 16:11)
+"uygundur. UI UX etkisini ver." → Yanıt: panel değişmez (donduruldu); görünen etki terminaldeki yeni `mdk-maliyet.mjs` raporu. Kroki: `etki/maliyet-defteri.html`. Yorum onay sayılmadı.

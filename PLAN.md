@@ -528,6 +528,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 
 ## Epic 60 — Maliyet defteri
 - Durum: analiz
+- Etki: etki/maliyet-defteri.html
 
 - [ ] 239. Kayıtlara token, maliyet, oturum ve süre (kodcu claude koşusu)
   - Kabul: Verilen kodcu claude ile story koşar, olunca kayıt yazılır, beklenen kayıtta token, oturum kimliği, süre ve API eşdeğeri maliyet bulunur; Verilen claude çıktısında sonuç satırı yok ya da bozuk, olunca kayıt yazılır, beklenen token boş kalır ve koşu bozulmaz; Verilen yeni seçenekler verilmeden eski biçimde kayıt, olunca yazılır, beklenen kayıt eskisiyle aynı alanları taşır
