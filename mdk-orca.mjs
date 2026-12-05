@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { adimBlogu, agacKilidi, modelListesi, planSatiri } from './mdk-ortak.mjs';
 import { kabukKos, temizOrtam } from './mdk-adim-kapi.mjs';
 import { senaryoKapisi } from './mdk-senaryo.mjs';
+import { opencodeDb, opencodeOturumu } from './mdk-tuketim.mjs';
 
 const SELF = dirname(fileURLToPath(import.meta.url));
 const yaz = (s) => writeSync(1, s + '\n');
@@ -41,9 +42,12 @@ function orca(args, { zamanMs = 60000 } = {}) {
 }
 
 // Ölçüm: işçi koşusu bitince metrikler.jsonl'a yürütücü "orca" kaydı (mdk-kayit.mjs); ana dalı değiştirmez
-function olcumYaz(dizin, { n, model, gecti, sure, neden }) {
+// isci: işçinin worktree'si; opencode veritabanındaki bu worktree'nin oturumlarından token, maliyet ve oturum kimliği alınır
+function olcumYaz(dizin, { n, model, gecti, sure, neden, isci }) {
   const a = [join(SELF, 'mdk-kayit.mjs'), String(n), '--yurutucu', 'orca', '--model', model, '--gecti', String(gecti), '--sure', String(sure), '--dizin', dizin];
   if (neden) a.push('--neden', neden);
+  const t = isci ? opencodeOturumu(opencodeDb(), isci) : null;
+  if (t) a.push('--token', String(t.token), '--maliyet', String(t.maliyet), '--oturum', t.oturumlar[0]);
   const r = spawnSync(process.execPath, a, { encoding: 'utf8' });
   if (r.status !== 0) hataYaz(`ölçüm kaydı yazılamadı: ${(r.stderr || '').trim()}`);
 }
@@ -150,7 +154,7 @@ export async function kosCmd(N, planArg) {
   const kurallar = (oku(join(SELF, 'yurutucu-kurallar.md')) || '').trim();
   const spec = `${kurallar}\n\nAşağıdaki adımı yap, yalnızca onu (PLAN.md adım ${N}; metnin tamamı burada). PLAN.md'yi açma.\n${projeKurali(plan)}\nAdım:\n${blok}\n`;
   let w, runId, dispatchId, kimden, t0 = 0;
-  const olcum = (gecti, neden) => olcumYaz(ANA, { n: N, model, gecti, sure: Math.round((Date.now() - t0) / 100) / 10, neden });
+  const olcum = (gecti, neden) => olcumYaz(ANA, { n: N, model, gecti, sure: Math.round((Date.now() - t0) / 100) / 10, neden, isci: w.yol });
   try {
     w = await worktreeAc({ depo: ANA, ad: `mdk-${N}-${Date.now()}` });
     kimden = await koordinator(ANA);
