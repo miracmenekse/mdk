@@ -3,7 +3,7 @@
 // Kullanım: node test/uygulama-plan-kanca.test.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KOK, depo, commit, gecici, oku } from './yardim.mjs';
 import { terminalYoneticisi } from '../uygulama/terminal.mjs';
@@ -53,6 +53,22 @@ const kos = (R, plan) => spawnSync(process.execPath, [KANCA, '8'], { cwd: R, inp
   assert.equal(cikti.hookSpecificOutput?.hookEventName, 'PostToolUse');
   assert.match(cikti.hookSpecificOutput?.additionalContext ?? '', /1 story/, 'Claude yazılan story sayısını görür');
   assert.match(cikti.hookSpecificOutput.additionalContext, /yeniden yazma/, 'story\'leri yeniden yazmaması söylenir');
+}
+
+// Gerçek etkileşimli Claude Code (2.1.337) planı tool_response'ta verir; tool_input boştur. Dosya yolu da yeter.
+{
+  for (const bicim of ['yanit', 'dosya']) {
+    const R = depo({ 'PLAN.md': PLAN, 'epic/8/is.md': HAZIR });
+    commit(R, 'ilk');
+    const metin = `# Plan\n\n${STORY}\n`;
+    const D = gecici('kanca-plan-');
+    writeFileSync(join(D, 'plan.md'), metin);
+    const yanit = bicim === 'yanit' ? { plan: metin, isAgent: false, filePath: join(D, 'yok.md') } : { filePath: join(D, 'plan.md') };
+    const girdi = JSON.stringify({ cwd: R, hook_event_name: 'PostToolUse', tool_name: 'ExitPlanMode', tool_input: {}, tool_response: yanit });
+    const r = spawnSync(process.execPath, [KANCA, '8'], { cwd: R, input: girdi, encoding: 'utf8' });
+    assert.equal(r.status, 0, `${bicim}: çıkış 0\n` + r.stderr);
+    assert.match(oku(join(R, 'PLAN.md')), /- \[ \] 13\. Story 13 başlığı[\s\S]*Kabul onayı: evet/, `${bicim}: story yazıldı`);
+  }
 }
 
 // Senaryo 2: planda story yoksa PLAN.md değişmez ve Claude nedenini görür (çıkış 2: stderr Claude'a gider)

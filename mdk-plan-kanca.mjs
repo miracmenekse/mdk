@@ -28,8 +28,20 @@ try {
   bitir(2, `Plan okunamadı: ${e.message}`);
 }
 
-const plan = girdi?.tool_input?.plan;
-if (typeof plan !== 'string') bitir(2, 'Plan okunamadı: tool_input.plan metin değil');
+// Plan metni: etkileşimli Claude Code (2.1.337) onu tool_input'ta değil tool_response'ta verir (plan + filePath);
+// SDK tool_input.plan verir. Sırayla: tool_input.plan → tool_response.plan → plan dosyası.
+function planBul(g) {
+  const yanit = g?.tool_response && typeof g.tool_response === 'object' ? g.tool_response : {};
+  for (const aday of [g?.tool_input?.plan, yanit.plan]) if (typeof aday === 'string' && aday.trim()) return aday;
+  for (const yol of [yanit.filePath, g?.tool_input?.planFilePath]) {
+    if (typeof yol !== 'string') continue;
+    try { return readFileSync(yol, 'utf8'); } catch { /* sıradaki */ }
+  }
+  return null;
+}
+
+const plan = planBul(girdi);
+if (plan === null) bitir(2, 'Plan okunamadı: kanca girdisinde plan metni ya da plan dosyası yok');
 
 const gecici = mkdtempSync(join(tmpdir(), 'mdk-plan-'));
 let r;

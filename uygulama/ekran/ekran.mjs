@@ -128,7 +128,11 @@ export async function ekraniKur({ belge, mdk }) {
       // Terminal Epic gösterilirken bağlandıysa canlı veri zaten akar; değilse (başka Epic açıksa) dokunulmaz
       if (sonuc?.tamam === false) bilgi(sonuc.hata ?? 'Oturum açılamadı');
       // Oturum başladı: o Epic açıksa iş dosyası katlanır, terminale yer kalır
-      else if (gorunum.tur === 'epic' && String(gorunum.no) === String(no)) orta.querySelector?.('details.is-katla')?.removeAttribute('open');
+      else if (gorunum.tur === 'epic' && String(gorunum.no) === String(no)) {
+        orta.querySelector?.('details.is-katla')?.removeAttribute('open');
+        // sağ bölme "Oturumu aç" yerine "Devam et" göstersin (terminal yeniden kurulmaz: aynı Epic)
+        await epicGoster(String(no));
+      }
     } catch (e) {
       bilgi(e?.message ?? String(e));
     }
