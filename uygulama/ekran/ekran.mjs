@@ -39,7 +39,7 @@ const cubukHtml = (parcalar) => parcalar
 // Claude'un ilk istemi: Epic'in adı ve iş dosyası. Oturum açılışında ve "Devam et"te gider.
 export function ilkIstem(no, baslik) {
   const ad = String(baslik ?? '').replace(/^Epic\s+\S+\s*[—–-]\s*/, '').trim();
-  return `Epic ${no}${ad ? ` (${ad})` : ''} için planlayıcısın. epic/${no}/is.md dosyasını oku ve \`node mdk-epic.mjs durum\` ile başla. Önce sorularını sor, sonra planı ve senaryolu ('Verilen…, olunca…, beklenen…') story taslağını sun.`;
+  return `Epic ${no}${ad ? ` (${ad})` : ''} için planlayıcısın. epic/${no}/is.md dosyasını oku ve \`node mdk-epic.mjs durum\` ile başla. Önce sorularını sor, sonra planı ve senaryolu ('Verilen…, olunca…, beklenen…') story taslağını sun. Plandaki story'leri PLAN.md biçiminde yaz (\`- [ ] N.\` satırı, altında \`- Kabul:\`, \`- Ne:\`, \`- Kapı:\`), planın sonuna \`## Hazır çözüm\` bölümü koy. Planı onayladığımda uygulama story'leri PLAN.md'ye kendisi yazar; onaydan sonra story'leri yeniden yazma.`;
 }
 
 // Orta bölmede iş dosyası, katlanabilir; altında Claude sohbeti (#sohbet-kap).

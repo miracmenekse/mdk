@@ -17,6 +17,7 @@ Bu dosya yalnız **güncel kuralları** tutar ve kısa kalır. Ölçümler, kara
   - Kullanıcı "tartıştır / personalara sor" derse: `node mdk-epic.mjs tartis <no> [--persona "Ad1,Ad2" --neden "<gerekçe>"]` (takım `persona/takim.json`; işe ilgisiz personayı çıkar, gerekçeyi yaz). Çözümü kendin sına (sayısal ve evet/hayır hükmüne güvenme). Tartışma tahmini story listesi üretir; **onay gelmeden story yazma** (koşturucu da çıkış 5 verir).
   - **Tartışma biter bitmez, işin arayüze etkisi varsa ilk çıktı önce/sonra etki krokisidir:** `etki/<ad>.html` (`etki/ORNEK.html` kalıbı: `svg#once` + `svg#sonra`, değişen bölge `degisen`), Epic bloğuna `- Etki: etki/<ad>.html`, commit. Çekmecenin "UI/UX ETKİSİ" bölümü bunu gösterir. **Figma'ya bu aşamada dokunma:** Figma yalnız kullanıcı krokiyi onaylayınca ya da "Figma'da çiz" deyince üretilir.
   - `epic <no> onay` gelince: `node mdk-epic.mjs karar <no> onay` → story'leri yaz → `gelistir <no>` → koştur.
+    - Masaüstü uygulamasında tek onay: "Planı onayla" story'leri `plan-onay` ile Kabul onaylı yazar ve `gelistir` yapar; sıradaki hamle koşturmak.
 - **Yalın Kip (varsayılan):** kullanıcının doğrudan tarif ettiği işte ve Faz içi adımlarda persona turu, benchmark, etki krokisi yok. `ba-pm-bakis` yalnız yeni Faz başında 1 kez ya da kullanıcı isteyince.
 - **Adım = dikey dilim:** 1–3 dosya, ~60–250 satır, 1 kapı. `Ne:` satırına hedef `dosya:satır-aralığı` yaz. Yeni adımları son numaradan devam ettir.
 - **Çalıştırma:** planı commit et (temiz ağaç şart), `node mdk-adim.mjs <no>`. Sırayla şunları yapar:
@@ -44,7 +45,7 @@ Bu dosya yalnız **güncel kuralları** tutar ve kısa kalır. Ölçümler, kara
 - UI işinde yalnız kapıya güvenme: gerçek tarayıcıda ekran görüntüsü al; canlı paneli yeni kodla yeniden başlat (`node mdk-panel.mjs stop . 4747 && node mdk-panel.mjs start . 4747`).
 - `opencode run` stdin kapalı çalışmalı. Süreç durdururken `pkill -f` kullanma, PID ile öldür.
 - Ücretsiz kota dolunca OpenCode sessizce bekler (`yanit_yok`, çıkış 6); paralel koşu kotayı çabuk bitirir. Ücretsiz model listesi değişkendir.
-- Panel yalnız `127.0.0.1`'e bağlanır. PLAN.md'ye panel yalnız `Görev` satırını yazar; adımları yalnız Claude yazar.
+- Panel yalnız `127.0.0.1`'e bağlanır. PLAN.md'ye panel yalnız `Görev` satırını yazar; adımları Claude yazar, masaüstü uygulamasında onaylanan planın story'lerini ise `mdk-epic.mjs plan-onay` yazar (tek onay).
 - `metrikler.jsonl` git'te değil, makineye özgü (yalnız bu Mac'te birikir). Model sırasını veriyle değiştirmeden önce örnek sayısına bak (`node karsilastir.mjs`).
 
 ## Panelden karar (etki taslağı onayı)
