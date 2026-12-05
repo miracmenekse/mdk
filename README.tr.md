@@ -116,9 +116,12 @@ macOS'ta `MDK-Baslat.command`, Windows'ta `MDK-Baslat.cmd` doktoru ve paneli tek
 
 ### Adım adım
 
+> **Komutlar hangi klasörde?** Bütün `node mdk-….mjs` komutları **projenin kökünde** çalışır, ev klasöründe (`~`) değil. MDK'nın kendisi üzerinde çalışırken önce `cd ~/mdk`. Başka bir projede, o projenin kökünde betiği tam yoluyla çağır: `node ~/mdk/mdk-orca.mjs kos <no>` (plan ve git deposu bulunduğun klasörden okunur).
+
 1. **Orca'yı aç.** Masaüstü uygulamasını aç ya da arayüzsüz çalışma zamanını başlat:
    ```bash
-   orca serve
+   orca serve                   # ya da Orca uygulamasını aç
+   cd ~/mdk
    node mdk-orca.mjs hazir      # hazırsa çıkış 0; değilse "Orca açık değil; `orca serve` ile başlat"
    ```
 2. **Story'yi yazdır.** Planlayıcıya işi anlat. Planlayıcı Epic'i açar ve story'leri senaryolarıyla yazar. Örnek:

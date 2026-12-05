@@ -118,9 +118,12 @@ node mdk-panel.mjs start . 4747             # http://127.0.0.1:4747
 
 ### Step by step
 
+> **Where to run commands:** every `node mdk-….mjs` command runs from the **project root**, not your home folder (`~`). When working on MDK itself, `cd ~/mdk` first. In another project, run the script by its full path from that project's root: `node ~/mdk/mdk-orca.mjs kos <no>` (the plan and git repo are read from the current folder).
+
 1. **Start Orca.** Open the desktop app or start the headless runtime:
    ```bash
-   orca serve
+   orca serve                   # or open the Orca app
+   cd ~/mdk
    node mdk-orca.mjs hazir      # exit 0 if ready; otherwise "Orca açık değil; `orca serve` ile başlat"
    ```
 2. **Have the story written.** Describe the work to the planner. It opens the Epic and writes stories with scenarios, for example:
