@@ -667,7 +667,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/planlayici-tek-onay.test.mjs` (yeni dosya; `uygulama-ekran.test.mjs`'e vaka eklenmez)
 
 ## Epic 64 — Uygulamada gerçek Claude Code terminali
-- Durum: analiz
+- Durum: gelistirme
 - Ana: claude
 
 - [ ] 257. Terminal yöneticisi: uygulama gerçek `claude`'u Epic başına bir terminalde (node-pty) çalıştırır
