@@ -1,9 +1,10 @@
-// Masaüstü ekranı: sol Epic listesi, orta Pano ya da Epic iş dosyası, sağ Epic ayrıntısı, alt durum çubuğu.
+// Masaüstü ekranı: sol Epic listesi, orta Pano ya da Epic (iş dosyası + Claude sohbeti), sağ Epic ayrıntısı, alt durum çubuğu.
 // Veri yalnız window.mdk köprüsünden (yerel panel sunucusu) gelir. İçe aktarılınca DOM'a dokunmaz.
 
 import { panoVerisi, panoHtml, panoKartlarHtml, istekGonder } from './pano.mjs';
-import { epicListesi, epicAyrinti, epicListeHtml, epicOrtaHtml, epicSagHtml, epicIsYukle, kabulOnayla, kararGonder } from './epic.mjs';
+import { epicListesi, epicAyrinti, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder } from './epic.mjs';
 import { cubukVerisi } from './durum-cubugu.mjs';
+import { sohbetBagla } from './sohbet.mjs';
 
 const kac = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -35,6 +36,16 @@ const cubukHtml = (parcalar) => parcalar
   .map((p) => `<span class="parca${p.tur === 'uyari' ? ' uyari' : ''}">${kac(p.metin)}</span>`)
   .join('<span class="ayrac">·</span>');
 
+// Claude'un ilk istemi: Epic'in adı ve iş dosyası. Oturum açılışında ve "Devam et"te gider.
+export function ilkIstem(no, baslik) {
+  const ad = String(baslik ?? '').replace(/^Epic\s+\S+\s*[—–-]\s*/, '').trim();
+  return `Epic ${no}${ad ? ` (${ad})` : ''} için planlayıcısın. epic/${no}/is.md dosyasını oku ve \`node mdk-epic.mjs durum\` ile başla. Önce sorularını sor, sonra planı ve senaryolu ('Verilen…, olunca…, beklenen…') story taslağını sun.`;
+}
+
+// Orta bölmede iş dosyası, katlanabilir; altında Claude sohbeti (#sohbet-kap).
+const isIcerik = (is) => (is ? `<pre class="is">${kac(is)}</pre>` : '<p class="bos">İş dosyası yok</p>');
+const epicOrtasi = (is) => `<section class="epic-orta"><details class="is-katla" open><summary>İş dosyası</summary><div id="is-kutu">${isIcerik(is)}</div></details><div id="sohbet-kap"></div></section>`;
+
 export async function ekraniKur({ belge, mdk }) {
   const sol = belge.getElementById('sol');
   const orta = belge.getElementById('orta');
@@ -43,7 +54,9 @@ export async function ekraniKur({ belge, mdk }) {
   const api = (yol, govde) => mdk.api(yol, govde);
   let gorunum = { tur: 'pano' }; // ya da { tur: 'epic', no }
   let gonderiyor = false; // istek gönderimi sürerken ikinci gönderim yok sayılır
+  let sohbetBirak = null; // açık Epic'in sohbet bağı; orta bölme yeniden çizilince bırakılır
 
+  const sohbetKapat = () => { sohbetBirak?.(); sohbetBirak = null; };
   const hata = (el, neden) => { el.innerHTML = `<p class="bos">Veri alınamadı: ${kac(neden?.message ?? neden)}</p>`; };
   const guvenli = (el, is) => is.catch((e) => hata(el, e));
 
@@ -63,6 +76,7 @@ export async function ekraniKur({ belge, mdk }) {
   async function panoGoster() {
     const [d, maliyet] = await Promise.all([api('/api/durum'), dene(api(`/api/maliyet?ay=${buAy()}`))]);
     gorunum = { tur: 'pano' };
+    sohbetKapat();
     solYaz(d, null);
     const veri = panoVerisi({ ...d, maliyet: maliyetOzeti(maliyet) });
     // Pano zaten açıksa yalnız kartlar yenilenir: istek kutusundaki metin, odak ve sonuç mesajı kalır.
@@ -73,15 +87,38 @@ export async function ekraniKur({ belge, mdk }) {
     sag.innerHTML = epicSagHtml(null);
   }
 
+  // Epic ekranı. Aynı Epic yeniden çizilirse (canlı PLAN olayı) sohbet ve yazma kutusu korunur; yalnız iş dosyası ve sağ bölme yenilenir.
   async function epicGoster(no) {
     const d = await api('/api/durum');
     const ayrinti = epicAyrinti(d, no);
     if (!ayrinti) return panoGoster();
+    const ayni = gorunum.tur === 'epic' && String(gorunum.no) === String(ayrinti.no) && sohbetBirak;
+    const bilgi = (await dene(epicIsBilgi(ayrinti.no, api))) ?? { is: null, oturum: false };
     gorunum = { tur: 'epic', no: ayrinti.no };
-    const is = await dene(epicIsYukle(ayrinti.no, api));
     solYaz(d, ayrinti);
-    orta.innerHTML = epicOrtaHtml(is);
-    sag.innerHTML = epicSagHtml(ayrinti);
+    if (ayni) {
+      const kutu = orta.querySelector?.('#is-kutu');
+      if (kutu) kutu.innerHTML = isIcerik(bilgi.is);
+    } else {
+      sohbetKapat();
+      orta.innerHTML = epicOrtasi(bilgi.is);
+      // Sohbet yalnız oturum API'si olan pencerede kurulur
+      if (mdk.oturum) sohbetBirak = sohbetBagla({ kap: orta.querySelector('#sohbet-kap'), mdk, epic: ayrinti.no });
+    }
+    sag.innerHTML = epicSagHtml(ayrinti, bilgi.oturum);
+  }
+
+  // Claude oturumunu açar ya da sürdürür (devam). Hata olursa sağ bölmede yazar; Epic oluşumunu etkilemez.
+  async function oturumBaslat(no, devam) {
+    const d = await dene(api('/api/durum'));
+    const ayrinti = epicAyrinti(d ?? {}, no);
+    const bilgi = (metin) => { const el = sag.querySelector?.('.karar-durum'); if (el) el.textContent = metin; };
+    try {
+      const sonuc = await mdk.oturum.ac({ epic: String(no), istem: ilkIstem(no, ayrinti?.ad ?? ''), devam });
+      if (sonuc?.tamam === false) bilgi(sonuc.hata ?? 'Oturum açılamadı');
+    } catch (e) {
+      bilgi(e?.message ?? String(e));
+    }
   }
 
   const gorunumYenile = () => (gorunum.tur === 'epic' ? epicGoster(gorunum.no) : panoGoster());
@@ -107,12 +144,16 @@ export async function ekraniKur({ belge, mdk }) {
   });
 
   sag.addEventListener('click', (olay) => {
-    const hedef = olay.target.closest?.('.kabul-onay');
+    const hedef = olay.target.closest?.('button');
     if (!hedef) return;
-    hedef.disabled = true;
-    kabulOnayla(Number(hedef.dataset.adim), api)
-      .then(() => gorunumYenile())
-      .catch((e) => hata(sag, e));
+    if (hedef.matches('.kabul-onay')) {
+      hedef.disabled = true;
+      kabulOnayla(Number(hedef.dataset.adim), api)
+        .then(() => gorunumYenile())
+        .catch((e) => hata(sag, e));
+    } else if (hedef.hasAttribute('data-oturum-devam') || hedef.hasAttribute('data-oturum-ac')) {
+      if (gorunum.tur === 'epic') oturumBaslat(gorunum.no, hedef.hasAttribute('data-oturum-devam'));
+    }
   });
 
   // Pano'daki istek formu: boş istek gönderilmez, başarıda Pano yenilenir ve sonuç yazılır.
@@ -128,12 +169,14 @@ export async function ekraniKur({ belge, mdk }) {
     mesaj('');
     istekGonder(metin, api)
       .then(async (sonuc) => {
-        if (sonuc.tamam) {
-          const kutu = orta.querySelector?.('#istek-metin');
-          if (kutu) kutu.value = '';
-          await panoGoster();
-        }
-        mesaj(sonuc.tamam ? `Epic ${sonuc.epic} oluşturuldu` : sonuc.hata);
+        if (!sonuc.tamam) return mesaj(sonuc.hata);
+        const kutu = orta.querySelector?.('#istek-metin');
+        if (kutu) kutu.value = '';
+        await panoGoster();
+        mesaj(`Epic ${sonuc.epic} oluşturuldu`);
+        // Yeni Epic açılır, sohbet bağlanır ve plan modunda Claude oturumu başlar (sohbet, epicGoster'da hazır olmalı)
+        await epicGoster(String(sonuc.epic));
+        await oturumBaslat(sonuc.epic, false);
       })
       .catch((e) => mesaj(e?.message ?? String(e)))
       .finally(() => { gonderiyor = false; gonderimGoster(); });

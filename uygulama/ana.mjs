@@ -71,20 +71,29 @@ app.whenReady().then(async () => {
     oturumlar.clear();
   });
 
-  ipcMain.handle('oturum:ac', (_olay, { epic, istem, devam }) => {
+  ipcMain.handle('oturum:ac', async (_olay, { epic, istem, devam }) => {
     const anahtar = String(epic);
-    if (oturumlar.has(anahtar)) return { tamam: false, hata: 'Bu Epic için oturum zaten açık' };
+    // Aynı Epic'in açık oturumu varsa durdurulur ve yenisi açılır ("Devam et" kayıtlı kimliği sürdürür)
+    const eski = oturumlar.get(anahtar);
+    if (eski) {
+      oturumlar.delete(anahtar);
+      await eski.durdur().catch(() => {});
+    }
+    let bu = null;
     const o = oturumAc({
       kok,
       epic,
       istem,
       devam: Boolean(devam),
       olay: (veri) => {
+        // durdurulmuş ya da yerini almış oturumun olayları yok sayılır
+        if (oturumlar.get(anahtar) !== bu) return;
         // hata olan oturum kapanmış sayılır: aynı Epic için yeniden açılabilsin
         if (veri.tur === 'hata') oturumlar.delete(anahtar);
         if (!pencere.isDestroyed()) pencere.webContents.send('oturum:olay', { epic, ...veri });
       },
     });
+    bu = o;
     oturumlar.set(anahtar, o);
     return { tamam: true };
   });

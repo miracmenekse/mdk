@@ -59,13 +59,17 @@ export function epicOrtaHtml(is = null) {
 }
 
 // Sağ bölme: Epic ayrıntısı (durum adımları, story'ler, senaryolar, Kabul onayı, karar formu). Seçim yoksa ipucu.
-export function epicSagHtml(ayrinti) {
+// oturum: Epic'in kayıtlı Claude oturumu var mı. Varsa "Devam et", yoksa "Oturumu aç" düğmesi.
+export function epicSagHtml(ayrinti, oturum = false) {
   if (!ayrinti) return '<section class="epic-sag"><p class="bos">Bir Epic seç</p></section>';
   const aktif = asamaDizini(ayrinti.durum);
   const asamalar = `<ol class="asamalar">${ASAMALAR.map(([ad], i) => `<li class="${i === aktif ? 'aktif' : i < aktif ? 'tamam' : ''}">${kac(ad)}</li>`).join('')}</ol>`;
+  const oturumDugme = oturum
+    ? '<button type="button" data-oturum-devam="1">Devam et</button>'
+    : '<button type="button" data-oturum-ac="1">Oturumu aç</button>';
   const storyler = ayrinti.adimlar.length ? ayrinti.adimlar.map(storyHtml).join('') : '<p class="bos">Story yok</p>';
   const karar = `<form class="karar" data-epic="${kac(ayrinti.no)}"><textarea name="metin" placeholder="Yorum yaz…"></textarea><button type="submit" data-tur="yorum">Yorum</button></form><p class="bos karar-durum"></p>`;
-  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2>${asamalar}${storyler}${karar}</section>`;
+  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2>${asamalar}<div class="oturum-satir">${oturumDugme}</div>${storyler}${karar}</section>`;
 }
 
 export function epicHtml(epicler, ayrinti, is = null) {
@@ -96,6 +100,12 @@ export async function kararGonder({ epic, tur, metin = '' }, api) {
 export async function epicIsYukle(no, api) {
   const yanit = await api('/api/epic-is?no=' + encodeURIComponent(no));
   return yanit?.is ?? null;
+}
+
+// Ekran iş dosyasını ve oturum durumunu tek istekte alır: { is, oturum }.
+export async function epicIsBilgi(no, api) {
+  const yanit = await api('/api/epic-is?no=' + encodeURIComponent(no));
+  return { is: yanit?.is ?? null, oturum: yanit?.oturum === true };
 }
 
 // DOM bağlama: #epic kökünü doldurur, tıklamaları ve formu kararlara bağlar; /olay ile yenilenir.

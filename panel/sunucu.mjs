@@ -1227,8 +1227,15 @@ export async function baslat(dir, port, { calistir } = {}) {
       } catch {
         // dosya yoksa is null kalır
       }
+      // oturum: epic/<no>/oturum.json'da kayıtlı Claude oturum kimliği var mı (Devam et / Oturumu aç seçimi için)
+      let oturum = false;
+      try {
+        oturum = Boolean(JSON.parse(readFileSync(join(kok, 'epic', no, 'oturum.json'), 'utf8')).oturum);
+      } catch {
+        // dosya yoksa oturum yoktur
+      }
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-      yanit.end(JSON.stringify({ no, is }));
+      yanit.end(JSON.stringify({ no, is, oturum }));
       return;
     }
 
