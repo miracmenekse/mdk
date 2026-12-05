@@ -7,6 +7,21 @@
 
 > Note: MDK's interface, plan files and commands are in Turkish (Epic/Story, `kos` = run, `hazir` = ready, `Kabul` = acceptance).
 
+![MDK at a glance: from request to main branch](docs/diyagram/mimari.en.svg)
+
+**In one sentence:** you describe the work, approve plain-language scenarios, a cheap model writes the code in an isolated Orca worktree, and only a green gate reaches the main branch. (interactive version with links to the code: download `docs/diyagram/mimari.en.html` and open it in a browser; more diagrams in [Architecture and data flow](#-architecture-and-data-flow))
+
+## 🚦 Status (2026-12-05)
+
+| | |
+|---|---|
+| ✅ **Works** | Scenario gate, tamper protection, story runs on Orca, fixed-model cost policy, cost ledger (`mdk-maliyet.mjs`) |
+| 🆕 **Just built** | Desktop app (`uygulama/`, Electron): dashboard, Epic screen, status bar, macOS `.dmg` / Windows `.exe` packaging. Not tried by real users yet |
+| 🚧 **Missing** | First real run on Windows, setup without a terminal, parallel Orca runs, a planner other than Claude (ACP) |
+| 📄 **License** | None yet (see [License](#-license--contributing)) |
+
+**Contents:** [About](#-about-the-project) · [Features](#-key-features) · [How it compares](#-how-it-compares) · [Architecture](#-architecture-and-data-flow) · [Quick start](#-quick-start) · [Using it with Orca](#-usage--examples-working-with-orca) · [Roadmap](#-roadmap) · [History](#-development-history)
+
 ## 📌 About the Project
 
 People building software with AI run into two problems again and again. Cost is unpredictable: on credit-based tools the agent burns credits while trying to fix its own mistakes (the "death loop"). And nobody really knows whether the work is done: the agent says "done" but nothing was tested. Non-technical users have a third problem on top: it's hard to tell what's happening in a terminal.
@@ -44,21 +59,20 @@ Sources: `strateji/rakipler.md` (2026-11-15), `strateji/katman-raporu.md` (2026-
 
 ## 🛠 Tech Stack
 
-- **Runtime:** Node.js. Built-in modules only: no `package.json`, no dependencies, ES modules (`.mjs`). Developed on Node 26; the minimum version has not been tested.
+- **Runtime:** Node.js. The core uses built-in modules only: no `package.json`, no dependencies, ES modules (`.mjs`). The only exception is the desktop app in `uygulama/` (Electron + electron-builder as devDependencies). Developed on Node 26; the minimum version has not been tested.
 - **Version control:** Git (worktrees, squash merge, revert-based undo).
 - **Orchestration:** Orca 1.4.273, either `orca serve` (headless runtime) or the desktop app left open.
 - **Executors:** OpenCode 1.19 (OpenCode Go models), Claude Code (planner + Haiku coder), Antigravity `agy` (second planner), Cursor CLI (optional).
 - **Planner link:** MCP over stdio, JSON-RPC 2.0, no SDK (`mdk-mcp.mjs`).
 - **Panel:** Node HTTP server + plain HTML/JS, bound to `127.0.0.1` only.
+- **Desktop app:** Electron 45 (`uygulama/`): opens a window and starts the panel server in the background; `npm run paket` builds `.dmg` / `.exe`.
 - **Design (optional):** Figma + a Talk to Figma relay (`mdk-figma.mjs`).
 
 ## 🏗 Architecture and Data Flow
 
 Diagrams are generated with [Archify](https://github.com/tt-a1i/archify). Sources live in `docs/diyagram/*.json`; every box links to the matching lines of code on GitHub (in the interactive `*.html` versions). How to update them: `docs/diyagram/README.md`.
 
-![MDK at a glance: from request to main branch](docs/diyagram/mimari.en.svg)
-
-Boxes and arrows show the `mdk-orca.mjs` path; open `docs/diyagram/mimari.en.html` in a browser for details and links to the code.
+The overview diagram is [at the top of this page](#mdk-mm-development-kit). Its boxes and arrows show the `mdk-orca.mjs` path.
 
 <details>
 <summary>Mermaid source (all paths: Orca, single tree, kodcu)</summary>
@@ -205,6 +219,9 @@ node mdk-kur.mjs ~/my-project --ana claude,antigravity
 
 # Panel
 node mdk-panel.mjs start . 4747             # http://127.0.0.1:4747
+
+# Desktop app (optional, new)
+cd uygulama && npm install && npm start
 ```
 
 `MDK-Baslat.command` (macOS) and `MDK-Baslat.cmd` (Windows) run the doctor and open the panel in one click. On Windows, give opencode's real `.exe` path (not the `.cmd` wrapper) in `MDK_OPENCODE`, and use Git Bash for gates (`MDK_BASH`). No real run has been done on Windows yet.
@@ -307,8 +324,9 @@ Order, approved by the user on 2026-12-03: context diet → scenario gate → co
 - [x] Epic 59: Orca adapter (`mdk-orca.mjs`, MCP `mdk_orca_kos`), verified against real Orca
 - [x] Epic 60: cost ledger (`mdk-maliyet.mjs`): tokens on every executor record (Claude JSON output, Orca worker from opencode's database), Claude sessions bound to story time windows, subscriptions and share of fee in `fiyat.json`
 - [ ] Enter the missing subscription fees and quotas (OpenCode Go, Google AI) and Claude Pro's renewal day
-- [ ] Epic 61: ACP and "Claude out", so the system runs the same with a planner other than Claude (e.g. Antigravity)
-- [ ] Epic 62: shrink the panel to one intent-check screen (request, scenarios, gate result, cost from `mdk-maliyet.mjs --json`, approval); sketch first
+- [x] Epic 61: desktop app (Electron): window and background panel server, dashboard, Epic screen, status bar, `.dmg` / `.exe` packaging
+- [ ] ACP and "Claude out", so the system runs the same with a planner other than Claude (e.g. Antigravity)
+- [ ] Shrink the panel to one intent-check screen (request, scenarios, gate result, cost from `mdk-maliyet.mjs --json`, approval); sketch first
 - [ ] Panel-driven Epic session: a request typed in the panel opens a Claude session in plan mode and the flow continues from there
 - [ ] Retire `mdk-paralel` and `mdk-dagit` once the Orca path is proven
 - [ ] Detect a full quota without waiting for the timeout ("usage limit" in the worker terminal)
@@ -334,3 +352,4 @@ Contribution rules are in `CLAUDE.md` (Turkish). In short: a story is a vertical
 | — | 2026-12-05 | README in English and Turkish |
 | — | 2026-12-05 | Cost ledger (Epic 60): `node mdk-maliyet.mjs` reports tokens, API-equivalent cost and subscription share per day, Epic, story and executor |
 | — | 2026-12-05 | Architecture, end-to-end flow and story states shown as Archify diagrams (SVG); sources in `docs/diyagram/` |
+| — | 2026-12-05 | Desktop app (Epic 61, `uygulama/`) and a new README landing: overview diagram, status table and contents at the top |

@@ -5,6 +5,21 @@
 
 > **MDK: zaten ödediğin aboneliklerle, testi geçmeden "bitti" demeyen yapay zekâ geliştirme.**
 
+![MDK bir bakışta: iş isteğinden ana dala](docs/diyagram/mimari.tr.svg)
+
+**Tek cümlede:** işi anlatırsın, sade dille yazılmış senaryoları onaylarsın, kodu ucuz bir model yalıtılmış bir Orca worktree'sinde yazar ve ana dala yalnız yeşil kapıdan geçen iş girer. (koda bağlantılı etkileşimli sürüm: `docs/diyagram/mimari.tr.html` dosyasını indirip tarayıcıda aç; diğer diyagramlar [Mimari ve veri akışı](#-mimari-ve-veri-akışı) bölümünde)
+
+## 🚦 Durum (2026-12-05)
+
+| | |
+|---|---|
+| ✅ **Çalışıyor** | Senaryo kapısı, kurcalama koruması, story'nin Orca'da koşması, sabit model maliyet politikası, maliyet defteri (`mdk-maliyet.mjs`) |
+| 🆕 **Yeni yapıldı** | Masaüstü uygulaması (`uygulama/`, Electron): pano, Epic ekranı, durum çubuğu, macOS `.dmg` / Windows `.exe` paketleme. Henüz gerçek kullanıcı denemedi |
+| 🚧 **Eksik** | Windows'ta ilk gerçek koşu, terminalsiz kurulum, paralel Orca koşusu, Claude dışında planlayıcı (ACP) |
+| 📄 **Lisans** | Henüz yok ([Lisans](#-lisans-ve-katkı)) |
+
+**İçindekiler:** [Proje hakkında](#-proje-hakkında) · [Özellikler](#-temel-özellikler) · [Karşılaştırma](#-benzer-ürünlerle-karşılaştırma) · [Mimari](#-mimari-ve-veri-akışı) · [Hızlı başlangıç](#-hızlı-başlangıç) · [Orca ile kullanım](#-kullanım-yeni-düzende-orca-ile-çalışmak) · [Yol haritası](#-yol-haritası) · [Geçmiş](#-geliştirme-geçmişi)
+
 ## 📌 Proje hakkında
 
 Yapay zekâ ile uygulama geliştiren biri iki sorunu çok sık yaşar. Birincisi maliyetin önceden bilinememesi: kredi ile çalışan araçlarda ajan kendi hatasını düzeltmeye çalışırken krediyi yakar ("ölüm döngüsü"). İkincisi işin gerçekten bitip bitmediğinin bilinememesi: ajan "yaptım" der ama kimse sınamamıştır. Teknik olmayan kişi için bunlara bir üçüncüsü eklenir: terminalde ne olduğunu anlamak zordur.
@@ -42,21 +57,20 @@ Kaynak: `strateji/rakipler.md` (2026-11-15), `strateji/katman-raporu.md` (2026-1
 
 ## 🛠 Teknoloji
 
-- **Çalışma zamanı:** Node.js (yalnız yerleşik modüller, `package.json` yok, bağımlılık yok, ES modül `.mjs`). Geliştirmede Node 26 kullanıldı.
+- **Çalışma zamanı:** Node.js. Çekirdek yalnız yerleşik modüller kullanır: `package.json` yok, bağımlılık yok, ES modül `.mjs`. Tek istisna `uygulama/` altındaki masaüstü uygulaması (Electron + electron-builder, devDependency). Geliştirmede Node 26 kullanıldı.
 - **Sürüm denetimi:** Git (worktree, squash birleştirme, revert ile geri alma).
 - **Orkestrasyon:** Orca 1.4.273 (`orca serve` arayüzsüz çalışma zamanı ya da açık uygulama).
 - **Yürütücüler:** OpenCode 1.19 (OpenCode Go modelleri), Claude Code (planlayıcı + Haiku kodcu), Antigravity `agy` (ikinci planlayıcı), Cursor CLI (isteğe bağlı).
 - **Planlayıcı bağlantısı:** MCP (stdio, JSON-RPC 2.0, SDK'sız) — `mdk-mcp.mjs`.
 - **Panel:** Node HTTP sunucusu + düz HTML/JS, yalnız `127.0.0.1`.
+- **Masaüstü uygulaması:** Electron 45 (`uygulama/`): pencereyi açar, panel sunucusunu arka planda başlatır; `npm run paket` `.dmg` / `.exe` üretir.
 - **Tasarım (isteğe bağlı):** Figma + Talk to Figma aktarıcısı (`mdk-figma.mjs`).
 
 ## 🏗 Mimari ve veri akışı
 
 Diyagramlar [Archify](https://github.com/tt-a1i/archify) ile üretildi. Kaynakları `docs/diyagram/*.json`; her kutu GitHub'daki ilgili kod satırlarına bağlıdır (etkileşimli `*.html` sürümlerinde). Nasıl güncelleneceği: `docs/diyagram/README.md`.
 
-![MDK bir bakışta: iş isteğinden ana dala](docs/diyagram/mimari.tr.svg)
-
-Kutular ve oklar `mdk-orca.mjs` yolunu gösterir; ayrıntı ve koda bağlantılar için `docs/diyagram/mimari.tr.html` dosyasını tarayıcıda aç.
+Genel bakış diyagramı [sayfanın başında](#mdk-mm-development-kit). Kutular ve oklar `mdk-orca.mjs` yolunu gösterir.
 
 <details>
 <summary>Mermaid kaynağı (tüm yollar: Orca, tek ağaç, kodcu)</summary>
@@ -203,6 +217,9 @@ node mdk-kur.mjs ~/projem --ana claude,antigravity
 
 # Panel
 node mdk-panel.mjs start . 4747             # http://127.0.0.1:4747
+
+# Masaüstü uygulaması (isteğe bağlı, yeni)
+cd uygulama && npm install && npm start
 ```
 
 macOS'ta `MDK-Baslat.command`, Windows'ta `MDK-Baslat.cmd` doktoru ve paneli tek tıkla açar. Windows notları: opencode için `.cmd` sarmalayıcısı değil gerçek `.exe` yolu `MDK_OPENCODE` ile verilmeli; kapılar için Git Bash (`MDK_BASH`). Windows'ta gerçek bir koşu henüz yapılmadı.
@@ -305,8 +322,9 @@ Sıra (kullanıcı onaylı, 2026-12-03): bağlam diyeti → senaryo kapısı →
 - [x] Epic 59 — Orca adaptörü (`mdk-orca.mjs`, MCP `mdk_orca_kos`), gerçek Orca ile doğrulandı
 - [x] Epic 60 — Maliyet defteri (`mdk-maliyet.mjs`): her yürütücü kaydında token (Claude JSON çıktısı, Orca işçisi opencode veritabanından), Claude oturumları story zaman pencerelerine bağlı, abonelikler ve ücret payı `fiyat.json`'da
 - [ ] Eksik abonelik ücretleri ve kotaları (OpenCode Go, Google AI) ile Claude Pro'nun yenilenme günü
-- [ ] Epic 61 — ACP ve "Claude çıktı": planlayıcı Claude olmadan da (Antigravity vb.) sistem aynı yönetilsin
-- [ ] Epic 62 — Panel küçültme: kalan tek ekran niyet doğrulama (istek, senaryolar, kapı sonucu, `mdk-maliyet.mjs --json`'dan maliyet, onay); önce kroki
+- [x] Epic 61 — Masaüstü uygulaması (Electron): pencere ve arka planda panel sunucusu, pano, Epic ekranı, durum çubuğu, `.dmg` / `.exe` paketleme
+- [ ] ACP ve "Claude çıktı": planlayıcı Claude olmadan da (Antigravity vb.) sistem aynı yönetilsin
+- [ ] Panel küçültme: kalan tek ekran niyet doğrulama (istek, senaryolar, kapı sonucu, `mdk-maliyet.mjs --json`'dan maliyet, onay); önce kroki
 - [ ] Panelden yönetilen Epic oturumu: panele yazılan istek plan modunda bir Claude oturumu açar, akış oradan sürer
 - [ ] Orca yolu kanıtlanınca `mdk-paralel` ve `mdk-dagit`'in emekliye ayrılması
 - [ ] Kota dolduğunu süreyi beklemeden anlamak (işçi terminalinde "usage limit")
@@ -332,3 +350,4 @@ Katkı kuralları `CLAUDE.md`'de. Kısaca: story bir dikey dilimdir (1-3 dosya, 
 | — | 2026-12-05 | README ve Türkçe karşılığı eklendi |
 | — | 2026-12-05 | Maliyet defteri (Epic 60): `node mdk-maliyet.mjs` gün, Epic, story ve yürütücü bazında token, API eşdeğeri maliyet ve abonelik payını raporlar |
 | — | 2026-12-05 | Mimari, uçtan uca akış ve story durumları Archify diyagramlarıyla (SVG) gösteriliyor; kaynaklar `docs/diyagram/` |
+| — | 2026-12-05 | Masaüstü uygulaması (Epic 61, `uygulama/`) ve yeni README girişi: başta genel bakış diyagramı, durum tablosu ve içindekiler |
