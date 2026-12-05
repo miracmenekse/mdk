@@ -254,6 +254,31 @@ export function yenilenme(metin, simdi = new Date()) {
   return null;
 }
 
+// Kotanın açılış anını ISO metin olarak verir (yoksa null). Saat biçimi: ileride değilse ertesi güne kayar;
+// süre biçimi ("resets in 1d 9h", "try again in 45 minutes"): şimdi + süre.
+export function acilisZamani(metin, simdi = new Date()) {
+  if (!metin) return null;
+  const s = String(metin);
+  if (/resets?\s+at\s+/i.test(s)) {
+    const yen = yenilenme(s, simdi);
+    if (!yen) return null;
+    const [h, dk] = yen.saat.split(':').map(Number);
+    const t = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate(), h, dk, 0, 0);
+    if (t.getTime() < simdi.getTime()) t.setDate(t.getDate() + 1);
+    return t.toISOString();
+  }
+  const sure = s.match(/(?:try\s+again\s+in|resets?\s+in|reset\s+in)\s+((?:\d+(?:\.\d+)?\s*(?:days?|d|hours?|h|minutes?|mins?|m)\b\s*)+)/i);
+  if (!sure) return null;
+  let dakika = 0;
+  for (const p of sure[1].matchAll(/(\d+(?:\.\d+)?)\s*(days?|d|hours?|h|minutes?|mins?|m)\b/gi)) {
+    const n = Number(p[1]);
+    const birim = p[2].toLowerCase();
+    dakika += birim.startsWith('d') ? n * 1440 : birim.startsWith('h') ? n * 60 : n;
+  }
+  if (!Number.isFinite(dakika) || dakika <= 0) return null;
+  return new Date(simdi.getTime() + Math.round(dakika * 60e3)).toISOString();
+}
+
 export function iletiBul(durum, neden, metin, simdi = new Date()) {
   let kayit = null;
   if (neden && ILETILER[neden]) kayit = ILETILER[neden];

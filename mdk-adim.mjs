@@ -114,7 +114,7 @@ process.on('exit', () => AGAC.birak());
 if (git('status', '--porcelain').stdout.trim()) { yaz('çalışma ağacı kirli; önce commit et'); process.exit(4); }
 let CP = git('rev-parse', 'HEAD').stdout.trim();
 const sifirla = () => { git('reset', '-q', '--hard', CP); git('clean', '-fdq'); };
-const yazDurum = (model, deneme, durum, neden) => writeFileSync(DURUM, JSON.stringify({ adim: Number(N), baslik, model: model || '', deneme: Number(deneme || 0), durum, ...(neden ? { neden } : {}), deney: DENEY, ts: Date.now() }));
+const yazDurum = (model, deneme, durum, neden, acilis) => writeFileSync(DURUM, JSON.stringify({ adim: Number(N), baslik, model: model || '', deneme: Number(deneme || 0), durum, ...(neden ? { neden } : {}), ...(acilis ? { acilis } : {}), deney: DENEY, ts: Date.now() }));
 const yazMetrik = (o) => appendFileSync(METRIK, JSON.stringify(o) + '\n');
 
 // taslak onayı: etki taslağı olan adım, insan onayı yoksa opencode hiç çağrılmadan durur
@@ -440,7 +440,7 @@ function kararModeli() {
 }
 if (durdu === 'butce') { yazDurum('', 0, 'eskale'); yaz(`adım ${N} eskale: modeller tükendi, en az biri token bütçesini (${butce}/model) aştı`); kararModeli(); process.exit(2); }
 if (SAGLAYICI) {
-  yazDurum('', 0, 'saglayici', saglayiciNeden || undefined);
+  yazDurum('', 0, 'saglayici', saglayiciNeden || undefined, hata.acilisZamani?.(saglayiciMetin) || undefined);
   if (kotaGoruldu) yaz(`adım ${N}: ücretsiz kota dolu (tüm modeller kota/sessizlik verdi)`);
   else if (saglayiciNeden) yaz(`adım ${N}: sağlayıcı sorunu (tüm modeller ${saglayiciNeden})`);
   else yaz(`adım ${N}: sağlayıcı yanıt vermiyor (tüm modeller ${ILK} sn içinde olay üretmedi)`);

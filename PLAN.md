@@ -694,7 +694,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 65 — geri kalan işlerin tamamını bitirelim.
 - Durum: gelistirme
 
-- [ ] 260. Kota açılış zamanı kaydedilir
+- [x] 260. Kota açılış zamanı kaydedilir
   - Kabul: Verilen sağlayıcı "resets at 3pm" gibi bir kota iletisi veriyor, olunca story kota yüzünden durur, beklenen durum kaydında açılış zamanı (tarih ve saat) yazar ve iletide "yenilenme: 15:00" görünür; Verilen saat geçmişte kalıyor (ör. şimdi 16:00, "resets at 3pm"), olunca kaydedilir, beklenen açılış zamanı ertesi gün 15:00 olur; Verilen iletide açılış saati yok, olunca story kota yüzünden durur, beklenen durum kaydında açılış zamanı boş kalır ve başka hiçbir şey değişmez
   - Kabul onayı: evet
   - Ne: (a) `mdk-hata.mjs:231-256` `yenilenme(metin, simdi)`: dönüşe `ts` (ISO) eklenir. Saat biçiminde, saat geçmişte kaldıysa ertesi güne kayar; süre biçiminde değer `simdi + süre` olur. `saat` alanı aynı kalır. (b) `mdk-adim.mjs:441-449` (exit 6 dalı): `yenilenme(saglayiciMetin)?.ts` varsa `yazDurum` kaydına `acilis: <ISO>` eklenir (`yazDurum` `mdk-adim.mjs:117`, isteğe bağlı ek alan). Çıkış kodu ve iletiler değişmez.
