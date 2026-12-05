@@ -615,7 +615,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/uygulama-istek-e2e.test.mjs && node test/uygulama-pano.test.mjs && node test/uygulama-ekran.test.mjs`
 
 ## Epic 62 — Pano'dan Claude oturumu
-- Durum: analiz
+- Durum: gelistirme
 - Ana: claude
 - Figma: https://www.figma.com/design/ov6dUo0vLvaZXGgBout9L2/?node-id=103-30
 
