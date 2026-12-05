@@ -88,6 +88,9 @@ function oku(yol, altajan) {
       model,
       cwd: v.cwd,
       ts: typeof v.timestamp === 'string' ? v.timestamp : null,
+      tsMs: typeof v.timestamp === 'string' ? Date.parse(v.timestamp) : NaN,
+      oturum: typeof v.sessionId === 'string' ? v.sessionId : null,
+      agentId: typeof v.agentId === 'string' ? v.agentId : null,
       altajan: altajan || v.isSidechain === true,
       giris: sayi(u.input_tokens),
       cikis: sayi(u.output_tokens),
@@ -110,6 +113,32 @@ function oku(yol, altajan) {
 const fiyatli = (f) => !!f && ALANLAR.every((k) => typeof f[k] === 'number' && Number.isFinite(f[k]));
 
 const gun = (ts) => (typeof ts === 'string' && /^\d{4}-\d{2}-\d{2}/.test(ts) ? ts.slice(0, 10) : null);
+
+// Oturum satırları (story'ye bağlama için): her assistant mesajı tek kayıt, zaman ms.
+// projeDizini null ise tüm projeler (abonelik paydası); aksi halde yalnız cwd'si o dizin içinde olanlar.
+export function claudeKayitlari(projeDizini, kok = process.env.CLAUDE_PROJECTS || join(homedir(), '.claude', 'projects')) {
+  const proje = typeof projeDizini === 'string' ? projeDizini : null;
+  const icinde = (cwd) => proje == null || cwd === proje || cwd.startsWith(proje + sep);
+  const kayitlar = [];
+  for (const { yol, altajan: altDosya } of dosyalar(kok)) {
+    for (const r of oku(yol, altDosya)) {
+      if (!icinde(r.cwd)) continue;
+      kayitlar.push({
+        ts: Number.isFinite(r.tsMs) ? r.tsMs : null,
+        model: r.model,
+        oturum: r.oturum,
+        altajan: r.altajan,
+        agentId: r.agentId,
+        giris: r.giris,
+        cikis: r.cikis,
+        cacheOkuma: r.cacheOkuma,
+        cacheYazma: r.cacheYazma,
+        toplam: r.giris + r.cikis + r.cacheOkuma + r.cacheYazma,
+      });
+    }
+  }
+  return kayitlar;
+}
 
 export function claudeKullanim(projeDizini, fiyat, kok = process.env.CLAUDE_PROJECTS || join(homedir(), '.claude', 'projects')) {
   const proje = typeof projeDizini === 'string' ? projeDizini : '';
