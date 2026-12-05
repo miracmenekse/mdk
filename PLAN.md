@@ -527,7 +527,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/mdk-orca-olcum.test.mjs`
 
 ## Epic 60 — Maliyet defteri
-- Durum: analiz
+- Durum: gelistirme
 - Etki: etki/maliyet-defteri.html
 
 - [ ] 239. Kayıtlara token, maliyet, oturum ve süre (kodcu claude koşusu)
