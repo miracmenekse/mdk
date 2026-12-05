@@ -1,6 +1,7 @@
 // Kayıt aracı: deneme sonucunu ya da Claude incelemesini metrikler.jsonl'a ekler.
 // Kullanım:
 //   node mdk-kayit.mjs <adım> --yurutucu <ad> --model <ad> --gecti true|false [--sure <sn>] [--token <n>] [--deneme <n>] [--neden <metin>] [--dizin <d>]
+//                      [--maliyet <n>] [--api-esdeger <n>] [--oturum <id>] [--baslangic <ms>]
 //   node mdk-kayit.mjs <adım> --inceleme uyumlu|kismen|uyumsuz [--not "<metin>"] [--dizin <d>]
 
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -49,9 +50,13 @@ if (opt.inceleme !== undefined) {
     gecti: opt.gecti === 'true',
     sure_sn: sayi(opt.sure, null),
     token: sayi(opt.token, null),
-    maliyet: 0,
+    maliyet: sayi(opt.maliyet, 0),
     neden: opt.neden ?? null,
   };
+  // isteğe bağlı ek alanlar: verilmeyen yeni alan kayda hiç yazılmaz (eski kayıt biçimi aynen kalır)
+  if (opt['api-esdeger'] !== undefined) satir.api_esdeger = sayi(opt['api-esdeger'], 0);
+  if (opt.oturum !== undefined) satir.oturum = opt.oturum;
+  if (opt.baslangic !== undefined) satir.baslangic = sayi(opt.baslangic, 0);
 }
 
 const dizin = opt.dizin ?? '.';

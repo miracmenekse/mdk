@@ -530,7 +530,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: gelistirme
 - Etki: etki/maliyet-defteri.html
 
-- [ ] 239. Kayıtlara token, maliyet, oturum ve süre (kodcu claude koşusu)
+- [x] 239. Kayıtlara token, maliyet, oturum ve süre (kodcu claude koşusu)
   - Kabul: Verilen kodcu claude ile story koşar, olunca kayıt yazılır, beklenen kayıtta token, oturum kimliği, süre ve API eşdeğeri maliyet bulunur; Verilen claude çıktısında sonuç satırı yok ya da bozuk, olunca kayıt yazılır, beklenen token boş kalır ve koşu bozulmaz; Verilen yeni seçenekler verilmeden eski biçimde kayıt, olunca yazılır, beklenen kayıt eskisiyle aynı alanları taşır
   - Kabul onayı: evet
   - Ne: (a) `mdk-kayit.mjs`: isteğe bağlı yeni seçenekler `--maliyet <n>` → `maliyet` (yoksa 0), `--api-esdeger <n>` → `api_esdeger`, `--oturum <id>` → `oturum`, `--baslangic <ms>` → `baslangic`; verilmeyen yeni alan kayda hiç yazılmaz (eski kayıt biçimi aynen kalır). (b) `mdk-rol.mjs:26` claude komutu: `-p --output-format stream-json --verbose` (düz `json` ilk çıktıya kadar susar, `ILK` süresine takılır). Koşudan önce `t0 = Date.now()`. Koşu bitince log dosyasındaki son `{"type":"result"…}` satırı ayrıştırılır: token = `usage.input_tokens + output_tokens + cache_creation_input_tokens + cache_read_input_tokens`, `total_cost_usd` → `--api-esdeger`, `session_id` → `--oturum`; ayrıca `--sure` (sn) ve `--baslangic t0`. Sonuç satırı yoksa/ayrışmazsa bu seçenekler geçilmez. `kayit()` imzası ek bir `ek` nesnesi alır; agy yolu değişmez.

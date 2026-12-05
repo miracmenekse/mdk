@@ -23,7 +23,7 @@ function rolKomutu(model, istem, ana) {
   const i = model.indexOf('/');
   if (i < 0) return null;
   const onek = model.slice(0, i), m = model.slice(i + 1);
-  if (onek === 'claude') return [process.env.MDK_CLAUDE || 'claude', ['-p', '--model', m, '--permission-mode', 'acceptEdits', istem]];
+  if (onek === 'claude') return [process.env.MDK_CLAUDE || 'claude', ['-p', '--output-format', 'stream-json', '--verbose', '--model', m, '--permission-mode', 'acceptEdits', istem]];
   if (onek === 'agy') return [process.env.MDK_AGY || 'agy', [...(m === 'varsayilan' ? [] : ['--model', m]), ...(ana.agy_ek || []), '-p', istem]];
   return null;
 }
@@ -35,10 +35,32 @@ function projeKurali(plan) {
   return c.join('\n').replace(/\n+$/, '');
 }
 
+// claude stream-json günlüğünün son "result" satırı → token, API eşdeğeri maliyet, oturum. Yoksa ya da ayrışmazsa null.
+function sonucOku(log) {
+  const satirlar = (oku(log) || '').split(/\r?\n/).filter((l) => l.includes('"type":"result"'));
+  for (let i = satirlar.length - 1; i >= 0; i--) {
+    let x; try { x = JSON.parse(satirlar[i]); } catch { return null; }
+    if (!x || x.type !== 'result') continue;
+    const ek = {};
+    const u = x.usage;
+    if (u && typeof u === 'object') {
+      ek.token = ['input_tokens', 'output_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens']
+        .reduce((t, k) => t + (Number(u[k]) || 0), 0);
+    }
+    if (Number.isFinite(x.total_cost_usd)) ek.api_esdeger = x.total_cost_usd;
+    if (typeof x.session_id === 'string' && x.session_id) ek.oturum = x.session_id;
+    return ek;
+  }
+  return null;
+}
+
 // deneme kaydı: mdk-kayit.mjs metrikler.jsonl'a ve durum.json'a yazar (yalnız yoksayılan dosyalar)
-function kayit(n, yurutucu, model, gecti, neden) {
+// ek: { sure, baslangic, token, api_esdeger, oturum } — tanımlı olanlar kayda geçer
+const EK_SECENEK = { sure: '--sure', baslangic: '--baslangic', token: '--token', api_esdeger: '--api-esdeger', oturum: '--oturum' };
+function kayit(n, yurutucu, model, gecti, neden, ek = {}) {
   const args = [join(SELF, 'mdk-kayit.mjs'), String(n), '--yurutucu', yurutucu, '--model', model, '--gecti', String(gecti)];
   if (neden) args.push('--neden', neden);
+  for (const [alan, secenek] of Object.entries(EK_SECENEK)) if (ek[alan] !== undefined) args.push(secenek, String(ek[alan]));
   spawnSync(process.execPath, args, { stdio: 'ignore' });
 }
 
@@ -100,8 +122,12 @@ async function main() {
   const istem = `${kurallar}\n\nAşağıdaki adımı yap, yalnızca onu (PLAN.md adım ${N}; metnin tamamı burada). PLAN.md'yi açma.\n${projeKurali(plan)}\nAdım:\n${blok}`;
   mkdirSync('.mdk-log', { recursive: true });
   const [komut, args] = rolKomutu(model, istem, ana);
-  const r = await kos({ komut, args, log: join('.mdk-log', `rol-kodcu-${Date.now()}.jsonl`), env: temizOrtam(), ilk: Number(process.env.ILK || 120), sure: Number(process.env.SURE || 900) });
+  const t0 = Date.now();
+  const log = join('.mdk-log', `rol-kodcu-${t0}.jsonl`);
+  const r = await kos({ komut, args, log, env: temizOrtam(), ilk: Number(process.env.ILK || 120), sure: Number(process.env.SURE || 900) });
   if (r.kod === 127) { yaz(`komut bulunamadı: ${komut}`); cik(4); }
+  // koşu ölçümü: süre ve başlangıç her zaman; sonuç satırı varsa token, maliyet, oturum da
+  const ek = { sure: Math.round((Date.now() - t0) / 100) / 10, baslangic: t0, ...(sonucOku(log) || {}) };
 
   let neden = r.neden || null, kapiCikti = '';
   git('add', '-A');
@@ -119,7 +145,7 @@ async function main() {
 
   if (neden) {
     git('reset', '-q', '--hard', CP); git('clean', '-fdq');
-    kayit(N, ana.ad, model, false, neden);
+    kayit(N, ana.ad, model, false, neden, ek);
     if (kapiCikti) yaz(kapiCikti.replace(/\n+$/, '').split('\n').slice(-30).join('\n'));
     yaz(`adım ${N} geçmedi (${model}: ${neden}); değişiklik geri alındı`);
     cik(1);
@@ -129,7 +155,7 @@ async function main() {
   git('add', '-A');
   git('commit', '-qm', `adım ${N}: ${baslik} (${model}, rol kodcu)`);
   git('tag', '-f', `mdk/adim-${N}`, 'HEAD');
-  kayit(N, ana.ad, model, true);
+  kayit(N, ana.ad, model, true, null, ek);
   yaz(`adım ${N} geçti (${model}, rol kodcu)`);
   cik(0);
 }
