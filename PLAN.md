@@ -1062,7 +1062,47 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: analiz
 
 ## Epic 72 — burada işlerin paralel gitmesini yapamıyoruz. bunu düzeltmek istiyorum. sistem paralel işlere izin verecek şekilde olmalı. buna göre kod yazmalı
-- Durum: analiz
+- Durum: gelistirme
+
+- [ ] 287. Bağımsızlık hesabı: hangi story'ler aynı anda koşabilir
+  - Kabul: Farklı dosyalara dokunan story'ler aynı anda başlatılabilir sayılır; aynı dosyaya dokunanlar numara sırasıyla bekler; dosyası belli olmayan ya da ortak dosyaya (PLAN.md, test/hepsi.mjs, package.json) dokunan story tek başına koşar; aynı anda koşu sayısı plandaki farklı model sayısını geçmez
+  - Kabul onayı: evet
+  - Ne: Yeni `mdk-bagimsiz.mjs:1-120`. Şu dışa aktarımları yazar:
+    - `storyDosyalari(blok)`: `- Ne:` satırındaki dosya yollarını (`yol:bas-bit`, ters tırnaklı ya da çıplak; satır aralığı atılır) ve `- Bağlı: N, M` numaralarını `{ dosyalar: [...], bagli: [...], tekil: bool }` olarak döner. Yol yoksa ya da yollardan biri `PLAN.md`, `test/hepsi.mjs` veya `package.json` ise `tekil: true`.
+    - `baslatilabilir(plan, sira, calisanlar, tavan)`: sıradaki numaralardan şimdi başlatılabilecekleri sırayla döner. Kurallar: tavan dolmuşsa boş liste; tekil story yalnız hiçbir koşu yokken ve sıranın başındaysa başlar. Bir story; dosyası koşan bir story'yle ya da sırada kendinden önce gelen bir story'yle çakışıyorsa, `bagli` numaralarından biri sırada ya da koşuyorsa veya kendinden önce tekil bir story bekliyorsa başlamaz.
+    - `paralelTavan(plan)`: `Görev kod` ∪ `Görev eskale` içindeki farklı model sayısı, yoksa `Modeller:` satırı, en az 1.
+    - `adimBlogu` ve `planSatiri` `mdk-ortak.mjs`'den kullanılır. Yan etki yoktur.
+  - Kapı: `node test/mdk-bagimsiz.test.mjs` — geçici PLAN metniyle: (a) `Ne:` içinde `a.mjs:1-50` ve `` `b.mjs:10-20` `` olan iki story birlikte başlatılabilir; (b) ikisi de `a.mjs` içeriyorsa yalnız küçük numaralı başlar; (c) `Ne:` içinde yol olmayan ya da `PLAN.md` içeren story, koşan biri varken başlamaz, kimse koşmuyorsa başlar; (d) `- Bağlı: 287` olan 288, 287 koşarken başlamaz; (e) `Görev kod: m1, m2` + `Görev eskale: m2, m3` için `paralelTavan` 3; tavan 1 iken iki bağımsız story'den yalnız biri döner.
+
+- [ ] 288. İşçi: story kendi kopyasında koşar, ana kopyaya dokunmadan birleşir
+  - Kabul: Bir story ana kopyadan ayrı bir çalışma kopyasında geliştirilir; geçince ana dala alınır ve planda bitti işaretlenir; ana kopyada commit edilmemiş iş varsa ona hiç dokunulmaz, story "birleştirmeye hazır" olarak bekler ve sonra tek komutla alınabilir; aynı anda iki birleştirme olmaz
+  - Kabul onayı: evet
+  - Ne: Yeni `mdk-isci.mjs:1-200`. Kullanım: `node mdk-isci.mjs <no>` ve `node mdk-isci.mjs birlestir`.
+    - (1) `.mdk-log/wt/isci-<no>` yolunda ana HEAD'den `mdk/<no>` dalıyla worktree açar (`git worktree add -B`). Ana kopyada varsa `node_modules`, `uygulama/node_modules` ve `graphify-out` için worktree'de sembolik bağ kurar.
+    - (2) Worktree'de `process.env.MDK_ADIM_BETIGI || <bu dizin>/mdk-adim.mjs` betiğini `<no>` ile koşturur. Ortam: `MDK_PLAN_DOKUNMA=1`, `MDK_METRIK=<ana>/metrikler.jsonl`, `MDK_DURUM=<ana>/.mdk-log/durum/<no>.json`; `MDK_DONMUS` silinir. Çıktı `.mdk-log/isci-<no>.log` dosyasına gider. Çıkış 0 değilse worktree'yi silip aynı kodla çıkar; dal kalır.
+    - (3) Çıkış 0 ise `mdk-ortak.mjs` içindeki `kilitAl(process.env.MDK_KILIT || ~/.cache/mdk, 'birlestir')` kilidini alır (alamazsa 1 sn aralıkla 120 sn bekler, sonra çıkış 8). Dalı o anki ana HEAD'e rebase eder; çakışmada rebase'i iptal eder, dal kalır, çıkış 9. Ana HEAD story'nin taban commit'inden ilerlemişse worktree'de `HEPSI_HIZLI=1 node test/hepsi.mjs` koşar; kırmızıysa çıkış 4.
+    - (4) Ana kopyada şunlara bakar: staged değişiklik, dalın değiştirdiği dosyalardan kirli olan, kirli `PLAN.md`. Biri varsa `{no, dal, ts}` kaydını `.mdk-log/birlesim-bekliyor.json`'a ekler ve çıkış 10 verir. Yoksa dal commit'lerini `git cherry-pick` ile alır, `PLAN.md`'de `- [ ] <no>.` satırını `- [x]` yapar ve `git commit -m "adım <no>: [x] işaretlendi (paralel)" -- PLAN.md` ile commit eder. Sonra worktree'yi siler, kilidi bırakır, çıkış 0.
+    - `birlestir` alt komutu bekleyen kayıtlar için (3)-(4)'ü yeniden dener.
+    - Dosyanın başında çıkış kodları yazar: 0 alındı · 2/4/5/6/8 mdk-adim'den · 9 çakışma · 10 birleştirmeye hazır.
+  - Kapı: `node test/mdk-isci.test.mjs` — geçici git deposunda: PLAN.md'de `- [ ] 7.` var. `MDK_ADIM_BETIGI` olarak verilen sahte betik `yeni.txt` yazıp commit eder ve 0 döner; `MDK_KILIT` geçici dizindir. (a) Temiz ana kopyada çıkış 0, `yeni.txt` ana dalda, PLAN'da `- [x] 7.`, `.mdk-log/wt/isci-7` yok. (b) Ana kopyada `yeni.txt` önceden kirli (izlenmeyen) ise çıkış 10; ana kopyadaki tüm dosyalar ve PLAN.md bayt bayt aynı; `mdk/7` dalı var; `.mdk-log/birlesim-bekliyor.json` 7'yi içeriyor. Kirli dosya silinip `birlestir` koşunca çıkış 0 ve `yeni.txt` ana dalda. (c) İlgisiz `not.txt` kirliyken çıkış 0, `not.txt` içeriği değişmemiş. (d) Sahte betik 2 dönerse çıkış 2, ana dal HEAD'i değişmemiş.
+
+- [ ] 289. Zamanlayıcı: uygulama bağımsız story'leri ve Epic'leri aynı anda koşturur
+  - Kabul: "Epic'i koştur" denince birbirinden bağımsız story'ler aynı anda başlar; bir Epic koşarken başka bir Epic'in bağımsız story'si beklemeden başlar; aynı dosyaya dokunan story'ler sırayla koşar; kota dolunca yeni koşu başlamaz, kalanlar açılış saatini bekler; "Durdur" bütün koşuları durdurur; dosyası belli olmayan story'ler eskisi gibi tek tek koşar
+  - Kabul onayı: evet
+  - Ne: `uygulama/kosu.mjs:1-246`.
+    - `calisan` → `calisanlar` (Map no→bağlam). `durum()` `calisan` alanını ilk koşan story ya da `null` olarak korur, `calisanlar: [...]` ekler.
+    - `siradakiniBaslat` döngüye döner: PLAN.md'yi okur, `mdk-bagimsiz.mjs`'den `baslatilabilir(plan, sira, calisanlar, paralelTavan(plan))` ile seçilen her story'yi başlatır. Tekil olmayan story `isciBetigi` (yeni parametre, varsayılan `join(mdkKok, 'mdk-isci.mjs')`) ile, tekil story eskisi gibi `adimBetigi` ile koşar; ikisinde de `cwd: kok`.
+    - Çıkış kodlarına göre: 0 ve 10 başarı (`son` kaydı, sonra yeniden `siradakiniBaslat`). 8 ve başka bir koşu sürüyorsa story sıranın başına döner. 6 ise yeni başlatma durur; koşanlar bitince kalan sıra ve 6 veren story `beklemeKur` ile beklemeye geçer. Başka hata: sıra temizlenir, koşanlar sürer, `durdu` olayı gönderilir.
+    - `durdur` her çocuğu `mdk-ortak.mjs` içindeki `agacOldur(pid, 'SIGTERM')` ile öldürür ve hepsinin kapanmasını bekler. `acilisHesapla` `durum.json` ile `.mdk-log/durum/*.json` içindeki en geç `acilis`'i alır.
+    - `CIKIS_SOZLUGU`'na `9: 'ana dala alınırken çakıştı'` ve `10: 'birleştirmeye hazır (ana kopyada commit edilmemiş iş var)'` eklenir.
+  - Kapı: `node test/uygulama-kosu-paralel.test.mjs && node test/uygulama-kosu.test.mjs`. Yeni testte enjekte `spawn`, sahte `isciBetigi`/`adimBetigi` (`.basladi-<no>` yazar, `.sal-<no>` dosyasını bekler, eşzamanlı sayıyı `.eszamanli.log`'a ekler) ve PLAN'da `Görev kod: m1, m2` var. (a) `Ne:` içinde `a.mjs:1-5` ve `b.mjs:1-5` olan 91 ile 92 için `kostur([91,92])`: `.sal` yazılmadan ikisinin de `.basladi`'sı oluşur, `durum().calisanlar` ikisini içerir, eşzamanlı en çok 2. (b) İkisi de `a.mjs` ise 92, 91 bitene kadar başlamaz. (c) 91 koşarken `kostur([93])` (farklı Epic, `c.mjs`) 93'ü hemen başlatır. (d) 91 kod 6 dönerken 92 koşuyorsa yeni story başlamaz; 92 bitince `durum().bekleyen.nolar` 91'i içerir. (e) `durdur()` sonrası `calisanlar` boş, `calisan` null. Eski test (`Ne:` yolu yok, sıralı) değişmeden yeşil kalır.
+
+- [ ] 290. Ekran: aynı anda koşan story'ler ve birleştirmeyi bekleyenler görünür
+  - Kabul: Aynı anda koşan her story'nin kartında "koşuyor" ve kendi modeli, denemesi görünür; durum çubuğu kaç story'nin koştuğunu ve kaçının birleştirmeyi beklediğini söyler
+  - Kabul onayı: evet
+  - Ne: `panel/durum.mjs:40-60`: `durum.json`'a ek olarak `.mdk-log/durum/*.json` dosyalarını okuyup `sonuc.simdiler = [...]` verir (bozuk dosya atlanır). `uygulama/ekran/epic.mjs:150-175`: `kosuyor`/`canliSatir` önce `kosu.calisanlar` ve `simdiler` içinden story'nin kendi kaydına bakar, yoksa eski `simdi`'ye düşer. `uygulama/ekran/durum-cubugu.mjs:38-73`: `kosu.calisanlar.length > 1` ise `{ metin: 'N story koşuyor', tur: 'normal' }`, `kosu.son` içinde kod 10 olanlar varsa `{ metin: 'M story birleştirmeye hazır', tur: 'uyari' }` ekler.
+  - Kapı: `node test/uygulama-kosu-paralel-ekran.test.mjs` — (a) `storyHtml` 287 ve 288 için `kosu = { calisanlar: [287, 288], simdiler: [{adim:287, model:'m1', deneme:1, durum:'kosuyor'}, {adim:288, model:'m2', deneme:1, durum:'kosuyor'}] }` ile ikisinde de "koşuyor" ve kendi modelini basar; (b) `cubukVerisi(null, null, null, { calisanlar: [1,2], son: { 3: { kod: 10 } } })` "2 story koşuyor" ve "1 story birleştirmeye hazır" içerir; (c) geçici dizinde `.mdk-log/durum/5.json` olan `panel/durum.mjs` görüntüsü `simdiler` içinde `adim: 5` verir.
+  - İncele: evet
 
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.
