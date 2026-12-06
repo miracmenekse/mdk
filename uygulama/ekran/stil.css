@@ -62,6 +62,15 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 .senaryolar { margin: 6px 0; padding-left: 18px; color: var(--soluk); font-size: 13px; }
 .kabul-onay { background: var(--vurgu); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .kabul-onay:disabled { opacity: .6; cursor: default; }
+.kostur, .epic-kostur { background: var(--vurgu); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.kostur { margin-left: 8px; }
+.epic-kostur { margin-left: 8px; }
+.kostur:disabled, .epic-kostur:disabled { opacity: .6; cursor: default; }
+.kosu-canli { margin: 6px 0 0; font-size: 12px; color: var(--vurgu); }
+.kosu-durum { margin: 4px 0 0; font-size: 12px; color: var(--soluk); }
+.kosu-durum.sonuc { color: var(--yesil); }
+.kosu-durum.sira, .kosu-durum.bekliyor { color: var(--sari); }
+.story-maliyet { margin: 4px 0 0; font-size: 12px; color: var(--soluk); }
 .karar { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
 .karar textarea { min-height: 64px; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 8px; font: inherit; }
 .karar button { align-self: flex-end; background: var(--bolme); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }

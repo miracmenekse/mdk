@@ -11,6 +11,12 @@ const tutar = (n, birim) => `${sayi(n)} ${sembol(birim)}`.trim();
 
 const sayiMi = (n) => typeof n === 'number' && Number.isFinite(n);
 
+const saat = (iso) => {
+  const t = new Date(iso);
+  if (!Number.isFinite(t.getTime())) return null;
+  return `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+};
+
 // Bir aboneliğin parçası: "Claude Pro 0,91 $ / 20 $ · %100"
 function abonelikParcasi(a) {
   const birim = a?.paraBirimi ?? 'USD';
@@ -26,11 +32,12 @@ function abonelikParcasi(a) {
   return { metin, tur: sayiMi(a?.ucret) ? 'normal' : 'uyari' };
 }
 
-// cubukVerisi(maliyet, orca, depo) → [{ metin, tur }]
+// cubukVerisi(maliyet, orca, depo, kosu) → [{ metin, tur }]
 //   maliyet: mdk-maliyet --json çıktısı ({ abonelikler } ya da { hata }) veya null
 //   orca:    { hazir: bool } veya null
 //   depo:    { surum, yayimlanmamis } veya null
-export function cubukVerisi(maliyet, orca, depo) {
+//   kosu:    mdk.kosu.durum() ({ calisan, sira, bekleyen, son }) veya null
+export function cubukVerisi(maliyet, orca, depo, kosu = null) {
   const parcalar = [];
 
   if (Array.isArray(maliyet?.abonelikler) && !maliyet.hata) {
@@ -51,6 +58,15 @@ export function cubukVerisi(maliyet, orca, depo) {
     if (bekleyen > 0) parcalar.push({ metin: `${bekleyen} commit yayımlanmamış`, tur: 'uyari' });
   } else {
     parcalar.push({ metin: 'git bilinmiyor', tur: 'uyari' });
+  }
+
+  if (kosu?.bekleyen) {
+    const bekleyenler = Array.isArray(kosu.bekleyen.nolar) ? kosu.bekleyen.nolar : [];
+    const acilis = saat(kosu.bekleyen.acilis);
+    if (bekleyenler.length > 0) {
+      const ne = `${bekleyenler.length} story bekliyor`;
+      parcalar.push({ metin: acilis ? `Kota ${acilis}'te açılıyor · ${ne}` : `Kota açılıyor · ${ne}`, tur: 'uyari' });
+    }
   }
 
   return parcalar;

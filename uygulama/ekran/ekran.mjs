@@ -53,7 +53,9 @@ export async function ekraniKur({ belge, mdk }) {
   const sag = belge.getElementById('sag');
   const durum = belge.getElementById('durum');
   const api = (yol, govde) => mdk.api(yol, govde);
+  const kosuDurum = () => (mdk.kosu?.durum ? dene(mdk.kosu.durum()) : Promise.resolve(null));
   let gorunum = { tur: 'pano' }; // ya da { tur: 'epic', no }
+  let acikAyrinti = null; // sağ bölmede gösterilen Epic'in ayrıntısı
   let gonderiyor = false; // istek gönderimi sürerken ikinci gönderim yok sayılır
   let sohbetBirak = null; // açık Epic'in terminal bağı; orta bölme yeniden çizilince bırakılır
   let cizimSirasi = 0; // yalnız en son başlayan çizim ekrana yazar (canlı olayla gelen eski Pano çizimi Epic'i ezmesin)
@@ -81,6 +83,7 @@ export async function ekraniKur({ belge, mdk }) {
     const [d, maliyet] = await Promise.all([api('/api/durum'), dene(api(`/api/maliyet?ay=${buAy()}`))]);
     if (sira !== cizimSirasi) return;
     gorunum = { tur: 'pano' };
+    acikAyrinti = null;
     sohbetKapat();
     solYaz(d, null);
     const veri = panoVerisi({ ...d, maliyet: maliyetOzeti(maliyet) });
@@ -97,7 +100,11 @@ export async function ekraniKur({ belge, mdk }) {
     const sira = ++cizimSirasi;
     const onceki = gorunum;
     gorunum = { tur: 'epic', no: String(no) }; // niyet hemen yazılır
-    const d = await api('/api/durum');
+    const [d, maliyet, kosu] = await Promise.all([
+      api('/api/durum'),
+      dene(api(`/api/maliyet?ay=${buAy()}`)),
+      kosuDurum(),
+    ]);
     const ayrinti = epicAyrinti(d, no);
     if (sira !== cizimSirasi) return;
     if (!ayrinti) return panoGoster();
@@ -105,6 +112,7 @@ export async function ekraniKur({ belge, mdk }) {
     const bilgi = (await dene(epicIsBilgi(ayrinti.no, api))) ?? { is: null, oturum: false };
     if (sira !== cizimSirasi) return;
     gorunum = { tur: 'epic', no: ayrinti.no };
+    acikAyrinti = ayrinti;
     solYaz(d, ayrinti);
     if (ayni) {
       const kutu = orta.querySelector?.('#is-kutu');
@@ -115,7 +123,7 @@ export async function ekraniKur({ belge, mdk }) {
       // Terminal yalnız terminal köprüsü olan pencerede kurulur
       if (mdk.terminal) sohbetBirak = terminalBagla({ kap: orta.querySelector('#terminal-kap'), mdk, epic: ayrinti.no });
     }
-    sag.innerHTML = epicSagHtml(ayrinti, bilgi.oturum);
+    sag.innerHTML = epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet);
   }
 
   // Claude oturumunu açar ya da sürdürür (devam). Hata olursa sağ bölmede yazar; Epic oluşumunu etkilemez.
@@ -142,12 +150,13 @@ export async function ekraniKur({ belge, mdk }) {
 
   // Durum çubuğu: abonelik payı, Orca, git. Pano/Epic yenilemesinden bağımsız çalışır.
   async function cubukYenile() {
-    const [d, maliyet, orca] = await Promise.all([
+    const [d, maliyet, orca, kosu] = await Promise.all([
       dene(api('/api/durum')),
       dene(api(`/api/maliyet?ay=${buAy()}`)),
       dene(api('/api/orca')),
+      kosuDurum(),
     ]);
-    durum.innerHTML = cubukHtml(cubukVerisi(maliyet, orca, d?.depo?.var ? d.depo : null));
+    durum.innerHTML = cubukHtml(cubukVerisi(maliyet, orca, d?.depo?.var ? d.depo : null, kosu));
   }
 
   // Açık ekran ve durum çubuğu birlikte yenilenir; biri hata verse öteki çizilir.
@@ -166,6 +175,18 @@ export async function ekraniKur({ belge, mdk }) {
     if (hedef.matches('.kabul-onay')) {
       hedef.disabled = true;
       kabulOnayla(Number(hedef.dataset.adim), api)
+        .then(() => gorunumYenile())
+        .catch((e) => hata(sag, e));
+    } else if (hedef.dataset.kostur) {
+      hedef.disabled = true;
+      mdk.kosu.baslat({ nolar: [Number(hedef.dataset.kostur)] })
+        .then(() => gorunumYenile())
+        .catch((e) => hata(sag, e));
+    } else if (hedef.hasAttribute('data-epic-kostur')) {
+      const nolar = (acikAyrinti?.adimlar ?? []).filter((s) => !s.bitti && s.onayli).map((s) => s.no);
+      if (nolar.length === 0) return;
+      hedef.disabled = true;
+      mdk.kosu.baslat({ nolar })
         .then(() => gorunumYenile())
         .catch((e) => hata(sag, e));
     } else if (hedef.hasAttribute('data-oturum-devam') || hedef.hasAttribute('data-oturum-ac')) {
@@ -215,6 +236,7 @@ export async function ekraniKur({ belge, mdk }) {
 
   // Canlı olay (PLAN, koşu, karar değişti): açık ekran ve durum çubuğu kendiliğinden yenilenir.
   mdk.olay(() => yenileTumu());
+  mdk.kosu?.olay?.(() => yenileTumu());
 
   await Promise.all([guvenli(orta, panoGoster()), cubukYenile()]);
 
