@@ -107,12 +107,13 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
     // Senaryo 2: persona silinir → takım dosyası güncellenir, ekran yenilenir.
     await degerlendir(`document.querySelector('#orta [data-persona-sil="1"]').click()`);
     await dosyaBekle((t) => t.personalar.length === 1 && t.personalar[0].ad === 'Ayşe Bekçi', 'silme');
-    await bekle(`!${orta('Berk Yönetici')}`, 'silinen persona ekrandan kalkar');
+    // Yeniden çizim sırasında orta bölme bir an boş kalabilir: kalan persona ve ekleme formu görünene kadar bekle.
+    await bekle(`!${orta('Berk Yönetici')} && ${orta('Ayşe Bekçi')} && !!document.querySelector('#orta form#persona-ekle')`, 'silinen persona ekrandan kalkar');
 
     // Senaryo 2: persona eklenir → takım dosyası güncellenir, ekran yenilenir.
     assert.ok(await degerlendir(formGonder('#orta form#persona-ekle', { ad: 'Cem Ürün', optimize: 'ürün değeri', korluk: 'maliyet', soru: 'hangi sorun?' })), 'ekleme formu bulunur');
     await dosyaBekle((t) => t.personalar.some((p) => p.ad === 'Cem Ürün' && p.optimize === 'ürün değeri'), 'ekleme');
-    await bekle(orta('Cem Ürün'), 'eklenen persona görünür');
+    await bekle(`${orta('Cem Ürün')} && !!document.querySelector('#orta form[data-persona-yorum="0"]')`, 'eklenen persona görünür');
 
     // Senaryo 3: geri bildirim gönderilir → kaydedilir (personanın yorumlar listesi) ve görünür.
     assert.ok(await degerlendir(formGonder('#orta form[data-persona-yorum="0"]', { metin: 'daha kısa sor' })), 'geri bildirim formu bulunur');
