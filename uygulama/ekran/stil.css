@@ -71,7 +71,7 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 .asamalar li { font-size: 12px; color: var(--soluk); border: 1px solid var(--kenar); border-radius: 10px; padding: 2px 8px; }
 .asamalar li.tamam { color: var(--yesil); border-color: var(--yesil); }
 .asamalar li.aktif { color: var(--vurgu); border-color: var(--vurgu); }
-.story { border-top: 1px solid var(--kenar); padding: 10px 0; }
+wa-card.story { display: block; margin: 0 0 10px; --padding: 10px 12px; }
 .senaryolar { margin: 6px 0; padding-left: 18px; color: var(--soluk); font-size: 13px; }
 .kabul-onay { background: var(--vurgu); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .kabul-onay:disabled { opacity: .6; cursor: default; }
@@ -85,8 +85,8 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 .kosu-durum.sira, .kosu-durum.bekliyor { color: var(--sari); }
 .story-maliyet { margin: 4px 0 0; font-size: 12px; color: var(--soluk); }
 .karar { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
-.karar textarea { min-height: 64px; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 8px; font: inherit; }
-.karar button { align-self: flex-end; background: var(--bolme); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.karar wa-textarea { min-height: 64px; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 8px; font: inherit; }
+.karar wa-button { align-self: flex-end; background: var(--bolme); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
 .karar-durum { font-size: 12px; min-height: 1em; }
 
 /* Epic orta bölmesi: iş dosyası katlanır, Claude Code terminali kalan alanı doldurur */
@@ -150,8 +150,10 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 .etki-ac, .figma-bag, .epic-figma, .epic-reddet { background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
 .epic-onay { background: var(--vurgu); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .epic-red { display: flex; flex-direction: column; gap: 6px; }
-.epic-red textarea { min-height: 52px; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px 8px; font: inherit; }
+.epic-red wa-textarea { min-height: 52px; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px 8px; font: inherit; }
 .epic-red .epic-reddet { align-self: flex-end; }
+.sag-bildirim wa-callout { margin: 8px 0; }
+.epic-sag wa-details.tartisma-turlar { margin: 8px 0; }
 .epic-karar-durum { font-size: 12px; min-height: 1em; color: var(--yesil); }
 
 #orta:has(.etki-onizleme) { padding: 0; display: flex; flex-direction: column; overflow: hidden; }

@@ -104,18 +104,18 @@ export function epicKararHtml(epik = null, tartisma = null) {
     ? `<div class="tahmini-storyler"><h3>Tahmini story listesi</h3><ul class="senaryolar">${storyler.map((s) => `<li>${kac(s)}</li>`).join('')}</ul></div>`
     : '';
   const turHtml = turlar.length
-    ? `<details class="tartisma-turlar"><summary>Tartışma (${turlar.length} tur)</summary>${turlar.map((tur) => `<div class="tartisma-tur"><strong>${kac(tur?.ad ?? `Tur ${tur?.tur ?? ''}`)}</strong>${(Array.isArray(tur?.mesajlar) ? tur.mesajlar : []).map((m) => `<p><b>${kac(m?.persona ?? '')}:</b> ${kac(m?.metin ?? '')}</p>`).join('')}</div>`).join('')}</details>`
+    ? `<wa-details class="tartisma-turlar" data-katla="tartisma" summary="Tartışma (${turlar.length} tur)">${turlar.map((tur) => `<div class="tartisma-tur"><strong>${kac(tur?.ad ?? `Tur ${tur?.tur ?? ''}`)}</strong>${(Array.isArray(tur?.mesajlar) ? tur.mesajlar : []).map((m) => `<p><b>${kac(m?.persona ?? '')}:</b> ${kac(m?.metin ?? '')}</p>`).join('')}</div>`).join('')}</wa-details>`
     : '';
   const etki = typeof epik?.etki === 'string' ? epik.etki.trim() : '';
   const figma = typeof epik?.figma === 'string' && !/^\s*javascript:/i.test(epik.figma) ? epik.figma.trim() : '';
   const baglar = [
-    etki ? `<button type="button" class="etki-ac" data-etki="${kac(etki)}">Etki krokisi</button>` : '',
+    etki ? `<wa-button class="etki-ac" data-etki="${kac(etki)}">Etki krokisi</wa-button>` : '',
     figma ? `<a class="figma-bag" href="${kac(figma)}" target="_blank" rel="noopener noreferrer">Figma'da aç</a>` : '',
   ].filter(Boolean).join('');
   const bagHtml = baglar ? `<div class="epic-baglar">${baglar}</div>` : '';
   const asama = String(epik?.durum ?? epik?.statu ?? '').trim();
   const aksiyonlar = /^(analiz|tasar)/i.test(asama)
-    ? `<div class="epic-karar-dugmeler"><button type="button" class="epic-onay" data-epic-karar="onay">Onayla</button><button type="button" class="epic-figma" data-epic-karar="figma">Figma'da çiz</button></div><form class="epic-red" data-epic="${kac(epik?.no ?? '')}"><textarea name="metin" placeholder="Ret notu yaz…"></textarea><button type="button" class="epic-reddet" data-epic-karar="red">Reddet (not)</button></form>`
+    ? `<div class="epic-karar-dugmeler"><wa-button class="epic-onay" data-epic-karar="onay">Onayla</wa-button><wa-button class="epic-figma" data-epic-karar="figma">Figma'da çiz</wa-button></div><form class="epic-red" data-epic="${kac(epik?.no ?? '')}"><wa-textarea name="metin" placeholder="Ret notu yaz…"></wa-textarea><wa-button class="epic-reddet" data-epic-karar="red">Reddet (not)</wa-button></form>`
     : '';
   if (!ozetHtml && !storyListeHtml && !turHtml && !bagHtml && !aksiyonlar) return '';
   return `<div class="epic-karar-kutu">${ozetHtml}${storyListeHtml}${turHtml}${bagHtml}${aksiyonlar}<p class="bos epic-karar-durum"></p></div>`;
@@ -148,9 +148,14 @@ const ayniNo = (a, b) => String(a) === String(b);
 const nolar = (liste) => (Array.isArray(liste) ? liste : []).map(String);
 
 // Koşan story'nin canlı satırı: simdi.adim bu story'yi gösteriyorsa "koşuyor · model · deneme 1/2 · aşama".
-const canliSatir = (s, kosu) => {
+const kosuyor = (s, kosu) => {
   const simdi = kosu?.simdi ?? s.simdi;
-  if (!simdi || !ayniNo(simdi.adim, s.no) || simdi.durum === 'gecti') return '';
+  return Boolean(simdi) && ayniNo(simdi.adim, s.no) && simdi.durum !== 'gecti';
+};
+
+const canliSatir = (s, kosu) => {
+  if (!kosuyor(s, kosu)) return '';
+  const simdi = kosu?.simdi ?? s.simdi;
   const deneme = Number.isFinite(Number(simdi.deneme)) ? `deneme ${simdi.deneme}/2` : null;
   const parcalar = ['koşuyor', simdi.model, deneme, simdi.aciklama].filter(Boolean);
   return `<p class="kosu-canli">${kac(parcalar.join(' · '))}</p>`;
@@ -181,14 +186,14 @@ export const storyHtml = (s, kosu = null, maliyet = null) => {
     ? `<ul class="senaryolar">${s.senaryolar.map((k) => `<li>${kac(k)}</li>`).join('')}</ul>`
     : '<p class="bos">Kabul ölçütü yok</p>';
   const onay = s.onayli
-    ? '<span class="rozet">Kabul onaylandı</span>'
-    : `<button type="button" class="kabul-onay" data-adim="${kac(s.no)}">Kabul onayla</button>`;
+    ? '<wa-badge variant="success">Kabul onaylandı</wa-badge>'
+    : `<wa-button class="kabul-onay" data-adim="${kac(s.no)}">Kabul onayla</wa-button>`;
   const kostur = !s.bitti && s.onayli
-    ? `<button type="button" class="kostur" data-kostur="${kac(s.no)}">Koştur</button>`
+    ? `<wa-button class="kostur" data-kostur="${kac(s.no)}"${kosuyor(s, kosu) ? ' loading' : ''}>Koştur</wa-button>`
     : '';
   const durum = durumSatiri(s, kosu);
   const durumHtml = durum ? `<p class="kosu-durum ${durum.tur}">${kac(durum.metin)}</p>` : '';
-  return `<div class="story"><strong>${kac(s.no)} · ${kac(s.baslik)}</strong>${s.bitti ? ' <span class="sayi">bitti</span>' : ''}${senaryo}<div class="onay">${onay}${kostur}</div>${canliSatir(s, kosu)}${durumHtml}${maliyetSatiri(s, maliyet)}</div>`;
+  return `<wa-card class="story"><strong>${kac(s.no)} · ${kac(s.baslik)}</strong>${s.bitti ? ' <span class="sayi">bitti</span>' : ''}${senaryo}<div class="onay">${onay}${kostur}</div>${canliSatir(s, kosu)}${durumHtml}${maliyetSatiri(s, maliyet)}</wa-card>`;
 };
 
 // Orta bölme: Epic'in iş dosyası (yoksa açıklama).
@@ -201,19 +206,19 @@ export function epicOrtaHtml(is = null) {
 export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '') {
   if (!ayrinti) return '<section class="epic-sag"><p class="bos">Bir Epic seç</p></section>';
   const aktif = asamaDizini(ayrinti.durum);
-  const asamalar = `<ol class="asamalar">${ASAMALAR.map(([ad], i) => `<li class="${i === aktif ? 'aktif' : i < aktif ? 'tamam' : ''}">${kac(ad)}</li>`).join('')}</ol>`;
+  const asamalar = `<ol class="asamalar">${ASAMALAR.map(([ad], i) => `<li class="${i === aktif ? 'aktif' : i < aktif ? 'tamam' : ''}"><wa-badge variant="${i === aktif ? 'brand' : i < aktif ? 'success' : 'neutral'}">${kac(ad)}</wa-badge></li>`).join('')}</ol>`;
   const oturumDugme = oturum
-    ? '<button type="button" data-oturum-devam="1">Devam et</button>'
-    : '<button type="button" data-oturum-ac="1">Oturumu aç</button>';
+    ? '<wa-button data-oturum-devam="1">Devam et</wa-button>'
+    : '<wa-button data-oturum-ac="1">Oturumu aç</wa-button>';
   const kosulabilir = ayrinti.adimlar.filter((s) => !s.bitti && s.onayli).map((s) => s.no);
   const epicKostur = kosulabilir.length
-    ? `<button type="button" class="epic-kostur" data-epic-kostur="1">Epic'i koştur</button>`
+    ? `<wa-button class="epic-kostur" data-epic-kostur="1">Epic'i koştur</wa-button>`
     : '';
   const storyler = ayrinti.adimlar.length
     ? ayrinti.adimlar.map((s) => storyHtml(s, kosu, maliyet)).join('')
     : '<p class="bos">Story yok</p>';
-  const karar = `<form class="karar" data-epic="${kac(ayrinti.no)}"><textarea name="metin" placeholder="Yorum yaz…"></textarea><button type="submit" data-tur="yorum">Yorum</button></form><p class="bos karar-durum"></p>`;
-  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2>${asamalar}<div class="oturum-satir">${oturumDugme}${epicKostur}</div>${kararKutusu}${storyler}${karar}</section>`;
+  const karar = `<form class="karar" data-epic="${kac(ayrinti.no)}"><wa-textarea name="metin" placeholder="Yorum yaz…"></wa-textarea><wa-button type="submit" data-tur="yorum">Yorum</wa-button></form><p class="bos karar-durum"></p>`;
+  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2><div class="sag-bildirim"></div>${asamalar}<div class="oturum-satir">${oturumDugme}${epicKostur}</div>${kararKutusu}${storyler}${karar}</section>`;
 }
 
 export function epicHtml(epicler, ayrinti, is = null) {
