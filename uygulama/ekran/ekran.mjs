@@ -5,6 +5,8 @@ import { panoVerisi, panoHtml, panoKartlarHtml, istekGonder } from './pano.mjs';
 import { epicListesi, epicAyrinti, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder } from './epic.mjs';
 import { cubukVerisi } from './durum-cubugu.mjs';
 import { terminalBagla } from './terminal-ekran.mjs';
+import { menuHtml } from './menu.mjs';
+import { modellerBagla } from './modeller.mjs';
 
 const kac = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -72,9 +74,9 @@ export async function ekraniKur({ belge, mdk }) {
     dugme.textContent = gonderiyor ? 'Gönderiliyor…' : 'Plan modunda başlat';
   }
 
-  // Sol bölme her zaman Epic listesi ve Pano dönüşü taşır.
-  function solYaz(d, secili) {
-    sol.innerHTML = `<h2>Epic'ler</h2><button type="button" class="pano-don" data-pano="1">← Pano</button>${epicListeHtml(epicListesi(d), secili)}`;
+  // Sol bölme her zaman ekran menüsünü, Epic listesini ve Pano dönüşü taşır.
+  function solYaz(d, secili, ekran = 'pano') {
+    sol.innerHTML = `${menuHtml(ekran)}<h2>Epic'ler</h2><button type="button" class="pano-don" data-pano="1">← Pano</button>${epicListeHtml(epicListesi(d ?? {}), secili)}`;
   }
 
   async function panoGoster() {
@@ -85,7 +87,7 @@ export async function ekraniKur({ belge, mdk }) {
     gorunum = { tur: 'pano' };
     acikAyrinti = null;
     sohbetKapat();
-    solYaz(d, null);
+    solYaz(d, null, 'pano');
     const veri = panoVerisi({ ...d, maliyet: maliyetOzeti(maliyet) });
     // Pano zaten açıksa yalnız kartlar yenilenir: istek kutusundaki metin, odak ve sonuç mesajı kalır.
     const kartlar = orta.querySelector?.('#pano-kartlar');
@@ -113,7 +115,7 @@ export async function ekraniKur({ belge, mdk }) {
     if (sira !== cizimSirasi) return;
     gorunum = { tur: 'epic', no: ayrinti.no };
     acikAyrinti = ayrinti;
-    solYaz(d, ayrinti);
+    solYaz(d, ayrinti, 'pano');
     if (ayni) {
       const kutu = orta.querySelector?.('#is-kutu');
       if (kutu) kutu.innerHTML = isIcerik(bilgi.is);
@@ -124,6 +126,27 @@ export async function ekraniKur({ belge, mdk }) {
       if (mdk.terminal) sohbetBirak = terminalBagla({ kap: orta.querySelector('#terminal-kap'), mdk, epic: ayrinti.no });
     }
     sag.innerHTML = epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet);
+  }
+
+  // Menüden açılan ekranlar. Modeller veriyle çizilir; yazılmamışlar yer tutucu gösterir.
+  const YAKINDA = new Set(['depo', 'arastirma', 'persona']);
+
+  async function ekranGoster(tur) {
+    const sira = ++cizimSirasi;
+    gorunum = { tur };
+    acikAyrinti = null;
+    sohbetKapat();
+    const d = (await dene(api('/api/durum'))) ?? {};
+    if (sira !== cizimSirasi) return;
+    solYaz(d, null, tur);
+    if (tur === 'modeller') {
+      orta.innerHTML = '';
+      sag.innerHTML = '';
+      await modellerBagla({ kap: orta, mdk, sag, snap: d });
+    } else if (YAKINDA.has(tur)) {
+      orta.innerHTML = '<p class="bos">Bu ekran yakında</p>';
+      sag.innerHTML = '';
+    }
   }
 
   // Claude oturumunu açar ya da sürdürür (devam). Hata olursa sağ bölmede yazar; Epic oluşumunu etkilemez.
@@ -146,7 +169,11 @@ export async function ekraniKur({ belge, mdk }) {
     }
   }
 
-  const gorunumYenile = () => (gorunum.tur === 'epic' ? epicGoster(gorunum.no) : panoGoster());
+  const gorunumYenile = () => {
+    if (gorunum.tur === 'epic') return epicGoster(gorunum.no);
+    if (gorunum.tur === 'pano') return panoGoster();
+    return ekranGoster(gorunum.tur);
+  };
 
   // Durum çubuğu: abonelik payı, Orca, git. Pano/Epic yenilemesinden bağımsız çalışır.
   async function cubukYenile() {
@@ -165,8 +192,14 @@ export async function ekraniKur({ belge, mdk }) {
   sol.addEventListener('click', (olay) => {
     const hedef = olay.target.closest?.('button');
     if (!hedef) return;
-    if (hedef.dataset.pano) guvenli(orta, panoGoster());
-    else if (hedef.dataset.epic) guvenli(orta, epicGoster(hedef.dataset.epic));
+    if (hedef.dataset.ekran) {
+      if (hedef.dataset.ekran === 'pano') guvenli(orta, panoGoster());
+      else guvenli(orta, ekranGoster(hedef.dataset.ekran));
+    } else if (hedef.dataset.pano) {
+      guvenli(orta, panoGoster());
+    } else if (hedef.dataset.epic) {
+      guvenli(orta, epicGoster(hedef.dataset.epic));
+    }
   });
 
   sag.addEventListener('click', (olay) => {

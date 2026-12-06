@@ -104,3 +104,24 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 .kart .yorum-kutu { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .kart .yorum-kutu[hidden] { display: none; }
 .kart .yorum-kutu textarea { align-self: stretch; min-height: 56px; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px; font: inherit; }
+
+/* Sol ekran menüsü */
+.menu { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--kenar); }
+.menu-oge { text-align: left; background: none; color: var(--metin); border: 0; border-radius: 6px; padding: 7px 8px; font: inherit; cursor: pointer; }
+.menu-oge:hover { background: var(--bolme); }
+.menu-oge.secili { background: var(--bolme); box-shadow: inset 2px 0 0 var(--vurgu); color: #fff; }
+
+/* Modeller ekranı */
+.modeller { padding: 4px 4px 24px; }
+.modeller .kart { margin: 12px 0; }
+.modeller .soluk, .model-sag .soluk { color: var(--soluk); }
+.token-payi .tp-satir { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--kenar); }
+.token-payi .tp-satir:last-of-type { border-bottom: 0; }
+.model-liste { list-style: none; margin: 0; padding: 0; }
+.model-sec { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: none; color: var(--metin); border: 0; border-bottom: 1px solid var(--kenar); border-radius: 0; padding: 8px 4px; font: inherit; cursor: pointer; }
+.model-sec:hover { background: var(--bolme); }
+.modeller table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.modeller th, .modeller td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--kenar); }
+.modeller .kaydir { overflow-x: auto; }
+.model-sag h2 { font-size: 15px; color: var(--metin); text-transform: none; letter-spacing: 0; margin-bottom: 12px; }
+.model-sag .m-satir { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; margin: 0; border-bottom: 1px solid var(--kenar); }
