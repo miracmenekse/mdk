@@ -821,7 +821,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - Her senaryo `Senaryo N` etiketli.
   - Not: Yürütücü Claude (`mdk-rol.mjs kodcu`). Xterm teması değişmez, etki krokisi iframe'i zaten beyaz zeminli.
 
-- [ ] 275. Pano ve menü Web Awesome ile: yükleme, bildirim, titremesiz yenileme
+- [x] 275. Pano ve menü Web Awesome ile: yükleme, bildirim, titremesiz yenileme
   - Kabul: Verilen Pano açık, olunca ekrana bakılır, beklenen istek kutusu, düğme ve kartlar Web Awesome bileşenleriyle (giriş kutusu, düğme, kart) çizilir; Verilen istek kutusuna bir iş yazılıp "Plan modunda başlat"a basılır, olunca gönderim sürer, beklenen düğme "yükleniyor" görünür ve ikinci kez basılamaz, bitince yeşil "Epic N oluşturuldu" bildirimi görünür; Verilen gönderim hata verdi, olunca sonuç döner, beklenen hata kırmızı bir uyarı kutusunda görünür ve kutudaki metin silinmez; Verilen veri değişmeden canlı güncelleme gelir, olunca bölmeler yenilenir, beklenen sol liste, kartlar ve durum çubuğu yeniden çizilmez, kaydırma yeri ve odak yerinde kalır; Verilen veri ilk kez yükleniyor, olunca Pano açılır, beklenen kartların yerinde iskelet görünür ve veri gelince yerini gerçek içerik alır; Verilen menüden bir ekran seçilir, olunca ekran açılır, beklenen menü düğmeleri Web Awesome düğmesidir ve seçili olan vurgulanır
   - Kabul onayı: evet
   - Ne:

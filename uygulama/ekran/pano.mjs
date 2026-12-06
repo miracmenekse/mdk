@@ -45,7 +45,12 @@ export function panoVerisi(durum = {}) {
   };
 }
 
-const kart = (baslik, icerik) => `<section class="kart"><h2>${kac(baslik)}</h2>${icerik}</section>`;
+const kart = (baslik, icerik) => `<wa-card class="kart"><h2>${kac(baslik)}</h2>${icerik}</wa-card>`;
+
+export function panoIskeletHtml() {
+  const oge = '<div class="kart"><wa-skeleton effect="sheen"></wa-skeleton></div>';
+  return `<div class="kartlar">${oge}${oge}${oge}</div>`;
+}
 
 // Canlı güncellemede yalnız bu bölüm yenilenir; istek formu ve yazılan metin ona dokunmaz.
 export function panoKartlarHtml(veri) {
@@ -74,11 +79,11 @@ export function panoHtml(veri) {
 <div class="pano">
   <h1>Ne geliştirmek istiyorsun?</h1>
   <form id="istek" class="istek">
-    <input id="istek-metin" type="text" placeholder="Bir iş yaz…" autocomplete="off">
-    <button type="submit">Plan modunda başlat</button>
+    <wa-input id="istek-metin" value="" placeholder="Bir iş yaz…" autocomplete="off"></wa-input>
+    <wa-button type="submit" variant="brand">Plan modunda başlat</wa-button>
   </form>
-  <p id="istek-durum" class="bos"></p>
-  <div id="pano-kartlar">${panoKartlarHtml(veri)}</div>
+  <div id="istek-durum"></div>
+  <div id="pano-kartlar">${veri ? panoKartlarHtml(veri) : panoIskeletHtml()}</div>
 </div>`;
 }
 

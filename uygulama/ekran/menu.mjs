@@ -11,8 +11,10 @@ const OGE = [
 
 export function menuHtml(secili) {
   const dugmeler = OGE.map(([ekran, etiket]) => {
-    const isaret = ekran === secili ? ` class="menu-oge secili" aria-current="page"` : ' class="menu-oge"';
-    return `<button type="button"${isaret} data-ekran="${ekran}">${etiket}</button>`;
+    const isaret = ekran === secili
+      ? ' appearance="filled" class="menu-oge secili" aria-current="page"'
+      : ' appearance="plain" class="menu-oge"';
+    return `<wa-button${isaret} data-ekran="${ekran}">${etiket}</wa-button>`;
   }).join('');
   return `<nav class="menu" aria-label="Ekranlar">${dugmeler}</nav>`;
 }
