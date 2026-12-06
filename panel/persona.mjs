@@ -1,11 +1,10 @@
 // Persona takımı doğrulaması: saf fonksiyonlar, Node ve tarayıcıda çalışır.
 
 const EN_COK_PERSONA = 12;
-const AD_EN_COK = 60;
-const METIN_EN_COK = 400;
 
 const kirp = (deger) => String(deger ?? '').trim();
-const kucult = (ad) => kirp(ad).toLocaleLowerCase('tr');
+const tekSatir = (deger) => kirp(deger).replace(/\s+/g, ' ');
+const kucult = (ad) => tekSatir(ad).toLocaleLowerCase('tr');
 
 // Takımı doğrular; başarılıysa kırpılmış değerleri taşıyan takımı döndürür.
 export function takimDenetle(girdi) {
@@ -28,19 +27,15 @@ export function takimDenetle(girdi) {
       return { tamam: false, hata: 'Her persona bir nesne olmalı.' };
     }
 
-    const ad = kirp(ham.ad);
+    const ad = tekSatir(ham.ad);
     if (!ad) return { tamam: false, hata: 'Ad boş olamaz.' };
-    if (ad.length > AD_EN_COK) return { tamam: false, hata: `Ad en çok ${AD_EN_COK} karakter olabilir.` };
 
     const optimize = kirp(ham.optimize);
     if (!optimize) return { tamam: false, hata: `"${ad}" için optimize eder boş olamaz.` };
-    if (optimize.length > METIN_EN_COK) return { tamam: false, hata: `"${ad}" için optimize eder en çok ${METIN_EN_COK} karakter olabilir.` };
 
     const korluk = kirp(ham.korluk);
-    if (korluk.length > METIN_EN_COK) return { tamam: false, hata: `"${ad}" için körlük en çok ${METIN_EN_COK} karakter olabilir.` };
 
     const soru = kirp(ham.soru);
-    if (soru.length > METIN_EN_COK) return { tamam: false, hata: `"${ad}" için soru en çok ${METIN_EN_COK} karakter olabilir.` };
 
     const anahtar = kucult(ad);
     if (gorulen.has(anahtar)) return { tamam: false, hata: `"${ad}" adı takımda zaten var.` };

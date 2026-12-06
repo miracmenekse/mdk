@@ -33,9 +33,6 @@ export function kararEkle(kok, girdi, simdi = Date.now()) {
       throw new Error('metin yazı olmalı');
     }
     metin = girdi.metin.trim();
-    if (metin.length > 2000) {
-      throw new Error('metin en çok 2000 karakter olmalı');
-    }
   }
   if ((tur === 'red' || tur === 'yorum') && metin === '') {
     throw new Error(`${tur} için metin gerekli`);

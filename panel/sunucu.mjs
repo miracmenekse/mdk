@@ -146,7 +146,7 @@ export async function baslat(dir, port, { calistir } = {}) {
     istek.on('data', (parca) => {
       if (kesildi) return;
       boy += parca.length;
-      if (boy > 4096) {
+      if (boy > 5 * 1024 * 1024) {
         kesildi = true;
         yanit.writeHead(413).end();
         istek.resume(); // kalan gövdeyi boşalt, soketi kapatma
@@ -265,7 +265,7 @@ export async function baslat(dir, port, { calistir } = {}) {
     istek.on('data', (parca) => {
       if (kesildi) return;
       boy += parca.length;
-      if (boy > 65536) {
+      if (boy > 5 * 1024 * 1024) {
         kesildi = true;
         yanit.writeHead(413).end();
         istek.resume(); // kalan gövdeyi boşalt, soketi kapatma

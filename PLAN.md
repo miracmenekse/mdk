@@ -1007,7 +1007,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - 50 MB üstü gövde 413 döner ve commit sayısı değişmez.
     - `mdk-epic.mjs ac "a\nb" dosya` sonrasında PLAN.md'de `## Epic N — a b` satırı oluşur.
 
-- [ ] 284. Karar notları ve persona alanlarında sunucu sınırları kalkar
+- [x] 284. Karar notları ve persona alanlarında sunucu sınırları kalkar
   - Kabul: Verilen bir Epic'e 20.000 karakterlik çok satırlı bir yorum yazılır, olunca gönderilir, beklenen karar `etki/kararlar.jsonl`'a metnin tamamıyla kaydedilir; Verilen persona "optimize eder" alanına 5.000 karakter ve 100 karakterlik bir ad girilir, olunca takım kaydedilir, beklenen `persona/takim.json` iki alanı da kırpılmadan içerir; Verilen persona adı satır sonu içeriyor, olunca kaydedilir, beklenen ad tek satıra indirilir; Verilen karar gövdesi 5 MB'ı aşıyor, olunca gönderilir, beklenen 413 döner ve kararlar dosyası değişmez
   - Kabul onayı: evet
   - Ne:
