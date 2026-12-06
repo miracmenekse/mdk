@@ -7,8 +7,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { uygulamaBaslat, apiCagir, olayDinle } from './kopru.mjs';
 import { ayarOku, ayarYaz, projeGecerli } from './ayar.mjs';
-import { oturumAc } from './oturum.mjs';
-import { planOnayla } from './tek-onay.mjs';
 import { ptyYukle, claudeBul, terminalYoneticisi } from './terminal.mjs';
 import { kosuYoneticisi } from './kosu.mjs';
 
@@ -68,43 +66,7 @@ app.whenReady().then(async () => {
   dinleyici = olayDinle(sunucu.taban, (veri) => {
     if (!pencere.isDestroyed()) pencere.webContents.send('mdk:olay', veri);
   });
-  // Claude oturumları (story 252): Epic no → oturum. Olaylar pencereye "oturum:olay" ile gider, { epic, ...olay }.
-  const oturumlar = new Map();
-  pencere.on('closed', () => {
-    dinleyici?.durdur();
-    for (const o of oturumlar.values()) o.durdur().catch(() => {});
-    oturumlar.clear();
-  });
-
-  ipcMain.handle('oturum:ac', async (_olay, { epic, istem, devam }) => {
-    const anahtar = String(epic);
-    // Aynı Epic'in açık oturumu varsa durdurulur ve yenisi açılır ("Devam et" kayıtlı kimliği sürdürür)
-    const eski = oturumlar.get(anahtar);
-    if (eski) {
-      oturumlar.delete(anahtar);
-      await eski.durdur().catch(() => {});
-    }
-    let bu = null;
-    const o = oturumAc({
-      kok,
-      epic,
-      istem,
-      devam: Boolean(devam),
-      mdkKok,
-      // "Planı onayla" story'leri PLAN.md'ye yazar; yazılamazsa plan geri çevrilir
-      planOnay: (plan) => planOnayla({ kok, mdkKok, epic, plan }),
-      olay: (veri) => {
-        // durdurulmuş ya da yerini almış oturumun olayları yok sayılır
-        if (oturumlar.get(anahtar) !== bu) return;
-        // hata olan oturum kapanmış sayılır: aynı Epic için yeniden açılabilsin (plan hatası hariç: oturum sürer)
-        if (veri.tur === 'hata' && !veri.kapanmaz) oturumlar.delete(anahtar);
-        if (!pencere.isDestroyed()) pencere.webContents.send('oturum:olay', { epic, ...veri });
-      },
-    });
-    bu = o;
-    oturumlar.set(anahtar, o);
-    return { tamam: true };
-  });
+  pencere.on('closed', () => dinleyici?.durdur());
 
   // Terminal (story 257): Epic başına gerçek claude; olaylar { epic, parca } / { epic, kod } ile pencereye gider
   const pencereyeGonder = (kanal, veri) => {
@@ -139,20 +101,6 @@ app.whenReady().then(async () => {
   ipcMain.handle('kosu:durdur', () => kosu.durdur());
   ipcMain.handle('kosu:durum', () => kosu.durum());
   pencere.on('closed', () => kosu?.zamanlayiciBirak());
-
-  // Karar ve komut kanalları: oturum yoksa { tamam:false }; varsa ilgili yönteme iletir
-  const oturumKanali = (ad, is) => ipcMain.handle(`oturum:${ad}`, async (_olay, govde) => {
-    const o = oturumlar.get(String(govde?.epic));
-    if (!o) return { tamam: false };
-    await is(o, govde);
-    return { tamam: true };
-  });
-  oturumKanali('gonder', (o, { metin }) => o.gonder(metin));
-  oturumKanali('izin', (o, { id, izin, not }) => o.izinYanit(id, izin, not));
-  oturumKanali('soru', (o, { id, cevaplar }) => o.soruYanit(id, cevaplar));
-  oturumKanali('plan', (o, { id, onay, not }) => o.planYanit(id, onay, not));
-  oturumKanali('mod', (o, { mod }) => o.modDegistir(mod));
-  oturumKanali('durdur', (o, { epic }) => { oturumlar.delete(String(epic)); return o.durdur(); });
 
   await pencere.loadFile(join(burada, 'ekran', 'index.html'));
 }).catch((hata) => {

@@ -84,10 +84,6 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 #terminal-kap { flex: 1; min-height: 0; padding: 6px 0 0 8px; background: #1e1e1e; }
 #terminal-kap .xterm { height: 100%; }
 
-/* Sohbet (Claude oturumu): akış üstte kayar, yazma kutusu orta bölmenin altında sabit */
-#orta:has(.sohbet) { padding: 0; display: flex; flex-direction: column; }
-.sohbet { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.sohbet-akis { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .balon { max-width: 85%; padding: 8px 12px; border-radius: 8px; white-space: pre-wrap; line-height: 1.5; }
 .balon.kullanici { align-self: flex-end; background: var(--vurgu); color: #fff; }
 .balon.claude { align-self: flex-start; background: var(--bolme); border: 1px solid var(--kenar); width: 85%; }
@@ -108,9 +104,3 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 .kart .yorum-kutu { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .kart .yorum-kutu[hidden] { display: none; }
 .kart .yorum-kutu textarea { align-self: stretch; min-height: 56px; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px; font: inherit; }
-.sohbet-giris { border-top: 1px solid var(--kenar); padding: 8px 12px; background: var(--bolme); display: flex; flex-direction: column; gap: 6px; }
-.sohbet-giris textarea { min-height: 56px; resize: vertical; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 8px; font: inherit; }
-.sohbet-satir { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
-.sohbet-satir select { margin-right: auto; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 5px 8px; font: inherit; }
-.sohbet-satir button { background: var(--bolme); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
-.sohbet-satir button[data-sohbet="gonder"] { background: var(--vurgu); color: #fff; border-color: var(--vurgu); font-weight: 600; }

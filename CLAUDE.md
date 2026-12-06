@@ -59,9 +59,7 @@ Bu dosya yalnız **güncel kuralları** tutar ve kısa kalır. Ölçümler, kara
   UI'ı etkilemeyen adımda `- Figma:` beklenmez; ilk `onay` doğrudan adım onayıdır. `red: <not>` → `etki/` taslağını düzelt. `yorum:` → yanıtla ya da düzelt; onay sayılmaz.
 
 ## Açık işler
-- Faz 16 (iPhone kabuğu, 114–119) bekliyor.
 - Maliyet defteri (Epic 60) bitti: `node mdk-maliyet.mjs [--epic N] [--ay YYYY-AA] [--json]`. Fiyatı/ücreti kodcuya yazdırma; `fiyat.json`'u planlayıcı kaynaklı girer, bilinmeyen `null`. Eksik: OpenCode Go ve Google AI ücreti/kotası, Claude Pro yenilenme günü.
-- Karar şeridi en küçük numaralı bekleyeni gösteriyor: Faz 16 (115/116) taslakları bekledikçe yeni adım (ör. 133) şeritte görünmez; çekmeceye Akış satırından ulaşılır.
 - Talk to Figma `export_node_as_image` bu makinede yanıt vermiyor (eklenti hiç `imageData` döndürmedi; diğer komutlar çalışıyor). Figma kontrolü şimdilik düğüm geometrisiyle + kullanıcının gözüyle.
 - Cursor kota mesajı hâlâ tahmini regex; gerçek mesaj görülünce daralt.
 - Otomatik model sıralama: önce yeterli ölçüm birikmeli (model başına ≥ 10 gerçek deneme).
