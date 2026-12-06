@@ -1032,7 +1032,7 @@ export function kpiHtml(snap, ara, radar) {
   const depo = snap?.depo;
   const ileri = depo?.yerel?.ileri;
   const degisik = (depo?.yerel?.degisik || []).length;
-  // dikkat sayıları (rozet): Akış = sorunlu adım, Modeller = sorunlu model, Depo = değişen dosya, Araştırma = 0
+  // dikkat sayıları (rozet): Modeller = sorunlu model, Depo = değişen dosya, Araştırma = 0
   const sorunluAdim = (snap?.gecmis || []).filter((g) => sorunluMu(g, incelemeOf(g.no, g, snap?.incelemeler))).length;
   const sorunluModel = modeller.filter((m) => (m.uyum != null && m.uyum < 1) || m.sessiz > 0).length;
   const adaylar = ara?.adaylar?.length;
@@ -1053,12 +1053,15 @@ export function kpiHtml(snap, ara, radar) {
   };
   let kartlar = '';
   if (depo?.var) kartlar += kart('depo', 'Depo', ileri ?? '—', 'bekleyen commit', degisik);
-  kartlar += kart('akis', 'Geliştirme', biten, 'biten story', sorunluAdim);
   kartlar += kart('modeller', 'Modeller', modeller.length || '—', 'etkin model', sorunluModel);
   kartlar += kart('arastirma', 'Araştırma', arastirmaDeger, arastirmaAlt, 0);
   const pSay = (snap?.personaTakim?.personalar || []).length;
   kartlar += kart('persona', 'Persona', pSay || '—', 'takım üyesi', 0);
-  return '<div class="kpi" role="tablist">' + kartlar + '</div>';
+  // Akış sekmesi kalktı (uygulamanın Epic ekranına taşındı): geliştirme özeti yalnız ekran okuyucuya duyurulur
+  const akisOzet = biten === '—' ? '' : `${esc(biten)} biten story`;
+  const akisRozet = sorunluAdim > 0 ? `<span class="kpi-rozet">${esc(sorunluAdim)}</span>` : '';
+  const ozet = akisOzet ? `<span class="kpi-gizli">${akisOzet}${akisRozet}</span>` : '';
+  return '<div class="kpi" role="tablist">' + kartlar + ozet + '</div>';
 }
 
 // bekleyen karar şeridi: kartların altında tek satır; tık en güncel bekleyen adımın çekmecesini açar

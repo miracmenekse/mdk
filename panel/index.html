@@ -149,6 +149,7 @@ td.sayi { font-variant-numeric: tabular-nums; }
 .kpi-kart .kpi-rozet { background: var(--maliyet); color: #fff; font-size: 11px; font-weight: 700; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
 .kpi-kart .deger { font-size: 20px; font-variant-numeric: tabular-nums; }
 .kpi-kart .alt { color: var(--soluk); font-size: 12px; }
+.kpi-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .karar-seridi { display: block; width: 100%; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; border-radius: 8px; padding: 6px 10px; margin: 0 0 6px; font: inherit; font-size: 13px; cursor: pointer; }
 .karar-seridi:hover { border-color: #ea580c; }
 /* Kurulum sihirbazı */
@@ -669,7 +670,6 @@ details.kat > summary, details.etki-gecmis > summary { cursor: pointer; font-siz
   <section id="depo-serit"></section>
   <section id="kpi"></section>
   <div id="doktor-seridi"></div>
-  <div id="karar-seridi"></div>
 
   <!-- sekmeler artık #kpi kartlarıdır (kpiHtml, role=tablist); ayrı sekme çubuğu yok -->
 
@@ -679,17 +679,6 @@ details.kat > summary, details.etki-gecmis > summary { cursor: pointer; font-siz
     <button type="button" id="test-calistir">Testleri çalıştır</button>
     <pre id="test-sonuc" hidden></pre>
   </div>
-  </div>
-
-  <div role="tabpanel" id="sekme-akis">
-  <h2>Şu an</h2>
-  <section id="simdi" class="kart"><span class="bos">boşta</span></section>
-
-  <h2>Yapılacaklar</h2>
-  <section id="yapilacaklar"></section>
-
-  <h2>Epic'ler</h2>
-  <section id="kategoriler"></section>
   </div>
 
   <div role="tabpanel" id="sekme-modeller" hidden>
@@ -775,7 +764,6 @@ import { adCakisir, personaSil, personaGeriEkle, duzenKaydir } from '/persona.mj
 
 const baglantiEl = document.getElementById('baglanti');
 const simdiEl = document.getElementById('simdi');
-const kategorilerEl = document.getElementById('kategoriler');
 const modellerEl = document.getElementById('modeller');
 const gorevModelleriEl = document.getElementById('gorev-modelleri');
 const gorevHataEl = document.getElementById('gorev-hata');
@@ -814,13 +802,12 @@ testBtn.addEventListener('click', async () => {
   }
 });
 
-// sekmeler: KPI kartları (role=tab, #kpi içinde). Seçili sekme adreste (location.hash) saklanır
-// açılış sekmesi ilk veri gelince bir kez seçilir: git deposu varsa Depo, yoksa Akış
-const SEKMELER = ['depo', 'akis', 'modeller', 'arastirma', 'persona'];
-let acilisSekmesi = null;
+// sekmeler: KPI kartları (role=tab, #kpi içinde). Seçili sekme adreste (location.hash) saklanır;
+// bilinmeyen ya da eski (#akis) bağlantılar Depo'ya düşer.
+const SEKMELER = ['depo', 'modeller', 'arastirma', 'persona'];
 function sekmeSec() {
   const ad = location.hash.slice(1);
-  const secili = SEKMELER.includes(ad) ? ad : acilisSekmesi || 'akis';
+  const secili = SEKMELER.includes(ad) ? ad : 'depo';
   document.querySelectorAll('[role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sekme === secili)));
   for (const k of SEKMELER) document.getElementById('sekme-' + k).hidden = k !== secili;
 }
@@ -829,8 +816,8 @@ kpiEl.addEventListener('click', (e) => {
   const b = e.target.closest('[role="tab"]');
   if (b) location.hash = b.dataset.sekme;
 });
-// bekleyen karar şeridi: ilk bekleyen adımın çekmecesi
-kararSeridiEl.addEventListener('click', (e) => {
+// çekmece açma: karar şeridi panelden kalksa da adım satırları data-adim ile açılır
+kararSeridiEl?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-adim]');
   if (b) drawerAc(Number(b.dataset.adim));
 });
@@ -856,7 +843,6 @@ sekmeSec();
 let sonSimdi = null;
 let sonD = null;   // son SSE verisi; araştırma gelince KPI kartlarını yeniden çizmek için
 let sonPlan = null;
-let epicAcik = {};   // Epic sırası → açık mı (kullanıcı tercihi)
 let zamanlayici = null;
 
 // --- adım detay drawer (v3: satıra tıkla → yan panel) ---
@@ -996,34 +982,6 @@ function drawerKapat() {
   dokunmaBasZaman = 0;
 }
 
-// Epic satırı: o anki görünen durumun tersine çevir, yeniden çiz
-function epicDegistir(epic) {
-  const sira = epic.dataset.epic;
-  epicAcik[sira] = epic.getAttribute('aria-expanded') !== 'true';
-  planCiz();
-}
-
-kategorilerEl.addEventListener('click', (e) => {
-  const detay = e.target.closest('.epic-detay');
-  if (detay) {
-    epicDrawerAc(detay.dataset.epicNo);
-    return;
-  }
-  const satir = e.target.closest('[data-adim]');
-  if (satir) {
-    drawerAc(Number(satir.dataset.adim));
-    return;
-  }
-  const epic = e.target.closest('.epic-satir');
-  if (epic) epicDegistir(epic);
-});
-kategorilerEl.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter') return;
-  const epic = e.target.closest('.epic-satir');
-  if (!epic) return;
-  e.preventDefault();
-  epicDegistir(epic);
-});
 drawerEl.addEventListener('click', (e) => {
   if (e.target.closest('#drawer-kapat')) drawerKapat();
   const gostergeNokta = e.target.closest('.drawer-gosterge .gosterge-nokta, .drawer-gosterge [data-hedef]');
@@ -1440,23 +1398,13 @@ function suAnCiz() {
   }
 }
 
-function planCiz() {
-  if (!sonPlan) return;
-  kategorilerEl.innerHTML = gelistirmeHtml(sonPlan.plan, sonSimdi, sonPlan.gecmis, sonPlan.incelemeler, sonD?.etki || [], sonD?.epikler || [], epicAcik);
-}
-
 function ciz(d) {
   if (d.ad) { document.querySelector('h1').textContent = d.ad; document.title = d.ad + ' paneli'; }
   depoSeritEl.innerHTML = depoSeritHtml(d.depo);
   depoEl.innerHTML = depoHtml(d.depo);
   sonD = d;
-  if (acilisSekmesi === null) {
-    acilisSekmesi = d.depo?.var ? 'depo' : 'akis';
-    sekmeSec();
-  }
   // KPI kartları = sekmeler; her çizimde yenilenir, sonra seçili sekme işaretlenir
   kpiEl.innerHTML = kpiHtml(d, araVeri, radarVeri);
-  kararSeridiEl.innerHTML = kararSeridiHtml(d.etki);
   sekmeSec();
   // persona takımı değiştiyse yeniden çiz (yazılan yorumu silmemek için değişmediyse dokunma)
   const yeniTakim = d.personaTakim || { personalar: [] };
@@ -1465,9 +1413,7 @@ function ciz(d) {
     if (duzenlenen === -1) personaCiz();
   }
   sonSimdi = d.simdi || null;
-  suAnCiz();
   sonPlan = { plan: d.plan, gecmis: d.gecmis, incelemeler: d.incelemeler };
-  planCiz();
   // açık drawer canlı kalsın: persona/figma/onay/karar değişince, not yazılmıyorsa yeniden çiz
   if (drawerAdim != null) {
     let adimAcik = null;
@@ -1532,10 +1478,6 @@ function ciz(d) {
       })
       .catch(() => {});
   }
-  // formda yazı varken ya da odaktayken yeniden çizme: yazılan metin kaybolmasın
-  const yapForm = yapilacaklarEl.querySelector('#yapilacak-form');
-  const yapYazili = yapForm && yapForm.contains(document.activeElement) && [...yapForm.querySelectorAll('input, textarea')].some((i) => i.value !== '');
-  if (!yapYazili) yapilacaklarEl.innerHTML = yapilacaklarHtml(d.yapilacaklar);
   profillerEl.innerHTML = profilHtml(d.profiller);
   gorevModelleriEl.innerHTML = gorevModelleriHtml(d.gorevler, d.serbestModeller);
   kapiUretimEl.innerHTML = kapiUretimHtml(d.kapiUretim);
@@ -1669,14 +1611,14 @@ async function yapilacakIstek(govde, yol = '/api/yapilacak') {
   else yapilacaklarEl.prepend(p);
   return false;
 }
-yapilacaklarEl.addEventListener('submit', async (e) => {
+yapilacaklarEl?.addEventListener('submit', async (e) => {
   const form = e.target.closest('#yapilacak-form');
   if (!form) return;
   e.preventDefault();
   const veri = new FormData(form);
   await yapilacakIstek({ islem: 'ekle', baslik: veri.get('baslik'), not: veri.get('not') });
 });
-yapilacaklarEl.addEventListener('click', (e) => {
+yapilacaklarEl?.addEventListener('click', (e) => {
   const epicDugme = e.target.closest('.yap-epic');
   if (epicDugme) {
     yapilacakIstek({ id: Number(epicDugme.dataset.id) }, '/api/yapilacak-epic');
@@ -1957,7 +1899,7 @@ fetch('/api/arastirma')
     }
     arastirmaCiz();
     // araştırma verisi gelince Araştırma kartının sayısı güncellensin
-    if (sonD) { kpiEl.innerHTML = kpiHtml(sonD, araVeri, radarVeri); kararSeridiEl.innerHTML = kararSeridiHtml(sonD.etki); sekmeSec(); }
+    if (sonD) { kpiEl.innerHTML = kpiHtml(sonD, araVeri, radarVeri); sekmeSec(); }
   })
   .catch(() => {
     arastirmaEl.innerHTML = arastirmaHtml(null);
