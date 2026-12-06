@@ -124,7 +124,7 @@
     "baslik": "gerçek performans testi yaacağız. kodu bir yerde 2. branch yapacağız. bütük bir özelliği MDK'da yapacağız, bir başka yerde tüm özellikiği tek chat'e story'siz vereceğiz.",
     "not": "",
     "durum": "bekliyor",
-    "epic": null,
+    "epic": 71,
     "ts": "2026-12-06T14:14:20.026Z"
   }
 ]
