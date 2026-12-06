@@ -51,7 +51,7 @@ export function ilkIstem(no, baslik) {
 // Oturumu olan Epic'te iş dosyası kapalı açılır.
 const isIcerik = (is) => (is ? `<pre class="is">${kac(is)}</pre>` : '<p class="bos">İş dosyası yok</p>');
 const epicOrtasi = (is, oturum) => `<section class="epic-orta"><details class="is-katla"${oturum ? '' : ' open'}><summary>İş dosyası</summary><div id="is-kutu">${isIcerik(is)}</div></details><div id="terminal-kap"></div></section>`;
-const etkiUrl = (yol, ek, taban = '') => `${taban}/dosya?yol=${encodeURIComponent(yol)}#${ek}`;
+const etkiUrl = (yol, ek, taban = '') => `${taban}/dosya?yol=${encodeURIComponent(yol)}&goster=${ek}`;
 const etkiOrtasi = (yol, taban = '') => `<section class="etki-onizleme"><div class="etki-ust"><button type="button" class="etki-kapat" data-etki-kapat="1">← İş dosyasına dön</button><strong>${kac(yol)}</strong></div><div class="etki-izgara"><figure class="etki-cerceve"><figcaption>Önce</figcaption><iframe title="Önce" src="${kac(etkiUrl(yol, 'once', taban))}"></iframe></figure><figure class="etki-cerceve"><figcaption>Sonra</figcaption><iframe title="Sonra" src="${kac(etkiUrl(yol, 'sonra', taban))}"></iframe></figure></div></section>`;
 
 export async function ekraniKur({ belge, mdk }) {

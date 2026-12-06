@@ -50,6 +50,8 @@ app.whenReady().then(async () => {
 
   // ekran yalnız bu iki kanaldan konuşur; her şey yerel sunucuya gider
   ipcMain.handle('mdk:api', (_olay, yol, govde) => apiCagir(sunucu.taban, yol, govde));
+  // ekran iframe'lerini panel sunucusundan yüklemek için taban adres (eşzamanlı; pencere açılmadan önce kayıtlı)
+  ipcMain.on('mdk:taban', (olay) => { olay.returnValue = sunucu?.taban ?? ''; });
 
   const pencere = new BrowserWindow({
     width: 1440,

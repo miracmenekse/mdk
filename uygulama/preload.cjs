@@ -3,7 +3,12 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
+// Panel sunucusunun taban adresi: iframe'ler yalnız buradan yüklenir.
+// Sahte köprülerde sendSync yoksa boş kalır (testler preload'u kendi electron taklidiyle koşar).
+const taban = typeof ipcRenderer.sendSync === 'function' ? ipcRenderer.sendSync('mdk:taban') : '';
+
 contextBridge.exposeInMainWorld('mdk', {
+  taban,
   // yerel panel API'si: yol "/" ile başlar (ör. "/api/durum"); yanıt JSON
   api: (yol, govde) => ipcRenderer.invoke('mdk:api', yol, govde),
   // canlı durum olayları; dönen fonksiyon dinlemeyi bırakır
