@@ -840,6 +840,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
         - Sonuç `wa-callout` olarak yazılır.
         - Girdi değeri `wa-input` `.value` ile okunur.
   - Kapı: `node test/uygulama-pano-wa.test.mjs` (agy yazar). Saf `panoHtml`/`panoKartlarHtml`/`menuHtml`/`panoIskeletHtml` vakaları, sahte DOM'la `yaz` ve gerçek Electron'da gönderim (sahte sorgu, `uygulama-istek-e2e` kalıbı) sınanır. Her senaryo `Senaryo N` etiketli.
+  - Not: Planlayıcı: kapıyı planlayıcı yazdı (agy kapı üretiminde süre aştı). Dikkat: `ekran.mjs`'teki tıklama yakalayıcıları `closest('button')` kullanıyor, `wa-button` tıklamasını kaçırır; `closest('button, wa-button')` olmalı. `gonderimGoster` (`#istek button[type=submit]`) ve istek gönderimi (`form.querySelector('input')`) de yeni öğelere göre güncellenir. Durum çubuğu metni de `yaz` ile yazılır.
   - Not: Yürütücü Antigravity (`MDK_ANA=antigravity`). Planlayıcı plan commit'inde `uygulama-pano`, `uygulama-ekran`, `uygulama-ekran-e2e`, `uygulama-istek-e2e` ve `uygulama-depo` (menü düzenli ifadesi `<button\b…data-ekran`) testlerindeki seçicileri etiketten bağımsız yapar.
 
 - [ ] 276. Epic ekranı Web Awesome ile: düğmeler, metin alanları, katlanır bölümler, geri bildirim
