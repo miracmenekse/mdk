@@ -115,7 +115,7 @@ export function epicKararHtml(epik = null, tartisma = null) {
   const bagHtml = baglar ? `<div class="epic-baglar">${baglar}</div>` : '';
   const asama = String(epik?.durum ?? epik?.statu ?? '').trim();
   const aksiyonlar = /^(analiz|tasar)/i.test(asama)
-    ? `<div class="epic-karar-dugmeler"><wa-button class="epic-onay" data-epic-karar="onay">Onayla</wa-button><wa-button class="epic-figma" data-epic-karar="figma">Figma'da çiz</wa-button></div><form class="epic-red" data-epic="${kac(epik?.no ?? '')}"><wa-textarea name="metin" placeholder="Ret notu yaz…"></wa-textarea><wa-button class="epic-reddet" data-epic-karar="red">Reddet (not)</wa-button></form>`
+    ? `<div class="epic-karar-dugmeler"><wa-button class="epic-onay" variant="brand" data-epic-karar="onay">Onayla</wa-button><wa-button class="epic-figma" data-epic-karar="figma">Figma'da çiz</wa-button></div><form class="epic-red" data-epic="${kac(epik?.no ?? '')}"><wa-textarea name="metin" placeholder="Ret notu yaz…"></wa-textarea><wa-button class="epic-reddet" data-epic-karar="red">Reddet (not)</wa-button></form>`
     : '';
   if (!ozetHtml && !storyListeHtml && !turHtml && !bagHtml && !aksiyonlar) return '';
   return `<div class="epic-karar-kutu">${ozetHtml}${storyListeHtml}${turHtml}${bagHtml}${aksiyonlar}<p class="bos epic-karar-durum"></p></div>`;
@@ -187,9 +187,9 @@ export const storyHtml = (s, kosu = null, maliyet = null) => {
     : '<p class="bos">Kabul ölçütü yok</p>';
   const onay = s.onayli
     ? '<wa-badge variant="success">Kabul onaylandı</wa-badge>'
-    : `<wa-button class="kabul-onay" data-adim="${kac(s.no)}">Kabul onayla</wa-button>`;
+    : `<wa-button class="kabul-onay" variant="brand" data-adim="${kac(s.no)}">Kabul onayla</wa-button>`;
   const kostur = !s.bitti && s.onayli
-    ? `<wa-button class="kostur" data-kostur="${kac(s.no)}"${kosuyor(s, kosu) ? ' loading' : ''}>Koştur</wa-button>`
+    ? `<wa-button class="kostur" variant="brand" data-kostur="${kac(s.no)}"${kosuyor(s, kosu) ? ' loading' : ''}>Koştur</wa-button>`
     : '';
   const durum = durumSatiri(s, kosu);
   const durumHtml = durum ? `<p class="kosu-durum ${durum.tur}">${kac(durum.metin)}</p>` : '';
@@ -212,7 +212,7 @@ export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null
     : '<wa-button data-oturum-ac="1">Oturumu aç</wa-button>';
   const kosulabilir = ayrinti.adimlar.filter((s) => !s.bitti && s.onayli).map((s) => s.no);
   const epicKostur = kosulabilir.length
-    ? `<wa-button class="epic-kostur" data-epic-kostur="1">Epic'i koştur</wa-button>`
+    ? `<wa-button class="epic-kostur" variant="brand" data-epic-kostur="1">Epic'i koştur</wa-button>`
     : '';
   const storyler = ayrinti.adimlar.length
     ? ayrinti.adimlar.map((s) => storyHtml(s, kosu, maliyet)).join('')
