@@ -126,5 +126,13 @@
     "durum": "bekliyor",
     "epic": 71,
     "ts": "2026-12-06T14:14:20.026Z"
+  },
+  {
+    "id": 20,
+    "baslik": "burada işlerin paralel gitmesini yapamıyoruz. bunu düzeltmek istiyorum. sistem paralel işlere izin verecek şekilde olmalı. buna göre kod yazmalı",
+    "not": "",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-06T18:40:10.071Z"
   }
 ]
