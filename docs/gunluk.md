@@ -105,3 +105,11 @@ Yapılacak #14 ("bu panelde başka ne kaldı?") → kullanıcı: masaüstü uygu
 - Ölçüm (gerçek oturum, plan modu): `canUseTool('ExitPlanMode', girdi)` girdisi `{ plan: <tam metin>, planFilePath }`. SDK tipinde (`sdk-tools.d.ts`) `plan` alanı yok ama geliyor; kod yine de `planFilePath`'e düşer.
 - "Planı onayla" artık `mdk-epic.mjs plan-onay` ile story'leri Kabul onaylı yazar, Epic'i geliştirmeye geçirir (Epic 60'taki "panel onayı kullanıcı onayı sayılmadı" sorununu kodla çözer). Story'siz plan Claude'a nedeniyle geri çevrilir, oturum açık kalır (`kapanmaz`). 252'nin pencere e2e'si story'siz planı onaylıyordu; tek onay yolunu gerçek pencerede sınayacak biçimde güncellendi.
 - `epic/*/oturum.json` git dışı (makineye özgü oturum kimliği).
+
+## 2026-12-07: Epic 72 — paralel koşu
+Story 287-290 (`mdk-bagimsiz`, `mdk-isci`, `uygulama/kosu.mjs` zamanlayıcı, ekran). Ücretsiz deepseek kotası kapı yazarken doldu; kullanıcı kararıyla `MDK_ANA=antigravity` ile koşuldu (agy carbon; 287/288/290 deneme 1, 289 deneme 2). 287+288 `mdk-paralel` ile aynı anda koştu.
+- Worktree'de git'in yok saydığı `uygulama/node_modules` yoktu → ön regresyon MODULE_NOT_FOUND. `mdk-paralel` bağ kuruyor; sembolik bağ `.gitignore`'daki `x/` kalıbına uymadığı için `.git/info/exclude`'a `/node_modules` vb. ekleniyor (`8e41d9f`).
+- `test/uygulama-kosu-ekran.test.mjs` iki paralel koşu yükünde ön regresyonda kırmızı oldu, tek başına 10 sn'de yeşil: yük altında zamanlamaya hassas.
+- Kapı yazıcısı (opencode deepseek) 288'in kapısını worktree yerine ana kopyaya yazdı: kapı modelinin cwd yalıtımı sızdırıyor.
+- Ana kopyada başarısız `mdk-adim`/`mdk-rol` `reset --hard` ile başka oturumların commit'lerini sildi (Epic 68 oturumunun bulgusu, `epic/72/is.md`); bu Epic sırasında bir kez daha oldu (287 commit'leri, reflog'dan geri alındı). Önerilen düzeltme story 292 olarak kullanıcı onayı bekliyor.
+- `mdk-incele 290`: iki agy modeli de biçimsiz yanıt verdi; planlayıcı `mdk-isci.mjs` birleştirme yolunu elle okudu.
