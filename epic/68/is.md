@@ -8,3 +8,12 @@ Kaynak: yapılacaklar #16 (panelden).
 - Kapsam: ikisi de. Ürünü kullanan kişinin bilişsel yükü (ekran, karar, yeni terim, durum sayısı) ve ürün kodunun karmaşıklığı (dosya/işlev büyüklüğü, yeni kavram, bağımlılık).
 - Planlama aşamasında öngörü verilmeli: bu Epic ve story'ler ürüne ne kadar karmaşıklık ve bilişsel yük ekler.
 - Durdurma yok, karar kullanıcıda. Kullanıcı bu bilgiye rağmen devam ederse iş bitince öngörü ile gerçekleşeni karşılaştıran rapor verilmeli.
+
+## Hazır çözüm
+- **Aranan:** planlama anında bir Epic'in ürüne katacağı kullanıcı yükü ve kod karmaşıklığının öngörüsü, iş bitince öngörü ile gerçekleşenin karşılaştırılması. Ek model turu, yeni komut ve bağımlılık olmamalı; her ürün projesinde çalışmalı.
+- **Bulunan:**
+  - Depoda `boyutDenetle` (`mdk-denetim.mjs:85`) ve `metrikler.jsonl`'deki `eklenen`/`silinen`/`dosya` alanları var. Bunlar story düzeyinde, yalnız kodda, yalnız iş bittikten sonra ve yalnız uyarı olarak çalışıyor.
+  - `mdk-plan-onay.mjs` `hazirCozumBolumu` ve `mdk-epic.mjs` `hazirCozumYaz` plandaki bir bölümü okuyup `is.md`'ye taşıma kalıbını hazır veriyor.
+  - Story commit'leri `adım N: …` konusuyla ayırt edilebiliyor (`mdk-incele.mjs:32`).
+  - Dış karmaşıklık ölçerler (kod metrikleri araçları) bağımlılık getirir (proje kuralına aykırı) ve yalnız kodu ölçer.
+- **Neden tek başına yetmez:** Hiçbiri kullanıcı yükünü ve planlama anındaki öngörüyü tutmuyor, Epic düzeyinde "öngörü → gerçek" karşılaştırması yapmıyor. Var olan parçalar (bölüm okuma kalıbı, story commit'leri, numstat) yeniden kullanılır. Yalnız seviye hesabı ve rapor bize özgü.
