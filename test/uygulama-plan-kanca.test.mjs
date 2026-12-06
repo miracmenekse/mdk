@@ -30,6 +30,8 @@ const STORY = [
   '  - Ne: `dosya13.mjs` yazılır',
   '  - Kapı: `node test/s13.test.mjs`',
 ].join('\n');
+// Story 280: plan-onay geçerli bir sadelik öngörüsü ister
+const ONGORU = '\n## Sadelik öngörüsü\n- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0\n- Kod: dosya 1, satır ~20, yeni dosya 1, yeni bağımlılık 0\n';
 
 // Claude Code'un PostToolUse kancasına verdiği girdi (stdin JSON)
 const kancaGirdisi = (R, plan) => JSON.stringify({
@@ -42,7 +44,7 @@ const kos = (R, plan) => spawnSync(process.execPath, [KANCA, '8'], { cwd: R, inp
 {
   const R = depo({ 'PLAN.md': PLAN, 'epic/8/is.md': HAZIR });
   commit(R, 'ilk');
-  const r = kos(R, `# Plan\n\n## Story taslağı\n\n${STORY}\n`);
+  const r = kos(R, `# Plan\n\n## Story taslağı\n\n${STORY}\n${ONGORU}`);
   assert.equal(r.status, 0, 'çıkış 0\n' + r.stdout + r.stderr);
   const plan = oku(join(R, 'PLAN.md'));
   const bolum = plan.slice(plan.indexOf('## Epic 8'), plan.indexOf('## Sonraki'));
@@ -60,7 +62,7 @@ const kos = (R, plan) => spawnSync(process.execPath, [KANCA, '8'], { cwd: R, inp
   for (const bicim of ['yanit', 'dosya']) {
     const R = depo({ 'PLAN.md': PLAN, 'epic/8/is.md': HAZIR });
     commit(R, 'ilk');
-    const metin = `# Plan\n\n${STORY}\n`;
+    const metin = `# Plan\n\n${STORY}\n${ONGORU}`;
     const D = gecici('kanca-plan-');
     writeFileSync(join(D, 'plan.md'), metin);
     const yanit = bicim === 'yanit' ? { plan: metin, isAgent: false, filePath: join(D, 'yok.md') } : { filePath: join(D, 'plan.md') };

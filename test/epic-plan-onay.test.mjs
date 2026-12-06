@@ -30,7 +30,7 @@ const story = (no, { kabul = true, kapi = true } = {}) => [
   ...(kapi ? [`  - Kapı: \`node test/s${no}.test.mjs\``] : []),
 ].join('\n');
 
-const planMetni = (govde) => `# Plan\n\nAçıklama paragrafı.\n\n## Story taslağı\n\n${govde}\n\n## Doğrulama\n- elle bak\n`;
+const planMetni = (govde) => `# Plan\n\nAçıklama paragrafı.\n\n## Story taslağı\n\n${govde}\n\n## Doğrulama\n- elle bak\n\n## Sadelik öngörüsü\n- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0\n- Kod: dosya 1, satır ~20, yeni dosya 1, yeni bağımlılık 0\n`;
 
 function kur(isMd = HAZIR) {
   const R = depo({ 'PLAN.md': PLAN, 'epic/8/is.md': isMd });
