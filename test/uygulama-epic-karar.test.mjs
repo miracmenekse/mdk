@@ -341,6 +341,8 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
 
     // Senaryo 4: "Reddet (not)" — boş not sunucuya gitmez; not yazılıp basılınca /api/karar'a red gider ve "karar gönderildi" görünür
     await degerlendir(`document.querySelector('#sol [data-epic="23"]').click()`);
+    // Epic 22'de de Reddet var: sağ bölme Epic 23'e geçene kadar bekle (yükte yarış).
+    await bekle(`!!document.querySelector('#sag form[data-epic="23"]') && !document.querySelector('#sag form[data-epic="22"]')`, 'sağ bölme Epic 23');
     await bekle(
       `(() => {
         const b = document.querySelector('#sag [data-epic-karar="red"]')
