@@ -1,10 +1,41 @@
-// Koşu yöneticisi (story 261): story'leri tek tek ve sırayla koşturur; kota dolunca bekler ve kendiliğinden sürdürür.
+// Koşu yöneticisi (story 261, 289): bağımsız story'leri paralel, çakışan ya da tekil olanları sırayla koşturur; kota dolunca bekler ve sürdürür.
 // İçe aktarımda yan etki yoktur; süreç çalıştırıcı, saat ve zamanlayıcı dışarıdan enjekte edilebilir.
 
 import { spawn as varsayilanSpawn } from 'node:child_process';
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+function mdkKokuBul() {
+  const buDizin = dirname(fileURLToPath(import.meta.url));
+  const adaylar = [join(buDizin, '..')];
+  try { adaylar.push(join(realpathSync(join(buDizin, '..', 'panel')), '..')); } catch {}
+  try { adaylar.push(join(realpathSync(join(buDizin, 'node_modules')), '..', '..')); } catch {}
+  for (const aday of adaylar) {
+    if (existsSync(join(aday, 'mdk-bagimsiz.mjs')) && existsSync(join(aday, 'mdk-ortak.mjs'))) {
+      return aday;
+    }
+  }
+  return null;
+}
+
+const bulunanMdkKok = mdkKokuBul();
+const bagimsizMod = bulunanMdkKok
+  ? await import(pathToFileURL(join(bulunanMdkKok, 'mdk-bagimsiz.mjs')).href)
+  : null;
+const ortakMod = bulunanMdkKok
+  ? await import(pathToFileURL(join(bulunanMdkKok, 'mdk-ortak.mjs')).href)
+  : null;
+
+const baslatilabilir = bagimsizMod?.baslatilabilir
+  ?? ((_plan, sira = [], calisanlar = []) => (calisanlar.length === 0 && sira.length > 0 ? [sira[0]] : []));
+const paralelTavan = bagimsizMod?.paralelTavan ?? (() => 1);
+const storyDosyalari = bagimsizMod?.storyDosyalari ?? (() => ({ dosyalar: [], bagli: [], tekil: true }));
+const adimBlogu = ortakMod?.adimBlogu ?? (() => '');
+const agacOldur = ortakMod?.agacOldur ?? ((pid, sinyal = 'SIGTERM') => {
+  try { process.kill(pid, sinyal); } catch {}
+});
 
 const BEKLEYEN_DOSYA = '.mdk-bekleyen.json';
 const CIKTI_SINIRI = 200;
@@ -17,6 +48,8 @@ const CIKIS_SOZLUGU = {
   5: 'taslak ya da Epic onayı bekleniyor',
   6: 'kota doldu, açılış saatinde kendiliğinden sürecek',
   8: 'modeller başka bir koşuda kilitli (meşgul)',
+  9: 'ana dala alınırken çakıştı',
+  10: 'birleştirmeye hazır (ana kopyada commit edilmemiş iş var)',
 };
 
 // Çıkış kodunu kullanıcıya dönük düz Türkçe iletiye çevirir; asla sayısal kod göstermez.
@@ -50,6 +83,7 @@ export function kosuYoneticisi({
   kok,
   mdkKok,
   adimBetigi = join(mdkKok, 'mdk-adim.mjs'),
+  isciBetigi = join(mdkKok, 'mdk-isci.mjs'),
   spawn = varsayilanSpawn,
   simdi = Date.now,
   zamanlayici = setTimeout,
@@ -57,17 +91,24 @@ export function kosuYoneticisi({
   olay = () => {},
 }) {
   const bekleyenYolu = join(kok, BEKLEYEN_DOSYA);
-  let calisan = null;
+  const calisanlar = new Map();
   let sira = [];
   let bekleyen = null;
+  let kotaModu = false;
+  let kotaNolar = [];
   const son = {};
   let cikti = [];
-  let aktifCocuk = null;
   let aktifZamanlayici = null;
 
+  function ilkCalisan() {
+    return calisanlar.size > 0 ? calisanlar.keys().next().value : null;
+  }
+
   function durum() {
+    const calisanListe = [...calisanlar.keys()];
     return {
-      calisan,
+      calisan: calisanListe.length > 0 ? calisanListe[0] : null,
+      calisanlar: calisanListe,
       sira: [...sira],
       bekleyen: bekleyen ? { nolar: [...bekleyen.nolar], acilis: bekleyen.acilis } : null,
       son: Object.fromEntries(Object.entries(son).map(([k, v]) => [k, { ...v, cikti: [...v.cikti] }])),
@@ -89,12 +130,32 @@ export function kosuYoneticisi({
   }
 
   function acilisHesapla() {
+    const adayYollar = [join(kok, 'durum.json')];
+    const durumDizini = join(kok, '.mdk-log', 'durum');
     try {
-      const veri = JSON.parse(readFileSync(join(kok, 'durum.json'), 'utf8'));
-      if (typeof veri?.acilis === 'string' && Number.isFinite(Date.parse(veri.acilis))) {
-        return veri.acilis;
+      if (existsSync(durumDizini)) {
+        for (const ad of readdirSync(durumDizini)) {
+          if (ad.endsWith('.json')) adayYollar.push(join(durumDizini, ad));
+        }
       }
     } catch {}
+
+    let enGecIso = null;
+    let enGecMs = -Infinity;
+    for (const yol of adayYollar) {
+      try {
+        const veri = JSON.parse(readFileSync(yol, 'utf8'));
+        if (typeof veri?.acilis === 'string') {
+          const ms = Date.parse(veri.acilis);
+          if (Number.isFinite(ms) && ms > enGecMs) {
+            enGecMs = ms;
+            enGecIso = veri.acilis;
+          }
+        }
+      } catch {}
+    }
+
+    if (enGecIso !== null) return enGecIso;
     return new Date(simdi() + beklemeDk * 60 * 1000).toISOString();
   }
 
@@ -120,21 +181,48 @@ export function kosuYoneticisi({
     }, gecikme);
   }
 
-  function siradakiniBaslat() {
-    if (calisan !== null || bekleyen !== null || sira.length === 0) return;
-    const no = sira.shift();
-    calisan = no;
-    cikti = [];
+  function kotaKontrolEt() {
+    if (!kotaModu || calisanlar.size > 0) return;
+    const kalanlar = [...kotaNolar, ...sira];
+    const ilkNo = kotaNolar[0];
+    kotaModu = false;
+    kotaNolar = [];
+    sira = [];
+    const acilis = acilisHesapla();
+    const ileti = cikisIletisi(6);
+    beklemeKur(kalanlar, acilis, true);
+    olay({ tur: 'bekliyor', no: ilkNo, kod: 6, ileti, acilis, durum: durum() });
+  }
+
+  function storyBaslat(no, betik) {
+    if (calisanlar.size === 0) cikti = [];
+    const baglam = {
+      cocuk: null,
+      no,
+      cikti: [],
+      kapandi: false,
+      durduruldu: false,
+      bittiCoz: null,
+    };
+    calisanlar.set(no, baglam);
     olay({ tur: 'basla', no, ileti: 'koşu başladı', durum: durum() });
 
     const env = yolGenislet({ ...process.env, ELECTRON_RUN_AS_NODE: '1' });
-    const cocuk = spawn(process.execPath, [adimBetigi, String(no)], { cwd: kok, env });
-    aktifCocuk = { cocuk, no, durduruldu: false, bittiCoz: null };
+    const cocuk = spawn(process.execPath, [betik, String(no)], {
+      cwd: kok,
+      env,
+      detached: process.platform !== 'win32',
+    });
+    baglam.cocuk = cocuk;
     cocuk.stdin?.end();
 
     let tamponOut = '';
     let tamponErr = '';
     const satirEkle = (satir) => {
+      baglam.cikti.push(satir);
+      if (baglam.cikti.length > CIKTI_SINIRI) {
+        baglam.cikti.splice(0, baglam.cikti.length - CIKTI_SINIRI);
+      }
       cikti.push(satir);
       if (cikti.length > CIKTI_SINIRI) cikti.splice(0, cikti.length - CIKTI_SINIRI);
     };
@@ -147,49 +235,79 @@ export function kosuYoneticisi({
     cocuk.stdout?.on('data', (p) => { tamponOut = parcaIsle(tamponOut, p); });
     cocuk.stderr?.on('data', (p) => { tamponErr = parcaIsle(tamponErr, p); });
 
-    let kapandi = false;
     const sonlandir = (hamKod) => {
-      if (kapandi) return;
-      kapandi = true;
+      if (baglam.kapandi) return;
+      baglam.kapandi = true;
       if (tamponOut) { satirEkle(tamponOut); tamponOut = ''; }
       if (tamponErr) { satirEkle(tamponErr); tamponErr = ''; }
 
-      const baglam = aktifCocuk;
-      aktifCocuk = null;
-      calisan = null;
+      calisanlar.delete(no);
 
-      if (baglam?.durduruldu) {
+      if (baglam.durduruldu) {
         baglam.bittiCoz?.();
         return;
       }
 
       const kod = typeof hamKod === 'number' ? hamKod : -1;
       const ileti = cikisIletisi(kod);
-      son[no] = { kod, ileti, cikti: [...cikti] };
 
-      if (kod === 0) {
-        if (sira.length === 0) bekleyenDosyaSil();
-        olay({ tur: 'bitti', no, kod: 0, ileti, durum: durum() });
-        siradakiniBaslat();
+      if (kod === 8 && calisanlar.size > 0) {
+        sira.unshift(no);
+        kotaKontrolEt();
+        return;
+      }
+
+      son[no] = { kod, ileti, cikti: [...baglam.cikti] };
+
+      if (kod === 0 || kod === 10) {
+        if (!kotaModu && sira.length === 0 && calisanlar.size === 0) bekleyenDosyaSil();
+        olay({ tur: 'bitti', no, kod, ileti, durum: durum() });
+        if (kotaModu) {
+          kotaKontrolEt();
+        } else {
+          siradakiniBaslat();
+        }
         return;
       }
 
       if (kod === 6) {
-        const kalanlar = [no, ...sira];
-        sira = [];
-        const acilis = acilisHesapla();
-        beklemeKur(kalanlar, acilis, true);
-        olay({ tur: 'bekliyor', no, kod: 6, ileti, acilis, durum: durum() });
+        kotaModu = true;
+        kotaNolar.push(no);
+        kotaKontrolEt();
         return;
       }
 
       sira = [];
-      bekleyenDosyaSil();
+      if (!kotaModu && calisanlar.size === 0) bekleyenDosyaSil();
       olay({ tur: 'durdu', no, kod, ileti, durum: durum() });
+      kotaKontrolEt();
     };
 
     cocuk.on('error', () => sonlandir(-1));
     cocuk.on('close', (kod) => sonlandir(kod));
+  }
+
+  function siradakiniBaslat() {
+    if (bekleyen !== null || kotaModu || sira.length === 0) return;
+
+    let plan = '';
+    try {
+      plan = readFileSync(join(kok, 'PLAN.md'), 'utf8');
+    } catch {}
+
+    const tavan = paralelTavan(plan);
+    const secilenler = baslatilabilir(plan, sira, [...calisanlar.keys()], tavan);
+    if (secilenler.length === 0) return;
+
+    for (const no of secilenler) {
+      if (bekleyen !== null || kotaModu) break;
+      const idx = sira.indexOf(no);
+      if (idx === -1 || calisanlar.has(no)) continue;
+      sira.splice(idx, 1);
+
+      const { tekil } = storyDosyalari(adimBlogu(plan, no));
+      storyBaslat(no, tekil ? adimBetigi : isciBetigi);
+    }
   }
 
   function kostur(girdi) {
@@ -206,21 +324,37 @@ export function kosuYoneticisi({
   }
 
   async function durdur() {
-    const ilgiliNo = calisan ?? bekleyen?.nolar?.[0] ?? sira[0] ?? null;
+    const ilgiliNo = ilkCalisan() ?? kotaNolar[0] ?? bekleyen?.nolar?.[0] ?? sira[0] ?? null;
     zamanlayiciBirak();
     sira = [];
+    kotaModu = false;
+    kotaNolar = [];
     bekleyen = null;
     bekleyenDosyaSil();
 
-    if (aktifCocuk) {
-      const baglam = aktifCocuk;
-      baglam.durduruldu = true;
-      await new Promise((coz) => {
-        baglam.bittiCoz = coz;
-        try { baglam.cocuk.kill('SIGTERM'); } catch { coz(); }
+    const aktifler = [...calisanlar.values()];
+    if (aktifler.length > 0) {
+      const beklemeler = aktifler.map((baglam) => {
+        baglam.durduruldu = true;
+        if (baglam.kapandi) return Promise.resolve();
+        return new Promise((coz) => {
+          baglam.bittiCoz = coz;
+        });
       });
-      aktifCocuk = null;
-      calisan = null;
+
+      await Promise.all(aktifler.map(async (baglam) => {
+        if (baglam.cocuk?.pid) {
+          try { await agacOldur(baglam.cocuk.pid, 'SIGTERM'); } catch {}
+        }
+        try {
+          baglam.cocuk?.kill?.('SIGTERM');
+        } catch {
+          baglam.bittiCoz?.();
+        }
+      }));
+
+      await Promise.all(beklemeler);
+      calisanlar.clear();
     }
 
     olay({ tur: 'durdu', no: ilgiliNo, ileti: 'koşu durduruldu', durum: durum() });
