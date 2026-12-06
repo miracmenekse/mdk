@@ -32,11 +32,14 @@ function sonOlaylar(gecmis, adet = 4) {
     .slice(0, adet);
 }
 
+// Yalnız gerçekten süren koşu Pano'da "Çalışan koşular" kartında görünür; bitmiş durumlar girmez.
+const SURUYOR = new Set(['calisiyor', 'regresyon', 'persona']);
+
 export function panoVerisi(durum = {}) {
   const simdi = durum.simdi;
   return {
     onayBekleyen: onayBekleyenler(durum.plan),
-    kosular: simdi ? [simdi] : [],
+    kosular: simdi && SURUYOR.has(simdi.durum) ? [simdi] : [],
     maliyet: durum.maliyet ?? null,
     olaylar: sonOlaylar(durum.gecmis),
   };

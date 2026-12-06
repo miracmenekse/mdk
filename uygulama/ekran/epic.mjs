@@ -11,10 +11,16 @@ const numarali = (epic) => epic?.no !== null && epic?.no !== undefined && /^\d+(
 // Story onay bekliyor: bitmemiş, kabul ölçütü var, Kabul onayı yok (pano ile aynı kural).
 const onayBekliyor = (s) => !s.bitti && s.kabulOnay !== true && (s.kabul?.length ?? 0) > 0;
 
+// Story'si olan ve hepsi biten Epic "Tamamlandı" (plan.mjs epicDurum kuralının aynısı; içe aktarılmaz).
+const hepsiBitti = (e) => Array.isArray(e?.adimlar) && e.adimlar.length > 0 && e.adimlar.every((a) => a?.bitti === true);
+
+// Epic'in aşaması: hepsi bittiyse 'tamamlandi'; yoksa durum alanı; o da yoksa story varsa 'gelistirme', yoksa null.
+const epicAsamasi = (e) => (hepsiBitti(e) ? 'tamamlandi' : e.durum ?? (Array.isArray(e.adimlar) && e.adimlar.length > 0 ? 'gelistirme' : null));
+
 export function epicListesi(durum = {}) {
   return (durum.plan?.kategoriler ?? [])
     .filter(numarali)
-    .map((e) => ({ no: e.no, ad: e.ad, durum: e.durum ?? null, onayBekliyor: (e.adimlar ?? []).some(onayBekliyor) }))
+    .map((e) => ({ no: e.no, ad: e.ad, durum: epicAsamasi(e), onayBekliyor: (e.adimlar ?? []).some(onayBekliyor) }))
     .sort((a, b) => Number(b.no) - Number(a.no));
 }
 
@@ -24,7 +30,7 @@ export function epicAyrinti(durum = {}, no) {
   return {
     no: e.no,
     ad: e.ad,
-    durum: e.durum ?? null,
+    durum: epicAsamasi(e),
     adimlar: (e.adimlar ?? []).map((s) => ({
       no: s.no,
       baslik: s.baslik,
@@ -45,7 +51,8 @@ export function epicVerisi(durum = {}, no, detay = null) {
   const ep = (Array.isArray(durum?.epicler) ? durum.epicler : []).find((x) => String(x?.no) === String(no));
   const pl = detay?.plan && typeof detay.plan === 'object' ? detay.plan : null;
   if (!kat && !ep && !pl) return null;
-  const asama = doluMetin(ep?.durum, kat?.durum, pl?.durum, ep?.statu, kat?.statu, pl?.statu);
+  // Story'leri hepsi bitmiş Epic, kayıtlı durumu ne olursa olsun "Tamamlandı" olur.
+  const asama = kat && hepsiBitti(kat) ? 'tamamlandi' : doluMetin(ep?.durum, kat?.durum, pl?.durum, ep?.statu, kat?.statu, pl?.statu);
   return {
     no: String(ep?.no ?? kat?.no ?? pl?.no ?? no),
     ad: ep?.ad ?? kat?.ad ?? pl?.ad ?? '',

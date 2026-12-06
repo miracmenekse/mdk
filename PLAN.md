@@ -774,7 +774,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 66 — Uygulama ekranında üç küçük kusur
 - Durum: gelistirme
 
-- [ ] 272. Pano yalnız gerçekten süren koşuyu, Epic ekranı bitmiş Epic'i "Tamamlandı" gösterir
+- [x] 272. Pano yalnız gerçekten süren koşuyu, Epic ekranı bitmiş Epic'i "Tamamlandı" gösterir
   - Kabul: Verilen son koşu bitti (geçti, eskale, kota ya da başka bir hatayla durdu), olunca Pano açılır, beklenen "Çalışan koşular" kartında o story yok; Verilen bir story koşuyor (regresyon, persona ya da kod aşamasında), olunca Pano açılır, beklenen kartta görünür; Verilen Epic'in bütün story'leri bitti ama PLAN'da "Durum: gelistirme" yazıyor, olunca Epic listesi ve Epic ekranı açılır, beklenen aşama "Tamamlandı" görünür; Verilen bitmemiş story'si olan ya da story'si olmayan Epic, olunca açılır, beklenen aşama PLAN'daki gibi kalır
   - Kabul onayı: evet
   - Ne: (a) `uygulama/ekran/pano.mjs:35-42` `panoVerisi`: `simdi` yalnız `durum` süren aşamalardan biriyse (`calisiyor`, `regresyon`, `persona`) `kosular`a girer; bitmiş durumlar (`gecti`, `eskale`, `saglayici`, `kilit`, `kapi_hata`, `ortam_hatasi`, `regresyon_kirmizi`) ve diğerleri girmez. (b) `uygulama/ekran/epic.mjs:8-60`: `panel/plan.mjs:163` `epicDurum` kuralı modül içinde yinelenir (içe aktarılmaz): story'si olan ve hepsi biten Epic'in durumu `'tamamlandi'`; yoksa `durum` alanı (yoksa story varsa `'gelistirme'`, yoksa `null`/var olan davranış). `epicListesi`, `epicAyrinti` ve `epicVerisi` (`kat` üzerinden; `kat`'ın story'leri hepsi bittiyse `asama` `'tamamlandi'` olur) bunu kullanır.
