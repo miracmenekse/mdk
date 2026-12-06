@@ -771,6 +771,9 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `uygulama/kosu.mjs:12-20` `CIKIS_SOZLUGU` yalnız metinler: 3 → "bu story başka bir yürütücüye ait", 4 → "ön koşul sağlanmadı (çalışma ağacı temiz değil, regresyon kırmızı ya da kapı üretilemedi)", 5 → "taslak ya da Epic onayı bekleniyor", 8 → "modeller başka bir koşuda kilitli (meşgul)". 0, 2, 6 aynı kalır; sayısal kod iletide geçmez.
   - Kapı: `node -e "import('./uygulama/kosu.mjs').then(({cikisIletisi:c})=>{const a=require('assert');a.match(c(3),/opencode|yürütücü/i);a.match(c(4),/ön koşul|regresyon|kapı/i);a.match(c(5),/onay|taslak/i);a.match(c(8),/kilit|meşgul/i);a.doesNotMatch(c(8),/regresyon/i);a.doesNotMatch(c(5),/ortam/i);console.log('ok')})"`
 
+## Epic 66 — Uygulama ekranında üç küçük kusur
+- Durum: analiz
+
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.
 - **Yapılacaklar Epic'lere çevrildi (kullanıcı kararı, 2026-11-15).** Sıra mantığı: önce koşturucunun güvenilirliği (boşa giden deneme), sonra kullanıcının gördüğü güven ekranları, sonra iş girişi, en sonda büyük mimari işler ve kurulum. Eski madde numaraları parantezde.
