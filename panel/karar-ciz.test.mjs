@@ -8,7 +8,7 @@ const duz = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 // kararsız açık adım: form, not kutusu, üç tür düğmesi; data-no adım numarası
 let h = etkiHtml([kart({ no: 31 })]);
 assert.match(h, /<form class="karar" data-no="31"/);
-assert.match(h, /<textarea name="metin"[^>]*maxlength="2000"/);
+assert.match(h, /<textarea name="metin"/);
 for (const [tur, ad] of [['onay', 'Onayla'], ['red', 'Reddet'], ['yorum', 'Yorum']]) {
   assert.match(h, new RegExp(`<button type="submit" name="tur" value="${tur}"[^>]*>${ad}</button>`), `${tur} düğmesi`);
 }

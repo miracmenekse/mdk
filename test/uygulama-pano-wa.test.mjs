@@ -15,7 +15,7 @@ const VERI = { onayBekleyen: [{ no: 7, ad: 'Deneme', story: 1, senaryo: 2 }], ko
 // Senaryo 1: istek kutusu wa-input, düğme wa-button (submit), kartlar wa-card
 {
   const h = pano.panoHtml(VERI);
-  assert.match(h, /<wa-input\b[^>]*id=["']istek-metin["']/, 'Senaryo 1: istek kutusu wa-input');
+  assert.match(h, /<wa-(input|textarea)\b[^>]*id=["']istek-metin["']/, 'Senaryo 1: istek kutusu wa-input/wa-textarea');
   assert.match(h, /<wa-button\b[^>]*type=["']submit["']/, 'Senaryo 1: gönder düğmesi wa-button submit');
   assert.doesNotMatch(h, /<input\b|<button\b/i, 'Senaryo 1: yerel input/button kalmaz');
   const k = pano.panoKartlarHtml(VERI);
@@ -100,10 +100,10 @@ try {
   const sayi = () => (readFileSync(join(R, 'PLAN.md'), 'utf8').match(/^## Epic /gm) || []).length;
 
   await bekle(`!!document.querySelector('#istek-metin') && !!document.querySelector('#pano-kartlar wa-card')`, 'Pano çizildi');
-  await bekle(`!!customElements.get('wa-input') && !!customElements.get('wa-card')`, 'bileşenler tanımlı');
+  await bekle(`(!!customElements.get('wa-input') || !!customElements.get('wa-textarea')) && !!customElements.get('wa-card')`, 'bileşenler tanımlı');
 
   // Senaryo 1: gerçek pencerede de Web Awesome bileşenleri
-  assert.equal(await degerlendir(`document.getElementById('istek-metin').tagName`), 'WA-INPUT', 'Senaryo 1: istek kutusu wa-input');
+  assert.match(await degerlendir(`document.getElementById('istek-metin').tagName`), /^WA-(INPUT|TEXTAREA)$/, 'Senaryo 1: istek kutusu wa-input/wa-textarea');
   assert.equal(await degerlendir(`document.querySelector('#istek [type=submit]').tagName`), 'WA-BUTTON', 'Senaryo 1: düğme wa-button');
 
   // Senaryo 4: veri değişmeden canlı güncelleme → sol liste, kartlar ve durum çubuğu yeniden çizilmez; kaydırma ve odak kalır

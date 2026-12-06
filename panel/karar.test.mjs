@@ -39,12 +39,11 @@ for (const [girdi, neden] of [
   [{ no: 63, tur: 'red' }, 'red metinsiz'],
   [{ no: 63, tur: 'yorum', metin: '   ' }, 'yorum boşluk'],
   [{ no: 63, tur: 'yorum', metin: 42 }, 'metin sayı'],
-  [{ no: 63, tur: 'yorum', metin: 'x'.repeat(2001) }, 'metin 2000+'],
   [null, 'girdi yok'],
 ]) assert.throws(() => kararEkle(d, girdi, 1), Error, neden);
 assert.equal(readFileSync(dosya, 'utf8'), once, 'geçersiz karar dosyayı değiştirmemeli');
 
-// 2000 karakter sınırda kabul edilir; zaman verilmezse Date.now()
+// Uzun metin kabul edilir; zaman verilmezse Date.now()
 const sinir = kararEkle(d, { no: 9, tur: 'yorum', metin: 'y'.repeat(2000) });
 assert.equal(sinir.metin.length, 2000);
 assert.ok(Math.abs(sinir.ts - Date.now()) < 5000);

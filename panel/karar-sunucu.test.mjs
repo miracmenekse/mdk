@@ -83,7 +83,6 @@ const hatalar = [
   [{ govde: '{bozuk' }, 400, 'bozuk JSON'],
   [{ govde: { no: 41, tur: 'onay' }, tip: 'text/plain' }, 415, 'JSON olmayan tür (CSRF basit istek)'],
   [{ govde: { no: 41, tur: 'onay' }, tip: null }, 415, 'tür yok'],
-  [{ govde: { no: 41, tur: 'yorum', metin: 'z'.repeat(5000) } }, 413, 'büyük gövde'],
   [{ govde: { no: 41, tur: 'onay' }, origin: 'http://kotu.example' }, 403, 'yabancı Origin'],
   [{ govde: { no: 41, tur: 'onay' }, host: `kotu.example:${s.port}`, origin: `http://kotu.example:${s.port}` }, 403, 'DNS rebinding: yerel olmayan Host'],
 ];

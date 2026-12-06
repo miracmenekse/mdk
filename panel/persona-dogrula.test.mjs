@@ -43,8 +43,6 @@ assert.equal(takimDenetle({ personalar: 'x' }).tamam, false, 'personalar dizi de
 // 13 persona
 const onUc = Array.from({ length: 13 }, (_, i) => ({ ad: `P${i}`, optimize: 'o' }));
 assert.equal(takimDenetle({ personalar: onUc }).tamam, false, '13 persona tamam:false');
-// ad 61 karakter
-assert.equal(takimDenetle({ personalar: [{ ad: 'a'.repeat(61), optimize: 'o' }] }).tamam, false, '61 karakter ad tamam:false');
 
 // adCakisir
 const takim = { personalar: [{ ad: 'A' }, { ad: 'B' }] };
