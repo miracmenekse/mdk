@@ -1,0 +1,180 @@
+// mdk-isci.mjs: Story'yi ayrı worktree'de koşturur, geçince ana dala güvenle birleştirir.
+// Kullanım: node mdk-isci.mjs <no> | node mdk-isci.mjs birlestir
+// Çıkış kodları: 0 alındı · 2/4/5/6/8 mdk-adim'den · 9 çakışma · 10 birleştirmeye hazır
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn, spawnSync } from 'node:child_process';
+import { komutHazirla, kilitAl, kilitBirak } from './mdk-ortak.mjs';
+
+const SELF = dirname(fileURLToPath(import.meta.url));
+const BAGLAR = ['node_modules', 'uygulama/node_modules', 'graphify-out'];
+const yaz = (s) => writeSync(1, s + '\n');
+const hata = (s, kod) => { writeSync(2, s + '\n'); process.exit(kod); };
+const uyu = (ms) => new Promise((coz) => setTimeout(coz, ms));
+const oku = (y) => { try { return readFileSync(y, 'utf8'); } catch { return ''; } };
+const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 256 << 20 });
+
+const arg = process.argv[2];
+if (!arg || (arg !== 'birlestir' && !/^\d+$/.test(arg))) {
+  hata('kullanım: node mdk-isci.mjs <no|birlestir>', 4);
+}
+
+const kok = git(process.cwd(), 'rev-parse', '--show-toplevel');
+if (kok.status !== 0) hata('git deposu değil', 4);
+const ANA = kok.stdout.trim();
+const LOGD = join(ANA, '.mdk-log');
+const WTD = join(LOGD, 'wt');
+const BEKLEYEN_YOL = join(LOGD, 'birlesim-bekliyor.json');
+const KILIT_DIZIN = process.env.MDK_KILIT || join(homedir(), '.cache', 'mdk');
+
+function dislaHazirla() {
+  const ortakGit = resolve(ANA, git(ANA, 'rev-parse', '--git-common-dir').stdout.trim());
+  const ex = join(ortakGit, 'info', 'exclude');
+  const mevcut = oku(ex).split(/\r?\n/);
+  const eksik = [...BAGLAR.map((d) => `/${d}`), '/.mdk-log'].filter((d) => !mevcut.includes(d));
+  if (eksik.length) {
+    mkdirSync(dirname(ex), { recursive: true });
+    writeFileSync(ex, oku(ex).replace(/\n?$/, '\n') + eksik.join('\n') + '\n');
+  }
+}
+
+function baglariKur(wt) {
+  for (const d of BAGLAR) {
+    const kaynak = join(ANA, d), hedef = join(wt, d);
+    if (existsSync(kaynak) && !existsSync(hedef)) {
+      try { mkdirSync(dirname(hedef), { recursive: true }); symlinkSync(kaynak, hedef, 'junction'); } catch {}
+    }
+  }
+}
+
+function wtSil(wt) {
+  if (existsSync(wt)) git(ANA, 'worktree', 'remove', '--force', wt);
+  if (existsSync(wt)) rmSync(wt, { recursive: true, force: true });
+  git(ANA, 'worktree', 'prune');
+}
+
+function bekleyenOku() {
+  try { const d = JSON.parse(oku(BEKLEYEN_YOL)); return Array.isArray(d) ? d : []; } catch { return []; }
+}
+
+function bekleyenEkle(no, dal) {
+  const n = Number.isFinite(Number(no)) ? Number(no) : no;
+  const liste = bekleyenOku().filter((r) => String(r?.no) !== String(no));
+  liste.push({ no: n, dal, ts: new Date().toISOString() });
+  mkdirSync(LOGD, { recursive: true });
+  writeFileSync(BEKLEYEN_YOL, JSON.stringify(liste, null, 2) + '\n');
+}
+
+function bekleyenCikar(no) {
+  if (!existsSync(BEKLEYEN_YOL)) return;
+  const liste = bekleyenOku().filter((r) => String(r?.no) !== String(no));
+  writeFileSync(BEKLEYEN_YOL, JSON.stringify(liste, null, 2) + '\n');
+}
+
+async function birlestirKilidiAl() {
+  mkdirSync(KILIT_DIZIN, { recursive: true });
+  const bitis = Date.now() + 120_000;
+  while (true) {
+    const k = kilitAl(KILIT_DIZIN, 'birlestir');
+    if (k) return k;
+    if (Date.now() >= bitis) return null;
+    await uyu(1000);
+  }
+}
+
+function anaKirliEngelVarMi(anaHead, dal) {
+  if (git(ANA, 'diff', '--cached', '--quiet').status !== 0) return true;
+  const izlenen = git(ANA, 'diff', '--name-only', '-z').stdout.split('\0').filter(Boolean);
+  const izlenmeyen = git(ANA, 'ls-files', '--others', '--exclude-standard', '-z').stdout.split('\0').filter(Boolean);
+  const kirli = [...izlenen, ...izlenmeyen];
+  if (!kirli.length) return false;
+  if (kirli.includes('PLAN.md')) return true;
+  const dalDosyalari = git(ANA, 'log', '--no-renames', '--name-only', '--pretty=format:', '-z', `${anaHead}..${dal}`)
+    .stdout.split('\0').filter(Boolean);
+  return dalDosyalari.some((f) => kirli.some((k) => k === f || k.startsWith(f + '/') || f.startsWith(k + '/')));
+}
+
+async function birlestirDeneme(no, dal) {
+  const wt = join(WTD, `isci-${no}`);
+  const kilit = await birlestirKilidiAl();
+  if (!kilit) { wtSil(wt); return 8; }
+  try {
+    if (git(ANA, 'rev-parse', '-q', '--verify', dal).status !== 0) { wtSil(wt); return 4; }
+    if (!existsSync(wt)) {
+      git(ANA, 'worktree', 'prune');
+      mkdirSync(WTD, { recursive: true });
+      if (git(ANA, 'worktree', 'add', '-q', wt, dal).status !== 0) return 4;
+      baglariKur(wt);
+    }
+    const anaHead = git(ANA, 'rev-parse', 'HEAD').stdout.trim();
+    const taban = git(ANA, 'merge-base', anaHead, dal).stdout.trim();
+    if (!taban || anaHead !== taban) {
+      if (git(wt, 'rebase', anaHead).status !== 0) { git(wt, 'rebase', '--abort'); wtSil(wt); return 9; }
+      const t = spawnSync(process.execPath, [join(wt, 'test', 'hepsi.mjs')], {
+        cwd: wt, env: { ...process.env, HEPSI_HIZLI: '1' }, encoding: 'utf8', maxBuffer: 64 << 20,
+      });
+      if (t.status !== 0) { wtSil(wt); return 4; }
+    }
+    if (anaKirliEngelVarMi(anaHead, dal)) {
+      bekleyenEkle(no, dal);
+      wtSil(wt);
+      yaz(`adım ${no}: ana kopya meşgul, birleştirmeye hazır (${dal})`);
+      return 10;
+    }
+    const commits = git(ANA, 'rev-list', '--reverse', `${anaHead}..${dal}`).stdout.split('\n').filter(Boolean);
+    if (commits.length) {
+      if (git(ANA, 'cherry-pick', ...commits).status !== 0) { git(ANA, 'cherry-pick', '--abort'); wtSil(wt); return 9; }
+    }
+    const planYol = join(ANA, 'PLAN.md');
+    if (existsSync(planYol)) {
+      const eski = oku(planYol), yeni = eski.replace(new RegExp(`^- \\[ \\] ${no}\\.`, 'gm'), `- [x] ${no}.`);
+      if (yeni !== eski) {
+        writeFileSync(planYol, yeni);
+        git(ANA, 'commit', '-qm', `adım ${no}: [x] işaretlendi (paralel)`, '--', 'PLAN.md');
+      }
+    }
+    bekleyenCikar(no);
+    wtSil(wt);
+    yaz(`adım ${no}: ana dala alındı`);
+    return 0;
+  } finally {
+    kilitBirak(kilit);
+  }
+}
+
+if (arg === 'birlestir') {
+  dislaHazirla();
+  let sonKod = 0;
+  for (const k of bekleyenOku()) {
+    const no = String(k.no), dal = k.dal || `mdk/${no}`;
+    const rc = await birlestirDeneme(no, dal);
+    if (rc !== 0) { sonKod = sonKod || rc; if (rc === 8 || rc === 9) break; }
+  }
+  process.exit(sonKod);
+}
+
+dislaHazirla();
+mkdirSync(WTD, { recursive: true });
+mkdirSync(join(LOGD, 'durum'), { recursive: true });
+const wt = join(WTD, `isci-${arg}`), dal = `mdk/${arg}`;
+wtSil(wt);
+const ac = git(ANA, 'worktree', 'add', '-q', '-B', dal, wt, 'HEAD');
+if (ac.status !== 0) hata(`worktree açılamadı: ${(ac.stderr || '').trim()}`, 4);
+baglariKur(wt);
+
+const betik = process.env.MDK_ADIM_BETIGI || join(SELF, 'mdk-adim.mjs');
+const env = { ...process.env, MDK_PLAN_DOKUNMA: '1', MDK_METRIK: join(ANA, 'metrikler.jsonl'), MDK_DURUM: join(LOGD, 'durum', `${arg}.json`) };
+delete env.MDK_DONMUS;
+
+const [kmt, kArgs] = komutHazirla(betik, [arg]);
+const fd = openSync(join(LOGD, `isci-${arg}.log`), 'w');
+let c;
+try { c = spawn(kmt, kArgs, { cwd: wt, env, stdio: ['ignore', fd, fd] }); } finally { closeSync(fd); }
+const rc = await new Promise((coz) => {
+  c.on('error', () => coz(4));
+  c.on('exit', (kod, sin) => coz(kod ?? (sin ? 128 : 4)));
+});
+if (rc !== 0) { wtSil(wt); process.exit(rc); }
+process.exit(await birlestirDeneme(arg, dal));
