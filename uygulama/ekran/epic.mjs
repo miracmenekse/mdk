@@ -147,17 +147,33 @@ const ayniNo = (a, b) => String(a) === String(b);
 
 const nolar = (liste) => (Array.isArray(liste) ? liste : []).map(String);
 
-// Koşan story'nin canlı satırı: simdi.adim bu story'yi gösteriyorsa "koşuyor · model · deneme 1/2 · aşama".
-const kosuyor = (s, kosu) => {
+// Koşan story'nin canlı satırı: önce calisanlar ve simdiler içindeki kendi kaydına bakar, yoksa eski simdi'ye düşer.
+const canliKayit = (s, kosu) => {
+  const simdiler = kosu?.simdiler ?? s.simdiler;
+  if (Array.isArray(simdiler)) {
+    const kendi = simdiler.find((k) => k && ayniNo(k.adim, s.no));
+    if (kendi) return kendi;
+  }
   const simdi = kosu?.simdi ?? s.simdi;
-  return Boolean(simdi) && ayniNo(simdi.adim, s.no) && simdi.durum !== 'gecti';
+  return simdi && ayniNo(simdi.adim, s.no) ? simdi : null;
+};
+
+const kosuyor = (s, kosu) => {
+  const kayit = canliKayit(s, kosu);
+  if (nolar(kosu?.calisanlar).includes(String(s.no))) {
+    return !kayit || kayit.durum !== 'gecti';
+  }
+  return Boolean(kayit) && kayit.durum !== 'gecti';
 };
 
 const canliSatir = (s, kosu) => {
   if (!kosuyor(s, kosu)) return '';
-  const simdi = kosu?.simdi ?? s.simdi;
-  const deneme = Number.isFinite(Number(simdi.deneme)) ? `deneme ${simdi.deneme}/2` : null;
-  const parcalar = ['koşuyor', simdi.model, deneme, simdi.aciklama].filter(Boolean);
+  const kayit = canliKayit(s, kosu);
+  const hamDeneme = kayit?.deneme;
+  const deneme = hamDeneme !== null && hamDeneme !== undefined && hamDeneme !== '' && Number.isFinite(Number(hamDeneme))
+    ? `deneme ${hamDeneme}/2`
+    : null;
+  const parcalar = ['koşuyor', kayit?.model, deneme, kayit?.aciklama].filter(Boolean);
   return `<p class="kosu-canli">${kac(parcalar.join(' · '))}</p>`;
 };
 

@@ -1,6 +1,6 @@
 // Durum birleştirici: PLAN.md + durum.json + metrikler.jsonl → anlık görüntü.
 
-import { readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { parse, epicDurum } from './plan.mjs';
@@ -15,7 +15,7 @@ import { yapilacakOku } from './yapilacak.mjs';
 import { tumPlanMetni } from '../mdk-arsiv.mjs';
 
 export function snapshot(dir) {
-  const sonuc = { plan: null, simdi: null, modeller: [], etki: [], epikler: [], incelemeler: {}, hakem: {}, gecmis: [], matris: { adimlar: [], modeller: [] }, claude: null, kararIzleyici: false, kapiUretim: [], sinir: { deneme: 0, butce: null }, profiller: [], yapilacaklar: [] };
+  const sonuc = { plan: null, simdi: null, simdiler: [], modeller: [], etki: [], epikler: [], incelemeler: {}, hakem: {}, gecmis: [], matris: { adimlar: [], modeller: [] }, claude: null, kararIzleyici: false, kapiUretim: [], sinir: { deneme: 0, butce: null }, profiller: [], yapilacaklar: [] };
 
   let planMetni = null;
   try {
@@ -49,6 +49,21 @@ export function snapshot(dir) {
     sonuc.simdi = JSON.parse(readFileSync(join(dir, 'durum.json'), 'utf8'));
   } catch {
     sonuc.simdi = null;
+  }
+
+  try {
+    const durumDizini = join(dir, '.mdk-log', 'durum');
+    for (const ad of readdirSync(durumDizini)) {
+      if (!ad.endsWith('.json')) continue;
+      try {
+        const veri = JSON.parse(readFileSync(join(durumDizini, ad), 'utf8'));
+        if (veri && typeof veri === 'object' && !Array.isArray(veri)) sonuc.simdiler.push(veri);
+      } catch {
+        // bozuk dosya atlanır
+      }
+    }
+  } catch {
+    sonuc.simdiler = [];
   }
 
   let satirlar = [];

@@ -36,7 +36,7 @@ function abonelikParcasi(a) {
 //   maliyet: mdk-maliyet --json çıktısı ({ abonelikler } ya da { hata }) veya null
 //   orca:    { hazir: bool } veya null
 //   depo:    { surum, yayimlanmamis } veya null
-//   kosu:    mdk.kosu.durum() ({ calisan, sira, bekleyen, son }) veya null
+//   kosu:    mdk.kosu.durum() ({ calisan, calisanlar, sira, bekleyen, son }) veya null
 export function cubukVerisi(maliyet, orca, depo, kosu = null) {
   const parcalar = [];
 
@@ -58,6 +58,17 @@ export function cubukVerisi(maliyet, orca, depo, kosu = null) {
     if (bekleyen > 0) parcalar.push({ metin: `${bekleyen} commit yayımlanmamış`, tur: 'uyari' });
   } else {
     parcalar.push({ metin: 'git bilinmiyor', tur: 'uyari' });
+  }
+
+  if (Array.isArray(kosu?.calisanlar) && kosu.calisanlar.length > 1) {
+    parcalar.push({ metin: `${kosu.calisanlar.length} story koşuyor`, tur: 'normal' });
+  }
+
+  if (kosu?.son && typeof kosu.son === 'object') {
+    const hazir = Object.values(kosu.son).filter((s) => s?.kod === 10).length;
+    if (hazir > 0) {
+      parcalar.push({ metin: `${hazir} story birleştirmeye hazır`, tur: 'uyari' });
+    }
   }
 
   if (kosu?.bekleyen) {
