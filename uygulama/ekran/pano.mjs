@@ -74,12 +74,40 @@ export function panoKartlarHtml(veri) {
   ${kart('Son olaylar', olaylar)}`;
 }
 
-export function panoHtml(veri) {
+// Enter gönderir; Shift+Enter yeni satır açar; IME ile yazarken Enter göndermez.
+export function gonderilsinMi(olay) {
+  return olay?.key === 'Enter' && !olay.shiftKey && !olay.isComposing;
+}
+
+// Eklerin çip listesi: dosya adı kaçışlanır, her çipte kaldırma düğmesi (data-ek-sil) vardır.
+export function ekCipleriHtml(ekler = []) {
+  return (ekler ?? [])
+    .map((e, i) => `<span class="ek-cip"><span class="ek-ad">${kac(e.ad)}</span><button type="button" class="ek-sil" data-ek-sil="${i}" aria-label="Kaldır">×</button></span>`)
+    .join('');
+}
+
+// Dosyayı base64 veriye çevirir: { ad, veri }.
+export function dosyaOku(dosya) {
+  return new Promise((coz, red) => {
+    const okuyucu = new FileReader();
+    okuyucu.onload = () => coz({ ad: dosya.name, veri: String(okuyucu.result ?? '').replace(/^data:[^,]*,/, '') });
+    okuyucu.onerror = () => red(okuyucu.error ?? new Error('Dosya okunamadı'));
+    okuyucu.readAsDataURL(dosya);
+  });
+}
+
+// `ekler` verildiği sürece ek bölümünü de basar; veri yokken (ilk çizim) varsayılan açıktır.
+export function panoHtml(veri, { ekler = !veri } = {}) {
   return `
 <div class="pano">
   <h1>Ne geliştirmek istiyorsun?</h1>
   <form id="istek" class="istek">
-    <wa-input id="istek-metin" value="" placeholder="Bir iş yaz…" autocomplete="off"></wa-input>
+    <wa-textarea id="istek-metin" resize="auto" rows="2" placeholder="Bir iş yaz…" autocomplete="off"></wa-textarea>
+${ekler ? `    <div id="istek-ekler"></div>
+    <div class="istek-ekle">
+      <input type="file" multiple hidden>
+      <wa-button type="button" data-dosya-ekle>Dosya ekle</wa-button>
+    </div>` : ''}
     <wa-button type="submit" variant="brand">Plan modunda başlat</wa-button>
   </form>
   <div id="istek-durum"></div>
@@ -87,12 +115,15 @@ export function panoHtml(veri) {
 </div>`;
 }
 
-// İsteği yapılacaklara ekler, sonra Epic'e çevirir. Boş istek gönderilmez.
-export async function istekGonder(baslik, api) {
+// İsteği yapılacaklara ekler, sonra Epic'e çevirir. Metin ya da ek zorunludur.
+export async function istekGonder(baslik, api, ekler = []) {
   const metin = String(baslik ?? '').trim();
-  if (!metin) return { tamam: false, hata: 'İstek boş olamaz' };
+  const dosyalar = Array.isArray(ekler) ? ekler : [];
+  if (!metin && dosyalar.length === 0) return { tamam: false, hata: 'İstek boş olamaz' };
+  const govde = { islem: 'ekle', baslik: metin };
+  if (dosyalar.length) govde.ekler = dosyalar;
   try {
-    const liste = await api('/api/yapilacak', { islem: 'ekle', baslik: metin });
+    const liste = await api('/api/yapilacak', govde);
     if (!liste?.tamam) return { tamam: false, hata: liste?.hata ?? 'İş eklenemedi' };
     const yeni = liste.liste.at(-1);
     const epic = await api('/api/yapilacak-epic', { id: yeni.id });
@@ -107,17 +138,64 @@ export async function istekGonder(baslik, api) {
 export async function panoBagla() {
   const kok = document.getElementById('pano');
   if (!kok) return;
+  let ekler = [];
+  const cizEkler = () => {
+    const kutu = document.getElementById('istek-ekler');
+    if (kutu) kutu.innerHTML = ekCipleriHtml(ekler);
+  };
+  const ekle = async (dosyalar) => {
+    for (const dosya of dosyalar ?? []) {
+      try { ekler.push(await dosyaOku(dosya)); } catch {}
+    }
+    cizEkler();
+  };
+  const bagla = () => {
+    const form = document.getElementById('istek');
+    const girdi = document.getElementById('istek-metin');
+    const secici = form?.querySelector('input[type=file]');
+    girdi?.addEventListener('keydown', (olay) => {
+      if (!gonderilsinMi(olay)) return;
+      olay.preventDefault();
+      form.requestSubmit();
+    });
+    girdi?.addEventListener('paste', (olay) => {
+      const dosyalar = olay.clipboardData?.files;
+      if (dosyalar?.length) { olay.preventDefault(); ekle(dosyalar); }
+    });
+    form?.addEventListener('dragover', (olay) => { olay.preventDefault(); form.classList.add('surukleniyor'); });
+    form?.addEventListener('dragleave', () => form.classList.remove('surukleniyor'));
+    form?.addEventListener('drop', (olay) => {
+      olay.preventDefault();
+      form.classList.remove('surukleniyor');
+      const dosyalar = olay.dataTransfer?.files;
+      if (dosyalar?.length) ekle(dosyalar);
+    });
+    form?.querySelector('[data-dosya-ekle]')?.addEventListener('click', () => secici?.click());
+    secici?.addEventListener('change', () => { ekle(secici.files); secici.value = ''; });
+    document.getElementById('istek-ekler')?.addEventListener('click', (olay) => {
+      const sil = olay.target.closest?.('[data-ek-sil]');
+      if (!sil) return;
+      ekler.splice(Number(sil.dataset.ekSil), 1);
+      cizEkler();
+    });
+    form?.addEventListener('submit', async (olay) => {
+      olay.preventDefault();
+      const bilgi = document.getElementById('istek-durum');
+      const sonuc = await istekGonder(girdi?.value ?? '', (yol, govde) => window.mdk.api(yol, govde), ekler);
+      if (bilgi) bilgi.textContent = sonuc.tamam ? `Epic ${sonuc.epic} oluşturuldu` : sonuc.hata;
+      if (sonuc.tamam) {
+        ekler = [];
+        if (girdi) girdi.value = '';
+        await yenile();
+      }
+    });
+  };
   const yenile = async () => {
     const durum = await window.mdk.api('/api/durum');
-    kok.innerHTML = panoHtml(panoVerisi(durum));
-    document.getElementById('istek').addEventListener('submit', async (olay) => {
-      olay.preventDefault();
-      const girdi = document.getElementById('istek-metin');
-      const bilgi = document.getElementById('istek-durum');
-      const sonuc = await istekGonder(girdi.value, (yol, govde) => window.mdk.api(yol, govde));
-      bilgi.textContent = sonuc.tamam ? `Epic ${sonuc.epic} oluşturuldu` : sonuc.hata;
-      if (sonuc.tamam) await yenile();
-    });
+    kok.innerHTML = panoHtml(panoVerisi(durum), { ekler: true });
+    ekler = [];
+    bagla();
+    cizEkler();
   };
   await yenile();
 }

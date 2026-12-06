@@ -1019,7 +1019,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `takimDenetle` 100 karakterlik adı ve 5.000 karakterlik optimize alanını `tamam: true` kabul eder, satır sonlu adı tek satıra indirir.
     - Sunucuda 20 KB'lık `/api/karar` gövdesi 200, 5 MB üstü gövde 413 döner.
 
-- [ ] 285. Pano istek kutusu: büyüyen çok satırlı kutu, Enter ile gönderme, dosya/görsel ekleme
+- [x] 285. Pano istek kutusu: büyüyen çok satırlı kutu, Enter ile gönderme, dosya/görsel ekleme
   - Kabul: Verilen Pano açık, olunca kutuya bakılır, beklenen çok satırlı ve yazdıkça büyüyen bir metin kutusu görünür ve hiçbir karakter sınırı ya da sayacı yoktur; Verilen kutuya metin yazılmış, olunca Shift+Enter'a basılır, beklenen yeni satır açılır ve gönderilmez; Verilen kutuya metin yazılmış, olunca Enter'a basılır, beklenen istek gönderilir (IME ile yazarken basılan Enter göndermez); Verilen kutuya 3.000 satırlık bir log yapıştırılır, olunca gönderilir, beklenen metin kırpılmadan sunucuya gider; Verilen bir ekran görüntüsü kutuya yapıştırılır ya da sürüklenip bırakılır ya da "Dosya ekle" ile seçilir, olunca ek eklenir, beklenen kutunun altında dosya adıyla kaldırılabilir bir çip görünür ve sürükleme sırasında kutu vurgulanır; Verilen bir çipteki × düğmesine basılır, olunca ek kalkar, beklenen gönderime girmez; Verilen gönderim hata verdi, olunca sonuç döner, beklenen metin ve ekler yerinde kalır; Verilen gönderim başarılı, olunca Epic oluşur, beklenen kutu ve çipler temizlenir
   - Kabul onayı: evet
   - Ne: (Epic 67'nin 275'i bittikten ve 275 kapısındaki `wa-input#istek-metin` beklentisi planlayıcı tarafından gevşetildikten sonra koşar)

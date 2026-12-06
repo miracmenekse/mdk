@@ -28,10 +28,16 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--met
 .pano { max-width: 960px; margin: 0 auto; padding: 32px 24px; box-sizing: border-box; }
 .pano h1 { margin: 0 0 16px; font-size: 22px; font-weight: 600; }
 
-.istek { display: flex; gap: 8px; }
-.istek input { flex: 1; padding: 10px 12px; background: var(--bolme); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; font: inherit; }
-.istek input:focus { outline: none; border-color: var(--vurgu); }
-.istek button { padding: 10px 16px; background: var(--vurgu); color: #fff; border: 0; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; }
+.istek { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.istek wa-textarea { width: 100%; }
+.istek input[type=file] { display: none; }
+.istek-ekle { display: flex; gap: 8px; }
+#istek-ekler { display: flex; flex-wrap: wrap; gap: 6px; }
+.ek-cip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; background: var(--bolme); color: var(--metin); border: 1px solid var(--kenar); border-radius: 999px; font-size: 12px; }
+.ek-cip .ek-sil { padding: 0; width: 16px; height: 16px; line-height: 1; background: transparent; color: var(--soluk); border: 0; border-radius: 50%; cursor: pointer; }
+.ek-cip .ek-sil:hover { color: var(--vurgu); }
+.istek.surukleniyor { outline: 2px dashed var(--vurgu); outline-offset: 4px; border-radius: 8px; }
+.istek wa-button[type=submit], .istek button[type=submit] { align-self: flex-start; }
 
 .kartlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
 .kart { background: var(--bolme); border: 1px solid var(--kenar); border-radius: 8px; padding: 14px; margin-top: 20px; }
