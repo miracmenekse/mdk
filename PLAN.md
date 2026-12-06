@@ -904,6 +904,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 
 ## Epic 68 — MDK'da bir ürün proje geliştirirken bilişsel yükün az olması, karmaşıklığın az olması gerekiyor.bunu gözetmek için geliştirme aşamasında bu kaygıları gözeten bir yapı kurmamız gerekiyor, bu konu üzerine personları tartıştır.
 - Durum: analiz
+- Tartışma: epic/68
 
 ## Epic 69 — panoya bir bilgi girerken sınır istiyor, ben böyle bir şey istemiyorum. buradan YZ'ye girebileceğimiz her şeyin girilebilmesini istiyorum.persona tartıştır.
 - Durum: analiz

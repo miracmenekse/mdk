@@ -1,0 +1,80 @@
+{
+  "epic": "68",
+  "is": "# MDK'da bir ürün proje geliştirirken bilişsel yükün az olması, karmaşıklığın az olması gerekiyor.bunu gözetmek için geliştirme aşamasında bu kaygıları gözeten bir yapı kurmamız gerekiyor, bu konu üzerine personları tartıştır.\n\n\n\nKaynak: yapılacaklar #16 (panelden).\n\n## Netleştirme (planlayıcı soruları, 2026-12-06)\n- Kapsam: ikisi de. Ürünü kullanan kişinin bilişsel yükü (ekran, karar, yeni terim, durum sayısı) ve ürün kodunun karmaşıklığı (dosya/işlev büyüklüğü, yeni kavram, bağımlılık).\n- Planlama aşamasında öngörü verilmeli: bu Epic ve story'ler ürüne ne kadar karmaşıklık ve bilişsel yük ekler.\n- Durdurma yok, karar kullanıcıda. Kullanıcı bu bilgiye rağmen devam ederse iş bitince öngörü ile gerçekleşeni karşılaştıran rapor verilmeli.",
+  "neden": "",
+  "odak": null,
+  "durum": "bitti",
+  "personalar": [
+    {
+      "ad": "Bilişsel Yük Bekçisi"
+    },
+    {
+      "ad": "Geliştirme Yöneticisi"
+    },
+    {
+      "ad": "Ürün Yöneticisi"
+    },
+    {
+      "ad": "UI/UX Uzmanı"
+    }
+  ],
+  "turlar": [
+    {
+      "tur": 1,
+      "ad": "Değerlendirme",
+      "mesajlar": [
+        {
+          "persona": "Bilişsel Yük Bekçisi",
+          "model": "agy/gemini-4-carbon-medium",
+          "metin": "**Etki:** Üründeki ekran, terim, durum ve kod karmaşıklığı artışını planlama anında görünür kılar; \"ne öngörüldü, ne gerçekleşti\" karşılaştırmasını kullanıcının hafızasından alıp sisteme yükler.\n\n**Gereksinim:** MDK'ya yeni komut, bayrak, durum veya ayrı panel eklenmemeli; öngörü ve bitiş raporu mevcut akışta kendiliğinden çalışmalıdır. Sistem mevcut yükü ve kuralları kendisi hatırlamalı, kullanıcıdan eşik ya da ayar kararı istememelidir. Ham sayı yığınları yerine tek bakışta anlaşılan yalın bir sinyal verilmeli; ek onay adımı çıkarmadan varsayılan akış sürmelidir.\n\n**Endişe:** Yükü azaltacak yapının bizzat kendisi bilişsel yük üretebilir. Hem ürün yükünü hem kod karmaşıklığını yeni terimler ve uzun karşılaştırma tablolarıyla sunmak, kullanıcıyı her Epic başında ve sonunda fazladan kavram tutmaya ve ek karar vermeye zorlar."
+        },
+        {
+          "persona": "Geliştirme Yöneticisi",
+          "model": "agy/gemini-4-hydrogen-medium",
+          "metin": "**Etki:** Planlamada tek bakışta karmaşıklık ve bilişsel yük öngörüsü görmek, durdurma olmadan devam edebilmek günlük akışı kesmez. İş bitince öngörü-gerçekleşen raporu da hangi epic'in şiştiğini hızlıca yakalamamı sağlar.\n\n**Gereksinim:** Öngörü ve sonuç raporu mevcut planlama ile bitiş çıktısına kısa, tek bakışlık özet olarak eklenmeli; ekstra komut, tık ya da onay adımı üretmemeli. Ücretsiz veya düşük tokenlı modellerle çalışacak hafif bir ölçüm olmalı; yüksek risk uyarısında ya da model/kota düşüşünde sonraki adım doğrudan çıktıda yazmalı.\n\n**Endişe:** Her epic/story için ayrı analiz turu eklenirse token maliyeti ve bekleme süresi artar. Rapor uzarsa günlük akışta okunmaz; uyarı çıktığında ne yapılacağı net değilse sadece gürültü yaratır."
+        },
+        {
+          "persona": "Ürün Yöneticisi",
+          "model": "agy/gemini-4-carbon-medium",
+          "metin": "**Etki:** MDK ile geliştirilen ürünlerin özellik çöplüğüne dönüşmesini ve zamanla kullanılamazlaşmasını önler. Şimdi yapmazsak her yeni Epic hem kullanıcı deneyimini hem ürün yapısını şişirir, benimsenme düşer ve yol haritası tıkanır.\n\n**Gereksinim:** En küçük değerli sürüm, Epic ve story planlamasında eklenen yeni terim, karar adımı, bağımlılık ve kavram sayısını öngörmek; iş bitiminde ise öngörü ile gerçekleşeni tek özetle karşılaştırmaktır. Başarı ölçütü, öngörü sonrası kullanıcının daralttığı veya sadeleştirdiği kapsam oranı ile tahmin tutarlılığıdır.\n\n**Endişe:** Karmaşıklığı görünür kılma yapısının kendisi kapsam şişmesine yol açmamalı. Durdurma olmadığı için, sunulan öngörü kullanıcının öncelik ve kapsam kararlarını değiştirmiyorsa gerçek değer üretmez; kapsam büyütülmeden önce bu davranış etkisi doğrulanmalıdır."
+        },
+        {
+          "persona": "UI/UX Uzmanı",
+          "model": "agy/gemini-4-hydrogen-medium",
+          "metin": "**Etki:** Planlama ekranında öngörülen bilişsel yükü ve iş sonunda öngörü-gerçekleşen farkını göstermek, kullanıcının karar anında netlik kazanmasını sağlar; ancak kontrolsüz uyarılar ekranı kalabalıklaştırıp yeni bir bilişsel yük üretebilir.\n\n**Gereksinim:** Kullanıcı önce özet yük göstergesine bakmalı, tek tıkla detay metrikleri açabilmeli ve aynı akışla \"devam et\" kararını vermelidir. Mevcut panel desenleriyle tutarlı; boş (henüz ölçüm yok), yükleniyor, hata ve başarılı rapor durumları açık/koyu temada kontrast ve erişilebilirlik gözetilerek tasarlanmalıdır.\n\n**Endişe:** Karmaşıklık öngörüsü ile kapanış raporu yeni terimler ve ekstra bildirimler eklerse, bilişsel yükü azaltma aracı bizzat kullanıcının odak noktasını bozan görsel gürültüye dönüşebilir."
+        }
+      ]
+    },
+    {
+      "tur": 2,
+      "ad": "Tartışma",
+      "mesajlar": [
+        {
+          "persona": "Bilişsel Yük Bekçisi",
+          "model": "agy/gemini-4-carbon-medium",
+          "metin": "**Katıldığım:** Geliştirme ve Ürün Yöneticilerinin, ölçümün ek analiz turu veya maliyet yaratmadan mevcut planlama ve bitiş çıktısına tek bakışlık hafif bir özet olarak yerleşmesi gerektiği görüşüne katılıyorum.\n\n**İtiraz ettiğim:** UI/UX Uzmanının \"tek tıkla açılan detay metrikleri\", \"devam et\" adımı ve yeni yükleniyor/boş panel durumları önerisine itiraz ediyorum. Yeni etkileşim katmanları, tıklar ve onay benzeri adımlar MDK'ya fazladan ekran durumu ve bilişsel yük taşır.\n\n**Fikrimi değiştirdiğim:** Başta yalnızca yalın bir yük sinyali göstermenin yeteceğini düşünüyordum. Ancak Geliştirme ve Ürün Yöneticilerinin eylemsiz uyarıların gürültüye dönüşeceği eleştirisiyle fikrimi değiştirdim: Yüksek yük sinyali tek başına kalmamalı; akışı durdurmadan, yanına doğrudan tek cümlelik somut bir sadeleştirme önerisi eklenmelidir."
+        },
+        {
+          "persona": "Geliştirme Yöneticisi",
+          "model": "agy/gemini-4-hydrogen-medium",
+          "metin": "**Katıldığım:** Bilişsel Yük Bekçisi'nin ek onay, tık ve yeni panel durumlarını reddetmesine ve yüksek yük uyarısının yanına akışı durdurmayan tek cümlelik somut bir sadeleştirme önerisi eklemesine katılıyorum. Bu, düşük tokenlı modellerde bile ek analiz turu açmadan net aksiyon verir.\n\n**İtiraz ettiğim:** UI/UX Uzmanının \"tek tıkla açılan detay metrikleri\" ve \"devam et\" adımı önerisine itiraz ediyorum. Ayrıca Ürün Yöneticisinin her story için ayrı terim ve bağımlılık sayımı beklemesi, küçük ve düşük maliyetli modellerde gereksiz gecikme ve token maliyeti üretir.\n\n**Fikrimi değiştirdiğim:** Başta yalnızca yüksek risk ve model düşüşünde sonraki adımın yazılmasını yeterli görüyordum. Ancak kapanışta tek satırlık öngörü-gerçekleşen farkının da her zaman görünmesi, hangi epic'in şiştiğini ek rapor beklemeden yakalamak için şart."
+        },
+        {
+          "persona": "Ürün Yöneticisi",
+          "model": "agy/gemini-4-carbon-medium",
+          "metin": "**Katıldığım:** Bilişsel Yük Bekçisi ve Geliştirme Yöneticisi'nin, yüksek yük sinyali yanına akışı kesmeyen tek cümlelik somut sadeleştirme önerisi ekleme ve kapanışta tek satırlık öngörü-gerçekleşen farkı sunma yaklaşımına katılıyorum; bu, kapsam daraltma davranışını doğrudan tetikler.\n\n**İtiraz ettiğim:** UI/UX Uzmanının \"tek tıkla detay metrikleri\", \"devam et\" adımı ve yeni boş/yükleniyor/hata durumları önerisine itiraz ediyorum. Ürünü sade tutacak en küçük değerli sürümün bizzat yeni ekran durumları ve etkileşim katmanlarıyla kapsam şişirmesi kabul edilemez.\n\n**Fikrimi değiştirdiğim:** Başta her story için de ayrı terim, karar adımı ve bağımlılık sayımı istemiştim. Geliştirme Yöneticisi'nin token maliyeti ve gecikme uyarısıyla fikrimi değiştirdim: İlk sürümde ölçümü yalnızca Epic düzeyinde tutmak, akışı yavaşlatmadan öncelik kararlarını yönlendirmeye yeterlidir."
+        },
+        {
+          "persona": "UI/UX Uzmanı",
+          "model": "agy/gemini-4-hydrogen-medium",
+          "metin": "**Katıldığım:** Ölçümü Epic düzeyinde tutma, akışı kesmeyen tek bakışlık özet sunma ve yüksek yük uyarısının yanına tek cümlelik sadeleştirme önerisi ekleme uzlaşısına katılıyorum; kullanıcıya net aksiyon veriyor.\n\n**İtiraz ettiğim:** Yeni ekran durumlarını çıkarsak da sunum biçiminin göz ardı edilmesine itiraz ediyorum. Mevcut çıktıya eklenen sinyal ve kapanış farkı, açık/koyu temada yeterli kontrast ve görsel ayrım taşımazsa metin yığını içinde kaybolur ve odak dağıtır.\n\n**Fikrimi değiştirdiğim:** Başta tek tıkla açılan detaylar, \"devam et\" adımı ve yeni panel durumları önermiştim. Ortak eleştirinizle fikrimi değiştirdim: Ek etkileşim ve onay ekranları bilişsel yük ekler; ilk sürümde mevcut akışa gömülü, tıklamasız ve yalın satır en doğru deneyimdir."
+        }
+      ]
+    }
+  ],
+  "cozum": {
+    "model": "agy/gemini-4-hydrogen-medium",
+    "metin": "## Çözüm\n\nMDK'da ürün ve kod karmaşıklığını yönetmek için mevcut planlama ve bitiş akışına gömülü, durdurma içermeyen ve ek kullanıcı etkileşimi gerektirmeyen hafif bir öngörü–karşılaştırma yapısı kurulacaktır:\n\n- **Epic düzeyinde kapsam:** İlk sürümde ölçüm yalnızca Epic düzeyinde yapılır; her story için ayrı sayım ve analiz turu çalıştırılmaz.\n- **Planlama anında tek bakışlık öngörü:** Epic planlama çıktısına, eklenen kullanıcı bilişsel yükünü (ekran, karar, yeni terim, durum sayısı) ve kod karmaşıklığını (dosya/işlev büyüklüğü, yeni kavram, bağımlılık) özetleyen tıklamasız, yalın bir sinyal eklenir. Sistem mevcut yükü ve kuralları kendisi hatırlar; kullanıcıdan eşik veya ayar kararı istemez.\n- **Eyleme dönük yüksek yük uyarısı:** Yüksek yük sinyali oluştuğunda akış durdurulmaz; karar kullanıcıda kalır ve sinyalin hemen yanında tek cümlelik somut bir sadeleştirme önerisi sunulur.\n- **Bitişte öngörü–gerçekleşen farkı:** İş tamamlandığında mevcut bitiş çıktısının içinde, planlanan öngörü ile gerçekleşen durumu karşılaştıran tek satırlık özet her zaman yer alır.\n- **Düşük maliyetli çalışma:** Ölçüm, ücretsiz veya düşük tokenlı modellerde ek analiz turu açmadan çalışacak hafiflikte tutulur; model veya kota düşüşü yaşandığında sonraki adım doğrudan çıktı içinde belirtilir.\n\n## UI/UX etkisi\n\n- **Yeni ekran, panel veya durum yok:** Ayrı bir panel, yeni komut/bayrak, \"devam et\" onay adımı, tek tıkla açılan detay metrikleri ve yeni boş/yükleniyor/hata ekran durumları eklenmez.\n- **Mevcut akışa gömülü yalın satır:** Planlama çıktısındaki yük sinyali (gerektiğinde yanında tek cümlelik sadeleştirme önerisiyle) ve kapanış çıktısındaki tek satırlık öngörü–gerçekleşen farkı, kullanıcıdan ek tık veya bağlam değişimi istemeden doğrudan mevcut metin/çıktı akışında görünür.\n- **Görsel ayrım ve tema uyumu:** Eklenen sinyal ve kapanış satırı, mevcut çıktı yığını içinde kaybolmaması ve odak dağıtmaması için açık ve koyu temada yeterli kontrast ve görsel ayrımla sunulmalıdır.\n\n## Entegrasyon\n\n- **Planlama çıktısı entegrasyonu:** Mevcut Epic planlama çıktısına, ek komut veya analiz turu tetiklemeden Epic düzeyindeki bilişsel yük ve kod karmaşıklığı öngörü satırı (ve yüksek yükte tek cümlelik sadeleştirme önerisi) eklenir.\n- **Bitiş çıktısı entegrasyonu:** Mevcut Epic kapanış/bitiş çıktısına, planlama öngörüsü ile gerçekleşen sonucu kıyaslayan tek satırlık fark özeti her zaman eklenir.\n- **Dahili bellek ve hafif ölçüm:** Mevcut yük ve kurallar sistem tarafından hatırlanır; kullanıcıya yapılandırma veya eşik seçimi açılmaz. Düşük tokenlı modellerle uyumlu hafif ölçüm kullanılır ve model/kota düşüşünde yönlendirici sonraki adım doğrudan aynı çıktıya yazılır.\n- **Başarı takibi:** Ürün Yöneticisi'nin belirttiği üzere yapının değeri, öngörü sonrası kullanıcının daralttığı/sadeleştirdiği kapsam oranı ve öngörü–gerçekleşen tutarlılığı üzerinden değerlendirilir.\n\n## Anlaşmazlıklar ve açık sorular\n\n- **Etkileşimli detaylar ve yeni panel durumları (çözülen ayrılık):** Tur 1'de **UI/UX Uzmanı** tek tıkla açılan detay metrikleri, \"devam et\" onay adımı ve boş/yükleniyor/hata/başarılı rapor durumları önerdi. **Bilişsel Yük Bekçisi**, **Geliştirme Yöneticisi** ve **Ürün Yöneticisi** bunların ek ekran durumu, kapsam şişmesi ve bilişsel yük üreteceği gerekçesiyle itiraz etti; Tur 2'de **UI/UX Uzmanı** fikrini değiştirerek tıklamasız, akışa gömülü yalın satır yaklaşımına katıldı.\n- **Story düzeyinde ölçüm (çözülen ayrılık):** Tur 1'de **Ürün Yöneticisi** her story için de ayrı terim, karar adımı ve bağımlılık sayımı istedi. **Geliştirme Yöneticisi** bunun küçük/düşük maliyetli modellerde gecikme ve token maliyeti yaratacağına itiraz etti; Tur 2'de **Ürün Yöneticisi** fikrini değiştirerek ilk sürümde Epic düzeyinde kalmayı kabul etti.\n- **Uyarı içeriği ve kapanış farkının kapsamı (çözülen ayrılık):** **Bilişsel Yük Bekçisi** başta yalnızca yalın sinyal önerirken **Geliştirme Yöneticisi** ve **Ürün Yöneticisi**'nin eylemsiz uyarıların gürültü yaratacağı eleştirisiyle yüksek yükte tek cümlelik sadeleştirme önerisi eklenmesini kabul etti. **Geliştirme Yöneticisi** de başta yalnızca yüksek risk/model düşüşünde sonraki adımı yeterli görürken Tur 2'de kapanışta tek satırlık öngörü–gerçekleşen farkının her zaman görünmesine ikna oldu.\n- **Açık soru — Açık/koyu tema kontrastı ve görsel ayrım biçimi:** **UI/UX Uzmanı** yeni ekran durumları çıkarılsa bile eklenen satırların açık/koyu temada yeterli kontrast ve görsel ayrımla sunulması gerektiğini savunarak sunum biçiminin göz ardı edilmesine itirazını sürdürmektedir. Yeni panel veya gürültü eklemeden bu görsel ayrımın mevcut çıktı şablonunda nasıl verileceği netleştirilmelidir.\n- **Açık soru — Hafif ölçüm ve dahili eşik tanımı:** **Bilişsel Yük Bekçisi**'nin kullanıcıya eşik/ayar sormayan dahili kural beklentisi ile **Geliştirme Yöneticisi**'nin ek analiz turu açmayan düşük tokenlı ölçüm gereksiniminin, hem kullanıcı bilişsel yükünü hem kod karmaşıklığını tek sinyalde nasıl hesaplayacağı belirlenmelidir.\n- **Açık soru — Story düzeyine genişleme kriteri:** İlk sürümde davranış etkisi (kapsam daraltma oranı ve tahmin tutarlılığı) doğrulandıktan sonra **Ürün Yöneticisi**'nin başlangıçta talep ettiği story düzeyinde ayrı sayıma geçilip geçilmeyeceği açık bırakılmıştır.\n\n## Tahmini story listesi\n\n1. **Epic planlama çıktısına hafif bilişsel yük ve kod karmaşıklığı öngörüsü ekleme:** Ek analiz turu veya yeni komut eklemeden, Epic düzeyinde kullanıcı bilişsel yükü ve kod karmaşıklığını tek bakışlık sinyale dönüştürüp planlama çıktısına gömme.\n2. **Yüksek yük sinyali için tek cümlelik sadeleştirme önerisi ve model/kota düşüşü yönlendirmesi:** Akışı durdurmadan yüksek yük durumunda tek cümlelik somut sadeleştirme önerisi, model/kota düşüşünde ise doğrudan çıktıda sonraki adım bilgisini üretme.\n3. **Epic bitiş çıktısına tek satırlık öngörü–gerçekleşen karşılaştırması ekleme:** İş tamamlandığında planlanan öngörü ile gerçekleşen yük/karmaşıklık farkını her zaman tek satırlık özet olarak bitiş çıktısına yazdırma.\n4. **Açık/koyu tema kontrastı ve görsel ayrım uyumu:** Yeni ekran durumu veya etkileşim katmanı eklemeden, planlama ve bitiş çıktılarındaki öngörü/fark satırlarının açık ve koyu temada okunabilir kontrastla ayrışmasını sağlama.\n5. **Davranış etkisi ve tahmin tutarlılığı doğrulaması:** Öngörü sonrası kullanıcının kapsam daraltma/sadeleştirme oranını ve öngörü–gerçekleşen tutarlılığını gözlemleyerek kapsam büyütme kararını doğrulama."
+  },
+  "ts": "2026-12-06T15:45:56.765Z"
+}
