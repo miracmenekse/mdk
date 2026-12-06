@@ -983,7 +983,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 69 — panoya bir bilgi girerken sınır istiyor, ben böyle bir şey istemiyorum. buradan YZ'ye girebileceğimiz her şeyin girilebilmesini istiyorum.persona tartıştır.
 - Durum: gelistirme
 
-- [ ] 283. Yapılacak iş sınırsız: başlık ilk satırdan, metnin tamamı ve ekler is.md'ye
+- [x] 283. Yapılacak iş sınırsız: başlık ilk satırdan, metnin tamamı ve ekler is.md'ye
   - Kabul: Verilen Pano'dan 5.000 satırlık çok satırlı bir metin gönderilir, olunca iş eklenip Epic'e çevrilir, beklenen PLAN.md'de tek satırlık ve en çok 80 karakterlik `## Epic N — <ilk satır>` başlığı oluşur ve `epic/N/is.md` metnin tamamını eksiksiz içerir; Verilen istekle birlikte iki PNG eki gönderilir, olunca iş eklenir, beklenen dosyalar `yapilacak-ek/<id>/` altına bayt bayt aynı yazılır, `yapilacaklar.json` ile birlikte commit edilir ve `is.md`'nin "Ekler" bölümünde depo köküne göre yollarıyla listelenir; Verilen ek adı `../../etc/passwd` gibi yol içeriyor, olunca kaydedilir, beklenen dosya yalnız `yapilacak-ek/<id>/` içine güvenli bir adla yazılır; Verilen metin boş ama bir ek var, olunca gönderilir, beklenen başlık "Ek: <ilk dosya adı>" olur; Verilen metin de ek de yok, olunca gönderilir, beklenen 400 ve "İstek boş olamaz" hatası döner; Verilen gövde 50 MB'ı aşıyor, olunca gönderilir, beklenen 413 döner ve dosya ya da commit değişmez
   - Kabul onayı: evet
   - Ne:

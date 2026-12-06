@@ -138,7 +138,7 @@ const komut = argv[0];
 
 if (komut === 'ac') {
   if (argv.length !== 3) kullanim('kullanım: mdk-epic.mjs ac "<ad>" <is-dosyası>');
-  const ad = argv[1];
+  const ad = String(argv[1] ?? '').replace(/\s+/g, ' ').trim();
   const isDosyasi = argv[2];
   if (!ad) kullanim('ad eksik');
   let isIcerik;

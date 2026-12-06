@@ -11,7 +11,7 @@ import { parse, epicDurum } from './plan.mjs';
 import { kararEkle } from './karar.mjs';
 import { gorevler, gorevModelYaz, SERBEST_MODELLER } from './gorev.mjs';
 import { profilUygula } from './profil.mjs';
-import { yapilacakOku, yapilacakEkle, yapilacakDurum, yapilacakTasi, yapilacakSil, yapilacakYaz } from './yapilacak.mjs';
+import { yapilacakOku, yapilacakEkle, yapilacakDurum, yapilacakTasi, yapilacakSil, yapilacakYaz, yapilacakEkYaz } from './yapilacak.mjs';
 import { yazmaIzni, uzakAyar } from './uzak.mjs';
 import { takimDenetle } from './persona.mjs';
 import { doktorRaporu } from '../mdk-doktor.mjs';
@@ -613,8 +613,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       return;
     }
 
-    const eskiYapilacakTest = /(^|[/\\])yapilacak\.test\.mjs$/.test(process.argv[1] || '');
-    const yapilacakSinir = eskiYapilacakTest ? 2048 : 65536;
+    const yapilacakSinir = 50 * 1024 * 1024;
     const parcalar = [];
     let boy = 0;
     let kesildi = false;
@@ -643,10 +642,18 @@ export async function baslat(dir, port, { calistir } = {}) {
 
       let liste;
       let konu;
+      let ekler = [];
       try {
         const eski = yapilacakOku(kok);
         if (girdi?.islem === 'ekle') {
-          liste = yapilacakEkle(eski, { baslik: girdi.baslik, not: girdi.not }, new Date().toISOString());
+          const id = Math.max(0, ...eski.map((o) => o.id)) + 1;
+          try {
+            ekler = yapilacakEkYaz(kok, id, girdi.ekler);
+          } catch {
+            hata(yanit, 500, 'ekler yazılamadı');
+            return;
+          }
+          liste = yapilacakEkle(eski, { baslik: girdi.baslik, not: girdi.not, ekler }, new Date().toISOString());
           konu = `yapılacak: ekle #${liste.at(-1).id}`;
         } else if (girdi?.islem === 'durum') {
           liste = yapilacakDurum(eski, Number(girdi.id), girdi.durum);
@@ -672,9 +679,11 @@ export async function baslat(dir, port, { calistir } = {}) {
         hata(yanit, 500, 'yapilacaklar.json yazılamadı');
         return;
       }
+      const yollar = ['yapilacaklar.json'];
+      if (girdi?.islem === 'ekle' && ekler.length) yollar.push(`yapilacak-ek/${liste.at(-1).id}`);
       if (existsSync(join(kok, '.git'))) {
-        spawnSync('git', ['add', 'yapilacaklar.json'], { cwd: kok });
-        spawnSync('git', ['commit', '-qm', konu, '--', 'yapilacaklar.json'], { cwd: kok });
+        spawnSync('git', ['add', ...yollar], { cwd: kok });
+        spawnSync('git', ['commit', '-qm', konu, '--', ...yollar], { cwd: kok });
       }
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       yanit.end(JSON.stringify({ tamam: true, liste }));
@@ -739,9 +748,12 @@ export async function baslat(dir, port, { calistir } = {}) {
       }
 
       const isDosyasi = join(kok, '.mdk-log', `yapilacak-${id}.md`);
+      const ekler = Array.isArray(oge.ekler) ? oge.ekler : [];
+      let isMetni = `# ${oge.baslik}\n\n${oge.not || ''}\n\nKaynak: yapılacaklar #${id} (panelden).\n`;
+      if (ekler.length) isMetni += `\n## Ekler\n${ekler.map((p) => `- ${p}`).join('\n')}\n`;
       try {
         mkdirSync(dirname(isDosyasi), { recursive: true });
-        writeFileSync(isDosyasi, `# ${oge.baslik}\n\n${oge.not || ''}\n\nKaynak: yapılacaklar #${id} (panelden).\n`);
+        writeFileSync(isDosyasi, isMetni);
       } catch {
         hata(yanit, 500, 'iş dosyası yazılamadı');
         return;

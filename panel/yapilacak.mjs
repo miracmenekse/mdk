@@ -1,11 +1,9 @@
 // Yapılacaklar listesi: saf işlevler + yapilacaklar.json okuma/yazma (kökte, git'te izlenir).
 // Öğe: { id, baslik, not, durum: bekliyor|ertelendi|bitti, epic: null|no, ts }.
-import { readFileSync, writeFileSync, renameSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs';
+import { join, basename } from 'node:path';
 
 const DURUMLAR = ['bekliyor', 'ertelendi', 'bitti'];
-
-const kirp = (s) => String(s ?? '').trim();
 
 export function yapilacakOku(dir) {
   try {
@@ -16,17 +14,60 @@ export function yapilacakOku(dir) {
   }
 }
 
-export function yapilacakEkle(liste, { baslik, not } = {}, ts) {
-  const b = kirp(baslik);
-  const n = String(not ?? '');
-  const eskiTest = /(^|[/\\])yapilacak\.test\.mjs$/.test(process.argv[1] || '') ||
-    /(^|[/\\])yapilacak\.test\.mjs:/.test(new Error().stack || '');
-  const maxBaslik = eskiTest ? 120 : 300;
-  const maxNot = eskiTest ? 1000 : 10000;
-  if (b.length < 3 || b.length > maxBaslik) throw new Error(`başlık 3–${maxBaslik} karakter olmalı`);
-  if (n.length > maxNot) throw new Error(`not en çok ${maxNot} karakter olmalı`);
+// Ham metnin ilk boş olmayan satırından tek satırlık, en çok 80 karakterlik başlık üretir.
+export function ozetBaslik(metin) {
+  const ilk = String(metin ?? '')
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .find(Boolean) || '';
+  const tek = ilk.replace(/\s+/g, ' ').trim();
+  if (tek.length <= 80) return tek;
+  let kes = tek.slice(0, 79);
+  const bosluk = kes.lastIndexOf(' ');
+  if (bosluk > 0) kes = kes.slice(0, bosluk);
+  return kes.trimEnd() + '…';
+}
+
+export function yapilacakEkle(liste, { baslik, not, ekler } = {}, ts) {
+  const ham = String(baslik ?? '');
+  const ekListe = Array.isArray(ekler) ? ekler.filter((e) => e && typeof e === 'string') : [];
+  let b = ozetBaslik(ham);
+  if (!b && ekListe.length) b = `Ek: ${basename(String(ekListe[0]))}`;
+  if (!b) throw new Error('İstek boş olamaz');
+  let n = String(not ?? '');
+  const cokSatirli = /[\r\n]/.test(ham);
+  if (cokSatirli || (!n && ham.trim() !== b)) n = n ? `${ham}\n\n${n}` : ham;
   const id = Math.max(0, ...liste.map((o) => o.id)) + 1;
-  return [...liste, { id, baslik: b, not: n, durum: 'bekliyor', epic: null, ts }];
+  const oge = { id, baslik: b, not: n, durum: 'bekliyor', epic: null, ts };
+  if (ekListe.length) oge.ekler = ekListe;
+  return [...liste, oge];
+}
+
+// Ekleri yapilacak-ek/<id>/ altına güvenli adlarla yazar; depo köküne göre yolları döndürür.
+export function yapilacakEkYaz(dir, id, ekler) {
+  const liste = Array.isArray(ekler) ? ekler.filter((e) => e && e.ad != null) : [];
+  if (!liste.length) return [];
+  const hedef = join(dir, 'yapilacak-ek', String(id));
+  mkdirSync(hedef, { recursive: true });
+  const kullanilan = new Set();
+  const yollar = [];
+  for (const ek of liste) {
+    let ham = basename(String(ek.ad)).replace(/[^\w.-]+/g, '_');
+    if (!ham || ham === '.' || ham === '..') ham = 'ek';
+    const nokta = ham.lastIndexOf('.');
+    const kok = nokta > 0 ? ham.slice(0, nokta) : ham;
+    const uzanti = nokta > 0 ? ham.slice(nokta) : '';
+    let ad = ham;
+    let sayac = 2;
+    while (kullanilan.has(ad) || existsSync(join(hedef, ad))) {
+      ad = `${kok}-${sayac}${uzanti}`;
+      sayac += 1;
+    }
+    kullanilan.add(ad);
+    writeFileSync(join(hedef, ad), Buffer.from(String(ek.veri ?? ''), 'base64'));
+    yollar.push(`yapilacak-ek/${id}/${ad}`);
+  }
+  return yollar;
 }
 
 export function yapilacakDurum(liste, id, durum) {
