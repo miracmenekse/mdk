@@ -893,7 +893,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - İncele: evet
   - Not: Yürütücü Claude. Epic'in son story'si: `node mdk-incele.mjs 278`.
 
-- [ ] 279. Personalar ekranı düzenli görünür
+- [x] 279. Personalar ekranı düzenli görünür
   - Kabul: Verilen Personalar ekranı açık, olunca kartlara bakılır, beklenen her persona çerçeveli ve iç boşluklu ayrı bir kart, kartlar arasında boşluk var; Verilen bir persona kartı, olunca başlık satırına bakılır, beklenen baş harf addan ayrı yuvarlak bir rozet ve sil düğmesi küçük, aynı satırın sağında; Verilen bir persona kartı, olunca yorum alanına bakılır, beklenen yorum kutusu ile gönder düğmesi aynı satırda ve kutu satırın çoğunu kaplar; Verilen koyu ya da açık tema, olunca kart okunur, beklenen alan etiketleri (optimize eder, körlüğü, sorusu) metinden ayrışan soluk renkte
   - Kabul onayı: evet
   - Ne:

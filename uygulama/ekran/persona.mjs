@@ -24,7 +24,7 @@ function kartHtml(p, i) {
   return `<div class="persona-kart ${RENKLER[i % RENKLER.length]}" data-index="${i}">
     <div class="persona-bas">
       <span class="avatar">${kac(bas)}</span><span class="ad">${kac(p?.ad ?? '—')}</span>
-      <wa-button data-persona-sil="${i}" title="personayı sil">sil</wa-button>
+      <wa-button size="small" appearance="plain" data-persona-sil="${i}" title="personayı sil">sil</wa-button>
     </div>
     <div class="persona-govde">
       <div class="ara-alan"><span>optimize eder</span> ${kac(p?.optimize ?? '—')}</div>
@@ -33,8 +33,8 @@ function kartHtml(p, i) {
     </div>
     ${notlar ? `<div class="persona-notlar">${notlar}</div>` : ''}
     <form class="persona-yorum" data-persona-yorum="${i}">
-      <wa-input name="metin" type="text" maxlength="500" placeholder="yorum / geri bildirim" aria-label="${kac(p?.ad)} için geri bildirim"></wa-input>
-      <wa-button type="submit">gönder</wa-button>
+      <wa-input size="small" name="metin" type="text" maxlength="500" placeholder="yorum / geri bildirim" aria-label="${kac(p?.ad)} için geri bildirim"></wa-input>
+      <wa-button size="small" type="submit">gönder</wa-button>
     </form>
   </div>`;
 }
