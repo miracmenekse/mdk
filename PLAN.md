@@ -738,7 +738,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: yeni `uygulama/ekran/arastirma.mjs` (~90 satır): `arastirmaOrta(veri)` ve `arastirmaBagla({ kap, mdk })`. Bulgular `/api/radar`'dan gelir; işaretleme `POST /api/radar-isaret`, tarama `POST /api/radar-tara` ile yapılır; eski not `/api/arastirma`'dan katlanır bölmede gösterilir. Kendi HTML'i (`panel/` içe aktarılmaz). `ekran.mjs`'te `arastirma` görünümü bağlanır.
   - Kapı: `node test/uygulama-arastirma.test.mjs` (geçici proje klasöründe; tarama sahte `gh` ile, ağa çıkmaz)
 
-- [ ] 267. Personalar ekranı
+- [x] 267. Personalar ekranı
   - Kabul: Verilen "Personalar" seçiliyor, olunca ekran açılır, beklenen persona takımı kartlarla görünür; Verilen bir persona siliniyor ya da ekleniyor, olunca kaydedilir, beklenen takım dosyası güncellenir ve ekran yenilenir; Verilen bir personaya geri bildirim yazılıyor, olunca gönderilir, beklenen bildirim kaydedilir
   - Kabul onayı: evet
   - Ne: yeni `uygulama/ekran/persona.mjs` (~100 satır): `personaOrta(takim)` ve `personaBagla({ kap, mdk })`. Veri `/api/persona`'dan gelir, değişiklikler `POST /api/persona-takim` ile kaydedilir. Kendi HTML'i (`panel/` içe aktarılmaz). `ekran.mjs`'te `persona` görünümü bağlanır.
