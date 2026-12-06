@@ -893,6 +893,15 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - İncele: evet
   - Not: Yürütücü Claude. Epic'in son story'si: `node mdk-incele.mjs 278`.
 
+- [ ] 279. Personalar ekranı düzenli görünür
+  - Kabul: Verilen Personalar ekranı açık, olunca kartlara bakılır, beklenen her persona çerçeveli ve iç boşluklu ayrı bir kart, kartlar arasında boşluk var; Verilen bir persona kartı, olunca başlık satırına bakılır, beklenen baş harf addan ayrı yuvarlak bir rozet ve sil düğmesi küçük, aynı satırın sağında; Verilen bir persona kartı, olunca yorum alanına bakılır, beklenen yorum kutusu ile gönder düğmesi aynı satırda ve kutu satırın çoğunu kaplar; Verilen koyu ya da açık tema, olunca kart okunur, beklenen alan etiketleri (optimize eder, körlüğü, sorusu) metinden ayrışan soluk renkte
+  - Kabul onayı: evet
+  - Ne:
+    - `uygulama/ekran/stil.css` (sona yeni bölüm, ~40 satır): `.persona-liste` (dikey, aralıklı), `.persona-kart` (`--kenar` renkli 1px kenarlık, radius, 12px dolgu), `.persona-bas` (flex, ortalı, 8px aralık; `.ad` esner, sil sağda), `.avatar` (28px yuvarlak rozet; `persona-a..d` sınıflarına göre zemin rengi), sil `wa-button` küçük (`size="s"` ya da yükseklik ≤ 32px), `.ara-alan span` (`--soluk`, blok/küçük etiket), `.persona-notlar`, `.persona-yorum` (flex; `wa-input` `flex:1`), `.persona-ekle` alanları dikey. Yalnız `--zemin/--bolme/--kenar/--metin/--soluk/--vurgu` jetonları; iki temada çalışır.
+    - `uygulama/ekran/persona.mjs:22-44` (gerekirse): sil düğmesine `size="s" appearance="plain"`, gönder düğmesine `size="s"`. `data-*` nitelikleri ve işlev imzaları aynı kalır.
+  - Kapı: `node test/uygulama-persona-stil.test.mjs`. Kapıyı planlayıcı yazdı: gerçek Electron'da iki temada kart kenarlığı/dolgu, rozet ölçüsü ve yuvarlaklığı, rozet–ad boşluğu, sil yüksekliği ve yeri, yorum satırı yerleşimi ve etiket rengi ölçülür.
+  - Not: Yürütücü Antigravity. Epic 67 sonrası görsel düzeltme; `uygulama-persona` ve `uygulama-ekranlar-wa` yeşil kalmalı.
+
 ## Epic 68 — MDK'da bir ürün proje geliştirirken bilişsel yükün az olması, karmaşıklığın az olması gerekiyor.bunu gözetmek için geliştirme aşamasında bu kaygıları gözeten bir yapı kurmamız gerekiyor, bu konu üzerine personları tartıştır.
 - Durum: analiz
 
