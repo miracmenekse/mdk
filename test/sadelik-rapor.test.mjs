@@ -122,4 +122,14 @@ const sahnede = (R) => git(R, 'diff', '--cached', '--name-only').stdout.split('\
   assert.ok(!/Büyüyen dosya:[^\n]*kucuk/.test(bolum), 'Senaryo 6: küçük dosya anılmaz');
 }
 
+// Senaryo 2 (tartışılan Epic): `- Tartışma: epic/5` alanı klasörü gösterir; rapor yine epic/5/is.md'ye yazılır
+{
+  const R = depo({ 'PLAN.md': plan().replace('- Durum: gelistirme', '- Durum: gelistirme\n- Tartışma: epic/5'), 'epic/5/is.md': IS_ONGORULU, 'epic/5/tartisma.json': '{}' });
+  commit(R, 'ilk');
+  writeFileSync(join(R, 'b.mjs'), satirlar(4)); git(R, 'add', '-A');
+  const ozet = epicSonu({ kok: R, planMetni: oku(join(R, 'PLAN.md')).replace('- [ ] 12.', '- [x] 12.'), n: 12 });
+  assert.match(ozet ?? '', /^Sadelik raporu: öngörü düşük → /, 'Senaryo 2 (tartışılan Epic): rapor yazılır\n' + ozet);
+  assert.ok(raporBolumu(oku(join(R, 'epic/5/is.md'))), 'Senaryo 2 (tartışılan Epic): is.md\'de rapor');
+}
+
 console.log('sadelik-rapor: tamam');

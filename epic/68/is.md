@@ -23,3 +23,7 @@ Sadelik öngörüsü: orta · kullanıcıya yeni 2 · kod ~330 satır, +1 dosya,
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 2, durum 0 (terimler: "Sadelik öngörüsü", "Sadelik raporu")
 - Kod: dosya 6, satır ~330, yeni dosya 1, yeni bağımlılık 0
 - Sadeleştirme: gerekmez (seviye orta: kullanıcı tarafı düşük, kod tarafı 300 satırı az aştığı için orta)
+
+## Sadelik raporu
+Sadelik raporu: öngörü orta → gerçek kod orta · dosya 6→7, satır ~330→323, yeni dosya 1→1, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 2, durum 0 (terimler: "Sadelik öngörüsü", "Sadelik raporu")

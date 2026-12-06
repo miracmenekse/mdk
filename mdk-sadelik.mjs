@@ -221,7 +221,8 @@ export function epicSonu({ kok, planMetni, n }) {
   const epic = kategoriler.find((k) => k.no !== null && k.adimlar.some((a) => a.no === hedef));
   if (!epic) return null;
   if (epic.adimlar.some((a) => a.no !== hedef && !a.bitti)) return null;
-  const isGoreli = epic.tartisma || `epic/${epic.no}/is.md`;
+  // `- Tartışma: epic/<no>` alanı klasörü gösterir, iş dosyası her zaman epic/<no>/is.md
+  const isGoreli = `epic/${epic.no}/is.md`;
   const isYol = join(kok, isGoreli);
   if (!existsSync(isYol)) return null;
   const isMetni = readFileSync(isYol, 'utf8');
