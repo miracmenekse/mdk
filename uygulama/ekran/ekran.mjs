@@ -222,7 +222,7 @@ export async function ekraniKur({ belge, mdk }) {
     }
     const kararKutusu = epicKararHtml(epicVerisi(d, ayrinti.no, epicDetay), epicDetay?.tartisma ?? null);
     const acik = acikBolumler(sag);
-    yaz(sag, epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu));
+    yaz(sag, epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu, isMetni));
     bolumleriGeriAc(sag, acik);
     if (sonSag && String(sonSag.epic) !== String(ayrinti.no)) sonSag = null;
     sagBildirim(sonSag);

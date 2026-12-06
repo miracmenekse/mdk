@@ -963,7 +963,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - Her senaryo `// Senaryo N` etiketli.
   - Not: Yürütücü Antigravity.
 
-- [ ] 282. Epic ekranında sadelik satırı: öngörü ve sonuç tek bakışta
+- [x] 282. Epic ekranında sadelik satırı: öngörü ve sonuç tek bakışta
   - Kabul: Verilen Epic'in iş dosyasında sadelik öngörüsü var, olunca Epic açılır, beklenen sağ bölmede aşamaların altında tek satırlık öngörü ve seviyesi rozetle görünür; Verilen Epic bitti ve sadelik raporu yazıldı, olunca Epic açılır, beklenen aynı yerde "öngörü → gerçek" satırı görünür; Verilen seviye yüksek, olunca satır görünür, beklenen rozet uyarı renginde olur ve yanında sadeleştirme önerisi tek cümle olarak yazar; Verilen iş dosyasında ne öngörü ne rapor var, olunca Epic açılır, beklenen sadelik satırı hiç çizilmez ve boş kutu kalmaz; Verilen açık ya da koyu tema seçili, olunca satıra bakılır, beklenen metin ve rozet iki temada da okunur
   - Kabul onayı: evet
   - Ne:

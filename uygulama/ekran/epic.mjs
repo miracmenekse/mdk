@@ -201,12 +201,37 @@ export function epicOrtaHtml(is = null) {
   return `<section class="epic-orta"><h2>İş dosyası</h2>${is ? `<pre class="is">${kac(is)}</pre>` : '<p class="bos">İş dosyası yok</p>'}</section>`;
 }
 
+// Sadelik satırı: is.md'de "## Sadelik raporu" varsa onun (öngörü → gerçek), yoksa "## Sadelik öngörüsü"nün ilk satırı.
+// Seviye rozeti: düşük → success, orta → warning, yüksek → danger. Yüksekte "Sadeleştirme:" önerisi yanında.
+const SADELIK_VARIANT = { 'düşük': 'success', orta: 'warning', 'yüksek': 'danger' };
+export function sadelikSatiriHtml(is = null) {
+  if (!is) return '';
+  const satirlar = String(is).split(/\r?\n/);
+  const bolumSatiri = (baslik) => {
+    const i = satirlar.findIndex((s) => new RegExp(`^#{2,3}[ \\t]+${baslik}[ \\t\\r]*$`, 'i').test(s.toLocaleLowerCase('tr')));
+    if (i < 0) return null;
+    const k = satirlar.slice(i + 1).findIndex((s) => s.trim() !== '' && !/^#/.test(s.trim()));
+    return k < 0 ? null : satirlar[i + 1 + k].trim();
+  };
+  const rapor = bolumSatiri('sadelik raporu');
+  const ongoru = bolumSatiri('sadelik öngörüsü');
+  const satir = rapor ?? ongoru;
+  if (!satir) return '';
+  // Rapor: "... → gerçek kod <seviye> ..."; öngörü: "Sadelik öngörüsü: <seviye> · ...".
+  const seviye = (rapor ? /gerçek kod\s+(düşük|orta|yüksek)/i : /öngörüsü:\s*(düşük|orta|yüksek)/i).exec(satir)?.[1]?.toLocaleLowerCase('tr');
+  if (!seviye) return '';
+  const oneri = seviye === 'yüksek' ? (/^-[ \t]*Sadeleştirme:[ \t]*(.+)$/m.exec(String(is))?.[1] ?? '').trim() : '';
+  return `<p class="sadelik"><wa-badge variant="${SADELIK_VARIANT[seviye]}">${kac(seviye)}</wa-badge> ${kac(satir)}${oneri ? ` · ${kac(oneri)}` : ''}</p>`;
+}
+
 // Sağ bölme: Epic ayrıntısı (durum adımları, story'ler, senaryolar, Kabul onayı, karar formu). Seçim yoksa ipucu.
 // oturum: Epic'in kayıtlı Claude oturumu var mı. kosu: 261 durum() anlık görüntüsü, maliyet: /api/maliyet yanıtı.
-export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '') {
+// is: Epic'in iş dosyası metni (sadelik satırı için); yoksa satır çizilmez.
+export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '', is = null) {
   if (!ayrinti) return '<section class="epic-sag"><p class="bos">Bir Epic seç</p></section>';
   const aktif = asamaDizini(ayrinti.durum);
   const asamalar = `<ol class="asamalar">${ASAMALAR.map(([ad], i) => `<li class="${i === aktif ? 'aktif' : i < aktif ? 'tamam' : ''}"><wa-badge variant="${i === aktif ? 'brand' : i < aktif ? 'success' : 'neutral'}">${kac(ad)}</wa-badge></li>`).join('')}</ol>`;
+  const sadelik = sadelikSatiriHtml(is);
   const oturumDugme = oturum
     ? '<wa-button data-oturum-devam="1">Devam et</wa-button>'
     : '<wa-button data-oturum-ac="1">Oturumu aç</wa-button>';
@@ -218,7 +243,7 @@ export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null
     ? ayrinti.adimlar.map((s) => storyHtml(s, kosu, maliyet)).join('')
     : '<p class="bos">Story yok</p>';
   const karar = `<form class="karar" data-epic="${kac(ayrinti.no)}"><wa-textarea name="metin" placeholder="Yorum yaz…"></wa-textarea><wa-button type="submit" data-tur="yorum">Yorum</wa-button></form><p class="bos karar-durum"></p>`;
-  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2><div class="sag-bildirim"></div>${asamalar}<div class="oturum-satir">${oturumDugme}${epicKostur}</div>${kararKutusu}${storyler}${karar}</section>`;
+  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2><div class="sag-bildirim"></div>${asamalar}${sadelik}<div class="oturum-satir">${oturumDugme}${epicKostur}</div>${kararKutusu}${storyler}${karar}</section>`;
 }
 
 export function epicHtml(epicler, ayrinti, is = null) {

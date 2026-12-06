@@ -76,6 +76,7 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 .is { white-space: pre-wrap; font: 12px ui-monospace, Menlo, monospace; color: var(--metin); margin: 0; }
 .asamalar { list-style: none; display: flex; gap: 6px; padding: 0; margin: 0 0 12px; flex-wrap: wrap; }
 .asamalar li { display: flex; }
+.sadelik { margin: 0 0 12px; font-size: 13px; color: var(--metin); border-left: 2px solid var(--kenar); padding-left: 8px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 wa-card.story { display: block; margin: 0 0 10px; --padding: 10px 12px; }
 .senaryolar { margin: 6px 0; padding-left: 18px; color: var(--soluk); font-size: 13px; }
 .kostur { margin-left: 8px; }
