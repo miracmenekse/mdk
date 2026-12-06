@@ -869,6 +869,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `uygulama/ekran/persona.mjs:8-40`: `wa-input`, `wa-textarea` (`required` korunur) ve `wa-button` kullanılır.
     - Dört dosyada da "Veri alınamadı" iletisi `wa-callout variant="danger"` olur.
   - Kapı: `node test/uygulama-ekranlar-wa.test.mjs` (agy yazar). Saf HTML üreticileri ve sahte DOM'la bağlama sınanır. Her senaryo `Senaryo N` etiketli.
+  - Not: Planlayıcı: kapıyı planlayıcı yazdı (agy kapı üretiminde süre aşıyor). Kapı sahte kap/mdk ile koşar: Depo düğmesi `[data-test-calistir]`, sonuç `[data-test-sonuc]` öğesinde `wa-badge` (geçti `variant="success"`, kaldı `variant="danger"`); düğmede `loading` özelliği ya da niteliği. Persona formu değerleri `form.elements.<ad>.value` ile okunur ve zorunlu alan (ad, optimize) boşsa kod da göndermez. Hata iletileri `wa-callout variant="danger"`. Tıklama yakalayıcıları `closest('button, wa-button')`. Story 274'te CSP'ye `img-src data:`, 276'da `connect-src 'self' data:` eklendi (Web Awesome gömülü SVG'leri).
   - Not: Yürütücü Antigravity. Planlayıcı plan commit'inde `uygulama-modeller`, `uygulama-depo`, `uygulama-arastirma` (sahte DOM seçicileri `button, wa-button` ve `details, wa-details`) ve `uygulama-persona` testlerindeki seçicileri etiketten bağımsız yapar.
 
 - [ ] 278. Ekran geçişleri yumuşar, "hareketi azalt" ayarına uyar
