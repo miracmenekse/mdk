@@ -81,9 +81,9 @@ export async function ekraniKur({ belge, mdk }) {
     dugme.textContent = gonderiyor ? 'Gönderiliyor…' : 'Plan modunda başlat';
   }
 
-  // Sol bölme her zaman ekran menüsünü, Epic listesini ve Pano dönüşü taşır.
+  // Sol bölme her zaman ekran menüsünü ve Epic listesini taşır; Pano'ya menüdeki "Pano" ile dönülür.
   function solYaz(d, secili, ekran = 'pano') {
-    sol.innerHTML = `${menuHtml(ekran)}<h2>Epic'ler</h2><button type="button" class="pano-don" data-pano="1">← Pano</button>${epicListeHtml(epicListesi(d ?? {}), secili)}`;
+    sol.innerHTML = `${menuHtml(ekran)}<h2>Epic'ler</h2>${epicListeHtml(epicListesi(d ?? {}), secili)}`;
   }
 
   async function panoGoster() {
@@ -230,8 +230,6 @@ export async function ekraniKur({ belge, mdk }) {
     if (hedef.dataset.ekran) {
       if (hedef.dataset.ekran === 'pano') guvenli(orta, panoGoster());
       else guvenli(orta, ekranGoster(hedef.dataset.ekran));
-    } else if (hedef.dataset.pano) {
-      guvenli(orta, panoGoster());
     } else if (hedef.dataset.epic) {
       acikEtki = null;
       guvenli(orta, epicGoster(hedef.dataset.epic));
