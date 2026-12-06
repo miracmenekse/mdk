@@ -118,5 +118,13 @@
     "durum": "bekliyor",
     "epic": 70,
     "ts": "2026-12-06T14:12:35.577Z"
+  },
+  {
+    "id": 19,
+    "baslik": "gerçek performans testi yaacağız. kodu bir yerde 2. branch yapacağız. bütük bir özelliği MDK'da yapacağız, bir başka yerde tüm özellikiği tek chat'e story'siz vereceğiz.",
+    "not": "",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-06T14:14:20.026Z"
   }
 ]
