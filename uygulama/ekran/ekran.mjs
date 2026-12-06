@@ -1,7 +1,7 @@
 // Masaüstü ekranı: sol Epic listesi, orta Pano ya da Epic (iş dosyası + Claude Code terminali), sağ Epic ayrıntısı, alt durum çubuğu.
 // Veri yalnız window.mdk köprüsünden (yerel panel sunucusu) gelir. İçe aktarılınca DOM'a dokunmaz.
 
-import { panoVerisi, panoHtml, panoKartlarHtml, istekGonder } from './pano.mjs';
+import { panoVerisi, panoHtml, panoKartlarHtml, istekGonder, gonderilsinMi, ekCipleriHtml, dosyaOku } from './pano.mjs';
 import { epicListesi, epicAyrinti, epicVerisi, epicKararHtml, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder } from './epic.mjs';
 import { cubukVerisi } from './durum-cubugu.mjs';
 import { terminalBagla } from './terminal-ekran.mjs';
@@ -88,20 +88,36 @@ export async function ekraniKur({ belge, mdk }) {
   let sonIstek = null; // { tur: 'success' | 'danger', metin } — Pano'ya dönüşte son gönderim bildirimini korur
   let sonSag = null; // { epic, tur, metin } — sağ bölme bildirimi (Kabul, karar, yorum, koşu); yeniden çizimde geri yazılır
   let gonderiyor = false; // istek gönderimi sürerken ikinci gönderim yok sayılır
+  let istekEkleri = []; // Pano istek formuna eklenen dosyalar: [{ ad, veri }]
+  let eklemeSozu = Promise.resolve();
+  let bekleyenEk = 0;
   let sohbetBirak = null; // açık Epic'in terminal bağı; orta bölme yeniden çizilince bırakılır
   let cizimSirasi = 0; // yalnız en son başlayan çizim ekrana yazar (canlı olayla gelen eski Pano çizimi Epic'i ezmesin)
 
   const sohbetKapat = () => { sohbetBirak?.(); sohbetBirak = null; };
   const hata = (el, neden) => { yaz(el, `<p class="bos">Veri alınamadı: ${kac(neden?.message ?? neden)}</p>`); };
   const guvenli = (el, is) => is.catch((e) => hata(el, e));
+  const cizEkler = () => yaz(orta.querySelector?.('#istek-ekler'), ekCipleriHtml(istekEkleri));
+  const ekleriEkle = (dosyalar) => {
+    const liste = [...(dosyalar ?? [])];
+    if (!liste.length) return;
+    bekleyenEk++;
+    eklemeSozu = eklemeSozu.then(async () => {
+      for (const dosya of liste) {
+        try { istekEkleri.push(await dosyaOku(dosya)); } catch {}
+      }
+      cizEkler();
+    }).finally(() => { bekleyenEk--; });
+  };
 
   const kutuHazirla = () => {
     const kutu = orta.querySelector?.('#istek-metin');
     if (!kutu) return;
-    if (!globalThis.customElements || globalThis.customElements.get('wa-input')) {
+    const etiket = kutu.tagName?.toLowerCase?.() === 'wa-input' ? 'wa-input' : 'wa-textarea';
+    if (!globalThis.customElements || globalThis.customElements.get(etiket)) {
       if (kutu.value == null) kutu.value = '';
     } else {
-      globalThis.customElements.whenDefined?.('wa-input')?.then(() => {
+      globalThis.customElements.whenDefined?.(etiket)?.then(() => {
         if (kutu.value == null) kutu.value = '';
       });
     }
@@ -174,8 +190,9 @@ export async function ekraniKur({ belge, mdk }) {
     const kartlar = orta.querySelector?.('#pano-kartlar');
     if (kartlar) yaz(kartlar, panoKartlarHtml(veri));
     else {
-      yaz(orta, panoHtml(veri));
+      yaz(orta, panoHtml(veri, { ekler: true }));
       kutuHazirla();
+      cizEkler();
       istekDurumYaz(sonIstek);
     }
     gonderimGoster();
@@ -386,22 +403,97 @@ export async function ekraniKur({ belge, mdk }) {
     else gecis(belge, () => guvenli(orta, panoGoster()));
   });
 
+  const hedefOge = (olay) => (olay?.target?.closest ? olay.target : olay?.target?.parentElement);
+
+  orta.addEventListener?.('keydown', (olay) => {
+    const hedef = hedefOge(olay);
+    const kutu = hedef?.id === 'istek-metin' ? hedef : hedef?.closest?.('#istek-metin');
+    if (!kutu || !gonderilsinMi(olay)) return;
+    olay.preventDefault();
+    const form = kutu.closest?.('#istek') ?? orta.querySelector?.('#istek');
+    if (!form) return;
+    if (typeof form.requestSubmit === 'function') form.requestSubmit();
+    else form.dispatchEvent?.(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+
+  orta.addEventListener?.('paste', (olay) => {
+    if (!orta.querySelector?.('#istek')) return;
+    const dosyalar = olay.clipboardData?.files;
+    if (dosyalar?.length) {
+      olay.preventDefault();
+      ekleriEkle(dosyalar);
+    }
+  });
+
+  orta.addEventListener?.('dragover', (olay) => {
+    const form = hedefOge(olay)?.closest?.('#istek');
+    if (!form) return;
+    olay.preventDefault();
+    form.classList?.add?.('surukleniyor');
+  });
+
+  orta.addEventListener?.('dragleave', (olay) => {
+    const form = hedefOge(olay)?.closest?.('#istek');
+    if (!form) return;
+    if (!olay.relatedTarget || !form.contains?.(olay.relatedTarget)) {
+      form.classList?.remove?.('surukleniyor');
+    }
+  });
+
+  orta.addEventListener?.('drop', (olay) => {
+    const form = hedefOge(olay)?.closest?.('#istek');
+    if (!form) return;
+    olay.preventDefault();
+    form.classList?.remove?.('surukleniyor');
+    const dosyalar = olay.dataTransfer?.files;
+    if (dosyalar?.length) ekleriEkle(dosyalar);
+  });
+
+  orta.addEventListener?.('click', (olay) => {
+    const hedef = hedefOge(olay);
+    const dosyaEkle = hedef?.closest?.('[data-dosya-ekle]');
+    if (dosyaEkle) {
+      const form = dosyaEkle.closest?.('#istek') ?? orta.querySelector?.('#istek');
+      form?.querySelector?.('input[type=file]')?.click?.();
+      return;
+    }
+    const ekSil = hedef?.closest?.('[data-ek-sil]');
+    if (ekSil) {
+      const sira = Number(ekSil.dataset?.ekSil ?? ekSil.getAttribute?.('data-ek-sil'));
+      if (Number.isInteger(sira) && sira >= 0) {
+        istekEkleri.splice(sira, 1);
+        cizEkler();
+      }
+    }
+  });
+
+  orta.addEventListener?.('change', (olay) => {
+    const secici = olay.target;
+    if (secici?.tagName?.toUpperCase?.() !== 'INPUT' || secici?.type !== 'file' || !secici.closest?.('#istek')) return;
+    const dosyalar = [...(secici.files ?? [])];
+    secici.value = '';
+    if (dosyalar.length) ekleriEkle(dosyalar);
+  });
+
   // Pano'daki istek formu: boş istek gönderilmez, başarıda Pano yenilenir ve sonuç yazılır.
-  // Gönderim bitene kadar düğme kilitli; başarıda kutu boşalır, sonuç mesajı bir sonraki gönderime kadar kalır.
+  // Gönderim bitene kadar düğme kilitli; başarıda kutu ve ekler boşalır, sonuç mesajı bir sonraki gönderime kadar kalır.
   orta.addEventListener('submit', (olay) => {
     olay.preventDefault();
     const form = olay.target;
     if (form.id !== 'istek' || gonderiyor) return;
-    const girdi = form.querySelector?.('#istek-metin') ?? form.querySelector?.('wa-input') ?? form.querySelector?.('input') ?? orta.querySelector?.('#istek-metin');
+    const girdi = form.querySelector?.('#istek-metin') ?? form.querySelector?.('wa-textarea') ?? form.querySelector?.('wa-input') ?? form.querySelector?.('input') ?? orta.querySelector?.('#istek-metin');
     const metin = girdi?.value ?? '';
     gonderiyor = true;
     gonderimGoster();
     istekDurumYaz(null);
-    istekGonder(metin, api)
+    const gonder = () => istekGonder(metin, api, istekEkleri);
+    (bekleyenEk ? eklemeSozu.then(gonder) : gonder())
       .then(async (sonuc) => {
         if (!sonuc.tamam) return istekDurumYaz({ tur: 'danger', metin: sonuc.hata });
         const kutu = orta.querySelector?.('#istek-metin');
         if (kutu) kutu.value = '';
+        istekEkleri = [];
+        cizEkler();
         sonIstek = { tur: 'success', metin: `Epic ${sonuc.epic} oluşturuldu` };
         await panoGoster();
         istekDurumYaz(sonIstek);

@@ -1055,7 +1055,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `panel/index.html`'deki persona formunda `maxlength` yok.
   - İncele: evet
 
-- [ ] 291. Pano ekleri ve Enter gerçek uygulamaya bağlanır (ekran.mjs)
+- [x] 291. Pano ekleri ve Enter gerçek uygulamaya bağlanır (ekran.mjs)
   - Kabul: Verilen uygulamada Pano açık ve veri yüklenmiş, olunca ekrana bakılır, beklenen istek kutusu çok satırlı `wa-textarea`, altında ek alanı ve "Dosya ekle" düğmesi görünür; Verilen kutuya iki satırlık metin yazılmış, olunca Shift+Enter'a basılır, beklenen gönderim olmaz; Verilen kutuda metin var, olunca Enter'a basılır, beklenen iş gönderilir ve yapılacaklara metnin tamamı (satır sonlarıyla) yazılır; Verilen Pano'ya bir dosya sürüklenip bırakılır ya da yapıştırılır, olunca ek eklenir, beklenen dosya adıyla bir çip görünür; Verilen çipteki × düğmesine basılır, olunca ek kalkar, beklenen çip kaybolur ve gönderime girmez; Verilen bir ek eklenmiş, olunca istek gönderilir, beklenen dosya `yapilacak-ek/<id>/` altına bayt bayt aynı yazılır, başarıdan sonra kutu ve çipler boşalır; Verilen gönderim hata verir, olunca sonuç döner, beklenen metin ve çipler yerinde kalır
   - Kabul onayı: evet
   - Ne:
