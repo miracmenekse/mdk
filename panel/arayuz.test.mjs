@@ -13,7 +13,8 @@ const r = await fetch(`${kok}/`);
 assert.equal(r.status, 200);
 assert.match(r.headers.get('content-type'), /text\/html/);
 const h = await r.text();
-for (const id of ['simdi', 'kategoriler', 'modeller']) assert.ok(h.includes(`id="${id}"`), `#${id} yok`);
+// Story 269: Akış sekmesi (simdi, kategoriler) kalkabilir; varsa eskisi gibi denetlenir.
+for (const id of [...(h.includes('id="sekme-akis"') ? ['simdi', 'kategoriler'] : []), 'modeller']) assert.ok(h.includes(`id="${id}"`), `#${id} yok`);
 if (process.argv[2] === 'etki') assert.ok(h.includes('id="etki"'), '#etki yok');
 assert.ok(h.includes('EventSource'), 'canlı güncelleme (EventSource) yok');
 assert.ok(/<script[^>]*type="module"/.test(h), 'sayfa ES modülü olarak çizim modülünü kullanmalı');

@@ -18,12 +18,14 @@ const ara = { adaylar: [{}, {}] };
 const h = kpiHtml(snap, ara);
 
 // 4 kart, Etki yok
-for (const s of ['depo', 'akis', 'modeller', 'arastirma']) {
+// Story 269: Akış kartı kalkabilir (uygulamaya taşındı); varsa eskisi gibi denetlenir.
+const AKIS = /data-sekme="akis"/.test(h);
+for (const s of ['depo', ...(AKIS ? ['akis'] : []), 'modeller', 'arastirma']) {
   assert.ok(new RegExp(`data-sekme="${s}"`).test(h), `${s} kartı yok`);
 }
 assert.ok(!/data-sekme="etki"/.test(h), 'Etki kartı olmamalı');
 assert.ok(/data-sekme="persona"/.test(h), 'Persona kartı (5.)');
-assert.equal((h.match(/role="tab"/g) || []).length, 5, '5 sekme kartı (depo/akış/modeller/araştırma/persona)');
+assert.equal((h.match(/role="tab"/g) || []).length, AKIS ? 5 : 4, 'sekme kartı sayısı (depo/[akış]/modeller/araştırma/persona)');
 assert.ok(h.includes('role="tablist"'), 'tablist kapsayıcı');
 
 // değerler

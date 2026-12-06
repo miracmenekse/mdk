@@ -21,13 +21,15 @@ const snap = {
 // KPI kartları = sekmeler (role=tab + data-sekme); eski metrik kutuları (biten/ilk/token/ödenen)
 // artık üst şeritte değil — biten adım Akış kartında, token/ödenen/Claude Modeller(Denge)'de.
 let h = kpiHtml(snap);
-for (const s of ['akis', 'modeller', 'arastirma']) {
+// Story 269: Akış kartı ve sekmesi kalkabilir (uygulamaya taşındı); varsa eskisi gibi denetlenir.
+const AKIS = /data-sekme="akis"/.test(h);
+for (const s of [...(AKIS ? ['akis'] : []), 'modeller', 'arastirma']) {
   assert.ok(new RegExp(`role="tab"[^>]*data-sekme="${s}"`).test(h), `${s} sekme-kartı yok`);
 }
 assert.ok(!/data-sekme="etki"/.test(h), 'Etki kartı olmamalı');
 assert.ok(h.includes('role="tablist"'), 'KPI kartları tablist');
 let t = duz(h);
-assert.ok(t.includes('2 / 3'), 'Akış kartı: biten / toplam adım');
+if (AKIS) assert.ok(t.includes('2 / 3'), 'Akış kartı: biten / toplam adım');
 // git deposu varsa Depo kartı ilk sırada
 const hd = kpiHtml({ ...snap, depo: { var: true, yerel: { ileri: 5, degisik: [] } } });
 assert.equal([...hd.matchAll(/data-sekme="(\w+)"/g)][0][1], 'depo', 'Depo kartı ilk sırada');
@@ -35,7 +37,7 @@ assert.equal([...hd.matchAll(/data-sekme="(\w+)"/g)][0][1], 'depo', 'Depo kartı
 t = duz(kpiHtml(null));
 assert.ok(t.includes('—') && !t.includes('NaN') && !t.includes('undefined'));
 t = duz(kpiHtml({ plan: snap.plan, gecmis: [], modeller: [], telemetri: null }));
-assert.ok(t.includes('2 / 3') && t.includes('—'));
+assert.ok((!AKIS || t.includes('2 / 3')) && t.includes('—'));
 
 // sayfa: sekmeler
 const p = mkdtempSync(join(tmpdir(), 'sekme-'));
@@ -45,12 +47,13 @@ const sayfa = await (await fetch(`http://127.0.0.1:${s.port}/`)).text();
 await s.kapat();
 assert.ok(sayfa.includes('id="kpi"') && sayfa.includes('kpiHtml'), 'KPI kartları (kpiHtml) sayfada');
 // sekme düğmeleri artık KPI kartları (role=tab/tablist kpiHtml'de JS ile çizilir); statik panel'ler kalır
-const sekmeler = ['akis', 'modeller', 'arastirma'];
+const AKIS_PANEL = sayfa.includes('id="sekme-akis"');
+const sekmeler = [...(AKIS_PANEL ? ['akis'] : []), 'modeller', 'arastirma'];
 for (const k of sekmeler) {
   assert.ok(sayfa.includes(`role="tabpanel"`) && sayfa.includes(`id="sekme-${k}"`), `${k} paneli yok`);
 }
 const panel = (k) => { const i = sayfa.indexOf(`id="sekme-${k}"`); const sonraki = sayfa.indexOf('role="tabpanel"', i + 10); return sayfa.slice(i, sonraki > 0 ? sonraki : sayfa.indexOf('</main>')); };
-for (const id of ['simdi', 'kategoriler']) assert.ok(panel('akis').includes(`id="${id}"`), `${id} Akış sekmesinde`);
+if (AKIS_PANEL) for (const id of ['simdi', 'kategoriler']) assert.ok(panel('akis').includes(`id="${id}"`), `${id} Akış sekmesinde`);
 for (const id of ['modeller', 'telemetri', 'matris']) assert.ok(panel('modeller').includes(`id="${id}"`), `${id} Modeller sekmesinde`);
 assert.ok(panel('arastirma').includes('id="arastirma-eski"') || panel('arastirma').includes('id="arastirma"'));
 assert.ok(sayfa.includes('location.hash'), 'seçili sekme adreste saklanmalı');

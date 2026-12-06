@@ -78,9 +78,12 @@ const sayfa = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const simdiKonum = sayfa.indexOf('id="simdi"');
 const yapKonum = sayfa.indexOf('id="yapilacaklar"');
 const katKonum = sayfa.indexOf('id="kategoriler"');
-assert.ok(yapKonum > 0, 'index.html id="yapilacaklar" yok');
-assert.ok(simdiKonum < yapKonum && yapKonum < katKonum, 'yapilacaklar bölümü simdi ile kategoriler arasında olmalı');
-assert.ok(sayfa.includes('/api/yapilacak'), 'index.html /api/yapilacak isteği yok');
-assert.match(sayfa, /import\s*\{[^}]*yapilacaklarHtml[^}]*\}\s*from\s*'\/ciz\.mjs'/, 'yapilacaklarHtml /ciz.mjs içinden içe aktarılmalı');
+// Story 269: yapılacaklar Akış sekmesiyle panelden kalkabilir (uygulamanın Pano'sunda); varsa eskisi gibi denetlenir.
+if (sayfa.includes('id="sekme-akis"')) {
+  assert.ok(yapKonum > 0, 'index.html id="yapilacaklar" yok');
+  assert.ok(simdiKonum < yapKonum && yapKonum < katKonum, 'yapilacaklar bölümü simdi ile kategoriler arasında olmalı');
+  assert.ok(sayfa.includes('/api/yapilacak'), 'index.html /api/yapilacak isteği yok');
+  assert.match(sayfa, /import\s*\{[^}]*yapilacaklarHtml[^}]*\}\s*from\s*'\/ciz\.mjs'/, 'yapilacaklarHtml /ciz.mjs içinden içe aktarılmalı');
+}
 
 console.log('yapilacak-ui.test ok');

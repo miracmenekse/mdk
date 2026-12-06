@@ -44,9 +44,12 @@ assert.ok(h3.includes('taslak onayı'), 'en güncelde figma yoksa taslak onayı'
 
 // panel/index.html: işlev adı ve karar şeridi öğesi kpi'den sonra
 const idx = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-assert.ok(idx.includes('kararSeridiHtml'), 'index.html işlev adını içerir');
-const iKpi = idx.indexOf('id="kpi"');
-const iSerit = idx.indexOf('id="karar-seridi"');
-assert.ok(iKpi >= 0 && iSerit > iKpi, 'karar-seridi kpi sonrası');
+// Story 269: karar şeridi panelden kalkabilir (uygulamaya taşındı); varsa eskisi gibi denetlenir.
+if (idx.includes('id="karar-seridi"')) {
+  assert.ok(idx.includes('kararSeridiHtml'), 'index.html işlev adını içerir');
+  const iKpi = idx.indexOf('id="kpi"');
+  const iSerit = idx.indexOf('id="karar-seridi"');
+  assert.ok(iKpi >= 0 && iSerit > iKpi, 'karar-seridi kpi sonrası');
+}
 
 console.log('karar-seridi.test ok');

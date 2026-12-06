@@ -84,15 +84,19 @@ assert.ok(!hAcik.includes('data-adim="3"'), 'acik 1 false ile data-adim 3 yok');
 
 assert.equal(gelistirmeHtml(null), '<span class="bos">PLAN.md bulunamadı</span>', 'plan yok');
 
+// Story 269: Akış kartı ve sekmesi kalkabilir (uygulamaya taşındı); varsa eskisi gibi denetlenir.
 const kh = kpiHtml({ plan });
-assert.ok(kh.includes('Geliştirme'), 'kpi adı Geliştirme');
-assert.ok(kh.includes('biten story'), 'kpi alt yazısı biten story');
-assert.ok(kh.includes('data-sekme="akis"'), 'kpi data-sekme akis');
+if (kh.includes('data-sekme="akis"')) {
+  assert.ok(kh.includes('Geliştirme'), 'kpi adı Geliştirme');
+  assert.ok(kh.includes('biten story'), 'kpi alt yazısı biten story');
+}
 
 const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-assert.ok(html.includes('gelistirmeHtml('), 'index.html gelistirmeHtml');
-assert.ok(html.includes('akisTablosuHtml'), 'index.html akisTablosuHtml');
-assert.ok(html.includes('epic-satir'), 'index.html epic-satir');
-assert.ok(html.includes("<h2>Epic'ler</h2>"), 'index.html Epic ler başlığı');
+if (html.includes('id="sekme-akis"')) {
+  assert.ok(html.includes('gelistirmeHtml('), 'index.html gelistirmeHtml');
+  assert.ok(html.includes('akisTablosuHtml'), 'index.html akisTablosuHtml');
+  assert.ok(html.includes('epic-satir'), 'index.html epic-satir');
+  assert.ok(html.includes("<h2>Epic'ler</h2>"), 'index.html Epic ler başlığı');
+}
 
 console.log('gelistirme.test ok');
