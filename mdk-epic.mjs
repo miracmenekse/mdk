@@ -17,6 +17,7 @@ import { parse, epicDurum } from './panel/plan.mjs';
 import { anaOku, anaBul } from './mdk-ana.mjs';
 import { tumPlanMetni } from './mdk-arsiv.mjs';
 import { planStoryleri, hazirCozumBolumu, planiUygula } from './mdk-plan-onay.mjs';
+import { ongoruOku, seviye, ongoruSatiri, bolumMetni, ORNEK_BOLUM } from './mdk-sadelik.mjs';
 
 const betikDizini = dirname(fileURLToPath(import.meta.url));
 
@@ -54,6 +55,22 @@ function hazirCozumYaz(isIcerik, govde) {
   }
   const taban = metin.trimEnd();
   return (taban ? taban + '\n\n' : '') + `## Hazır çözüm\n${govde}\n`;
+}
+
+// is.md'de varsa eski `## Sadelik öngörüsü` bölümünü atıp bölümü dosya sonuna yazar.
+function sadelikYaz(isIcerik, bolum) {
+  const metin = isIcerik ?? '';
+  const satirlar = metin.split(/\r?\n/);
+  const i = satirlar.findIndex((s) => /^#{2,3}[ \t]+sadelik öngörüsü[ \t\r]*$/.test(s.toLocaleLowerCase('tr')));
+  let taban = metin.trimEnd();
+  if (i >= 0) {
+    let son = satirlar.length;
+    for (let j = i + 1; j < satirlar.length; j++) {
+      if (/^#/.test(satirlar[j])) { son = j; break; }
+    }
+    taban = [...satirlar.slice(0, i), ...satirlar.slice(son)].join('\n').trimEnd();
+  }
+  return (taban ? taban + '\n\n' : '') + bolum;
 }
 
 function gitDeposuMu(dir) {
@@ -270,8 +287,18 @@ if (komut === 'ac') {
     hata('Hazır çözüm yok: is.md\'ye ya da plana "## Hazır çözüm" bölümü yaz');
   }
 
+  // Sadelik öngörüsü: yüksek seviyede sadeleştirme önerisi zorunlu
+  const ornekIleti = `Biçim örneği:\n${ORNEK_BOLUM}`;
+  const ongoru = ongoruOku(planMetni);
+  if (ongoru === null) hata(`Plana "## Sadelik öngörüsü" bölümü yaz. ${ornekIleti}`);
+  if (ongoru.hata) hata(`${ongoru.hata}. ${ornekIleti}`);
+  if (seviye(ongoru).genel === 'yuksek' && !ongoru.sadelestirme) {
+    hata(`Sadelik öngörüsü yüksek; "- Sadeleştirme: …" satırı eksik ya da boş (sadeleştirme önerisi yaz). ${ornekIleti}`);
+  }
+
   let yeniIs = null;
   if (!isDolu) yeniIs = hazirCozumYaz(isIcerik, planBolum);
+  yeniIs = sadelikYaz(yeniIs ?? isIcerik, bolumMetni(ongoru));
 
   let yeni;
   try {
@@ -283,14 +310,14 @@ if (komut === 'ac') {
   }
   try {
     mkdirSync(join('epic', String(no)), { recursive: true });
-    if (yeniIs !== null) writeFileSync(join('epic', String(no), 'is.md'), yeniIs);
+    writeFileSync(join('epic', String(no), 'is.md'), yeniIs);
     writeFileSync(join('epic', String(no), 'plan.md'), planMetni);
     writeFileSync('PLAN.md', yeni);
   } catch (e) {
     hata(`yazma hatası: ${e.message}`);
   }
   commitEt(no, 'plan onayı');
-  process.stdout.write(`${storyler.length} story yazıldı\n`);
+  process.stdout.write(`${storyler.length} story yazıldı\n${ongoruSatiri(ongoru)}\n`);
   process.exit(0);
 } else if (komut === 'figma') {
   if (argv.length !== 3) kullanim('kullanım: mdk-epic.mjs figma <no> <url>');

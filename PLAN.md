@@ -907,7 +907,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Tartışma: epic/68
 - Onay: evet
 
-- [ ] 280. Planda sadelik öngörüsü: seviye hesaplanır ve iş dosyasına yazılır
+- [x] 280. Planda sadelik öngörüsü: seviye hesaplanır ve iş dosyasına yazılır
   - Kabul: Verilen planda sadelik öngörüsü bölümü var, olunca plan onaylanır, beklenen öngörü Epic iş dosyasına kopyalanır ve "Sadelik öngörüsü: orta" gibi tek satırlık seviye yazılır; Verilen öngörüdeki kullanıcıya yeni şeylerin toplamı ikiyi, kod da 300 satırı geçmiyor ve yeni bağımlılık yok, olunca plan onaylanır, beklenen seviye "düşük" olur; Verilen öngörü yeni bağımlılık ya da 800 satırı aşan kod ya da beşten çok yeni kullanıcı öğesi içeriyor, olunca plan onaylanır, beklenen seviye "yüksek" olur ve onay yine de geçer; Verilen seviye yüksek ama sadeleştirme önerisi yazılmamış, olunca plan onaylanmak istenir, beklenen onay reddedilir ve ileti eksik olan öneri satırını söyler; Verilen planda sadelik öngörüsü bölümü hiç yok, olunca plan onaylanmak istenir, beklenen onay reddedilir ve ileti bölümün nasıl yazılacağını söyler
   - Kabul onayı: evet
   - Ne:
