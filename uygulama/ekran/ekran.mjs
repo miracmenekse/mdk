@@ -7,6 +7,7 @@ import { cubukVerisi } from './durum-cubugu.mjs';
 import { terminalBagla } from './terminal-ekran.mjs';
 import { menuHtml } from './menu.mjs';
 import { modellerBagla } from './modeller.mjs';
+import { depoBagla } from './depo.mjs';
 
 const kac = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -128,8 +129,8 @@ export async function ekraniKur({ belge, mdk }) {
     sag.innerHTML = epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet);
   }
 
-  // Menüden açılan ekranlar. Modeller veriyle çizilir; yazılmamışlar yer tutucu gösterir.
-  const YAKINDA = new Set(['depo', 'arastirma', 'persona']);
+  // Menüden açılan ekranlar. Modeller ve Depo veriyle çizilir; yazılmamışlar yer tutucu gösterir.
+  const YAKINDA = new Set(['arastirma', 'persona']);
 
   async function ekranGoster(tur) {
     const sira = ++cizimSirasi;
@@ -143,6 +144,10 @@ export async function ekraniKur({ belge, mdk }) {
       orta.innerHTML = '';
       sag.innerHTML = '';
       await modellerBagla({ kap: orta, mdk, sag, snap: d });
+    } else if (tur === 'depo') {
+      orta.innerHTML = '';
+      sag.innerHTML = '';
+      await depoBagla({ kap: orta, mdk });
     } else if (YAKINDA.has(tur)) {
       orta.innerHTML = '<p class="bos">Bu ekran yakında</p>';
       sag.innerHTML = '';
