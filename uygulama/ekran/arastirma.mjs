@@ -27,7 +27,7 @@ function eskiBolmeHtml(eski) {
     parcalar.push(`<div class="eski-aday"><strong>${kac(a?.repo)}</strong>${a?.ne ? ` — ${kac(a.ne)}` : ''}</div>`);
   }
   const ic = parcalar.length ? parcalar.join('') : '<p class="bos">Kayıt yok</p>';
-  return `<details class="eski-arastirma"><summary>${baslik}</summary><div class="eski-icerik">${ic}</div></details>`;
+  return `<wa-details class="eski-arastirma" summary="${baslik}"><div class="eski-icerik">${ic}</div></wa-details>`;
 }
 
 export function arastirmaOrta(veri, eskiArg) {
@@ -39,8 +39,8 @@ export function arastirmaOrta(veri, eskiArg) {
   const eski = eskiArg ?? veri?.arastirma ?? veri?.eski ?? null;
 
   const sonTs = sonuc?.ts ? `<span class="radar-ts">Son tarama: ${kac(String(sonuc.ts).slice(0, 10))}</span>` : '';
-  const taraDugme = `<button type="button" id="radar-tara" data-tara="1"${taraniyor ? ' disabled' : ''}>${taraniyor ? 'Taranıyor…' : 'Tara'}</button>`;
-  const hataHtml = hata ? `<p class="radar-hata uyari" role="alert">Tarama başarısız: ${kac(hata)}</p>` : '';
+  const taraDugme = `<wa-button id="radar-tara" data-tara="1"${taraniyor ? ' loading disabled' : ''}>Tara</wa-button>`;
+  const hataHtml = hata ? `<wa-callout variant="danger" class="radar-hata uyari" role="alert">Tarama başarısız: ${kac(hata)}</wa-callout>` : '';
 
   const degisenler = Array.isArray(sonuc?.degisenler) ? sonuc.degisenler : [];
   const degisenHtml = degisenler.length
@@ -57,7 +57,7 @@ export function arastirmaOrta(veri, eskiArg) {
       const rozet = secili ? ` <span class="isaret-rozet">${kac(secili)}</span>` : '';
       const dugmeler = ISARETLER.map(([kod, ad]) => {
         const aktif = secili === kod;
-        return `<button type="button" data-repo="${kac(repo)}" data-isaret="${kod}" class="${aktif ? 'secili' : ''}" aria-pressed="${aktif ? 'true' : 'false'}">${ad}</button>`;
+        return `<wa-button data-repo="${kac(repo)}" data-isaret="${kod}" class="${aktif ? 'secili' : ''}" aria-pressed="${aktif ? 'true' : 'false'}">${ad}</wa-button>`;
       }).join('');
       return `<li class="radar-aday" data-repo="${kac(repo)}"><div class="aday-ust"><strong>${kac(repo)}</strong>${rozet} <span class="aday-meta">${meta}</span></div>${a?.aciklama ? `<p>${kac(a.aciklama)}</p>` : ''}<div class="aday-isaretler">${dugmeler}</div></li>`;
     }).join('')}</ul>`
@@ -79,7 +79,7 @@ export async function arastirmaBagla({ kap, mdk }) {
 
   if (kap._arastirmaTik) kap.removeEventListener('click', kap._arastirmaTik);
   kap._arastirmaTik = (olay) => {
-    const dugme = olay.target?.closest?.('button');
+    const dugme = olay.target?.closest?.('button, wa-button');
     if (!dugme || !kap.contains(dugme)) return;
     if ('tara' in dugme.dataset || dugme.id === 'radar-tara') {
       if (durum.taraniyor) return;

@@ -22,7 +22,7 @@ export function depoOrta(d) {
     <div class="tp-satir"><span>Sürüm</span><b>${kac(d.surum ?? '—')}</b></div>
     <div class="tp-satir"><span>Uzak</span><b>${kac(yerel.ileri ?? 0)} ileri · ${kac(yerel.geri ?? 0)} geri</b></div>
     ${hata}
-    <button type="button" class="test-calistir" data-test-calistir="1">Testleri çalıştır</button>
+    <wa-button class="test-calistir" data-test-calistir="1">Testleri çalıştır</wa-button>
     <pre class="test-sonuc" data-test-sonuc="1" aria-live="polite"></pre>
   </section>
   ${commitListesi('Yayımlanmamış commit’ler', d.yayimlanmamis)}
@@ -34,16 +34,28 @@ let aktifKap = null;
 let kosuyor = false;
 let sayac = 0;
 
-const sonucYaz = (metin) => {
+// gecti: undefined ise düz metin, true/false ise geçti/kaldı rozeti (wa-badge) ile yazılır.
+const sonucYaz = (metin, gecti) => {
   const el = aktifKap?.querySelector?.('[data-test-sonuc]');
-  if (el) el.textContent = metin;
+  if (!el) return;
+  if (gecti === undefined) {
+    el.textContent = metin;
+    return;
+  }
+  const rozet = gecti
+    ? '<wa-badge variant="success">Testler geçti</wa-badge>'
+    : '<wa-badge variant="danger">Testler kaldı</wa-badge>';
+  el.innerHTML = rozet + (metin ? `\n\n${kac(metin)}` : '');
 };
 
 // Koşu durumu: düğme ve sonuç alanı birlikte güncellenir.
 function kosuDurumu(acik, metin) {
   kosuyor = acik;
   const dugme = aktifKap?.querySelector?.('[data-test-calistir]');
-  if (dugme) dugme.disabled = acik;
+  if (dugme) {
+    dugme.disabled = acik;
+    dugme.loading = acik;
+  }
   if (metin !== undefined) sonucYaz(metin);
 }
 
@@ -54,7 +66,7 @@ async function testKos(mdk) {
     const s = await mdk.api('/api/test', {});
     const gecti = s?.gecti === true;
     const cikti = String(s?.cikti ?? '').slice(-1500);
-    sonucYaz(`${gecti ? 'Testler geçti' : 'Testler kaldı'}${cikti ? `\n\n${cikti}` : ''}`);
+    sonucYaz(cikti, gecti);
   } catch (e) {
     sonucYaz(`Testler çalıştırılamadı: ${e?.message ?? e}`);
   } finally {
@@ -68,7 +80,7 @@ export async function depoBagla({ kap, mdk } = {}) {
   try {
     depo = (await mdk.api('/api/durum'))?.depo ?? null;
   } catch (e) {
-    if (sira === sayac) kap.innerHTML = `<p class="bos">Veri alınamadı: ${kac(e?.message ?? e)}</p>`;
+    if (sira === sayac) kap.innerHTML = `<wa-callout variant="danger">Veri alınamadı: ${kac(e?.message ?? e)}</wa-callout>`;
     return;
   }
   if (sira !== sayac) return; // daha yeni bir çizim başladı

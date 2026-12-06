@@ -42,9 +42,9 @@ function modelListesi(snap) {
   const modeller = Array.isArray(snap?.modeller) ? snap.modeller : [];
   if (!modeller.length) return '<p class="bos">model verisi yok</p>';
   const satirlar = modeller.map((m) =>
-    `<li><button type="button" class="model-sec" data-model="${kac(m.model)}">` +
+    `<li><wa-button class="model-sec" data-model="${kac(m.model)}">` +
     `<b>${kac(m.model)}</b><span class="sayi">${sayi(m.deneme)} deneme · ${yuzde(m.ilkDenemeOrani)}</span>` +
-    '</button></li>').join('');
+    '</wa-button></li>').join('');
   return `<ul class="model-liste">${satirlar}</ul>`;
 }
 
@@ -55,20 +55,20 @@ function gorevModelleri(snap) {
   const secenekler = (gorev, model, sira) => {
     const ops = [];
     if (model && !serbest.includes(model)) {
-      ops.push(`<option value="${kac(model)}" selected>${kac(model)}</option>`);
+      ops.push(`<wa-option value="${kac(model)}" selected>${kac(model)}</wa-option>`);
     }
     for (const m of serbest) {
-      ops.push(`<option value="${kac(m)}"${m === model ? ' selected' : ''}>${kac(m)}</option>`);
+      ops.push(`<wa-option value="${kac(m)}"${m === model ? ' selected' : ''}>${kac(m)}</wa-option>`);
     }
-    return `<select class="gorev-model" data-gorev="${kac(gorev)}" data-sira="${sira}">${ops.join('')}</select>`;
+    return `<wa-select class="gorev-model" data-gorev="${kac(gorev)}" data-sira="${sira}" value="${kac(model ?? '')}">${ops.join('')}</wa-select>`;
   };
   const satirlar = gorevler.map((g) => {
     const modeller = Array.isArray(g.modeller) ? g.modeller : [];
     const hucreler = modeller.map((m, i) => `<td>${secenekler(g.gorev, m, i)}</td>`).join('');
-    const yedek = `<td><select class="gorev-model" data-gorev="${kac(g.gorev)}" data-sira="${modeller.length}">` +
-      '<option value="">+ yedek ekle</option>' +
-      serbest.map((m) => `<option value="${kac(m)}">${kac(m)}</option>`).join('') +
-      '</select></td>';
+    const yedek = `<td><wa-select class="gorev-model" data-gorev="${kac(g.gorev)}" data-sira="${modeller.length}">` +
+      '<wa-option value="">+ yedek ekle</wa-option>' +
+      serbest.map((m) => `<wa-option value="${kac(m)}">${kac(m)}</wa-option>`).join('') +
+      '</wa-select></td>';
     return `<tr><th>${kac(g.gorev)}</th>${hucreler}${yedek}</tr>`;
   }).join('');
   return `<section class="kart"><h2>Görev modelleri</h2>
@@ -133,7 +133,16 @@ export function modelSag(snap = {}, model) {
 // #orta kabını Modeller ekranıyla doldurur; model tıklaması sağ bölmeyi, görev modeli değişimi PLAN.md'yi günceller.
 export async function modellerBagla({ kap, mdk, sag, snap } = {}) {
   if (!kap || !mdk) return;
-  const veri = snap ?? (await mdk.api('/api/durum').catch(() => ({}))) ?? {};
+  let veri = snap;
+  if (!veri) {
+    try {
+      veri = await mdk.api('/api/durum');
+    } catch (e) {
+      kap.innerHTML = `<wa-callout variant="danger">Veri alınamadı: ${kac(e?.message ?? e)}</wa-callout>`;
+      return;
+    }
+  }
+  veri = veri ?? {};
   kap.innerHTML = modellerOrta(veri);
   if (sag) sag.innerHTML = '<p class="bos">Ayrıntı için bir model seç</p>';
 

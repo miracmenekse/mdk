@@ -7,12 +7,13 @@ const kac = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const RENKLER = ['persona-a', 'persona-b', 'persona-c', 'persona-d'];
 const yorumMetni = (y) => (typeof y === 'string' ? y : String(y?.metin ?? ''));
 
-const EKLE_FORMU = `<form id="persona-ekle" class="persona-ekle">
-  <label class="persona-alan"><span class="etiket">Ad</span><input name="ad" maxlength="60" required></label>
-  <label class="persona-alan"><span class="etiket">Optimize eder</span><textarea name="optimize" rows="2" maxlength="400" required></textarea></label>
-  <label class="persona-alan"><span class="etiket">Körlüğü</span><textarea name="korluk" rows="2" maxlength="400"></textarea></label>
-  <label class="persona-alan"><span class="etiket">Sorusu</span><textarea name="soru" rows="2" maxlength="400"></textarea></label>
-  <button type="submit">Persona ekle</button>
+// novalidate: zorunluluk kontrolü aşağıda JS'te yapılır (Web Awesome geçerliliği asenkron güncellenir).
+const EKLE_FORMU = `<form id="persona-ekle" class="persona-ekle" novalidate>
+  <label class="persona-alan"><span class="etiket">Ad</span><wa-input name="ad" maxlength="60" required></wa-input></label>
+  <label class="persona-alan"><span class="etiket">Optimize eder</span><wa-textarea name="optimize" rows="2" maxlength="400" required></wa-textarea></label>
+  <label class="persona-alan"><span class="etiket">Körlüğü</span><wa-textarea name="korluk" rows="2" maxlength="400"></wa-textarea></label>
+  <label class="persona-alan"><span class="etiket">Sorusu</span><wa-textarea name="soru" rows="2" maxlength="400"></wa-textarea></label>
+  <wa-button type="submit" variant="brand">Persona ekle</wa-button>
 </form>`;
 
 function kartHtml(p, i) {
@@ -23,7 +24,7 @@ function kartHtml(p, i) {
   return `<div class="persona-kart ${RENKLER[i % RENKLER.length]}" data-index="${i}">
     <div class="persona-bas">
       <span class="avatar">${kac(bas)}</span><span class="ad">${kac(p?.ad ?? '—')}</span>
-      <button type="button" data-persona-sil="${i}" title="personayı sil">sil</button>
+      <wa-button data-persona-sil="${i}" title="personayı sil">sil</wa-button>
     </div>
     <div class="persona-govde">
       <div class="ara-alan"><span>optimize eder</span> ${kac(p?.optimize ?? '—')}</div>
@@ -32,8 +33,8 @@ function kartHtml(p, i) {
     </div>
     ${notlar ? `<div class="persona-notlar">${notlar}</div>` : ''}
     <form class="persona-yorum" data-persona-yorum="${i}">
-      <input name="metin" type="text" maxlength="500" placeholder="yorum / geri bildirim" aria-label="${kac(p?.ad)} için geri bildirim">
-      <button type="submit">gönder</button>
+      <wa-input name="metin" type="text" maxlength="500" placeholder="yorum / geri bildirim" aria-label="${kac(p?.ad)} için geri bildirim"></wa-input>
+      <wa-button type="submit">gönder</wa-button>
     </form>
   </div>`;
 }
@@ -86,7 +87,7 @@ export async function personaBagla({ kap, mdk } = {}) {
   try {
     takim = await takimOku(mdk);
   } catch (e) {
-    if (sira === sayac) kap.innerHTML = `<p class="bos">Veri alınamadı: ${kac(e?.message ?? e)}</p>`;
+    if (sira === sayac) kap.innerHTML = `<wa-callout variant="danger">Veri alınamadı: ${kac(e?.message ?? e)}</wa-callout>`;
     return;
   }
   if (sira !== sayac) return; // daha yeni bir çizim başladı
@@ -112,6 +113,10 @@ export async function personaBagla({ kap, mdk } = {}) {
       korluk: ekle.elements.korluk.value.trim(),
       soru: ekle.elements.soru.value.trim(),
     };
+    if (!yeniP.ad || !yeniP.optimize) {
+      degistir(mdk, kap, () => 'Ad ve optimize alanları zorunlu.');
+      return;
+    }
     degistir(mdk, kap, (g) => {
       const adAnahtar = yeniP.ad.toLocaleLowerCase('tr');
       if (g.personalar.some((p) => String(p.ad ?? '').toLocaleLowerCase('tr') === adAnahtar)) {
