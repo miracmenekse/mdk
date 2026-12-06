@@ -935,7 +935,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `mdk-epic.mjs plan-onay` gerçek süreç olarak çağrılır; çıkış kodu, `is.md` içeriği ve PLAN.md'nin değişmediği (ret durumunda) denetlenir.
   - Not: Yürütücü Claude. Var olan `epic-plan-onay.test.mjs` ve `mdk-epic.test.mjs`'deki plan örneklerine planlayıcı, plan commit'inde geçerli bir `## Sadelik öngörüsü` ekler.
 
-- [ ] 281. Epic bitince sadelik raporu: öngörü ile gerçek kod karşılaştırılır
+- [x] 281. Epic bitince sadelik raporu: öngörü ile gerçek kod karşılaştırılır
   - Kabul: Verilen öngörüsü olan bir Epic'in son story'si geçiyor, olunca story commit'i atılır, beklenen aynı commit'te iş dosyasına sadelik raporu yazılır ve çalışma ağacı temiz kalır; Verilen Epic'in story'leri toplam dosya, satır, yeni dosya ve yeni bağımlılık ekledi, olunca rapor yazılır, beklenen her ölçü "öngörü → gerçek" biçiminde ve gerçek kod seviyesiyle birlikte görünür, test ve kapı dosyaları ile PLAN.md sayılmaz; Verilen kullanıcı tarafı ölçülemiyor, olunca rapor yazılır, beklenen kullanıcıya yeni şeyler "yalnız öngörü" diye işaretli görünür; Verilen Epic'te daha açık story var, olunca bir story geçer, beklenen rapor yazılmaz; Verilen Epic'in öngörüsü yok, olunca son story geçer, beklenen rapor yine yazılır ve öngörü sütunu "yok" görünür; Verilen bir dosya Epic boyunca 500 satırı aştı, olunca rapor yazılır, beklenen o dosya "büyüyen dosya" olarak adıyla anılır; Verilen son story geçti, olunca koşturucu çıktısına bakılır, beklenen raporun tek satırlık özeti basılır
   - Kabul onayı: evet
   - Ne:

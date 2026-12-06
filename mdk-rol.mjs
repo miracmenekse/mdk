@@ -153,6 +153,11 @@ async function main() {
 
   writeFileSync(PLAN, readFileSync(PLAN, 'utf8').replace(new RegExp(`^- \\[ \\] ${N}\\.`, 'gm'), `- [x] ${N}.`));
   git('add', '-A');
+  try {
+    const { epicSonu } = await import(new URL('./mdk-sadelik.mjs', import.meta.url));
+    const sRapor = epicSonu({ kok: '.', planMetni: oku(PLAN), n: N });
+    if (sRapor) yaz(sRapor);
+  } catch (h) { yaz(`UYARI: sadelik raporu yazılamadı: ${h?.message || h}`); }
   git('commit', '-qm', `adım ${N}: ${baslik} (${model}, rol kodcu)`);
   git('tag', '-f', `mdk/adim-${N}`, 'HEAD');
   kayit(N, ana.ad, model, true, null, ek);
