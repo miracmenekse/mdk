@@ -102,5 +102,13 @@
     "durum": "bekliyor",
     "epic": 68,
     "ts": "2026-12-06T09:56:41.209Z"
+  },
+  {
+    "id": 17,
+    "baslik": "panoya bir bilgi girerken sınır istiyor, ben böyle bir şey istemiyorum. buradan YZ'ye girebileceğimiz her şeyin girilebilmesini istiyorum.persona tartıştır.",
+    "not": "",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-06T09:57:34.984Z"
   }
 ]
