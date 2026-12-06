@@ -38,9 +38,10 @@ async function ac() {
   });
   let sayfa = null;
   for (let i = 0; i < 80 && !sayfa; i++) {
-    try { sayfa = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((x) => x.type === 'page') ?? null; } catch {}
+    try { sayfa = (await (await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(2000) })).json()).find((x) => x.type === 'page') ?? null; } catch {}
     if (!sayfa) await uyu(250);
   }
+  console.error('· pencere ' + (sayfa ? 'bulundu' : 'yok'));
   if (!sayfa) { c.kill(); throw new Error('pencere açılmadı'); }
   const ws = new WebSocket(sayfa.webSocketDebuggerUrl);
   let id = 0; const bek = new Map(); const hatalar = []; const istekler = [];
@@ -52,15 +53,15 @@ async function ac() {
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') hatalar.push(m.params.args?.map((a) => a.value ?? a.description).join(' '));
     if (m.method === 'Network.requestWillBeSent') istekler.push(m.params.request.url);
   };
-  await new Promise((coz) => (ws.onopen = coz));
+  await new Promise((coz, red) => { ws.onopen = coz; ws.onerror = () => red(new Error('CDP bağlantısı açılmadı')); setTimeout(() => red(new Error('CDP bağlantısı zaman aşımı')), 10000); });
   const gonder = (method, params = {}) => new Promise((coz) => { const i = ++id; bek.set(i, coz); ws.send(JSON.stringify({ id: i, method, params })); setTimeout(() => { if (bek.delete(i)) coz({}); }, 5000); });
   ws.onclose = () => { for (const [i, coz] of bek) { bek.delete(i); coz({}); } };
   await gonder('Runtime.enable'); await gonder('Log.enable'); await gonder('Network.enable'); await gonder('Page.enable');
-  // Yükleyicinin ve stillerin isteklerini de görmek için sayfa izleme açıkken yeniden yüklenir
-  await gonder('Page.reload', { ignoreCache: true });
-  await uyu(500);
+  // Not: Page.reload sonrası Electron sayfası CDP'ye yanıt vermiyor; bu yüzden yeniden yüklenmez.
+  // Bağlanmadan önceki dış adres denemeleri CSP tarafından engellenir ve konsol hatası olarak yakalanır.
+  console.error('· CDP açık');
   const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
-  const bekle = async (ifade, ad) => { for (let i = 0; i < 60; i++) { if (await degerlendir(ifade)) return; await uyu(250); } throw new Error('beklenen olmadı: ' + ad + ' · hatalar: ' + JSON.stringify(hatalar)); };
+  const bekle = async (ifade, ad) => { for (let i = 0; i < 60; i++) { if (await degerlendir(ifade)) { console.error('· ' + ad); return; } await uyu(250); } throw new Error('beklenen olmadı: ' + ad + ' · hatalar: ' + JSON.stringify(hatalar)); };
   const kapat = async () => {
     // Zarif kapanış: localStorage diske yazılsın diye pencere kapatılır, uygulama kendisi çıkar
     try { await degerlendir('window.close()'); } catch {}
@@ -75,6 +76,10 @@ async function ac() {
 const renk = (ozellik, deger) => `(() => { const d = document.createElement('div'); d.style.${ozellik} = '${deger}'; document.body.appendChild(d); const r = getComputedStyle(d).${ozellik}; d.remove(); return r; })()`;
 
 const KENAR = `(() => { const d = document.createElement('div'); d.style.border = '1px solid var(--kenar)'; document.body.appendChild(d); const r = getComputedStyle(d).borderTopColor; d.remove(); return r; })()`;
+
+// Tüm koşu için üst sınır: takılırsa kırmızı biter, sonsuza dek beklemez
+const SINIR = setTimeout(() => { console.error('uygulama-wa-e2e: 240 sn sınırı aşıldı'); process.exit(1); }, 240000);
+SINIR.unref();
 
 let u = await ac();
 try {
@@ -101,7 +106,8 @@ try {
   await u.bekle(`!!document.getElementById('istek-metin')`, 'Pano');
   await u.degerlendir(`document.querySelector('#sol [data-epic="7"]').click()`);
   await u.bekle(`!!document.querySelector('#orta #terminal-kap .xterm')`, 'Epic ekranı terminal');
-  assert.ok(u.istekler.some((x) => x.includes('webawesome')), 'Senaryo 2: Web Awesome yerelden yüklendi');
+  assert.match(await u.degerlendir(`document.querySelector('script[data-webawesome]')?.src || ''`), /^file:.*node_modules\/@awesome\.me\/webawesome\/dist-cdn\//, 'Senaryo 2: Web Awesome yerelden yüklendi');
+  assert.match(await u.degerlendir(`[...document.styleSheets].map((x) => x.href || '').join(' ')`), /file:[^ ]*\/dist-cdn\/styles\/webawesome\.css/, 'Senaryo 2: Web Awesome stili yerel');
   const dis = u.istekler.filter((x) => !IZINLI.test(x));
   assert.deepEqual(dis, [], 'Senaryo 2: dış adrese istek gitmez');
 

@@ -1,14 +1,27 @@
 /* Pano ekranı stili. Renkler Figma panel tasarımından: zemin, bölme, kenar, vurgu, sarı, yeşil. */
-:root {
+/* Tema jetonları: koyu varsayılan, açık `.wa-light` ile. Terminal (#terminal-kap) her temada koyu kalır. */
+:root, .wa-dark {
   --zemin: #1e1e1e;
   --bolme: #252526;
   --kenar: #333333;
-  --vurgu: #d97757;
-  --sari: #d29922;
-  --yesil: #3fb950;
   --metin: #e6e8ec;
   --soluk: #9aa3b2;
+  --wa-color-brand-fill-loud: #d97757;
+  --wa-color-brand-fill-normal: #d97757;
+  --wa-color-brand-on-loud: #ffffff;
 }
+.wa-light {
+  --zemin: #f5f5f4;
+  --bolme: #ffffff;
+  --kenar: #d6d3d1;
+  --metin: #1c1917;
+  --soluk: #57534e;
+  --wa-color-brand-fill-loud: #d97757;
+  --wa-color-brand-fill-normal: #d97757;
+  --wa-color-brand-on-loud: #ffffff;
+}
+:root { --vurgu: #d97757; --sari: #d29922; --yesil: #3fb950; }
+:not(:defined) { visibility: hidden; }
 
 html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--metin); font: 14px -apple-system, system-ui, sans-serif; }
 
@@ -26,7 +39,7 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--met
 .kart h2 { margin: 0 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--soluk); }
 
 .liste { list-style: none; margin: 0; padding: 0; }
-.liste li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--kenar); }
+.liste li { margin: 0; display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--kenar); }
 .liste li:last-child { border-bottom: 0; }
 .sayi { color: var(--soluk); font-size: 12px; white-space: nowrap; }
 
@@ -36,16 +49,17 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--met
 #istek-durum { margin: 8px 0 0; min-height: 1em; font-size: 12px; }
 
 /* Pencere ızgarası: sol Epic listesi, orta Pano/iş dosyası, sağ Epic ayrıntısı, alt durum çubuğu */
-.izgara { display: grid; grid-template-columns: 260px 1fr 340px; grid-template-rows: 1fr 28px; height: 100vh; }
+.izgara { display: grid; grid-template-columns: 260px 1fr 340px; grid-template-rows: 1fr auto; height: 100vh; }
 .bolme { border-right: 1px solid var(--kenar); background: var(--zemin); overflow: auto; padding: 12px; box-sizing: border-box; }
 #sag { border-right: 0; background: var(--bolme); }
-.durum { grid-column: 1 / -1; border-top: 1px solid var(--kenar); padding: 4px 12px; font-size: 12px; color: var(--soluk); display: flex; align-items: center; gap: 8px; background: var(--bolme); }
+.durum-kap { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 0; border-top: 1px solid var(--kenar); background: var(--bolme); }
+.durum { flex: 1; min-width: 0; padding: 4px 12px; font-size: 12px; color: var(--soluk); display: flex; align-items: center; gap: 8px; }
 .durum .ayrac { color: var(--kenar); }
 .durum .uyari { color: var(--sari); }
 h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--soluk); }
 
 /* Sol bölme: Pano dönüşü ve Epic düğmeleri */
-.epic-sec { display: block; width: 100%; text-align: left; background: none; color: var(--metin); border: 0; border-radius: 6px; padding: 6px 8px; font: inherit; cursor: pointer; }
+.epic-sec { display: block; box-sizing: border-box; white-space: normal; height: auto; min-height: 0; line-height: 1.35; width: 100%; text-align: left; background: none; color: var(--metin); border: 0; border-radius: 6px; padding: 6px 8px; font: inherit; cursor: pointer; }
 .epic-sec:hover { background: var(--bolme); }
 .epic-sec.secili { background: var(--bolme); box-shadow: inset 2px 0 0 var(--vurgu); }
 .liste .rozet { align-self: center; }
@@ -106,9 +120,9 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 
 /* Sol ekran menüsü */
 .menu { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--kenar); }
-.menu-oge { text-align: left; background: none; color: var(--metin); border: 0; border-radius: 6px; padding: 7px 8px; font: inherit; cursor: pointer; }
+.menu-oge { box-sizing: border-box; justify-content: flex-start; text-align: left; background: none; color: var(--metin); border: 0; border-radius: 6px; padding: 7px 8px; font: inherit; cursor: pointer; }
 .menu-oge:hover { background: var(--bolme); }
-.menu-oge.secili { background: var(--bolme); box-shadow: inset 2px 0 0 var(--vurgu); color: #fff; }
+.menu-oge.secili { background: var(--bolme); box-shadow: inset 2px 0 0 var(--vurgu); color: var(--metin); font-weight: 600; }
 
 /* Modeller ekranı */
 .modeller { padding: 4px 4px 24px; }
