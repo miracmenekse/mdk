@@ -66,11 +66,11 @@ try {
   const bekle = async (ifade, ad) => { for (let i = 0; i < 80; i++) { if (await degerlendir(ifade)) return; await uyu(250); } throw new Error('beklenen olmadı: ' + ad + ' · ekran: ' + JSON.stringify(String(await degerlendir('document.body.innerText')).slice(0, 600)) + ' · hatalar: ' + JSON.stringify(hatalar)); };
   const kayitBekle = async (kosul, ad) => { for (let i = 0; i < 80; i++) { if (kosul(kayit())) return; await uyu(250); } throw new Error('sahteye ulaşmadı: ' + ad + ' · kayıt: ' + JSON.stringify(kayit())); };
   const isGonder = (metin) => degerlendir(`(() => { document.getElementById('istek-metin').value = ${JSON.stringify(metin)}; document.querySelector('#istek [type=submit]').click(); })()`);
-  const panoyaDon = async () => { await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`); await bekle(`!!document.getElementById('istek-metin')`, 'Pano'); };
+  const panoyaDon = async () => { await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`); await bekle(`!!document.getElementById('istek-metin')?.matches(':defined') && !!document.querySelector('#istek [type=submit]')?.matches(':defined')`, 'Pano'); };
 
   const terminalMetni = `(document.querySelector('#orta .xterm-rows')?.innerText ?? '')`;
   const boyutlar = async () => [...String(await degerlendir(terminalMetni)).matchAll(/BOYUT (\d+)/g)].map((m) => Number(m[1]));
-  await bekle(`!!document.getElementById('istek-metin')`, 'istek kutusu');
+  await bekle(`!!document.getElementById('istek-metin')?.matches(':defined') && !!document.querySelector('#istek [type=submit]')?.matches(':defined')`, 'istek kutusu');
 
   // Senaryo 1: Pano'dan iş gönderilince Epic açılır, orta bölmede Claude terminali başlar (plan modu, ilk istem)
   const once = epicNolari();
@@ -109,7 +109,7 @@ try {
 
   // Ekrandan çıkıp dönünce terminal yeniden bağlanır: önceki çıktı görünür, claude yeniden başlamaz (story 257 senaryo 3)
   await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`);
-  await bekle(`!!document.getElementById('istek-metin')`, 'Pano');
+  await bekle(`!!document.getElementById('istek-metin')?.matches(':defined') && !!document.querySelector('#istek [type=submit]')?.matches(':defined')`, 'Pano');
   await degerlendir(`document.querySelector('.epic-sec[data-epic="${yeni}"]').click()`);
   await bekle(`${terminalMetni}.includes('ALDIM: merhaba')`, 'önceki çıktı geri geldi');
   assert.equal(baslangiclar().length, 1, 'claude yeniden başlamadı');

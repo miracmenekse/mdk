@@ -62,7 +62,7 @@ try {
 
   const sayi = () => (readFileSync(join(R, 'PLAN.md'), 'utf8').match(/^## Epic /gm) || []).length;
   const dokun = (i) => writeFileSync(join(R, 'PLAN.md'), readFileSync(join(R, 'PLAN.md'), 'utf8') + `\n<!-- dokunma ${i} -->\n`);
-  await bekle(`!!document.getElementById('istek-metin')`, 'istek kutusu');
+  await bekle(`!!document.getElementById('istek-metin')?.matches(':defined') && !!document.querySelector('#istek [type=submit]')?.matches(':defined')`, 'istek kutusu');
 
   // Senaryo 1: kutuya yazılırken canlı güncelleme gelir → yazılan metin ve odak kaybolmaz
   await degerlendir(`(() => { const i = document.getElementById('istek-metin'); i.focus(); i.value = 'Pencereden gelen deneme işi'; })()`);
@@ -79,7 +79,7 @@ try {
   dokun(3); await uyu(2500);
   assert.ok(await degerlendir(`(document.querySelector('.epic-sec.secili')?.innerText || '').includes('Pencereden gelen deneme işi')`), 'güncellemeden sonra yeni Epic seçili kalır');
   await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`);
-  await bekle(`!!document.getElementById('istek-metin')`, 'Pano');
+  await bekle(`!!document.getElementById('istek-metin')?.matches(':defined') && !!document.querySelector('#istek [type=submit]')?.matches(':defined')`, 'Pano');
   assert.equal(await degerlendir(`document.getElementById('istek-metin')?.value`), '', 'başarıdan sonra kutu boşalır');
 
   // Senaryo 3: kutu boşken basılır → gönderilmez, uyarı görünür ve güncellemede kaybolmaz

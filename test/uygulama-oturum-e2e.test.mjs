@@ -70,9 +70,9 @@ try {
   const terminalMetni = `(document.querySelector('#orta .xterm-rows')?.innerText ?? '')`;
   const kayitBekle = async (kosul, ad) => { for (let i = 0; i < 80; i++) { if (kosul(acilislar())) return; await uyu(250); } throw new Error('sahteye ulaşmadı: ' + ad + ' · kayıt: ' + JSON.stringify(acilislar())); };
   const isGonder = (metin) => degerlendir(`(() => { document.getElementById('istek-metin').value = ${JSON.stringify(metin)}; document.querySelector('#istek [type=submit]').click(); })()`);
-  const panoyaDon = async () => { await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`); await bekle(`!!document.getElementById('istek-metin')`, 'Pano'); };
+  const panoyaDon = async () => { await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`); await bekle(`!!document.getElementById('istek-metin')?.matches(':defined') && !!document.querySelector('#istek [type=submit]')?.matches(':defined')`, 'Pano'); };
 
-  await bekle(`!!document.getElementById('istek-metin')`, 'istek kutusu');
+  await bekle(`!!document.getElementById('istek-metin')?.matches(':defined') && !!document.querySelector('#istek [type=submit]')?.matches(':defined')`, 'istek kutusu');
 
   // Senaryo 1: iş gönderilir → Epic oluşur, uygulama o Epic'e geçer, terminalde plan modunda Claude başlar
   const once = epicNolari();

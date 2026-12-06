@@ -872,7 +872,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Not: Planlayıcı: kapıyı planlayıcı yazdı (agy kapı üretiminde süre aşıyor). Kapı sahte kap/mdk ile koşar: Depo düğmesi `[data-test-calistir]`, sonuç `[data-test-sonuc]` öğesinde `wa-badge` (geçti `variant="success"`, kaldı `variant="danger"`); düğmede `loading` özelliği ya da niteliği. Persona formu değerleri `form.elements.<ad>.value` ile okunur ve zorunlu alan (ad, optimize) boşsa kod da göndermez. Hata iletileri `wa-callout variant="danger"`. Tıklama yakalayıcıları `closest('button, wa-button')`. Story 274'te CSP'ye `img-src data:`, 276'da `connect-src 'self' data:` eklendi (Web Awesome gömülü SVG'leri).
   - Not: Yürütücü Antigravity. Planlayıcı plan commit'inde `uygulama-modeller`, `uygulama-depo`, `uygulama-arastirma` (sahte DOM seçicileri `button, wa-button` ve `details, wa-details`) ve `uygulama-persona` testlerindeki seçicileri etiketten bağımsız yapar.
 
-- [ ] 278. Ekran geçişleri yumuşar, "hareketi azalt" ayarına uyar
+- [x] 278. Ekran geçişleri yumuşar, "hareketi azalt" ayarına uyar
   - Kabul: Verilen Pano açık, olunca menüden başka bir ekrana ya da bir Epic'e geçilir, beklenen orta ve sağ bölme kısa ve yumuşak bir geçişle (yaklaşık 180 ms) değişir; Verilen sistemde "hareketi azalt" açık, olunca ekran değişir, beklenen geçiş oynamaz ve içerik hemen değişir; Verilen bir geçiş sürüyor, olunca kullanıcı hızlıca başka bir ekrana basar, beklenen son seçilen ekran açılır ve eski içerik görünmez; Verilen canlı güncelleme gelir, olunca bölmeler yenilenir, beklenen geçiş oynamaz (yalnız kullanıcı ekran değiştirince oynar)
   - Kabul onayı: evet
   - Ne:
