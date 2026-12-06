@@ -42,7 +42,7 @@ function modelListesi(snap) {
   const modeller = Array.isArray(snap?.modeller) ? snap.modeller : [];
   if (!modeller.length) return '<p class="bos">model verisi yok</p>';
   const satirlar = modeller.map((m) =>
-    `<li><wa-button class="model-sec" data-model="${kac(m.model)}">` +
+    `<li><wa-button appearance="plain" class="model-sec" data-model="${kac(m.model)}">` +
     `<b>${kac(m.model)}</b><span class="sayi">${sayi(m.deneme)} deneme · ${yuzde(m.ilkDenemeOrani)}</span>` +
     '</wa-button></li>').join('');
   return `<ul class="model-liste">${satirlar}</ul>`;
