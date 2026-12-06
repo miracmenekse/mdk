@@ -783,9 +783,9 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - [ ] 273. Sol bölmede Pano bir kez görünür
   - Kabul: Verilen uygulama açık, olunca sol bölmeye bakılır, beklenen Pano'ya yalnız menüdeki "Pano" ile dönülür, ayrı "← Pano" düğmesi yok; Verilen bir Epic açık, olunca menüden "Pano"ya basılır, beklenen Pano açılır
   - Kabul onayı: evet
-  - Not: Planlayıcı: e2e testlerindeki `[data-pano]` seçicileri bu story'nin plan commit'inde menünün `[data-ekran="pano"]` düğmesine çevrildi.
+  - Not: Planlayıcı: Kapı yalnız kaynak denetimi; "menüden Pano" davranışını regresyondaki `uygulama-istek-e2e` ve `uygulama-terminal-e2e` sınar (Kapı'ya eklenince senaryo etiketleri kapsamı aşıyordu). e2e testlerindeki `[data-pano]` seçicileri bu story'nin plan commit'inde menünün `[data-ekran="pano"]` düğmesine çevrildi.
   - Ne: `uygulama/ekran/ekran.mjs:84-87` `solYaz`: `<button … class="pano-don" data-pano="1">← Pano</button>` kalkar (yorum güncellenir); `data-pano` tıklama dalı varsa kalkar, menü `data-ekran="pano"` dalı (`:230-232`) aynı kalır. `uygulama/ekran/stil.css`'teki `.pano-don` kuralları kalkar.
-  - Kapı: `node -e "const s=require('fs').readFileSync('uygulama/ekran/ekran.mjs','utf8');const a=require('assert');a.doesNotMatch(s,/← Pano|pano-don|data-pano=/);console.log('ok')" && node test/uygulama-istek-e2e.test.mjs`
+  - Kapı: `node -e "const s=require('fs').readFileSync('uygulama/ekran/ekran.mjs','utf8');const a=require('assert');a.doesNotMatch(s,/← Pano|pano-don|data-pano=/);console.log('ok')"`
 
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.
