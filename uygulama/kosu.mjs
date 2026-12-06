@@ -12,11 +12,11 @@ const CIKTI_SINIRI = 200;
 const CIKIS_SOZLUGU = {
   0: 'geçti',
   2: 'modeller tükendi, Haiku\'ya devredilecek',
-  3: 'plan netleştirilmeli, karar gerekiyor',
-  4: 'ağaç temiz değil',
-  5: 'çalışma ortamı hazır değil',
+  3: 'bu story başka bir yürütücüye ait',
+  4: 'ön koşul sağlanmadı (çalışma ağacı temiz değil, regresyon kırmızı ya da kapı üretilemedi)',
+  5: 'taslak ya da Epic onayı bekleniyor',
   6: 'kota doldu, açılış saatinde kendiliğinden sürecek',
-  8: 'regresyon kapısı kırıldı',
+  8: 'modeller başka bir koşuda kilitli (meşgul)',
 };
 
 // Çıkış kodunu kullanıcıya dönük düz Türkçe iletiye çevirir; asla sayısal kod göstermez.
