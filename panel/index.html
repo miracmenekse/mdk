@@ -634,7 +634,7 @@ details.kat > summary, details.etki-gecmis > summary { cursor: pointer; font-siz
 #yapilacaklar .bos { color: var(--bos); font-style: italic; }
 .yapilacak-form { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .yapilacak-form input { font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--kart); color: var(--metin); flex: 1 1 160px; min-width: 0; }
-.yapilacak-form input[name=baslik] { flex: 2 1 220px; }
+.yapilacak-form textarea[name=baslik] { flex: 2 1 220px; min-height: 44px; }
 .yapilacak-form textarea { font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--kart); color: var(--metin); flex: 1 1 100%; min-height: 64px; resize: vertical; box-sizing: border-box; }
 .yapilacak-form button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--vurgu); background: var(--vurgu); color: #fff; cursor: pointer; }
 .yapilacaklar { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -730,19 +730,19 @@ details.kat > summary, details.etki-gecmis > summary { cursor: pointer; font-siz
     <h3 class="persona-form-baslik">Yeni persona</h3>
     <label class="persona-alan">
       <span class="etiket">Ad</span><span class="ipucu">rolün kısa adı</span>
-      <input name="ad" type="text" maxlength="60" placeholder="ör. Güvenlik Denetçisi" required>
+      <input name="ad" type="text" placeholder="ör. Güvenlik Denetçisi" required>
     </label>
     <label class="persona-alan">
       <span class="etiket">Optimize eder</span><span class="ipucu">en çok neyi gözetir</span>
-      <input name="optimize" type="text" maxlength="400" placeholder="ör. veri kaybı ve yetki riskini azaltmak" required>
+      <input name="optimize" type="text" placeholder="ör. veri kaybı ve yetki riskini azaltmak" required>
     </label>
     <label class="persona-alan">
       <span class="etiket">Körlüğü</span><span class="ipucu">bilerek neyi kaçırır</span>
-      <input name="korluk" type="text" maxlength="400" placeholder="ör. kullanım kolaylığını">
+      <input name="korluk" type="text" placeholder="ör. kullanım kolaylığını">
     </label>
     <label class="persona-alan">
       <span class="etiket">Sorusu</span><span class="ipucu">her işe soracağı tek soru</span>
-      <input name="soru" type="text" maxlength="400" placeholder="ör. Yanlış giderse geri alınır mı?">
+      <input name="soru" type="text" placeholder="ör. Yanlış giderse geri alınır mı?">
     </label>
     <p class="persona-hata" role="alert"></p>
     <button type="submit">Persona ekle</button>
@@ -1617,6 +1617,12 @@ yapilacaklarEl?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const veri = new FormData(form);
   await yapilacakIstek({ islem: 'ekle', baslik: veri.get('baslik'), not: veri.get('not') });
+});
+yapilacaklarEl?.addEventListener('keydown', (e) => {
+  const baslik = e.target.closest('#yapilacak-form textarea[name=baslik]');
+  if (!baslik || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+  e.preventDefault();
+  baslik.form?.requestSubmit();
 });
 yapilacaklarEl?.addEventListener('click', (e) => {
   const epicDugme = e.target.closest('.yap-epic');

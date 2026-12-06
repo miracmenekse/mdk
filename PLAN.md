@@ -1038,7 +1038,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - Boş metin + boş ek hata döner.
     - `ekCipleriHtml` adları kaçışlı yazar ve her çipte `data-ek-sil` taşır.
 
-- [ ] 286. Panel ve Personalar ekranında giriş alanı sınırları kalkar
+- [x] 286. Panel ve Personalar ekranında giriş alanı sınırları kalkar
   - Kabul: Verilen panelin Geliştirme sekmesi açık, olunca "Yeni iş…" kutusuna 1.000 karakterlik çok satırlı metin yazılır, beklenen hiçbir karakter kesilmez ve iş eklenir; Verilen "Yeni iş…" kutusunda metin var, olunca Shift+Enter'a basılır, beklenen yeni satır açılır, Enter'a basılınca form gönderilir; Verilen panelde ya da uygulamada karar/yorum notu yazılır, olunca 5.000 karakter girilir, beklenen tamamı kabul edilir; Verilen Personalar ekranı (uygulama ya da panel) açık, olunca ad, optimize, körlük, soru ve yorum alanlarına uzun metin girilir, beklenen hiçbir alan kesmez
   - Kabul onayı: evet
   - Ne: (Epic 67'nin 277'si bittikten ve 277 kapısındaki persona `maxlength`/`wa-input` beklentisi planlayıcı tarafından gevşetildikten sonra koşar)

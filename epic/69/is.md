@@ -22,3 +22,8 @@ Sadelik öngörüsü: orta · kullanıcıya yeni 2 · kod ~450 satır, +0 dosya,
 - Kullanıcıya yeni: ekran 0, düğme/karar 1, terim 1, durum 0 (adlar: "Dosya ekle" düğmesi, "ek" çipi)
 - Kod: dosya 10, satır ~450, yeni dosya 0, yeni bağımlılık 0
 - Sadeleştirme: başlık ve not alanı kullanıcı için tek kutuda birleşir (başlığı sistem çıkarır); sınır uyarıları ve sayaçlar tümüyle kalkar; ekler ayrı bir ekran yerine kutunun altında çip olarak durur
+
+## Sadelik raporu
+Sadelik raporu: öngörü orta → gerçek kod düşük · dosya 10→10, satır ~450→281, yeni dosya 0→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 1, terim 1, durum 0 (adlar: "Dosya ekle" düğmesi, "ek" çipi)
+- Büyüyen dosya: panel/sunucu.mjs, panel/index.html

@@ -9,10 +9,10 @@ const yorumMetni = (y) => (typeof y === 'string' ? y : String(y?.metin ?? ''));
 
 // novalidate: zorunluluk kontrolü aşağıda JS'te yapılır (Web Awesome geçerliliği asenkron güncellenir).
 const EKLE_FORMU = `<form id="persona-ekle" class="persona-ekle" novalidate>
-  <label class="persona-alan"><span class="etiket">Ad</span><wa-input name="ad" maxlength="60" required></wa-input></label>
-  <label class="persona-alan"><span class="etiket">Optimize eder</span><wa-textarea name="optimize" rows="2" maxlength="400" required></wa-textarea></label>
-  <label class="persona-alan"><span class="etiket">Körlüğü</span><wa-textarea name="korluk" rows="2" maxlength="400"></wa-textarea></label>
-  <label class="persona-alan"><span class="etiket">Sorusu</span><wa-textarea name="soru" rows="2" maxlength="400"></wa-textarea></label>
+  <label class="persona-alan"><span class="etiket">Ad</span><wa-input name="ad" required></wa-input></label>
+  <label class="persona-alan"><span class="etiket">Optimize eder</span><wa-textarea name="optimize" rows="2" required></wa-textarea></label>
+  <label class="persona-alan"><span class="etiket">Körlüğü</span><wa-textarea name="korluk" rows="2"></wa-textarea></label>
+  <label class="persona-alan"><span class="etiket">Sorusu</span><wa-textarea name="soru" rows="2"></wa-textarea></label>
   <wa-button type="submit" variant="brand">Persona ekle</wa-button>
 </form>`;
 
@@ -33,7 +33,7 @@ function kartHtml(p, i) {
     </div>
     ${notlar ? `<div class="persona-notlar">${notlar}</div>` : ''}
     <form class="persona-yorum" data-persona-yorum="${i}">
-      <wa-input size="small" name="metin" type="text" maxlength="500" placeholder="yorum / geri bildirim" aria-label="${kac(p?.ad)} için geri bildirim"></wa-input>
+      <wa-input size="small" name="metin" type="text" placeholder="yorum / geri bildirim" aria-label="${kac(p?.ad)} için geri bildirim"></wa-input>
       <wa-button size="small" type="submit">gönder</wa-button>
     </form>
   </div>`;

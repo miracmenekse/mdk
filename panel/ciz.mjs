@@ -290,11 +290,11 @@ export function personaTakimHtml(takim, duzenlenen = -1) {
       `<span class="ipucu">${ipucu}</span>${icerik}</label>`;
     const govde = duzenliyor
       ? '<form class="persona-duzenle-form" data-index="' + esc(i) + '">' +
-        alan('Ad', 'rolün kısa adı', `<input name="ad" maxlength="60" required value="${esc(p.ad ?? '')}">`) +
+        alan('Ad', 'rolün kısa adı', `<input name="ad" required value="${esc(p.ad ?? '')}">`) +
         '<p class="persona-hata" role="alert"></p>' +
-        alan('Optimize eder', 'en çok neyi gözetir', `<textarea name="optimize" rows="3" maxlength="400" required>${esc(p.optimize ?? '')}</textarea>`) +
-        alan('Körlüğü', 'bilerek neyi kaçırır', `<textarea name="korluk" rows="3" maxlength="400">${esc(p.korluk ?? '')}</textarea>`) +
-        alan('Sorusu', 'her işe soracağı tek soru', `<textarea name="soru" rows="3" maxlength="400">${esc(p.soru ?? '')}</textarea>`) +
+        alan('Optimize eder', 'en çok neyi gözetir', `<textarea name="optimize" rows="3" required>${esc(p.optimize ?? '')}</textarea>`) +
+        alan('Körlüğü', 'bilerek neyi kaçırır', `<textarea name="korluk" rows="3">${esc(p.korluk ?? '')}</textarea>`) +
+        alan('Sorusu', 'her işe soracağı tek soru', `<textarea name="soru" rows="3">${esc(p.soru ?? '')}</textarea>`) +
         '<div class="persona-duzenle-eylem"><button type="submit">Kaydet</button>' +
         '<button type="button" class="persona-vazgec">Vazgeç</button>' +
         '<span class="not">sıra, renk ve yorumlar korunur</span></div>' +
@@ -304,7 +304,7 @@ export function personaTakimHtml(takim, duzenlenen = -1) {
         `<div class="ara-alan"><span>körlüğü</span> ${escMetin(p.korluk ?? '—')}</div>` +
         `<div class="ara-alan"><span>sorusu</span> ${escMetin(p.soru ?? '—')}</div>` +
         '</div>' + yorumlarHtml +
-        `<form class="persona-yorum" data-index="${esc(i)}"><input type="text" maxlength="500" placeholder="yorum / geri bildirim"><button type="submit">gönder</button></form>`;
+        `<form class="persona-yorum" data-index="${esc(i)}"><input type="text" placeholder="yorum / geri bildirim"><button type="submit">gönder</button></form>`;
     return `<div class="${kartSinif}" data-index="${esc(i)}">` +
       '<div class="persona-bas">' +
       `<span class="avatar">${esc(basHarf(p.ad))}</span>` +
@@ -364,7 +364,7 @@ const EPIC_ETIKET = { analiz: 'Analiz', tasarim: 'Tasarım', gelistirme: 'Geliş
 export function yapilacaklarHtml(liste, izleyici = false) {
   const form = izleyici ? '' :
     '<form id="yapilacak-form" class="yapilacak-form">' +
-    '<input name="baslik" maxlength="300" placeholder="Yeni iş…" required>' +
+    '<textarea name="baslik" rows="2" placeholder="Yeni iş…" required></textarea>' +
     '<textarea name="not" rows="3" placeholder="not (isteğe bağlı)"></textarea>' +
     '<button type="submit">Ekle</button></form>';
   if (!liste || liste.length === 0) return `${form}<p class="bos">yapılacak iş yok</p>`;
@@ -809,7 +809,7 @@ export function epicDrawerHtml(epik, tartisma, izleyici = false, guncellenen = n
   if (statu !== 'tamamlandi') {
     if (e.etki) {
       html += `<form class="epic-karar" data-epic="${esc(e.no)}" data-bolum="kroki" data-onek="kroki: ">` +
-        '<textarea name="metin" rows="2" maxlength="2000" placeholder="krokiye not"></textarea>' +
+        '<textarea name="metin" rows="2" placeholder="krokiye not"></textarea>' +
         `<button type="submit" name="tur" value="figma"${dis}>Krokiyi onayla → Figma'da çiz</button>` +
         `<button type="submit" name="tur" value="yorum"${dis}>Yorum</button>` +
         `<p class="karar-durum">${kararDurum(e, izleyici, 'kroki')}</p>` +
@@ -828,13 +828,13 @@ export function epicDrawerHtml(epik, tartisma, izleyici = false, guncellenen = n
     if (e.onay) {
       html += '<p class="karar-durum">çözüm onaylandı</p>';
       html += `<form class="epic-karar" data-epic="${esc(e.no)}" data-bolum="cozum">` +
-        '<textarea name="metin" rows="2" maxlength="2000" placeholder="çözüme not (onayı değiştirmez)"></textarea>' +
+        '<textarea name="metin" rows="2" placeholder="çözüme not (onayı değiştirmez)"></textarea>' +
         `<button type="submit" name="tur" value="yorum"${dis}>Yorum</button>` +
         `<p class="karar-durum">${kararDurum(e, izleyici, 'cozum')}</p>` +
         '</form>';
     } else if (tartisma?.durum === 'bitti' || Boolean(planMetni)) {
       html += `<form class="epic-karar" data-epic="${esc(e.no)}" data-bolum="cozum">` +
-        '<textarea name="metin" rows="2" maxlength="2000" placeholder="not (red ve yorumda zorunlu)"></textarea>' +
+        '<textarea name="metin" rows="2" placeholder="not (red ve yorumda zorunlu)"></textarea>' +
         `<button type="submit" name="tur" value="onay"${dis}>Çözümü onayla</button>` +
         `<button type="submit" name="tur" value="red"${dis}>Reddet</button>` +
         `<button type="submit" name="tur" value="yorum"${dis}>Yorum</button>` +
@@ -1364,7 +1364,7 @@ function kararBolum(e, izleyici) {
   // figma yoksa taslak onayı; alan hiç yoksa eski "Onayla" korunur
   const onayAd = e.figma ? 'Adımı onayla' : e.figma === undefined ? 'Onayla' : 'Taslağı onayla';
   return '<form class="karar" data-no="' + esc(e.no) + '">' +
-    '<textarea name="metin" rows="2" maxlength="2000" placeholder="not (red ve yorumda zorunlu)"></textarea>' +
+    '<textarea name="metin" rows="2" placeholder="not (red ve yorumda zorunlu)"></textarea>' +
     `<button type="submit" name="tur" value="onay">${onayAd}</button>` +
     '<button type="submit" name="tur" value="red">Reddet</button>' +
     '<button type="submit" name="tur" value="yorum">Yorum</button>' +
