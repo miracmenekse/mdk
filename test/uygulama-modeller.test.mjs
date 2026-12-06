@@ -354,9 +354,11 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
     assert.match(plan, /^Görev kod:.*opencode\/glm-5\.3-flash-free/m, 'PLAN.md görev satırı güncellenir');
 
     // Senaryo 5: yazılmamış ekranlar "Bu ekran yakında" gösterir; menü her zaman görünür.
+    //   Sonraki story'ler (265-267) ekranı yazdıkça yer tutucu kalkar: yalnız modülü olmayan ekranda beklenir.
     for (const ekran of ['depo', 'arastirma', 'persona']) {
       await degerlendir(`document.querySelector('#sol [data-ekran="${ekran}"]').click()`);
-      await bekle(`document.getElementById('orta').innerText.includes('Bu ekran yakında')`, `${ekran} yer tutucusu`);
+      if (!existsSync(join(KOK, 'uygulama', 'ekran', `${ekran}.mjs`))) await bekle(`document.getElementById('orta').innerText.includes('Bu ekran yakında')`, `${ekran} yer tutucusu`);
+      else await bekle(`document.getElementById('orta').innerText.trim().length > 0`, `${ekran} ekranı`);
       assert.ok(await degerlendir(`!!document.querySelector('#sol [data-ekran="modeller"]')`), 'menü her zaman görünür');
     }
 
