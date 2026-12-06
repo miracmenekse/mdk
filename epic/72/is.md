@@ -25,3 +25,8 @@ Sadelik öngörüsü: orta · kullanıcıya yeni 3 · kod ~560 satır, +2 dosya,
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 1, durum 2 (adlar: "birleştirmeye hazır" terimi/durumu, "N story koşuyor" durum satırı)
 - Kod: dosya 6, satır ~560, yeni dosya 2, yeni bağımlılık 0
 - Sadeleştirme: kullanıcıya ayar ya da yeni düğme yok; hangi story'lerin aynı anda koşacağı ve üst sınır otomatik hesaplanır; dosyası belli olmayan story eski sıralı yolda kalır; mdk-paralel CLI ve mdk-adim davranışı değişmez.
+
+## Ek bulgu (Epic 68 oturumu, 2026-12-06)
+- **Ana kopyada başarısız koşu başkalarının commit'lerini siliyor.** `mdk-adim.mjs` ve `mdk-rol.mjs` başarısız denemede `git reset --hard <başlangıç>` + `git clean -fdq` yapar. Koşu sürerken başka bir oturum commit atarsa o commit'ler de gider. 2026-12-06'da iki kez oldu: `mdk-adim 281` diğer oturumun 3 commit'ini (`yapılacak: ekle #20`, `epic 72: ac`, `yapılacak: epic #20`), `mdk-adim 283` Epic 68'in 2 commit'ini (281 ve rapor) sildi; ikisi de reflog'dan geri alındı.
+- Story 288 worktree'de koşan story'leri korur, ama ana kopyada doğrudan çalıştırılan `mdk-adim`/`mdk-rol` hâlâ korumasız. Öneri: geri alma `reset --hard` yerine yalnız bu denemenin değiştirdiği dosyaları geri alsın, ya da başlangıçtan sonra HEAD ilerlediyse reset yerine durup uyarsın.
+- (İkinci bulgu, worktree'de `node_modules` eksikliği, `8e41d9f` ile çözüldü.)
