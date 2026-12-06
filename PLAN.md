@@ -1100,7 +1100,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `adimBlogu` ve `planSatiri` `mdk-ortak.mjs`'den kullanılır. Yan etki yoktur.
   - Kapı: `node test/mdk-bagimsiz.test.mjs` — geçici PLAN metniyle: (a) `Ne:` içinde `a.mjs:1-50` ve `` `b.mjs:10-20` `` olan iki story birlikte başlatılabilir; (b) ikisi de `a.mjs` içeriyorsa yalnız küçük numaralı başlar; (c) `Ne:` içinde yol olmayan ya da `PLAN.md` içeren story, koşan biri varken başlamaz, kimse koşmuyorsa başlar; (d) `- Bağlı: 287` olan 288, 287 koşarken başlamaz; (e) `Görev kod: m1, m2` + `Görev eskale: m2, m3` için `paralelTavan` 3; tavan 1 iken iki bağımsız story'den yalnız biri döner.
 
-- [ ] 288. İşçi: story kendi kopyasında koşar, ana kopyaya dokunmadan birleşir
+- [x] 288. İşçi: story kendi kopyasında koşar, ana kopyaya dokunmadan birleşir
   - Kabul: Bir story ana kopyadan ayrı bir çalışma kopyasında geliştirilir; geçince ana dala alınır ve planda bitti işaretlenir; ana kopyada commit edilmemiş iş varsa ona hiç dokunulmaz, story "birleştirmeye hazır" olarak bekler ve sonra tek komutla alınabilir; aynı anda iki birleştirme olmaz
   - Kabul onayı: evet
   - Ne: Yeni `mdk-isci.mjs:1-200`. Kullanım: `node mdk-isci.mjs <no>` ve `node mdk-isci.mjs birlestir`.
