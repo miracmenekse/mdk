@@ -116,7 +116,7 @@
     "baslik": "claudemni yaptığı tesler bilgisayarı kullanılmaz bırakıyor. bunu değiştireceğiz. kişinin normal akışını bozamayız. yapılacaklar  listesine al",
     "not": "",
     "durum": "bekliyor",
-    "epic": null,
+    "epic": 70,
     "ts": "2026-12-06T14:12:35.577Z"
   }
 ]
