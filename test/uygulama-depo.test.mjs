@@ -144,7 +144,7 @@ function sahteMdk() {
   assert.ok(t.includes('son commit bir'), 'son commit listesi görünür');
   assert.ok(!t.includes('Bu ekran yakında'), 'Depo artık yer tutucu değil');
   assert.ok(cagrilar.includes('/api/durum'), 'veri /api/durum ile istenir');
-  const etiket = (/<button\b[^>]*data-ekran=["']depo["'][^>]*>/i.exec(elemanlar.sol.innerHTML) ?? [''])[0];
+  const etiket = (/<(?:wa-)?button\b[^>]*data-ekran=["']depo["'][^>]*>/i.exec(elemanlar.sol.innerHTML) ?? [''])[0];
   assert.match(etiket, /secili|aria-current/, 'menüde Depo seçili');
 }
 
@@ -183,7 +183,7 @@ function sahteTestKabi() {
   const gorunen = () => `${tumHtml()} ${kap.textContent} ${durumEl.textContent} ${durumEl.innerHTML} ${cocuklar.map((c) => c.textContent).join(' ')}`;
   const dugmeKapali = () => {
     if (dugmeEl.disabled || durumEl.disabled) return true;
-    const m = /<button\b[^>]*>[\s\S]*?Testleri çalıştır[\s\S]*?<\/button>/i.exec(tumHtml());
+    const m = /<(?:wa-)?button\b[^>]*>[\s\S]*?Testleri çalıştır[\s\S]*?<\/(?:wa-)?button>/i.exec(tumHtml());
     return !!(m && /\bdisabled\b/.test(m[0]));
   };
   return { kap, durumEl, dugmeEl, tikla, gorunen, dugmeKapali };

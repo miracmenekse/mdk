@@ -88,7 +88,7 @@ const EPIK_ANALIZ = {
 // Senaryo 2: Epic'te - Etki: varsa button[data-etki] ("Etki krokisi") görünür, yoksa görünmez
 {
   const hVar = epicKararHtml({ ...EPIK_ANALIZ, etki: 'etki/kroki-21.html' }, TARTISMA);
-  assert.match(hVar, /<button\b[^>]*\bdata-etki=["']etki\/kroki-21\.html["']/i, 'button[data-etki] etki yolunu taşır');
+  assert.match(hVar, /<(?:wa-)?button\b[^>]*\bdata-etki=["']etki\/kroki-21\.html["']/i, 'button[data-etki] etki yolunu taşır');
   assert.ok(kucukTr(duz(hVar)).includes('etki krokisi'), '"Etki krokisi" düğme metni görünür');
 
   const hYok = epicKararHtml({ ...EPIK_ANALIZ, etki: null }, TARTISMA);
@@ -116,13 +116,13 @@ const EPIK_ANALIZ = {
 {
   for (const asama of ['analiz', 'tasarim']) {
     const h = epicKararHtml({ ...EPIK_ANALIZ, durum: asama, statu: asama, onay: false }, TARTISMA);
-    assert.match(h, /<button\b[^>]*\bdata-epic-karar=["']onay["']/i, `${asama}: data-epic-karar="onay" düğmesi var`);
-    assert.match(h, /<button\b[^>]*\bdata-epic-karar=["']figma["']/i, `${asama}: data-epic-karar="figma" düğmesi var`);
+    assert.match(h, /<(?:wa-)?button\b[^>]*\bdata-epic-karar=["']onay["']/i, `${asama}: data-epic-karar="onay" düğmesi var`);
+    assert.match(h, /<(?:wa-)?button\b[^>]*\bdata-epic-karar=["']figma["']/i, `${asama}: data-epic-karar="figma" düğmesi var`);
     const metin = duz(h);
     assert.ok(/onayla/i.test(metin), `${asama}: "Onayla" metni görünür`);
     assert.ok(metin.includes("Figma'da çiz"), `${asama}: "Figma'da çiz" metni görünür`);
     assert.ok(/reddet/i.test(metin), `${asama}: "Reddet" düğmesi görünür`);
-    assert.match(h, /<(?:textarea|input)\b/i, `${asama}: notlu ret için metin alanı var`);
+    assert.match(h, /<(?:wa-)?(?:textarea|input)\b/i, `${asama}: notlu ret için metin alanı var`);
   }
 
   for (const bitmisAsama of ['gelistirme', 'tamamlandi']) {
@@ -269,8 +269,8 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
     await bekle(`!!document.querySelector('#orta #terminal-kap .xterm')`, 'ilk açılışta terminal bağlı');
 
     // Senaryo 2: "Etki krokisi"ne basılır → kroki orta bölmede önce/sonra iframe ile açılır; geri dönüşte terminal yeniden bağlanır
-    await bekle(`!!document.querySelector('#sag button[data-etki]')`, 'Etki krokisi düğmesi');
-    await degerlendir(`document.querySelector('#sag button[data-etki]').click()`);
+    await bekle(`!!document.querySelector('#sag [data-etki]')`, 'Etki krokisi düğmesi');
+    await degerlendir(`document.querySelector('#sag [data-etki]').click()`);
     await bekle(
       `(() => {
         const orta = document.getElementById('orta');
@@ -289,7 +289,7 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
 
     // Geri dönüş: orta bölmede geri/kapat düğmesi varsa ona basılır, hâlâ kroki açıksa Epic yeniden seçilir → terminal yeniden bağlanır
     await degerlendir(`(() => {
-      const geri = document.querySelector('#orta button');
+      const geri = document.querySelector('#orta button, #orta wa-button');
       if (geri) geri.click();
     })()`);
     await uyu(150);
@@ -299,14 +299,14 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
     await bekle(`!!document.querySelector('#orta #terminal-kap .xterm')`, 'geri dönüşte terminal yeniden bağlanır');
 
     // Senaryo 4: onay bekleyen Epic'te "Onayla"ya basılır → /api/karar'a gider ve ekranda "karar gönderildi" görünür
-    await bekle(`!!document.querySelector('#sag button[data-epic-karar="onay"]')`, 'Onayla düğmesi');
+    await bekle(`!!document.querySelector('#sag [data-epic-karar="onay"]')`, 'Onayla düğmesi');
     await degerlendir(`(() => {
       window.__kararGoruldu = false;
       const denetle = () => {
         if ((document.body?.innerText || '').toLocaleLowerCase('tr').includes('karar gönderildi')) window.__kararGoruldu = true;
       };
       new MutationObserver(denetle).observe(document.body, { childList: true, subtree: true, characterData: true });
-      document.querySelector('#sag button[data-epic-karar="onay"]').click();
+      document.querySelector('#sag [data-epic-karar="onay"]').click();
       denetle();
     })()`);
     const onayKayit = await kararBekle((l) => l.some((k) => k.epic === '21' && k.tur === 'onay'), 'Epic 21 onay');
@@ -327,10 +327,10 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
     );
 
     // Senaryo 4: "Figma'da çiz"e basılır → /api/karar'a figma kararı gider ve "karar gönderildi" görünür
-    await bekle(`!!document.querySelector('#sag button[data-epic-karar="figma"]')`, "Figma'da çiz düğmesi");
+    await bekle(`!!document.querySelector('#sag [data-epic-karar="figma"]')`, "Figma'da çiz düğmesi");
     await degerlendir(`(() => {
       window.__kararGoruldu = false;
-      document.querySelector('#sag button[data-epic-karar="figma"]').click();
+      document.querySelector('#sag [data-epic-karar="figma"]').click();
       if ((document.body?.innerText || '').toLocaleLowerCase('tr').includes('karar gönderildi')) window.__kararGoruldu = true;
     })()`);
     await kararBekle((l) => l.some((k) => k.epic === '22' && k.tur === 'figma'), 'Epic 22 figma');
@@ -346,7 +346,7 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
     await bekle(
       `(() => {
         const b = document.querySelector('#sag [data-epic-karar="red"]')
-          || [...document.querySelectorAll('#sag button')].find((el) => /reddet/i.test(el.textContent || ''));
+          || [...document.querySelectorAll('#sag button, #sag wa-button')].find((el) => /reddet/i.test(el.textContent || ''));
         return !!b;
       })()`,
       'Epic 23 Reddet düğmesi',
@@ -355,7 +355,7 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
     // Sınır: boş notla Reddet sunucuya gitmemeli
     await degerlendir(`(() => {
       const b = document.querySelector('#sag [data-epic-karar="red"]')
-        || [...document.querySelectorAll('#sag button')].find((el) => /reddet/i.test(el.textContent || ''));
+        || [...document.querySelectorAll('#sag button, #sag wa-button')].find((el) => /reddet/i.test(el.textContent || ''));
       b.click();
     })()`);
     await uyu(250);
@@ -365,19 +365,19 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
     const redBulundu = await degerlendir(`(() => {
       window.__kararGoruldu = false;
       const b = document.querySelector('#sag [data-epic-karar="red"]')
-        || [...document.querySelectorAll('#sag button')].find((el) => /reddet/i.test(el.textContent || ''));
+        || [...document.querySelectorAll('#sag button, #sag wa-button')].find((el) => /reddet/i.test(el.textContent || ''));
       if (!b) return false;
       const form = b.closest('form');
-      let kutu = form ? form.querySelector('textarea[name="metin"], input[name="metin"], textarea, input[type="text"], input:not([type])') : null;
+      let kutu = form ? form.querySelector('wa-textarea[name="metin"], wa-input[name="metin"], textarea[name="metin"], input[name="metin"], wa-textarea, textarea, input[type="text"], input:not([type])') : null;
       if (!kutu) {
         let kap = b.parentElement;
         while (kap && kap.id !== 'sag' && !kutu) {
-          kutu = [...kap.querySelectorAll('textarea, input[type="text"], input:not([type])')].find((el) => !el.closest('form.karar')) || null;
+          kutu = [...kap.querySelectorAll('wa-textarea, wa-input, textarea, input[type="text"], input:not([type])')].find((el) => !el.closest('form.karar')) || null;
           kap = kap.parentElement;
         }
       }
       if (!kutu) {
-        kutu = [...document.querySelectorAll('#sag textarea, #sag input[type="text"], #sag input:not([type])')].find((el) => !el.closest('form.karar')) || null;
+        kutu = [...document.querySelectorAll('#sag wa-textarea, #sag wa-input, #sag textarea, #sag input[type="text"], #sag input:not([type])')].find((el) => !el.closest('form.karar')) || null;
       }
       if (!kutu) return false;
       kutu.value = 'Kapsamı daraltalım';

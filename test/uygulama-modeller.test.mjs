@@ -12,7 +12,7 @@ import { baslat } from '../panel/sunucu.mjs';
 const ETIKETLER = { pano: 'Pano', modeller: 'Modeller', depo: 'Depo', arastirma: 'Araştırma', persona: 'Personalar' };
 
 function dugmeler(html) {
-  return [...String(html).matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map((m) => ({
+  return [...String(html).matchAll(/<(?:wa-)?button\b([^>]*)>([\s\S]*?)<\/(?:wa-)?button>/g)].map((m) => ({
     ozellik: m[1],
     metin: m[2].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(),
     ekran: (m[1].match(/data-ekran\s*=\s*["']?([a-z]+)/) || [])[1] ?? null,
@@ -110,7 +110,7 @@ function olayVer(hedef, tur, hedefEl) {
   assert.match(h, /token pay[ıi]|TOKEN PAYI/i, 'model payı kartı');
   assert.match(h, /(%\s*67|67\s*%)/, 'OpenCode token payı');
   assert.match(h, /(%\s*33|33\s*%)/, 'Claude token payı');
-  assert.match(h, /<select[^>]*data-gorev=["']?kod/, 'görev modeli seçicisi');
+  assert.match(h, /<(?:wa-)?select[^>]*data-gorev=["']?kod/, 'görev modeli seçicisi');
   assert.ok(h.includes('opencode/flint-40b-free'), 'görev modeli seçeneği');
   assert.ok(h.includes('data-model="opencode/iceman-free"') || h.includes("data-model='opencode/iceman-free'") || h.includes('data-model=opencode/iceman-free'), 'model seçilebilir');
   assert.match(h, /matris-model/, 'model × story tablosu modeli');

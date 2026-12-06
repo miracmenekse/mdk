@@ -360,7 +360,7 @@ function sahteBelge() {
 }
 
 function taraDugmesiBul(kap) {
-  return kap.querySelectorAll('button').find((b) => {
+  return kap.querySelectorAll('button, wa-button').find((b) => {
     const m = kucukTr(b.textContent).trim();
     return 'tara' in b.dataset || 'radarTara' in b.dataset ||
       b.id === 'radar-tara' || b.id === 'tara' ||
@@ -369,7 +369,7 @@ function taraDugmesiBul(kap) {
 }
 
 function isaretDugmesiBul(kap, repo, isaret = 'incele') {
-  const dugmeler = kap.querySelectorAll('button').filter((b) => {
+  const dugmeler = kap.querySelectorAll('button, wa-button').filter((b) => {
     const d = b.dataset.isaret;
     if (d) return d === isaret;
     return kucukTr(b.textContent).trim() === isaret;
@@ -387,7 +387,7 @@ function isaretDugmesiBul(kap, repo, isaret = 'incele') {
 }
 
 function dugmesizMetin(kap) {
-  return duz(kap.innerHTML.replace(/<button\b[\s\S]*?<\/button>/gi, ' '));
+  return duz(kap.innerHTML.replace(/<(?:wa-)?button\b[\s\S]*?<\/(?:wa-)?button>/gi, ' '));
 }
 
 function dugmeSeciliMi(b) {
@@ -524,7 +524,7 @@ function sunucuMdk(taban) {
 
   const kap = sahteEleman('div');
   kap.innerHTML = h;
-  const katlanirlar = kap.querySelectorAll('details');
+  const katlanirlar = kap.querySelectorAll('details, wa-details');
   assert.ok(katlanirlar.length > 0, 'katlanır bölme (<details>) bulunur');
   const eskiGorunur = katlanirlar.some((d) =>
     d.textContent.includes('Eski araştırma karşılaştırma özeti') ||

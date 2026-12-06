@@ -790,7 +790,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 67 — Arayüz Web Awesome bileşenleriyle: akıcı UI
 - Durum: gelistirme
 
-- [ ] 274. Web Awesome altyapısı ve açık/koyu tema
+- [x] 274. Web Awesome altyapısı ve açık/koyu tema
   - Kabul: Verilen uygulama açılır, olunca pencere yüklenir, beklenen Web Awesome bileşenleri tanımlı olur ve konsolda hiç hata çıkmaz; Verilen uygulama açık, olunca Pano ve bir Epic gezilir, beklenen yerel dosyalar ve 127.0.0.1 dışında hiçbir adrese istek gitmez; Verilen hiç tema seçilmemiş, olunca uygulama ilk kez açılır, beklenen koyu tema ve turuncu vurgu görünür (bugünkü renkler); Verilen koyu tema açık, olunca durum çubuğundaki tema düğmesine basılır, beklenen zemin, metin, kenarlar ve bileşenler birlikte açık temaya geçer (terminal koyu kalır); Verilen açık tema seçildi, olunca uygulama kapatılıp yeniden açılır, beklenen açık tema korunur
   - Kabul onayı: evet
   - Ne:

@@ -94,17 +94,17 @@ try {
   await bekle(`!!document.querySelector('#sol [data-epic="20"]')`, 'Epic 20 satırı');
   await degerlendir(`document.querySelector('#sol [data-epic="20"]').click()`);
   await bekle(`!!document.querySelector('#sol [data-epic="20"].secili')`, 'Epic 20 açılır');
-  assert.equal(await degerlendir(`!!document.querySelector('#sag button[data-etki]')`), false, 'etki yokken "Etki krokisi" düğmesi görünmez');
+  assert.equal(await degerlendir(`!!document.querySelector('#sag [data-etki]')`), false, 'etki yokken "Etki krokisi" düğmesi görünmez');
 
   // Senaryo 1: etki krokisi olan Epic'te "Etki krokisi"ne basılınca orta bölmede iki iframe panel sunucusundan yüklenir
   await bekle(`!!document.querySelector('#sol [data-epic="21"]')`, 'Epic 21 satırı');
   await degerlendir(`document.querySelector('#sol [data-epic="21"]').click()`);
-  await bekle(`!!document.querySelector('#sag button[data-etki]')`, '"Etki krokisi" düğmesi');
+  await bekle(`!!document.querySelector('#sag [data-etki]')`, '"Etki krokisi" düğmesi');
 
   const taban = await degerlendir(`String(window.mdk?.taban ?? '')`);
   assert.ok(taban.startsWith('http://127.0.0.1:'), 'window.mdk.taban yerel panel sunucusuyla başlar: ' + JSON.stringify(taban));
 
-  await degerlendir(`document.querySelector('#sag button[data-etki]').click()`);
+  await degerlendir(`document.querySelector('#sag [data-etki]').click()`);
   await bekle(`document.querySelectorAll('#orta iframe').length === 2`, 'orta bölmede iki etki iframe');
 
   const srcs = await degerlendir(`[...document.querySelectorAll('#orta iframe')].map((f) => f.getAttribute('src'))`);

@@ -65,7 +65,7 @@ try {
   const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
   const bekle = async (ifade, ad) => { for (let i = 0; i < 80; i++) { if (await degerlendir(ifade)) return; await uyu(250); } throw new Error('beklenen olmadı: ' + ad + ' · ekran: ' + JSON.stringify(String(await degerlendir('document.body.innerText')).slice(0, 600)) + ' · hatalar: ' + JSON.stringify(hatalar)); };
   const kayitBekle = async (kosul, ad) => { for (let i = 0; i < 80; i++) { if (kosul(kayit())) return; await uyu(250); } throw new Error('sahteye ulaşmadı: ' + ad + ' · kayıt: ' + JSON.stringify(kayit())); };
-  const isGonder = (metin) => degerlendir(`(() => { document.getElementById('istek-metin').value = ${JSON.stringify(metin)}; document.querySelector('#istek button[type=submit]').click(); })()`);
+  const isGonder = (metin) => degerlendir(`(() => { document.getElementById('istek-metin').value = ${JSON.stringify(metin)}; document.querySelector('#istek [type=submit]').click(); })()`);
   const panoyaDon = async () => { await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`); await bekle(`!!document.getElementById('istek-metin')`, 'Pano'); };
 
   const terminalMetni = `(document.querySelector('#orta .xterm-rows')?.innerText ?? '')`;
@@ -74,7 +74,7 @@ try {
 
   // Senaryo 1: Pano'dan iş gönderilince Epic açılır, orta bölmede Claude terminali başlar (plan modu, ilk istem)
   const once = epicNolari();
-  await degerlendir(`(() => { document.getElementById('istek-metin').value = 'Terminal deneme işi'; document.querySelector('#istek button[type=submit]').click(); })()`);
+  await degerlendir(`(() => { document.getElementById('istek-metin').value = 'Terminal deneme işi'; document.querySelector('#istek [type=submit]').click(); })()`);
   await bekle(`!!document.querySelector('#orta .xterm')`, 'terminal ortada');
   const yeni = epicNolari().find((n) => !once.includes(n));
   assert.ok(yeni, 'yeni Epic');
@@ -103,9 +103,9 @@ try {
   assert.ok((await boyutlar()).at(-1) < ilkBoyut, 'daralan pencerede sütun azalır');
 
   // Senaryo 3: oturumu olan Epic'te iş dosyası kapalı durur, tıklanınca açılır
-  assert.equal(await degerlendir(`document.querySelector('#orta details.is-katla').open`), false, 'iş dosyası kapalı');
-  await degerlendir(`document.querySelector('#orta details.is-katla summary').click()`);
-  await bekle(`document.querySelector('#orta details.is-katla').open`, 'iş dosyası açıldı');
+  assert.equal(await degerlendir(`document.querySelector('#orta .is-katla').open`), false, 'iş dosyası kapalı');
+  await degerlendir(`(() => { const d = document.querySelector('#orta .is-katla'); (d.querySelector('summary') || d.shadowRoot?.querySelector('summary')).click(); })()`);
+  await bekle(`document.querySelector('#orta .is-katla').open`, 'iş dosyası açıldı');
 
   // Ekrandan çıkıp dönünce terminal yeniden bağlanır: önceki çıktı görünür, claude yeniden başlamaz (story 257 senaryo 3)
   await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`);

@@ -72,7 +72,7 @@ try {
 
   // Senaryo 2: "Plan modunda başlat"a basılır → iş yapılacaklara eklenip Epic'e çevrilir, sonuç görünür kalır
   const once = sayi();
-  await degerlendir(`document.querySelector('#istek button[type=submit]').click()`);
+  await degerlendir(`document.querySelector('#istek [type=submit]').click()`);
   // Story 253'ten beri başarıda uygulama yeni Epic'e geçer (sonuç = seçili yeni Epic) ve güncellemeden sonra orada kalır
   await bekle(`!!document.querySelector('.epic-sec.secili') && document.querySelector('.epic-sec.secili').innerText.includes('Pencereden gelen deneme işi')`, 'yeni Epic seçili');
   assert.equal(sayi(), once + 1, "PLAN'a yeni Epic eklendi");
@@ -84,7 +84,7 @@ try {
 
   // Senaryo 3: kutu boşken basılır → gönderilmez, uyarı görünür ve güncellemede kaybolmaz
   const once2 = sayi();
-  await degerlendir(`document.querySelector('#istek button[type=submit]').click()`);
+  await degerlendir(`document.querySelector('#istek [type=submit]').click()`);
   await bekle(`(document.getElementById('istek-durum')?.textContent || '').includes('boş')`, 'boş uyarısı');
   dokun(4); await uyu(2500);
   assert.match(await degerlendir(`document.getElementById('istek-durum')?.textContent || ''`), /boş/, 'uyarı güncellemeden sonra duruyor');
@@ -92,7 +92,7 @@ try {
 
   // Senaryo 4: gönderim sürerken düğme tekrar basılamaz ("Gönderiliyor…"), çift Epic açılmaz
   const once3 = sayi();
-  await degerlendir(`(() => { document.getElementById('istek-metin').value = 'Çift tıklama denemesi'; const b = document.querySelector('#istek button[type=submit]'); b.click(); b.click(); })()`);
+  await degerlendir(`(() => { document.getElementById('istek-metin').value = 'Çift tıklama denemesi'; const b = document.querySelector('#istek [type=submit]'); b.click(); b.click(); })()`);
   await bekle(`(document.querySelector('.epic-sec.secili')?.innerText || '').includes('Çift tıklama denemesi')`, 'ikinci sonuç');
   await uyu(1500);
   assert.equal(sayi(), once3 + 1, 'çift tıklama tek Epic açar');
