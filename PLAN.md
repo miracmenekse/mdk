@@ -732,7 +732,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: yeni `uygulama/ekran/depo.mjs` (~90 satır): `depoOrta(d)` ve `depoBagla({ kap, mdk })`. Veri `/api/durum` içindeki `depo` alanından gelir, testler `/api/test` ile koşar. Kendi HTML'i (`panel/` içe aktarılmaz; `depoHtml` yalnız veri kaynağı). `uygulama/ekran/ekran.mjs`'te `depo` görünümü bu modüle bağlanır ("yakında" kalkar).
   - Kapı: `node test/uygulama-depo.test.mjs` (geçici proje klasöründe; test koşusu o klasörün küçük sahte `test/hepsi.mjs`'ini çalıştırır, deponun gerçek testlerini değil)
 
-- [ ] 266. Araştırma ekranı
+- [x] 266. Araştırma ekranı
   - Kabul: Verilen "Araştırma" seçiliyor, olunca ekran açılır, beklenen radar bulguları tarihleriyle görünür; Verilen bir bulgu işaretleniyor, olunca kaydedilir, beklenen işaret ekranda kalır; Verilen "Tara"ya basılıyor, olunca tarama başlar, beklenen bittiğinde liste yenilenir, tarama başarısızsa neden yazılır
   - Kabul onayı: evet
   - Ne: yeni `uygulama/ekran/arastirma.mjs` (~90 satır): `arastirmaOrta(veri)` ve `arastirmaBagla({ kap, mdk })`. Bulgular `/api/radar`'dan gelir; işaretleme `POST /api/radar-isaret`, tarama `POST /api/radar-tara` ile yapılır; eski not `/api/arastirma`'dan katlanır bölmede gösterilir. Kendi HTML'i (`panel/` içe aktarılmaz). `ekran.mjs`'te `arastirma` görünümü bağlanır.
