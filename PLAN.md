@@ -1055,6 +1055,30 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `panel/index.html`'deki persona formunda `maxlength` yok.
   - İncele: evet
 
+- [ ] 291. Pano ekleri ve Enter gerçek uygulamaya bağlanır (ekran.mjs)
+  - Kabul: Verilen uygulamada Pano açık ve veri yüklenmiş, olunca ekrana bakılır, beklenen istek kutusu çok satırlı `wa-textarea`, altında ek alanı ve "Dosya ekle" düğmesi görünür; Verilen kutuya iki satırlık metin yazılmış, olunca Shift+Enter'a basılır, beklenen gönderim olmaz; Verilen kutuda metin var, olunca Enter'a basılır, beklenen iş gönderilir ve yapılacaklara metnin tamamı (satır sonlarıyla) yazılır; Verilen Pano'ya bir dosya sürüklenip bırakılır ya da yapıştırılır, olunca ek eklenir, beklenen dosya adıyla bir çip görünür; Verilen çipteki × düğmesine basılır, olunca ek kalkar, beklenen çip kaybolur ve gönderime girmez; Verilen bir ek eklenmiş, olunca istek gönderilir, beklenen dosya `yapilacak-ek/<id>/` altına bayt bayt aynı yazılır, başarıdan sonra kutu ve çipler boşalır; Verilen gönderim hata verir, olunca sonuç döner, beklenen metin ve çipler yerinde kalır
+  - Ne:
+    - `uygulama/ekran/ekran.mjs:98-108` (`kutuHazirla`): `wa-input` yerine `wa-textarea` tanımını bekler (ikisinden hangisi varsa).
+    - `uygulama/ekran/ekran.mjs:174-180` (`panoGoster`): `panoHtml(veri, { ekler: true })` ile çizilir. Böylece veri gelince de ek alanı ve "Dosya ekle" düğmesi görünür.
+    - `uygulama/ekran/ekran.mjs:85-95`: ekraniKur içine `istekEkleri` dizisi ve `cizEkler()` gelir. `cizEkler()`, `#istek-ekler` içine `ekCipleriHtml(istekEkleri)` yazar.
+    - `uygulama/ekran/ekran.mjs:388-416`, yeni dinleyiciler `orta` üzerinde olay yetkilendirmesiyle kurulur (Pano yeniden çizilince kaybolmasınlar diye):
+      - `keydown`: hedef `#istek-metin` ve `gonderilsinMi(olay)` doğruysa `preventDefault` + `form.requestSubmit()`.
+      - `paste`: `clipboardData.files` varsa eklenir.
+      - `dragover`/`dragleave`/`drop`: `#istek` formunda `.surukleniyor` sınıfı ve `dataTransfer.files` eklenir.
+      - `click [data-dosya-ekle]`: formdaki `input[type=file]`'ı açar.
+      - `change input[type=file]`: seçilen dosyalar eklenir, değer sıfırlanır.
+      - `click [data-ek-sil]`: ilgili ek diziden çıkar ve çipler yeniden çizilir.
+      - Ekleme `dosyaOku` (pano.mjs) ile yapılır.
+    - `uygulama/ekran/ekran.mjs` submit dinleyicisi: `istekGonder(metin, api, istekEkleri)` çağırır. Başarıda `istekEkleri = []` ve `cizEkler()`, hata durumunda ekler kalır.
+    - `uygulama/ekran/pano.mjs` dosyasından `gonderilsinMi`, `ekCipleriHtml` ve `dosyaOku` içe aktarılır. Kullanılmayan `panoBagla` olduğu gibi kalır.
+  - Kapı: `node test/uygulama-pano-ek-e2e.test.mjs`. Gerçek Electron'da, `test/uygulama-istek-e2e.test.mjs` kalıbıyla (geçici depo, `MDK_PROJE`, sahte claude/sorgu, uzak hata ayıklama) koşar ve şunları doğrular:
+    - Veri yüklendikten sonra `#istek-metin` öğesinin `tagName`'i `WA-TEXTAREA`, `#istek-ekler` ve `[data-dosya-ekle]` DOM'da var.
+    - `#istek-metin`'e `"ilk satır\nikinci satır"` yazılıp `KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true})` gönderildiğinde `yapilacaklar.json` değişmez.
+    - `#istek` formuna `new DataTransfer()` ile `new File(['abc'],'a.png')` taşıyan `drop` olayı gönderilince `#istek-ekler` içinde `a.png` çipi görünür; `[data-ek-sil]` tıklanınca kaybolur.
+    - Aynı dosya yeniden bırakılıp `keydown` Enter (shift yok) gönderilince geçici deponun `yapilacaklar.json` son öğesinin `not`'u ya da `baslik`'i iki satırı da içerir ve `yapilacak-ek/<id>/a.png` içeriği `abc` olur.
+    - Başarıdan sonra `#istek-metin` değeri boş ve `#istek-ekler` çipsizdir.
+    - Konsolda hata yoktur.
+
 ## Epic 70 — claudemni yaptığı tesler bilgisayarı kullanılmaz bırakıyor. bunu değiştireceğiz. kişinin normal akışını bozamayız. yapılacaklar  listesine al
 - Durum: analiz
 
