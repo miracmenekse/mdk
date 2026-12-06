@@ -742,6 +742,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kabul: Verilen "Personalar" seçiliyor, olunca ekran açılır, beklenen persona takımı kartlarla görünür; Verilen bir persona siliniyor ya da ekleniyor, olunca kaydedilir, beklenen takım dosyası güncellenir ve ekran yenilenir; Verilen bir personaya geri bildirim yazılıyor, olunca gönderilir, beklenen bildirim kaydedilir
   - Kabul onayı: evet
   - Ne: yeni `uygulama/ekran/persona.mjs` (~100 satır): `personaOrta(takim)` ve `personaBagla({ kap, mdk })`. Veri `/api/persona`'dan gelir, değişiklikler `POST /api/persona-takim` ile kaydedilir. Kendi HTML'i (`panel/` içe aktarılmaz). `ekran.mjs`'te `persona` görünümü bağlanır.
+  - Not: Planlayıcı (2026-12-06): takım verisi `/api/persona`'dan değil `/api/durum` yanıtının `personaTakim` alanından gelir (`/api/persona` bir adımın persona özetini verir). Kayıt `POST /api/persona-takim` ile tüm takım gövdesi gönderilerek yapılır (`panel/persona.mjs` `takimDenetle`); geri bildirim personanın `yorumlar` dizisine eklenir. Kapının beklediği seçiciler: kart `.persona-kart`, sil `button[data-persona-sil="<i>"]`, ekleme `form#persona-ekle` (`name=ad|optimize|korluk|soru`), geri bildirim `form[data-persona-yorum="<i>"]` (`name=metin`), boş takımda "henüz persona yok". Ücretsiz kota dolu, sıra Claude'da: kapıyı planlayıcı yazdı, kod `mdk-rol kodcu`.
   - Kapı: `node test/uygulama-persona.test.mjs` (geçici proje klasöründe)
 
 - [ ] 268. Epic ekranında kararlar: tartışma, etki krokisi, Figma ve onay/ret (Akış'taki Epic çekmecesinin karşılığı)
