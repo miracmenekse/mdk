@@ -125,3 +125,27 @@ h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: upperca
 .modeller .kaydir { overflow-x: auto; }
 .model-sag h2 { font-size: 15px; color: var(--metin); text-transform: none; letter-spacing: 0; margin-bottom: 12px; }
 .model-sag .m-satir { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; margin: 0; border-bottom: 1px solid var(--kenar); }
+
+/* Epic karar kutusu ve orta bölmede etki krokisi önizlemesi */
+.epic-karar-kutu { border-top: 1px solid var(--kenar); padding: 10px 0; margin: 10px 0 4px; display: flex; flex-direction: column; gap: 8px; }
+.epic-karar-kutu h3 { margin: 0 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--soluk); }
+.tartisma-ozet p { margin: 4px 0; font-size: 13px; line-height: 1.45; }
+.tartisma-turlar { font-size: 12px; color: var(--soluk); }
+.tartisma-tur { margin-top: 6px; padding-left: 8px; border-left: 2px solid var(--kenar); }
+.tartisma-tur p { margin: 3px 0; }
+.epic-baglar, .epic-karar-dugmeler { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.etki-ac, .figma-bag, .epic-figma, .epic-reddet { background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
+.epic-onay { background: var(--vurgu); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.epic-red { display: flex; flex-direction: column; gap: 6px; }
+.epic-red textarea { min-height: 52px; background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 6px 8px; font: inherit; }
+.epic-red .epic-reddet { align-self: flex-end; }
+.epic-karar-durum { font-size: 12px; min-height: 1em; color: var(--yesil); }
+
+#orta:has(.etki-onizleme) { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.etki-onizleme { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.etki-ust { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--kenar); background: var(--bolme); }
+.etki-kapat { background: var(--zemin); color: var(--metin); border: 1px solid var(--kenar); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.etki-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; flex: 1; min-height: 0; }
+.etki-cerceve { margin: 0; display: flex; flex-direction: column; min-height: 0; background: var(--bolme); border: 1px solid var(--kenar); border-radius: 6px; overflow: hidden; }
+.etki-cerceve figcaption { padding: 6px 10px; font-size: 12px; font-weight: 600; color: var(--soluk); border-bottom: 1px solid var(--kenar); }
+.etki-cerceve iframe { flex: 1; width: 100%; border: 0; background: #fff; }

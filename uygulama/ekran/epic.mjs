@@ -37,6 +37,83 @@ export function epicAyrinti(durum = {}, no) {
 
 const asamaDizini = (durum) => ASAMALAR.findIndex(([, re]) => re.test(String(durum ?? '')));
 
+const doluMetin = (...degerler) => degerler.map((v) => (typeof v === 'string' ? v.trim() : '')).find(Boolean) || null;
+
+// /api/durum ve /api/epic?no= yanıtlarından Epic'in karar/bağlantı alanlarını birleştirir.
+export function epicVerisi(durum = {}, no, detay = null) {
+  const kat = (durum?.plan?.kategoriler ?? []).find((k) => numarali(k) && String(k.no) === String(no));
+  const ep = (Array.isArray(durum?.epicler) ? durum.epicler : []).find((x) => String(x?.no) === String(no));
+  const pl = detay?.plan && typeof detay.plan === 'object' ? detay.plan : null;
+  if (!kat && !ep && !pl) return null;
+  const asama = doluMetin(ep?.durum, kat?.durum, pl?.durum, ep?.statu, kat?.statu, pl?.statu);
+  return {
+    no: String(ep?.no ?? kat?.no ?? pl?.no ?? no),
+    ad: ep?.ad ?? kat?.ad ?? pl?.ad ?? '',
+    durum: asama,
+    statu: doluMetin(ep?.statu, kat?.statu, pl?.statu) ?? asama,
+    onay: Boolean(ep?.onay ?? kat?.onay ?? pl?.onay),
+    etki: doluMetin(ep?.etki, kat?.etki, pl?.etki),
+    figma: doluMetin(ep?.figma, kat?.figma, pl?.figma),
+    karar: ep?.karar ?? kat?.karar ?? pl?.karar ?? null,
+  };
+}
+
+function cozumAyristir(tartisma) {
+  if (!tartisma || typeof tartisma !== 'object') return { ozetler: [], storyler: [], turlar: [] };
+  const ham = typeof tartisma.cozum === 'string' ? tartisma.cozum : String(tartisma.cozum?.metin ?? tartisma.ozet ?? '');
+  const ozetler = [];
+  const storyler = Array.isArray(tartisma.storyler) ? tartisma.storyler.map((s) => String(s ?? '').trim()).filter(Boolean) : [];
+  let storyBolumu = false;
+  for (const satir of ham.split(/\r?\n/)) {
+    const t = satir.trim();
+    if (!t) continue;
+    if (/^#{1,6}\s+/.test(t)) {
+      storyBolumu = /story/i.test(t);
+      continue;
+    }
+    const madde = t.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if (storyBolumu && madde) storyler.push(madde[1].trim());
+    else if (storyBolumu) storyler.push(t);
+    else ozetler.push(t.replace(/^(?:[-*•])\s+/, ''));
+  }
+  const turlar = Array.isArray(tartisma.turlar) ? tartisma.turlar : [];
+  if (!ozetler.length && turlar.length) {
+    for (const tur of turlar) {
+      for (const m of Array.isArray(tur?.mesajlar) ? tur.mesajlar : []) {
+        if (m?.metin) ozetler.push(`${m.persona ? `${m.persona}: ` : ''}${String(m.metin).trim()}`);
+      }
+    }
+  }
+  return { ozetler, storyler, turlar };
+}
+
+// Sağ bölmedeki Epic karar kutusu: tartışma özeti, tahmini story'ler, etki krokisi, Figma ve onay/ret kontrolleri.
+export function epicKararHtml(epik = null, tartisma = null) {
+  const { ozetler, storyler, turlar } = cozumAyristir(tartisma);
+  const ozetHtml = ozetler.length
+    ? `<div class="tartisma-ozet"><h3>Tartışma özeti</h3>${ozetler.map((p) => `<p>${kac(p)}</p>`).join('')}</div>`
+    : '';
+  const storyListeHtml = storyler.length
+    ? `<div class="tahmini-storyler"><h3>Tahmini story listesi</h3><ul class="senaryolar">${storyler.map((s) => `<li>${kac(s)}</li>`).join('')}</ul></div>`
+    : '';
+  const turHtml = turlar.length
+    ? `<details class="tartisma-turlar"><summary>Tartışma (${turlar.length} tur)</summary>${turlar.map((tur) => `<div class="tartisma-tur"><strong>${kac(tur?.ad ?? `Tur ${tur?.tur ?? ''}`)}</strong>${(Array.isArray(tur?.mesajlar) ? tur.mesajlar : []).map((m) => `<p><b>${kac(m?.persona ?? '')}:</b> ${kac(m?.metin ?? '')}</p>`).join('')}</div>`).join('')}</details>`
+    : '';
+  const etki = typeof epik?.etki === 'string' ? epik.etki.trim() : '';
+  const figma = typeof epik?.figma === 'string' && !/^\s*javascript:/i.test(epik.figma) ? epik.figma.trim() : '';
+  const baglar = [
+    etki ? `<button type="button" class="etki-ac" data-etki="${kac(etki)}">Etki krokisi</button>` : '',
+    figma ? `<a class="figma-bag" href="${kac(figma)}" target="_blank" rel="noopener noreferrer">Figma'da aç</a>` : '',
+  ].filter(Boolean).join('');
+  const bagHtml = baglar ? `<div class="epic-baglar">${baglar}</div>` : '';
+  const asama = String(epik?.durum ?? epik?.statu ?? '').trim();
+  const aksiyonlar = /^(analiz|tasar)/i.test(asama)
+    ? `<div class="epic-karar-dugmeler"><button type="button" class="epic-onay" data-epic-karar="onay">Onayla</button><button type="button" class="epic-figma" data-epic-karar="figma">Figma'da çiz</button></div><form class="epic-red" data-epic="${kac(epik?.no ?? '')}"><textarea name="metin" placeholder="Ret notu yaz…"></textarea><button type="button" class="epic-reddet" data-epic-karar="red">Reddet (not)</button></form>`
+    : '';
+  if (!ozetHtml && !storyListeHtml && !turHtml && !bagHtml && !aksiyonlar) return '';
+  return `<div class="epic-karar-kutu">${ozetHtml}${storyListeHtml}${turHtml}${bagHtml}${aksiyonlar}<p class="bos epic-karar-durum"></p></div>`;
+}
+
 // Sol bölmenin Epic listesi (ekran.mjs de kullanır).
 export const epicListeHtml = (epicler, ayrinti) => {
   if (!epicler.length) return '<p class="bos">Numaralı Epic yok</p>';
@@ -114,7 +191,7 @@ export function epicOrtaHtml(is = null) {
 
 // Sağ bölme: Epic ayrıntısı (durum adımları, story'ler, senaryolar, Kabul onayı, karar formu). Seçim yoksa ipucu.
 // oturum: Epic'in kayıtlı Claude oturumu var mı. kosu: 261 durum() anlık görüntüsü, maliyet: /api/maliyet yanıtı.
-export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null) {
+export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '') {
   if (!ayrinti) return '<section class="epic-sag"><p class="bos">Bir Epic seç</p></section>';
   const aktif = asamaDizini(ayrinti.durum);
   const asamalar = `<ol class="asamalar">${ASAMALAR.map(([ad], i) => `<li class="${i === aktif ? 'aktif' : i < aktif ? 'tamam' : ''}">${kac(ad)}</li>`).join('')}</ol>`;
@@ -129,7 +206,7 @@ export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null
     ? ayrinti.adimlar.map((s) => storyHtml(s, kosu, maliyet)).join('')
     : '<p class="bos">Story yok</p>';
   const karar = `<form class="karar" data-epic="${kac(ayrinti.no)}"><textarea name="metin" placeholder="Yorum yaz…"></textarea><button type="submit" data-tur="yorum">Yorum</button></form><p class="bos karar-durum"></p>`;
-  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2>${asamalar}<div class="oturum-satir">${oturumDugme}${epicKostur}</div>${storyler}${karar}</section>`;
+  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2>${asamalar}<div class="oturum-satir">${oturumDugme}${epicKostur}</div>${kararKutusu}${storyler}${karar}</section>`;
 }
 
 export function epicHtml(epicler, ayrinti, is = null) {

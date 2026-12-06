@@ -2,7 +2,7 @@
 // Veri yalnız window.mdk köprüsünden (yerel panel sunucusu) gelir. İçe aktarılınca DOM'a dokunmaz.
 
 import { panoVerisi, panoHtml, panoKartlarHtml, istekGonder } from './pano.mjs';
-import { epicListesi, epicAyrinti, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder } from './epic.mjs';
+import { epicListesi, epicAyrinti, epicVerisi, epicKararHtml, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder } from './epic.mjs';
 import { cubukVerisi } from './durum-cubugu.mjs';
 import { terminalBagla } from './terminal-ekran.mjs';
 import { menuHtml } from './menu.mjs';
@@ -14,7 +14,7 @@ import { personaBagla } from './persona.mjs';
 const kac = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Tek bir kaynağın hatası ekranın geri kalanını düşürmez: boş değer döner.
-const dene = (is) => is.catch(() => null);
+const dene = (is) => Promise.resolve().then(() => is).catch(() => null);
 
 // Yerel saatle bu ay: YYYY-AA
 const buAy = () => {
@@ -51,6 +51,8 @@ export function ilkIstem(no, baslik) {
 // Oturumu olan Epic'te iş dosyası kapalı açılır.
 const isIcerik = (is) => (is ? `<pre class="is">${kac(is)}</pre>` : '<p class="bos">İş dosyası yok</p>');
 const epicOrtasi = (is, oturum) => `<section class="epic-orta"><details class="is-katla"${oturum ? '' : ' open'}><summary>İş dosyası</summary><div id="is-kutu">${isIcerik(is)}</div></details><div id="terminal-kap"></div></section>`;
+const etkiUrl = (yol, ek, taban = '') => `${taban}/dosya?yol=${encodeURIComponent(yol)}#${ek}`;
+const etkiOrtasi = (yol, taban = '') => `<section class="etki-onizleme"><div class="etki-ust"><button type="button" class="etki-kapat" data-etki-kapat="1">← İş dosyasına dön</button><strong>${kac(yol)}</strong></div><div class="etki-izgara"><figure class="etki-cerceve"><figcaption>Önce</figcaption><iframe title="Önce" src="${kac(etkiUrl(yol, 'once', taban))}"></iframe></figure><figure class="etki-cerceve"><figcaption>Sonra</figcaption><iframe title="Sonra" src="${kac(etkiUrl(yol, 'sonra', taban))}"></iframe></figure></div></section>`;
 
 export async function ekraniKur({ belge, mdk }) {
   const sol = belge.getElementById('sol');
@@ -61,6 +63,8 @@ export async function ekraniKur({ belge, mdk }) {
   const kosuDurum = () => (mdk.kosu?.durum ? dene(mdk.kosu.durum()) : Promise.resolve(null));
   let gorunum = { tur: 'pano' }; // ya da { tur: 'epic', no }
   let acikAyrinti = null; // sağ bölmede gösterilen Epic'in ayrıntısı
+  let acikEtki = null; // orta bölmede açık etki krokisi yolu; kapanınca terminal yeniden bağlanır
+  let sonKarar = null; // { epic, metin } — canlı yenilemede karar iletisini korur
   let gonderiyor = false; // istek gönderimi sürerken ikinci gönderim yok sayılır
   let sohbetBirak = null; // açık Epic'in terminal bağı; orta bölme yeniden çizilince bırakılır
   let cizimSirasi = 0; // yalnız en son başlayan çizim ekrana yazar (canlı olayla gelen eski Pano çizimi Epic'i ezmesin)
@@ -89,6 +93,7 @@ export async function ekraniKur({ belge, mdk }) {
     if (sira !== cizimSirasi) return;
     gorunum = { tur: 'pano' };
     acikAyrinti = null;
+    acikEtki = null;
     sohbetKapat();
     solYaz(d, null, 'pano');
     const veri = panoVerisi({ ...d, maliyet: maliyetOzeti(maliyet) });
@@ -113,22 +118,36 @@ export async function ekraniKur({ belge, mdk }) {
     const ayrinti = epicAyrinti(d, no);
     if (sira !== cizimSirasi) return;
     if (!ayrinti) return panoGoster();
-    const ayni = onceki.tur === 'epic' && String(onceki.no) === String(ayrinti.no) && sohbetBirak;
-    const bilgi = (await dene(epicIsBilgi(ayrinti.no, api))) ?? { is: null, oturum: false };
+    const farkliEpic = onceki.tur !== 'epic' || String(onceki.no) !== String(ayrinti.no);
+    if (farkliEpic) acikEtki = null;
+    const ayni = !farkliEpic && !acikEtki && sohbetBirak && orta.querySelector?.('#terminal-kap');
+    const [bilgiHam, epicDetay] = await Promise.all([
+      dene(epicIsBilgi(ayrinti.no, api)),
+      dene(api('/api/epic?no=' + encodeURIComponent(ayrinti.no))),
+    ]);
+    const bilgi = bilgiHam ?? { is: epicDetay?.is ?? null, oturum: false };
+    const isMetni = bilgi.is ?? epicDetay?.is ?? null;
     if (sira !== cizimSirasi) return;
     gorunum = { tur: 'epic', no: ayrinti.no };
     acikAyrinti = ayrinti;
     solYaz(d, ayrinti, 'pano');
-    if (ayni) {
+    if (acikEtki) {
+      // Etki krokisi açıkken canlı yenileme krokiyi ezmez
+    } else if (ayni) {
       const kutu = orta.querySelector?.('#is-kutu');
-      if (kutu) kutu.innerHTML = isIcerik(bilgi.is);
+      if (kutu) kutu.innerHTML = isIcerik(isMetni);
     } else {
       sohbetKapat();
-      orta.innerHTML = epicOrtasi(bilgi.is, bilgi.oturum);
+      orta.innerHTML = epicOrtasi(isMetni, bilgi.oturum);
       // Terminal yalnız terminal köprüsü olan pencerede kurulur
       if (mdk.terminal) sohbetBirak = terminalBagla({ kap: orta.querySelector('#terminal-kap'), mdk, epic: ayrinti.no });
     }
-    sag.innerHTML = epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet);
+    const kararKutusu = epicKararHtml(epicVerisi(d, ayrinti.no, epicDetay), epicDetay?.tartisma ?? null);
+    sag.innerHTML = epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu);
+    if (sonKarar && sonKarar.epic === String(ayrinti.no)) {
+      const el = sag.querySelector?.('.epic-karar-durum') ?? sag.querySelector?.('.karar-durum');
+      if (el) el.textContent = sonKarar.metin;
+    }
   }
 
   // Menüden açılan ekranlar. Modeller ve Depo veriyle çizilir; yazılmamışlar yer tutucu gösterir.
@@ -138,6 +157,7 @@ export async function ekraniKur({ belge, mdk }) {
     const sira = ++cizimSirasi;
     gorunum = { tur };
     acikAyrinti = null;
+    acikEtki = null;
     sohbetKapat();
     const d = (await dene(api('/api/durum'))) ?? {};
     if (sira !== cizimSirasi) return;
@@ -213,6 +233,7 @@ export async function ekraniKur({ belge, mdk }) {
     } else if (hedef.dataset.pano) {
       guvenli(orta, panoGoster());
     } else if (hedef.dataset.epic) {
+      acikEtki = null;
       guvenli(orta, epicGoster(hedef.dataset.epic));
     }
   });
@@ -239,7 +260,37 @@ export async function ekraniKur({ belge, mdk }) {
         .catch((e) => hata(sag, e));
     } else if (hedef.hasAttribute('data-oturum-devam') || hedef.hasAttribute('data-oturum-ac')) {
       if (gorunum.tur === 'epic') oturumBaslat(gorunum.no, hedef.hasAttribute('data-oturum-devam'));
+    } else if (hedef.dataset.etki) {
+      acikEtki = hedef.dataset.etki;
+      sohbetKapat();
+      orta.innerHTML = etkiOrtasi(acikEtki, typeof mdk.taban === 'string' ? mdk.taban : '');
+    } else if (hedef.dataset.epicKarar) {
+      const tur = hedef.dataset.epicKarar;
+      const form = hedef.closest('form');
+      const kutu = tur === 'red' ? form?.querySelector('textarea[name="metin"], textarea, input') : null;
+      const epicNo = String(acikAyrinti?.no ?? gorunum.no ?? form?.dataset.epic ?? '');
+      const durumEl = () => sag.querySelector?.('.epic-karar-durum') ?? sag.querySelector?.('.karar-durum');
+      kararGonder({ epic: epicNo, tur, metin: kutu?.value ?? '' }, api)
+        .then((sonuc) => {
+          const el = durumEl();
+          if (!sonuc.tamam) {
+            if (el) el.textContent = sonuc.hata;
+            return;
+          }
+          sonKarar = { epic: epicNo, metin: 'Karar gönderildi' };
+          if (kutu) kutu.value = '';
+          if (el) el.textContent = 'Karar gönderildi';
+        })
+        .catch((e) => { const el = durumEl(); if (el) el.textContent = e.message; });
     }
+  });
+
+  orta.addEventListener?.('click', (olay) => {
+    const hedef = olay.target.closest?.('button[data-etki-kapat]');
+    if (!hedef) return;
+    acikEtki = null;
+    if (gorunum.tur === 'epic') guvenli(orta, epicGoster(gorunum.no));
+    else guvenli(orta, panoGoster());
   });
 
   // Pano'daki istek formu: boş istek gönderilmez, başarıda Pano yenilenir ve sonuç yazılır.
@@ -272,6 +323,10 @@ export async function ekraniKur({ belge, mdk }) {
   sag.addEventListener('submit', (olay) => {
     olay.preventDefault();
     const form = olay.target;
+    if (form.classList.contains('epic-red')) {
+      form.querySelector?.('[data-epic-karar="red"]')?.click();
+      return;
+    }
     if (!form.classList.contains('karar')) return;
     const bilgi = form.nextElementSibling;
     kararGonder({ epic: form.dataset.epic, tur: 'yorum', metin: form.elements.metin.value }, api)
