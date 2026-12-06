@@ -100,7 +100,7 @@
     "baslik": "MDK'da bir ürün proje geliştirirken bilişsel yükün az olması, karmaşıklığın az olması gerekiyor.bunu gözetmek için geliştirme aşamasında bu kaygıları gözeten bir yapı kurmamız gerekiyor, bu konu üzerine personları tartıştır.",
     "not": "",
     "durum": "bekliyor",
-    "epic": null,
+    "epic": 68,
     "ts": "2026-12-06T09:56:41.209Z"
   }
 ]
