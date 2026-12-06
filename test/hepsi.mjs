@@ -49,9 +49,15 @@ for (const t of dosyalar) {
   if (process.env.HEPSI_HIZLI === '1' && YAVAS.includes(t)) { yaz(`atlandı (hızlı): ${t}`); continue; }
   (SIRALI.includes(t) ? sirali : paralel).push(t);
 }
+// Gerçek Electron açan testler aynı anda iki pencere açınca birbirini bozar (yük altında "Bağlanıyor…"da kalır):
+// bunlar kendi şeridinde sırayla, diğer paralel testlerle eşzamanlı koşar.
+const elektron = paralel.filter((t) => /electron/i.test(readFileSync(t, 'utf8')));
+const digerleri = paralel.filter((t) => !elektron.includes(t));
 const sonuc = [];
 let i = 0;
-await Promise.all(Array.from({ length: Number(process.env.HEPSI_PARALEL || 2) }, async () => { while (i < paralel.length) sonuc.push(await kos(paralel[i++])); }));
+const serit = async () => { for (const t of elektron) sonuc.push(await kos(t)); };
+const havuz = Math.max(1, Number(process.env.HEPSI_PARALEL || 2) - (elektron.length ? 1 : 0));
+await Promise.all([serit(), ...Array.from({ length: havuz }, async () => { while (i < digerleri.length) sonuc.push(await kos(digerleri[i++])); })]);
 for (const t of SIRALI) if (sirali.includes(t)) sonuc.push(await kos(t));
 
 let fail = false;
