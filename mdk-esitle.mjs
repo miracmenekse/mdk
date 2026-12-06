@@ -11,9 +11,11 @@ const ev = process.env.MDK_ESITLE_EV || homedir();
 
 mkdirSync(join(ev, '.config', 'opencode'), { recursive: true });
 mkdirSync(join(ev, '.claude', 'skills', 'ba-pm-bakis'), { recursive: true });
+mkdirSync(join(ev, '.claude', 'skills', 'mdk-figma-onay'), { recursive: true });
 copyFileSync(join(E, 'AGENTS.md'), join(ev, '.config', 'opencode', 'AGENTS.md'));
 copyFileSync(join(E, 'opencode.jsonc'), join(ev, '.config', 'opencode', 'opencode.jsonc'));
 copyFileSync(join(E, 'ba-pm-bakis.SKILL.md'), join(ev, '.claude', 'skills', 'ba-pm-bakis', 'SKILL.md'));
+copyFileSync(join(E, 'mdk-figma-onay.SKILL.md'), join(ev, '.claude', 'skills', 'mdk-figma-onay', 'SKILL.md'));
 
 const claudeMd = join(ev, '.claude', 'CLAUDE.md');
 if (existsSync(claudeMd)) {
