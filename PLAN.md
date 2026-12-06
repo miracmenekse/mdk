@@ -1072,12 +1072,13 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
       - Ekleme `dosyaOku` (pano.mjs) ile yapılır.
     - `uygulama/ekran/ekran.mjs` submit dinleyicisi: `istekGonder(metin, api, istekEkleri)` çağırır. Başarıda `istekEkleri = []` ve `cizEkler()`, hata durumunda ekler kalır.
     - `uygulama/ekran/pano.mjs` dosyasından `gonderilsinMi`, `ekCipleriHtml` ve `dosyaOku` içe aktarılır. Kullanılmayan `panoBagla` olduğu gibi kalır.
-  - Kapı: `node test/uygulama-pano-ek-e2e.test.mjs`. Gerçek Electron'da, `test/uygulama-istek-e2e.test.mjs` kalıbıyla (geçici depo, `MDK_PROJE`, sahte claude/sorgu, uzak hata ayıklama) koşar ve şunları doğrular:
+  - Kapı: `node test/uygulama-pano-ek-e2e.test.mjs`. Gerçek Electron'da, uygulama-istek-e2e kapısının kalıbıyla (geçici depo, `MDK_PROJE`, sahte claude/sorgu, uzak hata ayıklama) koşar. Her kabul senaryosu `Senaryo N` (1–7) etiketli assert'lerle sınanır ve şunları doğrular:
     - Veri yüklendikten sonra `#istek-metin` öğesinin `tagName`'i `WA-TEXTAREA`, `#istek-ekler` ve `[data-dosya-ekle]` DOM'da var.
     - `#istek-metin`'e `"ilk satır\nikinci satır"` yazılıp `KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true})` gönderildiğinde `yapilacaklar.json` değişmez.
     - `#istek` formuna `new DataTransfer()` ile `new File(['abc'],'a.png')` taşıyan `drop` olayı gönderilince `#istek-ekler` içinde `a.png` çipi görünür; `[data-ek-sil]` tıklanınca kaybolur.
     - Aynı dosya yeniden bırakılıp `keydown` Enter (shift yok) gönderilince geçici deponun `yapilacaklar.json` son öğesinin `not`'u ya da `baslik`'i iki satırı da içerir ve `yapilacak-ek/<id>/a.png` içeriği `abc` olur.
     - Başarıdan sonra `#istek-metin` değeri boş ve `#istek-ekler` çipsizdir.
+    - Senaryo 7: geçici depoda `yapilacaklar.json` yerine aynı adlı bir klasör açılarak yazma hatası üretilir. Gönderimden sonra `#istek-metin` değeri ve `#istek-ekler` çipleri yerinde kalır.
     - Konsolda hata yoktur.
 
 ## Epic 70 — claudemni yaptığı tesler bilgisayarı kullanılmaz bırakıyor. bunu değiştireceğiz. kişinin normal akışını bozamayız. yapılacaklar  listesine al
