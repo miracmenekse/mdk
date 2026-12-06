@@ -66,7 +66,7 @@ try {
   const bekle = async (ifade, ad) => { for (let i = 0; i < 80; i++) { if (await degerlendir(ifade)) return; await uyu(250); } throw new Error('beklenen olmadı: ' + ad + ' · ekran: ' + JSON.stringify(String(await degerlendir('document.body.innerText')).slice(0, 600)) + ' · hatalar: ' + JSON.stringify(hatalar)); };
   const kayitBekle = async (kosul, ad) => { for (let i = 0; i < 80; i++) { if (kosul(kayit())) return; await uyu(250); } throw new Error('sahteye ulaşmadı: ' + ad + ' · kayıt: ' + JSON.stringify(kayit())); };
   const isGonder = (metin) => degerlendir(`(() => { document.getElementById('istek-metin').value = ${JSON.stringify(metin)}; document.querySelector('#istek button[type=submit]').click(); })()`);
-  const panoyaDon = async () => { await degerlendir(`document.querySelector('[data-pano]').click()`); await bekle(`!!document.getElementById('istek-metin')`, 'Pano'); };
+  const panoyaDon = async () => { await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`); await bekle(`!!document.getElementById('istek-metin')`, 'Pano'); };
 
   const terminalMetni = `(document.querySelector('#orta .xterm-rows')?.innerText ?? '')`;
   const boyutlar = async () => [...String(await degerlendir(terminalMetni)).matchAll(/BOYUT (\d+)/g)].map((m) => Number(m[1]));
@@ -108,7 +108,7 @@ try {
   await bekle(`document.querySelector('#orta details.is-katla').open`, 'iş dosyası açıldı');
 
   // Ekrandan çıkıp dönünce terminal yeniden bağlanır: önceki çıktı görünür, claude yeniden başlamaz (story 257 senaryo 3)
-  await degerlendir(`document.querySelector('[data-pano]').click()`);
+  await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`);
   await bekle(`!!document.getElementById('istek-metin')`, 'Pano');
   await degerlendir(`document.querySelector('.epic-sec[data-epic="${yeni}"]').click()`);
   await bekle(`${terminalMetni}.includes('ALDIM: merhaba')`, 'önceki çıktı geri geldi');

@@ -78,7 +78,7 @@ try {
   assert.equal(sayi(), once + 1, "PLAN'a yeni Epic eklendi");
   dokun(3); await uyu(2500);
   assert.ok(await degerlendir(`(document.querySelector('.epic-sec.secili')?.innerText || '').includes('Pencereden gelen deneme işi')`), 'güncellemeden sonra yeni Epic seçili kalır');
-  await degerlendir(`document.querySelector('[data-pano]').click()`);
+  await degerlendir(`document.querySelector('[data-ekran="pano"]').click()`);
   await bekle(`!!document.getElementById('istek-metin')`, 'Pano');
   assert.equal(await degerlendir(`document.getElementById('istek-metin')?.value`), '', 'başarıdan sonra kutu boşalır');
 
