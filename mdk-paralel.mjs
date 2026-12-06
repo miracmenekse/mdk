@@ -2,7 +2,7 @@
 // Her adımı kendi git worktree'sinde (dal mdk/<no>, ana dalın HEAD'inden) mdk-adim.mjs ile paralel koşturur.
 // Geçenleri numara sırasıyla ana dala cherry-pick eder ve PLAN.md'de [x] işaretler.
 // Çıkış: 0 hepsi işlendi | 2 en az bir adım geçmedi (geçenler işlendi) | 9 çakışma | 4 argüman yok ya da ana ağaç kirli
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
@@ -30,11 +30,23 @@ const RC = {}, SN = {}, MOD = {}, CP = {};
 const wtYol = (n) => join(WTD, `${ALAN}-${n}`);
 
 git('worktree', 'prune');
+// worktree'deki bağlar (sembolik bağ dizin sayılmaz, .gitignore'daki "x/" eşlemez) kirli görünmesin
+const BAGLAR = ['node_modules', 'uygulama/node_modules', 'graphify-out'];
+{
+  const ex = join(git('rev-parse', '--git-common-dir').stdout.trim(), 'info', 'exclude');
+  const var_ = oku(ex).split('\n');
+  const eksik = BAGLAR.map((d) => `/${d}`).filter((d) => !var_.includes(d));
+  if (eksik.length) { mkdirSync(dirname(ex), { recursive: true }); writeFileSync(ex, oku(ex).replace(/\n?$/, '\n') + eksik.join('\n') + '\n'); }
+}
 const isler = NOS.map((n) => {
   const wt = wtYol(n), logYol = join(LOGD, `paralel-${n}.log`);
   if (existsSync(wt)) git('worktree', 'remove', '--force', wt);
   const ac = git('worktree', 'add', '-q', '-B', `mdk/${n}`, wt, 'HEAD');
   if (ac.status !== 0) { writeFileSync(logYol, ac.stderr || ''); RC[n] = 4; SN[n] = 0; writeSync(2, `worktree açılamadı: adım ${n}\n`); return Promise.resolve(); }
+  // git'in yok saydığı bağımlılık dizinleri worktree'de yok; testler modül bulamasın diye ana kopyadan bağla
+  for (const d of BAGLAR) {
+    if (existsSync(join(ANA, d)) && !existsSync(join(wt, d))) { try { symlinkSync(join(ANA, d), join(wt, d), 'junction'); } catch {} }
+  }
   const fd = openSync(logYol, 'w'), t0 = Date.now();
   const env = { ...process.env, MDK_PLAN_DOKUNMA: '1', MDK_METRIK: join(ANA, 'metrikler.jsonl'), MDK_DURUM: join(ANA, 'durum.json') };
   delete env.MDK_DONMUS;
