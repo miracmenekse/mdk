@@ -65,6 +65,15 @@ export function yaz(el, html) {
   el.innerHTML = yeni;
 }
 
+// Kullanıcı eylemi ekran değiştirirse yumuşak geçiş (yaklaşık 180 ms); "hareketi azalt" açıksa ya da geçiş API'si yoksa f hemen çalışır.
+// f hiç reddetmeyen bir söz döndürmeli (guvenli ile sarılı). Geçiş iptal edilirse söz reddi yakalanmamış kalmasın diye boş yakalayıcı konur.
+export function gecis(belge, f) {
+  if (typeof belge?.startViewTransition !== 'function' || belge.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return f();
+  const vt = belge.startViewTransition(() => f());
+  for (const s of ['finished', 'ready', 'updateCallbackDone']) vt?.[s]?.catch?.(() => {});
+  return vt;
+}
+
 export async function ekraniKur({ belge, mdk }) {
   const sol = belge.getElementById('sol');
   const orta = belge.getElementById('orta');
@@ -304,11 +313,11 @@ export async function ekraniKur({ belge, mdk }) {
     const hedef = olay.target.closest?.('button, wa-button');
     if (!hedef) return;
     if (hedef.dataset.ekran) {
-      if (hedef.dataset.ekran === 'pano') guvenli(orta, panoGoster());
-      else guvenli(orta, ekranGoster(hedef.dataset.ekran));
+      if (hedef.dataset.ekran === 'pano') gecis(belge, () => guvenli(orta, panoGoster()));
+      else gecis(belge, () => guvenli(orta, ekranGoster(hedef.dataset.ekran)));
     } else if (hedef.dataset.epic) {
       acikEtki = null;
-      guvenli(orta, epicGoster(hedef.dataset.epic));
+      gecis(belge, () => guvenli(orta, epicGoster(hedef.dataset.epic)));
     }
   });
 
@@ -341,9 +350,11 @@ export async function ekraniKur({ belge, mdk }) {
       if (gorunum.tur === 'epic') oturumBaslat(gorunum.no, hedef.hasAttribute('data-oturum-devam'));
     } else if (hedef.dataset.etki) {
       acikEtki = hedef.dataset.etki;
-      sohbetKapat();
-      sonYazilan.delete(orta);
-      orta.innerHTML = etkiOrtasi(acikEtki, typeof mdk.taban === 'string' ? mdk.taban : '');
+      gecis(belge, () => {
+        sohbetKapat();
+        sonYazilan.delete(orta);
+        orta.innerHTML = etkiOrtasi(acikEtki, typeof mdk.taban === 'string' ? mdk.taban : '');
+      });
     } else if (hedef.dataset.epicKarar) {
       const tur = hedef.dataset.epicKarar;
       const form = hedef.closest('form');
@@ -371,8 +382,8 @@ export async function ekraniKur({ belge, mdk }) {
     const hedef = olay.target.closest?.('button[data-etki-kapat], wa-button[data-etki-kapat]');
     if (!hedef) return;
     acikEtki = null;
-    if (gorunum.tur === 'epic') guvenli(orta, epicGoster(gorunum.no));
-    else guvenli(orta, panoGoster());
+    if (gorunum.tur === 'epic') gecis(belge, () => guvenli(orta, epicGoster(gorunum.no)));
+    else gecis(belge, () => guvenli(orta, panoGoster()));
   });
 
   // Pano'daki istek formu: boş istek gönderilmez, başarıda Pano yenilenir ve sonuç yazılır.

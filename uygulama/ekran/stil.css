@@ -52,6 +52,13 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--met
 .izgara { display: grid; grid-template-columns: 260px 1fr 340px; grid-template-rows: 1fr auto; height: 100vh; }
 .bolme { border-right: 1px solid var(--kenar); background: var(--zemin); overflow: auto; padding: 12px; box-sizing: border-box; }
 #sag { border-right: 0; background: var(--bolme); }
+/* Ekran geçişi: yalnız orta ve sağ bölme adlanır, sol menü sabit kalır */
+#orta { view-transition-name: orta; }
+#sag { view-transition-name: sag; }
+::view-transition-old(orta), ::view-transition-new(orta), ::view-transition-old(sag), ::view-transition-new(sag) { animation-duration: 180ms; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(orta), ::view-transition-new(orta), ::view-transition-old(sag), ::view-transition-new(sag) { animation: none; }
+}
 .durum-kap { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 0; border-top: 1px solid var(--kenar); background: var(--bolme); }
 .durum { flex: 1; min-width: 0; padding: 4px 12px; font-size: 12px; color: var(--soluk); display: flex; align-items: center; gap: 8px; }
 .durum .ayrac { color: var(--kenar); }
