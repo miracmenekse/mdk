@@ -1090,7 +1090,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 72 — burada işlerin paralel gitmesini yapamıyoruz. bunu düzeltmek istiyorum. sistem paralel işlere izin verecek şekilde olmalı. buna göre kod yazmalı
 - Durum: gelistirme
 
-- [ ] 287. Bağımsızlık hesabı: hangi story'ler aynı anda koşabilir
+- [x] 287. Bağımsızlık hesabı: hangi story'ler aynı anda koşabilir
   - Kabul: Farklı dosyalara dokunan story'ler aynı anda başlatılabilir sayılır; aynı dosyaya dokunanlar numara sırasıyla bekler; dosyası belli olmayan ya da ortak dosyaya (PLAN.md, test/hepsi.mjs, package.json) dokunan story tek başına koşar; aynı anda koşu sayısı plandaki farklı model sayısını geçmez
   - Kabul onayı: evet
   - Ne: Yeni `mdk-bagimsiz.mjs:1-120`. Şu dışa aktarımları yazar:
