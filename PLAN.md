@@ -772,7 +772,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node -e "import('./uygulama/kosu.mjs').then(({cikisIletisi:c})=>{const a=require('assert');a.match(c(3),/opencode|yürütücü/i);a.match(c(4),/ön koşul|regresyon|kapı/i);a.match(c(5),/onay|taslak/i);a.match(c(8),/kilit|meşgul/i);a.doesNotMatch(c(8),/regresyon/i);a.doesNotMatch(c(5),/ortam/i);console.log('ok')})"`
 
 ## Epic 66 — Uygulama ekranında üç küçük kusur
-- Durum: analiz
+- Durum: gelistirme
 
 - [ ] 272. Pano yalnız gerçekten süren koşuyu, Epic ekranı bitmiş Epic'i "Tamamlandı" gösterir
   - Kabul: Verilen son koşu bitti (geçti, eskale, kota ya da başka bir hatayla durdu), olunca Pano açılır, beklenen "Çalışan koşular" kartında o story yok; Verilen bir story koşuyor (regresyon, persona ya da kod aşamasında), olunca Pano açılır, beklenen kartta görünür; Verilen Epic'in bütün story'leri bitti ama PLAN'da "Durum: gelistirme" yazıyor, olunca Epic listesi ve Epic ekranı açılır, beklenen aşama "Tamamlandı" görünür; Verilen bitmemiş story'si olan ya da story'si olmayan Epic, olunca açılır, beklenen aşama PLAN'daki gibi kalır
