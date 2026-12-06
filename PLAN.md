@@ -1112,7 +1112,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - Dosyanın başında çıkış kodları yazar: 0 alındı · 2/4/5/6/8 mdk-adim'den · 9 çakışma · 10 birleştirmeye hazır.
   - Kapı: `node test/mdk-isci.test.mjs` — geçici git deposunda: PLAN.md'de `- [ ] 7.` var. `MDK_ADIM_BETIGI` olarak verilen sahte betik `yeni.txt` yazıp commit eder ve 0 döner; `MDK_KILIT` geçici dizindir. (a) Temiz ana kopyada çıkış 0, `yeni.txt` ana dalda, PLAN'da `- [x] 7.`, `.mdk-log/wt/isci-7` yok. (b) Ana kopyada `yeni.txt` önceden kirli (izlenmeyen) ise çıkış 10; ana kopyadaki tüm dosyalar ve PLAN.md bayt bayt aynı; `mdk/7` dalı var; `.mdk-log/birlesim-bekliyor.json` 7'yi içeriyor. Kirli dosya silinip `birlestir` koşunca çıkış 0 ve `yeni.txt` ana dalda. (c) İlgisiz `not.txt` kirliyken çıkış 0, `not.txt` içeriği değişmemiş. (d) Sahte betik 2 dönerse çıkış 2, ana dal HEAD'i değişmemiş.
 
-- [ ] 289. Zamanlayıcı: uygulama bağımsız story'leri ve Epic'leri aynı anda koşturur
+- [x] 289. Zamanlayıcı: uygulama bağımsız story'leri ve Epic'leri aynı anda koşturur
   - Kabul: "Epic'i koştur" denince birbirinden bağımsız story'ler aynı anda başlar; bir Epic koşarken başka bir Epic'in bağımsız story'si beklemeden başlar; aynı dosyaya dokunan story'ler sırayla koşar; kota dolunca yeni koşu başlamaz, kalanlar açılış saatini bekler; "Durdur" bütün koşuları durdurur; dosyası belli olmayan story'ler eskisi gibi tek tek koşar
   - Kabul onayı: evet
   - Ne: `uygulama/kosu.mjs:1-246`.
