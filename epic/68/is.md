@@ -17,3 +17,9 @@ Kaynak: yapılacaklar #16 (panelden).
   - Story commit'leri `adım N: …` konusuyla ayırt edilebiliyor (`mdk-incele.mjs:32`).
   - Dış karmaşıklık ölçerler (kod metrikleri araçları) bağımlılık getirir (proje kuralına aykırı) ve yalnız kodu ölçer.
 - **Neden tek başına yetmez:** Hiçbiri kullanıcı yükünü ve planlama anındaki öngörüyü tutmuyor, Epic düzeyinde "öngörü → gerçek" karşılaştırması yapmıyor. Var olan parçalar (bölüm okuma kalıbı, story commit'leri, numstat) yeniden kullanılır. Yalnız seviye hesabı ve rapor bize özgü.
+
+## Sadelik öngörüsü
+Sadelik öngörüsü: orta · kullanıcıya yeni 2 · kod ~330 satır, +1 dosya, +0 bağımlılık
+- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 2, durum 0 (terimler: "Sadelik öngörüsü", "Sadelik raporu")
+- Kod: dosya 6, satır ~330, yeni dosya 1, yeni bağımlılık 0
+- Sadeleştirme: gerekmez (seviye orta: kullanıcı tarafı düşük, kod tarafı 300 satırı az aştığı için orta)
