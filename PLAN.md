@@ -859,7 +859,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/uygulama-epic-wa-e2e.test.mjs`. Kapıyı planlayıcı yazar. Gerçek Electron, sahte proje ve sahte `mdk-adim` (`uygulama-epic-karar` ve `uygulama-kosu-ekran` kalıbı) kullanılır. Her senaryo `Senaryo N` etiketli.
   - Not: Yürütücü Claude. Planlayıcı plan commit'inde `uygulama-epic`, `uygulama-epic-karar`, `uygulama-kosu-ekran`, `uygulama-terminal-e2e`, `uygulama-etki-iframe` ve `uygulama-oturum-e2e` testlerindeki seçicileri etiketten bağımsız yapar.
 
-- [ ] 277. Modeller, Depo, Araştırma ve Personalar ekranları Web Awesome ile
+- [x] 277. Modeller, Depo, Araştırma ve Personalar ekranları Web Awesome ile
   - Kabul: Verilen Modeller ekranı açık, olunca bir görevin modeli değiştirilir, beklenen seçim Web Awesome açılır listesiyle yapılır ve PLAN'a bugünkü gibi yazılır; Verilen Depo ekranı açık, olunca "Testleri çalıştır"a basılır, beklenen düğme test bitene kadar "yükleniyor" görünür ve sonuç geçti/kaldı rozetiyle gösterilir; Verilen Araştırma ekranı açık, olunca "Tara"ya basılır, beklenen düğme taranırken "yükleniyor" görünür ve işaret düğmeleri Web Awesome düğmesidir; Verilen Personalar ekranı açık, olunca yeni persona formu doldurulup eklenir, beklenen alanlar Web Awesome giriş ve metin alanıdır, zorunlu alan boşsa gönderilmez ve eklenen persona listede görünür; Verilen bu ekranlardan birinde veri alınamadı, olunca ekran açılır, beklenen hata kırmızı bir uyarı kutusunda görünür
   - Kabul onayı: evet
   - Ne:

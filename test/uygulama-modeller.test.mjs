@@ -338,7 +338,7 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
 
     // Senaryo 4: görev modeli değiştirilir; POST /api/gorev-model PLAN.md satırını günceller.
     const degisti = await degerlendir(`(() => {
-      const s = document.querySelector('#orta select[data-gorev="kod"][data-sira="0"]');
+      const s = document.querySelector('#orta [data-gorev="kod"][data-sira="0"]');
       if (!s) return false;
       s.value = 'opencode/glm-5.3-flash-free';
       s.dispatchEvent(new Event('change', { bubbles: true }));
