@@ -32,5 +32,5 @@ Sadelik öngörüsü: orta · kullanıcıya yeni 3 · kod ~560 satır, +2 dosya,
 - (İkinci bulgu, worktree'de `node_modules` eksikliği, `8e41d9f` ile çözüldü.)
 
 ## Sadelik raporu
-Sadelik raporu: öngörü orta → gerçek kod düşük · dosya 6→3, satır ~560→60, yeni dosya 2→0, bağımlılık 0→0
+Sadelik raporu: öngörü orta → gerçek kod düşük · dosya 6→3, satır ~560→47, yeni dosya 2→0, bağımlılık 0→0
 - Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 1, durum 2 (adlar: "birleştirmeye hazır" terimi/durumu, "N story koşuyor" durum satırı)

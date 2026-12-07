@@ -19,7 +19,7 @@ if (!process.env.MDK_DONMUS) {
   process.exit(r.status ?? 1);
 }
 
-const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, depoHaritasi, epicBlogu, grafDilimi, kilitAl, kilitBirak, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
+const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, denemeyiGeriAl, depoHaritasi, epicBlogu, grafDilimi, kilitAl, kilitBirak, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
 const { eksikKapilar, izinYapilandirmasi, kabukKos, kapiUret, temizOrtam } = await import('./mdk-adim-kapi.mjs');
 const { senaryoKapisi } = await import('./mdk-senaryo.mjs');
 // donmuş kopya elde mdk-hata.mjs yoksa (ör. eski bir depo) koşturucu yine açılsın: hata yönetimi devre dışı kalır
@@ -113,7 +113,12 @@ if (!AGAC.ok) { yaz(`başka bir koşturucu bu çalışma kopyasında çalışıy
 process.on('exit', () => AGAC.birak());
 if (git('status', '--porcelain').stdout.trim()) { yaz('çalışma ağacı kirli; önce commit et'); process.exit(4); }
 let CP = git('rev-parse', 'HEAD').stdout.trim();
-const sifirla = () => { git('reset', '-q', '--hard', CP); git('clean', '-fdq'); };
+const sifirla = () => {
+  const geri = denemeyiGeriAl(process.cwd(), CP);
+  if (!geri.ok) { yaz('geçmiş beklenmedik biçimde değişti; geri alma yapılmadı'); process.exit(4); }
+  CP = geri.cp;
+  if (geri.uyari) yaz(geri.uyari);
+};
 const yazDurum = (model, deneme, durum, neden, acilis) => writeFileSync(DURUM, JSON.stringify({ adim: Number(N), baslik, model: model || '', deneme: Number(deneme || 0), durum, ...(neden ? { neden } : {}), ...(acilis ? { acilis } : {}), deney: DENEY, ts: Date.now() }));
 const yazMetrik = (o) => appendFileSync(METRIK, JSON.stringify(o) + '\n');
 

@@ -394,6 +394,35 @@ export function temizGeriAl(kok = process.cwd(), hedefCommit = 'HEAD') {
   }
 }
 
+// Başarısız denemede başka oturumların ara commit'lerini silmeden yalnız çalışma kopyasını geri alır.
+export function denemeyiGeriAl(kok = process.cwd(), cp) {
+  try {
+    if (!cp) return { ok: false };
+    const headSorgu = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: kok, encoding: 'utf8' });
+    if (headSorgu.status !== 0) return { ok: false };
+    const head = (headSorgu.stdout || '').trim();
+    if (!head) return { ok: false };
+    if (head === cp) {
+      if (!temizGeriAl(kok, cp)) return { ok: false };
+      return { ok: true, cp, uyari: '' };
+    }
+    const ata = spawnSync('git', ['merge-base', '--is-ancestor', cp, 'HEAD'], { cwd: kok, stdio: 'ignore' });
+    if (ata.status !== 0) return { ok: false };
+    const saySorgu = spawnSync('git', ['rev-list', '--count', `${cp}..HEAD`], { cwd: kok, encoding: 'utf8' });
+    if (saySorgu.status !== 0) return { ok: false };
+    const adet = Number((saySorgu.stdout || '').trim());
+    if (!temizGeriAl(kok, 'HEAD')) return { ok: false };
+    if (!adet) return { ok: true, cp: head, uyari: '' };
+    return {
+      ok: true,
+      cp: head,
+      uyari: `koşu sırasında ana dala ${adet} commit geldi; onlara dokunulmadı`,
+    };
+  } catch {
+    return { ok: false };
+  }
+}
+
 // Sıfır bağımlılıklı yerel depo / kod haritası: dışa aktarılan sembolleri (satır numarasıyla) ve yerel bağımlılıkları çıkarır.
 export function depoHaritasi({ kok = process.cwd(), sorgu = '', adimBlok = '', butce = 1200 } = {}) {
   try {

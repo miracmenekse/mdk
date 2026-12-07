@@ -7,7 +7,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { anaOku, anaSec, rolModeli } from './mdk-ana.mjs';
-import { adimBlogu, agacKilidi, kos } from './mdk-ortak.mjs';
+import { adimBlogu, agacKilidi, denemeyiGeriAl, kos } from './mdk-ortak.mjs';
 import { kabukKos, temizOrtam } from './mdk-adim-kapi.mjs';
 import { senaryoKapisi } from './mdk-senaryo.mjs';
 
@@ -116,7 +116,7 @@ async function main() {
   if (!AGAC.ok) { yaz(`başka bir koşturucu bu çalışma kopyasında çalışıyor (pid ${AGAC.sahip}); bitmesini bekle ya da mdk-dagit.mjs kirala ile ayrı kopyada çalış`); cik(8); }
   process.on('exit', () => AGAC.birak());
   if (git('status', '--porcelain').stdout.trim()) { yaz('çalışma ağacı kirli; önce commit et'); cik(4); }
-  const CP = git('rev-parse', 'HEAD').stdout.trim();
+  let CP = git('rev-parse', 'HEAD').stdout.trim();
 
   const kurallar = (oku(join(SELF, 'yurutucu-kurallar.md')) || '').trim();
   const istem = `${kurallar}\n\nAşağıdaki adımı yap, yalnızca onu (PLAN.md adım ${N}; metnin tamamı burada). PLAN.md'yi açma.\n${projeKurali(plan)}\nAdım:\n${blok}`;
@@ -144,7 +144,10 @@ async function main() {
   }
 
   if (neden) {
-    git('reset', '-q', '--hard', CP); git('clean', '-fdq');
+    const geri = denemeyiGeriAl(process.cwd(), CP);
+    if (!geri.ok) { yaz('geçmiş beklenmedik biçimde değişti; geri alma yapılmadı'); cik(4); }
+    CP = geri.cp;
+    if (geri.uyari) yaz(geri.uyari);
     kayit(N, ana.ad, model, false, neden, ek);
     if (kapiCikti) yaz(kapiCikti.replace(/\n+$/, '').split('\n').slice(-30).join('\n'));
     yaz(`adım ${N} geçmedi (${model}: ${neden}); değişiklik geri alındı`);
