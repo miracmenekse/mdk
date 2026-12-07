@@ -140,7 +140,7 @@
     "baslik": "UI'ın değiştirilmesi. bu konuyu derinlemesine araştıracağız. Eski panelde kurduğumuz yapıp artık kullanımıyoruz. bunu güncel ile değiştirmemiz lazım.",
     "not": "",
     "durum": "bekliyor",
-    "epic": null,
+    "epic": 73,
     "ts": "2026-12-07T17:57:16.780Z"
   }
 ]
