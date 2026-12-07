@@ -1191,7 +1191,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `.gitattributes`'a `.mdk/olaylar.jsonl merge=union` eklenir.
   - Kapı: `node test/mdk-olay.test.mjs` — geçici dizinde 6 senaryo. Eşzamanlılık için iki `node -e` alt süreci 20'şer olay ekler; seq kümesi 1..40 olmalı.
 
-- [ ] 321. Durum makinesi: Epic ve story yalnız izin verilen geçişlerle ilerler
+- [x] 321. Durum makinesi: Epic ve story yalnız izin verilen geçişlerle ilerler
   - Kabul: Verilen "Epic açıldı" ve "plan onaylandı" olayları, olunca durum hesaplanır, beklenen Epic "gelistirme" ve story'leri "bekliyor" görünür; Verilen story'si olmayan Epic, olunca "geliştirmeye geçti" olayı denetlenir, beklenen geçiş reddedilir ve neden söylenir; Verilen Epic'in tüm story'leri geçti, olunca durum hesaplanır, beklenen Epic "tamamlandi" ve pano maddesi "bitti" olur; Verilen bitmiş bir story için yeniden "başladı" olayı, olunca denetlenir, beklenen reddedilir; Verilen PLAN ve arşivdeki en büyük numara 306, olunca 3 numara istenir, beklenen 307, 308, 309 döner; Verilen Epic iç durumu "onay bekliyor", olunca PLAN'a yansıyacak değer istenir, beklenen bugünkü değerlerden biri (analiz, tasarim, gelistirme) döner
   - Kabul onayı: evet
   - Ne: Yeni `mdk-fsm.mjs:1-200`, saf işlevler:

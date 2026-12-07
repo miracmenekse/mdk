@@ -1,0 +1,183 @@
+// Durum makinesi: Epic ve story yalnız izin verilen geçişlerle ilerler.
+// Olay biçimi: { seq, ts, tur, varlik, veri, aktor, anahtar }.
+// Saf işlevler; içe aktarımda yan etki yok.
+
+export const EPIC_GECIS = [
+  'analiz',
+  'tartisma',
+  'tasarim',
+  'onay_bekliyor',
+  'gelistirme',
+  'inceleme_bekliyor',
+  'tamamlandi',
+  'arsiv',
+];
+
+export const STORY_GECIS = [
+  'bekliyor',
+  'kosuyor',
+  'gecti',
+  'birlesti',
+  'basarisiz',
+  'eskale',
+  'yarida',
+  'iptal',
+];
+
+// Olay türünün hedef durumu.
+const HEDEF = {
+  plan_onaylandi: 'gelistirme',
+  gelistirmeye_gecildi: 'gelistirme',
+  story_basladi: 'kosuyor',
+  story_gecti: 'gecti',
+};
+
+// Epic geçiş izinleri: mevcut durum → izinli hedefler.
+const EPIC_IZIN = {
+  analiz: new Set(['tartisma', 'tasarim', 'onay_bekliyor', 'gelistirme']),
+  tartisma: new Set(['tasarim', 'onay_bekliyor', 'gelistirme']),
+  tasarim: new Set(['onay_bekliyor', 'gelistirme']),
+  onay_bekliyor: new Set(['gelistirme']),
+  gelistirme: new Set(['inceleme_bekliyor', 'tamamlandi']),
+  inceleme_bekliyor: new Set(['tamamlandi', 'gelistirme']),
+  tamamlandi: new Set(['arsiv']),
+  arsiv: new Set(),
+};
+
+// Story geçiş izinleri: mevcut durum → izinli hedefler. Terminal durumlar boştur.
+const STORY_IZIN = {
+  bekliyor: new Set(['kosuyor', 'iptal']),
+  kosuyor: new Set(['gecti', 'birlesti', 'basarisiz', 'eskale', 'yarida', 'iptal']),
+  yarida: new Set(['kosuyor', 'iptal']),
+  basarisiz: new Set(['yarida', 'eskale', 'iptal']),
+  eskale: new Set(['yarida', 'iptal']),
+  gecti: new Set(),
+  birlesti: new Set(),
+  iptal: new Set(),
+};
+
+// İç durumu PLAN'daki `- Durum:` değerine eşler (analiz, tasarim, gelistirme).
+const PLAN_DURUM = {
+  analiz: 'analiz',
+  tartisma: 'analiz',
+  tasarim: 'tasarim',
+  onay_bekliyor: 'tasarim',
+  gelistirme: 'gelistirme',
+  inceleme_bekliyor: 'gelistirme',
+  tamamlandi: 'gelistirme',
+  arsiv: 'gelistirme',
+};
+
+export function planDurumu(ic) {
+  return PLAN_DURUM[ic] || 'analiz';
+}
+
+// Kayıt nesne (no/id ile anahtarlı) ya da dizi olabilir; ikisini de okur.
+const kayit = (m, no) => (Array.isArray(m) ? m.find((x) => x && (x.no === no || x.id === no)) : m?.[no]);
+
+const sayi = (x) => {
+  const n = Number(x);
+  return Number.isFinite(n) ? n : null;
+};
+
+function epicTamam(durum, epicNo) {
+  const epic = kayit(durum.epicler, epicNo);
+  if (!epic) return;
+  const storyler = (epic.storyler || []).map((n) => kayit(durum.storyler, n)).filter(Boolean);
+  const bitti = storyler.length > 0 && storyler.every((s) => s.durum === 'gecti' || s.durum === 'birlesti');
+  if (!bitti) return;
+  epic.durum = 'tamamlandi';
+  const pano = kayit(durum.pano, epic.pano);
+  if (pano) pano.durum = 'bitti';
+}
+
+function uygula(durum, olay) {
+  if (!olay || typeof olay !== 'object') return;
+  const { tur } = olay;
+  const veri = olay.veri || {};
+  const no = sayi(veri.no);
+
+  if (tur === 'epic_acildi') {
+    const storyler = (Array.isArray(veri.storyler) ? veri.storyler : []).map(sayi).filter((x) => x !== null);
+    durum.epicler[no] = { no, durum: 'analiz', storyler, pano: veri.pano ?? null };
+    for (const sn of storyler) durum.storyler[sn] = { no: sn, durum: 'bekliyor', epic: no };
+    if (veri.pano != null) durum.pano[veri.pano] = { id: veri.pano, durum: 'bekliyor', epic: no };
+    durum.sonNo = Math.max(durum.sonNo, no, ...storyler, sayi(veri.pano) || 0);
+    return;
+  }
+
+  if (tur === 'plan_onaylandi' || tur === 'gelistirmeye_gecildi') {
+    const epic = kayit(durum.epicler, no);
+    if (!epic) return;
+    if (tur === 'gelistirmeye_gecildi' && (epic.storyler || []).length === 0) return;
+    if (!EPIC_IZIN[epic.durum]?.has('gelistirme')) return;
+    epic.durum = 'gelistirme';
+    return;
+  }
+
+  if (tur === 'story_basladi') {
+    const story = kayit(durum.storyler, no);
+    if (!story || !STORY_IZIN[story.durum]?.has('kosuyor')) return;
+    story.durum = 'kosuyor';
+    return;
+  }
+
+  if (tur === 'story_gecti') {
+    const story = kayit(durum.storyler, no);
+    if (!story || !STORY_IZIN[story.durum]?.has('gecti')) return;
+    story.durum = 'gecti';
+    epicTamam(durum, story.epic);
+  }
+}
+
+export function indirge(olaylar) {
+  const durum = { epicler: {}, storyler: {}, pano: {}, sonNo: 0, sonSeq: 0 };
+  for (const olay of Array.isArray(olaylar) ? olaylar : []) {
+    const seq = sayi(olay?.seq);
+    if (seq !== null) durum.sonSeq = Math.max(durum.sonSeq, seq);
+    uygula(durum, olay);
+  }
+  return durum;
+}
+
+export function gecisDenetle(durum, olay) {
+  if (!olay || typeof olay !== 'object') return { ok: false, neden: 'geçersiz olay' };
+  const { tur, varlik } = olay;
+  const veri = olay.veri || {};
+  const hedef = HEDEF[tur];
+  if (!hedef) return { ok: false, neden: `bilinmeyen olay: ${tur}` };
+
+  if (varlik === 'epic' || tur.startsWith('epic')) {
+    const no = sayi(veri.no);
+    const epic = kayit(durum.epicler, no);
+    if (!epic) return { ok: false, neden: `epic ${no} yok` };
+    if (tur === 'gelistirmeye_gecildi' && (epic.storyler || []).length === 0) {
+      return { ok: false, neden: `epic ${no} story'si yok; geliştirmeye geçemez` };
+    }
+    if (!EPIC_IZIN[epic.durum]?.has(hedef)) {
+      return { ok: false, neden: `epic ${no}: ${epic.durum} → ${hedef} izinli değil` };
+    }
+    return { ok: true, neden: '' };
+  }
+
+  if (varlik === 'story' || tur.startsWith('story')) {
+    const no = sayi(veri.no);
+    const story = kayit(durum.storyler, no);
+    if (!story) return { ok: false, neden: `story ${no} yok` };
+    if (!STORY_IZIN[story.durum]?.has(hedef)) {
+      return { ok: false, neden: `story ${no}: ${story.durum} → ${hedef} izinli değil` };
+    }
+    return { ok: true, neden: '' };
+  }
+
+  return { ok: false, neden: `bilinmeyen varlık: ${varlik}` };
+}
+
+// sonNo'dan sonra adet kadar yeni numara üretir; durumu değiştirmez.
+export function numaraAyir(durum, adet = 1) {
+  const bas = sayi(durum?.sonNo) || 0;
+  const n = Math.max(0, Math.floor(sayi(adet) || 0));
+  const sonuc = [];
+  for (let i = 1; i <= n; i += 1) sonuc.push(bas + i);
+  return sonuc;
+}
