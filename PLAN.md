@@ -1084,7 +1084,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 70 — claudemni yaptığı tesler bilgisayarı kullanılmaz bırakıyor. bunu değiştireceğiz. kişinin normal akışını bozamayız. yapılacaklar  listesine al
 - Durum: gelistirme
 
-- [ ] 293. Electron test kipi: görünmez, odak çalmayan pencere
+- [x] 293. Electron test kipi: görünmez, odak çalmayan pencere
   - Kabul: Verilen kullanıcı başka bir uygulamada yazıyor, olunca masaüstü uygulaması `MDK_TEST_GIZLI=1` ile açılıyor, beklenen ekranda pencere görünmez, öndeki uygulama değişmez, Dock'ta simge çıkmaz ve sayfa çizilmeye devam eder (`visibilityState` "visible", rAF çalışır). Verilen değişken verilmemiş, olunca uygulama açılıyor, beklenen bugünkü gibi normal, görünür pencere.
   - Kabul onayı: evet
   - Ne: `uygulama/ana.mjs:1-64`. `MDK_TEST_GIZLI === '1'` ise `whenReady`'den önce `app.setActivationPolicy?.('accessory')` ve `app.dock?.hide()`. `BrowserWindow`'a `show:false, focusable:false, skipTaskbar:true, webPreferences.backgroundThrottling:false` eklenir. `ready-to-show`'da `setOpacity(0)`, `setIgnoreMouseEvents(true)`, `showInactive()`. Değişken yoksa davranış aynı kalır.

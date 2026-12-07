@@ -19,6 +19,13 @@ let kosu = null;
 const mdkKok = app.isPackaged ? join(process.resourcesPath, 'mdk') : join(burada, '..');
 const ayarDosyasi = () => join(app.getPath('userData'), 'ayar.json');
 
+// Test kipi (PLAN adım 293): pencere görünmez ve odak çalmaz; değişken yoksa davranış aynı kalır.
+const gizli = process.env.MDK_TEST_GIZLI === '1';
+if (gizli) {
+  app.setActivationPolicy?.('accessory');
+  app.dock?.hide();
+}
+
 // Proje klasörünü bulur: önce ortam değişkeni, sonra kayıtlı seçim, yoksa seçme penceresi (seçim kaydedilir).
 // Kullanıcı vazgeçerse null döner.
 async function projeSec() {
@@ -57,12 +64,23 @@ app.whenReady().then(async () => {
     width: 1440,
     height: 900,
     backgroundColor: '#14161a',
+    ...(gizli ? { show: false, focusable: false, skipTaskbar: true } : {}),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
       preload: join(burada, 'preload.cjs'),
+      ...(gizli ? { backgroundThrottling: false } : {}),
     },
   });
+
+  // görünmez pencere: sıfır saydamlıkla, odak çalmadan gösterilir; sayfa çizilmeye devam eder.
+  if (gizli) {
+    pencere.once('ready-to-show', () => {
+      pencere.setOpacity(0);
+      pencere.setIgnoreMouseEvents(true);
+      pencere.showInactive();
+    });
+  }
 
   // canlı olaylar pencereye iletilir; pencere kapanırsa iletim durur
   dinleyici = olayDinle(sunucu.taban, (veri) => {
