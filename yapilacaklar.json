@@ -134,5 +134,13 @@
     "durum": "bekliyor",
     "epic": 72,
     "ts": "2026-12-06T18:40:10.071Z"
+  },
+  {
+    "id": 21,
+    "baslik": "UI'ın değiştirilmesi. bu konuyu derinlemesine araştıracağız. Eski panelde kurduğumuz yapıp artık kullanımıyoruz. bunu güncel ile değiştirmemiz lazım.",
+    "not": "",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-07T17:57:16.780Z"
   }
 ]
