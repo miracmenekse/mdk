@@ -1130,7 +1130,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/uygulama-kosu-paralel-ekran.test.mjs` — (a) `storyHtml` 287 ve 288 için `kosu = { calisanlar: [287, 288], simdiler: [{adim:287, model:'m1', deneme:1, durum:'kosuyor'}, {adim:288, model:'m2', deneme:1, durum:'kosuyor'}] }` ile ikisinde de "koşuyor" ve kendi modelini basar; (b) `cubukVerisi(null, null, null, { calisanlar: [1,2], son: { 3: { kod: 10 } } })` "2 story koşuyor" ve "1 story birleştirmeye hazır" içerir; (c) geçici dizinde `.mdk-log/durum/5.json` olan `panel/durum.mjs` görüntüsü `simdiler` içinde `adim: 5` verir.
   - İncele: evet
 
-- [ ] 292. Başarısız deneme başkalarının commit'lerini silmez
+- [x] 292. Başarısız deneme başkalarının commit'lerini silmez
   - Kabul: Ana kopyada koşan bir story'nin denemesi başarısız olunca yalnız o denemenin yaptığı değişiklikler geri alınır; koşu sürerken başka bir oturumun attığı commit'ler yerinde kalır ve koşturucu bunu bir uyarıyla söyler; geçmiş beklenmedik biçimde değiştiyse koşturucu hiçbir şeyi silmeden durur; hiç kimse commit atmadıysa davranış eskisiyle aynıdır
   - Kabul onayı: evet
   - Ne:
