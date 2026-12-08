@@ -1181,7 +1181,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 74 — sistemi determinisitik bir siteme geçirmek. ve bunuda ayrıca sistemin…
 - Durum: gelistirme
 
-- [ ] 320. Olay günlüğü: her değişiklik sıralı ve tekrar güvenli bir kayıt olur
+- [x] 320. Olay günlüğü: her değişiklik sıralı ve tekrar güvenli bir kayıt olur
   - Kabul: Verilen boş bir proje, olunca bir olay eklenir, beklenen `.mdk/olaylar.jsonl` oluşur ve olay seq 1 ile yazılır; Verilen aynı anahtarlı olay ikinci kez eklenir, olunca ekleme biter, beklenen yeni satır yazılmaz ve ilk olayın seq'i döner; Verilen beklenen seq son seq'ten farklı, olunca olay eklenmek istenir, beklenen ekleme "çakışma" hatasıyla reddedilir ve dosya değişmez; Verilen dosyanın son satırı yarım (çökme), olunca olaylar okunur, beklenen yarım satır atlanır ve bir uyarı döner; Verilen iki süreç aynı anda olay ekler, olunca ikisi de biter, beklenen seq'ler tekil ve ardışık olur; Verilen iki makinenin birleşmesinden aynı seq'li iki farklı olay ve bir yinelenen anahtar, olunca olaylar okunur, beklenen sıra (seq, ts, anahtar) ile belirlenir, yinelenen tek olur ve sonraki ekleme en büyük seq + 1 alır
   - Kabul onayı: evet
   - Ne: Yeni `mdk-olay.mjs:1-160`, `.gitattributes:1-2`.
