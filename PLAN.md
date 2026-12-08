@@ -1123,7 +1123,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - [ ] 297. Koşturucu, story'nin yollarını regresyona iletir
   - Kabul: Verilen story `Ne:` satırında `uygulama/ana.mjs:1-64` var, olunca `mdk-adim` ya da `mdk-isci` hızlı regresyonu başlatıyor, beklenen `HEPSI_YOLLAR=uygulama/ana.mjs` ortamda verilir. Verilen `Ne:` yolu yok, olunca regresyon başlıyor, beklenen `HEPSI_YOLLAR` boş kalır ve E2E atlanır.
   - Kabul onayı: evet
-  - Ne: `mdk-adim.mjs:133-140` ve `mdk-isci.mjs:110-120`. Adımın `Ne:` yollarını ayrıştıran var olan işlev (`mdk-bagimsiz.mjs`'teki yol ayrıştırıcı) yeniden kullanılır, sonuç `temizOrtam({ HEPSI_HIZLI:'1', HEPSI_YOLLAR })` ile verilir.
+  - Ne: `mdk-adim.mjs:11` ve `mdk-adim.mjs:137-144`, `mdk-isci.mjs:110-120`. Yollar `mdk-bagimsiz.mjs:42` `storyDosyalari(blok).dosyalar` ile çıkarılır, virgülle birleştirilir ve `temizOrtam({ HEPSI_HIZLI:'1', HEPSI_YOLLAR })` ile verilir. Yol yoksa `HEPSI_YOLLAR: ''` verilir, dışarıdan gelen değer ezilir. mdk-adim donmuş kopyadan koştuğu için `mdk-bagimsiz.mjs` `MODULLER` listesine (`mdk-adim.mjs:11`) eklenir. mdk-isci'de de aynı değer worktree regresyonuna verilir.
   - Kapı: `node test/hepsi-yollar.test.mjs` (sahte `test/hepsi.mjs` aldığı `HEPSI_YOLLAR`'ı dosyaya yazar. `mdk-adim` sahte opencode ile koşulur ve yazılan değer beklenen yol olmalı.)
   - Bağlı: 296
   - Yürütücü: opencode
