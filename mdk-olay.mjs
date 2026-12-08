@@ -1,6 +1,6 @@
 // Olay günlüğü: .mdk/olaylar.jsonl dosyasına sıralı ve tekrar güvenli kayıt.
 // olaylariOku yalnız okur; olayEkle kilit altında tek satır ekler. İçe aktarımda yan etki yok.
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { kilitAl, kilitBirak } from './mdk-ortak.mjs';
 
@@ -44,6 +44,9 @@ export function olaylariOku(kok) {
 async function kilitBekle(kok) {
   const dizin = join(kok, '.mdk-log');
   mkdirSync(dizin, { recursive: true });
+  // .mdk-log'u gitignore etmeyen projede kilit dosyası ağacı kirletmesin
+  const yoksay = join(dizin, '.gitignore');
+  if (!existsSync(yoksay)) writeFileSync(yoksay, '*\n');
   const bitis = Date.now() + 10_000;
   for (;;) {
     const kilit = kilitAl(dizin, 'olay');

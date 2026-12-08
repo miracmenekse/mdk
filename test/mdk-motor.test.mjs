@@ -58,7 +58,8 @@ async function tohumla(R, no = 7, story = 320) {
 
   const r = kos(MOTOR, ['ilklendir'], { cwd: R });
   assert.equal(r.kod, 0, `ilklendir çıkış 0 olmalı: ${r.cikti}`);
-  const goc = olaylar(R).filter((e) => e.aktor === 'goc');
+  // 325'ten beri göç durum taşıyan olaylar da yazar (karar_verildi, story_gecti…); yapı olayları sayılır
+  const goc = olaylar(R).filter((e) => e.aktor === 'goc' && ['epic_acildi', 'story_acildi', 'pano_eklendi'].includes(e.tur));
   assert.equal(goc.length, 9, `3 Epic + 4 story + 2 pano = 9 göç olayı olmalı, gelen: ${goc.length}`);
   assert.ok(goc.every((e) => typeof e.anahtar === 'string' && e.anahtar.startsWith('goc:')), 'göç olayı anahtarları goc: ile başlamalı');
   assert.equal(new Set(goc.map((e) => e.anahtar)).size, 9, 'her varlık için anahtar tekil olmalı');

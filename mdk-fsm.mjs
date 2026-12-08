@@ -110,6 +110,17 @@ function uygula(durum, olay) {
     return;
   }
 
+  // Göç ya da elle eklenen story: Epic'e eklenir (varsa dokunulmaz); [x] ise ayrıca story_gecti gelir
+  if (tur === 'story_acildi') {
+    const epicNo = sayi(veri.epic);
+    if (no === null || kayit(durum.storyler, no)) return;
+    durum.storyler[no] = { no, durum: 'bekliyor', epic: epicNo };
+    const epic = kayit(durum.epicler, epicNo);
+    if (epic && !(epic.storyler || []).includes(no)) epic.storyler = [...(epic.storyler || []), no];
+    durum.sonNo = Math.max(durum.sonNo, no);
+    return;
+  }
+
   if (tur === 'tartisma_basladi' || tur === 'karar_verildi' || tur === 'plan_onaylandi' || tur === 'gelistirmeye_gecildi') {
     const epic = kayit(durum.epicler, no);
     if (!epic) return;

@@ -9,7 +9,7 @@
 //   node mdk-epic.mjs ana <no> <ad>
 //   node mdk-epic.mjs durum [no]
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -91,12 +91,18 @@ function commitEt(no, komut) {
   spawnSync('git', ['commit', '-qm', `epic ${no}: ${komut}`], { cwd: process.cwd(), encoding: 'utf8' });
 }
 
-// Motor denetimi: olay günlüğü yoksa (eski proje) önce göç yapar; geçişi reddederse çıkar.
-// Bu adım PLAN.md'ye dokunmaz; yazım olayYaz'da yapılır.
+// Motor denetimi: önce göç yapar (eski proje ya da PLAN'a elle eklenen Epic/story; anahtarlı, tekrar güvenli);
+// geçişi reddederse çıkar. Bu adım PLAN.md'ye dokunmaz; yazım olayYaz'da yapılır.
 async function motorHazir(olay) {
   const kok = process.cwd();
-  if (!existsSync(join(kok, '.mdk', 'olaylar.jsonl'))) await ilklendir(kok);
+  const gunluk = join(kok, '.mdk', 'olaylar.jsonl');
+  const onceki = existsSync(gunluk) ? readFileSync(gunluk) : null;
+  await ilklendir(kok);
   const denetim = gecisDenetle(indirge(olaylariOku(kok).olaylar), olay);
+  // Denetim yan etkisizdir: göçle eklenenler geri alınır (komut sonra başarısız olursa ağaç kirlenmesin);
+  // gerçek göç olayYaz'da, yazımla aynı commit'te yapılır.
+  if (onceki === null) rmSync(gunluk, { force: true });
+  else writeFileSync(gunluk, onceki);
   if (!denetim.ok) hata(denetim.neden);
 }
 
@@ -104,6 +110,7 @@ async function motorHazir(olay) {
 async function olayYaz(no, komut, olay, plan) {
   const kok = process.cwd();
   try {
+    await ilklendir(kok); // yeni PLAN yazılmadan önce: komutun kendi değişikliği göç sayılmasın
     writeFileSync('PLAN.md', plan);
     const ekYollar = ['PLAN.md', `epic/${no}`].filter((y) => existsSync(join(kok, y)));
     await uygula(kok, olay, { mesaj: `epic ${no}: ${komut}`, ekYollar });
@@ -200,7 +207,7 @@ if (komut === 'ac') {
     yeniPlan += `\n## Epic ${no} — ${ad}\n- Durum: analiz\n\n`;
   }
 
-  const olay = { tur: 'epic_acildi', varlik: 'epic', veri: { no, storyler: [], pano: null }, aktor: 'mdk-epic', anahtar: olayKimligi('epic_acildi', no) };
+  const olay = { tur: 'epic_acildi', varlik: 'epic', veri: { no, storyler: [], pano: null }, aktor: 'kod', anahtar: olayKimligi('epic_acildi', no) };
   await motorHazir(olay);
   try {
     mkdirSync(join('epic', String(no)), { recursive: true });
@@ -221,7 +228,7 @@ if (komut === 'ac') {
   if (!kat) hata('Epic yok');
   if (epicDurum(kat) !== 'analiz') hata('Epic analiz durumunda değil');
 
-  const olay = { tur: 'tartisma_basladi', varlik: 'epic', veri: { no: Number(no) }, aktor: 'mdk-epic', anahtar: olayKimligi('tartisma_basladi', no) };
+  const olay = { tur: 'tartisma_basladi', varlik: 'epic', veri: { no: Number(no) }, aktor: 'kod', anahtar: olayKimligi('tartisma_basladi', no) };
   await motorHazir(olay);
 
   const extra = argv.slice(2);
@@ -252,7 +259,7 @@ if (komut === 'ac') {
   if (!kat.tartisma) hata('tartışma yok');
   if (tartismaDurum(no) !== 'bitti') hata('tartışma bitti değil');
 
-  const olay = { tur: 'karar_verildi', varlik: 'epic', veri: { no: Number(no) }, aktor: 'mdk-epic', anahtar: olayKimligi('karar_verildi', no) };
+  const olay = { tur: 'karar_verildi', varlik: 'epic', veri: { no: Number(no) }, aktor: 'kod', anahtar: olayKimligi('karar_verildi', no) };
   await motorHazir(olay);
   let yeni;
   try {
@@ -279,7 +286,7 @@ if (komut === 'ac') {
     hata(`epic/${no}/is.md içinde dolu bir "## Hazır çözüm" bölümü yok: ne arandı, ne bulundu, neden yetmedi yaz`);
   }
 
-  const olay = { tur: 'gelistirmeye_gecildi', varlik: 'epic', veri: { no: Number(no) }, aktor: 'mdk-epic', anahtar: olayKimligi('gelistirmeye_gecildi', no) };
+  const olay = { tur: 'gelistirmeye_gecildi', varlik: 'epic', veri: { no: Number(no) }, aktor: 'kod', anahtar: olayKimligi('gelistirmeye_gecildi', no) };
   await motorHazir(olay);
   let yeni;
   try {
@@ -340,7 +347,7 @@ if (komut === 'ac') {
     tur: 'plan_onaylandi',
     varlik: 'epic',
     veri: { no: Number(no), storyler: storyler.map((s) => s.no) },
-    aktor: 'mdk-epic',
+    aktor: 'kod',
     anahtar: olayKimligi('plan_onaylandi', no),
   };
   await motorHazir(olay);
@@ -373,7 +380,7 @@ if (komut === 'ac') {
   const kat = parsed.kategoriler.find((k) => k.no === no);
   if (!kat) hata('Epic yok');
 
-  const olay = { tur: 'figma_eklendi', varlik: 'epic', veri: { no: Number(no), url }, aktor: 'mdk-epic', anahtar: olayKimligi('figma_eklendi', no) };
+  const olay = { tur: 'figma_eklendi', varlik: 'epic', veri: { no: Number(no), url }, aktor: 'kod', anahtar: olayKimligi('figma_eklendi', no) };
   await motorHazir(olay);
   let yeni;
   try {
