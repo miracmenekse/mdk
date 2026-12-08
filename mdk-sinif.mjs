@@ -38,7 +38,30 @@ export function basarisizlikGirdisi(girdi) {
   return m ? { kapiCikti: m[1], sorun: m[2] } : { kapiCikti: s, sorun: '' };
 }
 
+// Panel yorumu: kısa ve tek anlamlı yorumlar sözcük tablosuyla; uzun ya da çelişkili olan null (→ model).
+// Sözcük sınırı Türkçe harflerle (\p{L}); ekler için kök + isteğe bağlı ek.
+const S = (kokler) => new RegExp(`(?<![\\p{L}])(?:${kokler})(?![\\p{L}])`, 'u');
+const YORUM_KURALLARI = {
+  red: S('hayır|olmaz|olmamış|reddet\\p{L}*|istemiyorum|vazgeç\\p{L}*|iptal|beğenmedim|kabul etmiyorum|yanlış'),
+  onay: S('tamam\\p{L}*|onay\\p{L}*|evet|olur|uygun|güzel|harika|süper|devam|geliştir|başla|kabul(?! etmiyorum)'),
+  degisiklik: S('değiştir\\p{L}*|ekle\\p{L}*|kaldır\\p{L}*|sil|düzelt\\p{L}*|büyüt|küçült|taşı|yeniden adlandır'),
+};
+const UZUN = 14; // sözcük: bundan uzun yorum belirsiz sayılır (soru hariç)
+
+export function yorumSinifla(metin) {
+  const t = kucuk(metin).trim();
+  if (!t) return null;
+  if (/\?\s*$/.test(t)) return { secim: 'soru', kural: 'soru-isareti' };
+  if (t.split(/\s+/).length > UZUN) return null;
+  const red = YORUM_KURALLARI.red.test(t), onay = YORUM_KURALLARI.onay.test(t), degis = YORUM_KURALLARI.degisiklik.test(t);
+  if (red && !onay) return { secim: 'red', kural: 'red-sozcugu' };
+  if (onay && !red && !degis) return { secim: 'onay', kural: 'onay-sozcugu' };
+  if (degis && !red) return { secim: 'degisiklik', kural: 'degisiklik-sozcugu' };
+  return null;
+}
+
 export function kuralSinifla(tur, girdi) {
   if (tur === 'basarisizlik') return basarisizlikSinifla(basarisizlikGirdisi(girdi));
+  if (tur === 'yorum') return yorumSinifla(girdi);
   return null;
 }

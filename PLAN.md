@@ -653,7 +653,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/mdk-sinif.test.mjs`
   - Bağlı: 335
 
-- [ ] 337. Panel yorumu önce kuralla sınıflanır
+- [x] 337. Panel yorumu önce kuralla sınıflanır
   - Kabul: Verilen yorum "tamamdır geliştir", olunca sınıflanır, beklenen "onay" kuralla bulunur; Verilen "hayır böyle olmaz", olunca sınıflanır, beklenen "red" olur; Verilen soru işaretiyle biten yorum, olunca sınıflanır, beklenen "soru" olur; Verilen belirsiz uzun yorum, olunca sınıflanır, beklenen model çağrılır; Verilen uyandırıcı yorum alır, olunca istem kurulur, beklenen sınıf ve kaynağı istemde yazar
   - Kabul onayı: evet
   - Ne: `mdk-sinif.mjs:90-140`, `mdk-uyandir.mjs:62-74`.

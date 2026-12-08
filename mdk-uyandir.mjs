@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { kararlar } from './panel/karar.mjs';
 import { anaBul, anaOku, epicAnasi, planlayiciKomutu } from './mdk-ana.mjs';
 import { kilitAl, kilitBirak, komutHazirla } from './mdk-ortak.mjs';
+import { yorumSinifla } from './mdk-sinif.mjs';
 
 const BU = dirname(fileURLToPath(import.meta.url));
 const argumanlar = process.argv.slice(2);
@@ -64,6 +65,12 @@ const istemOlustur = (metin) => `Panelden karar geldi: ${metin}. Proje kurallar�
 // Model başarısızsa (varsayılan) ya da metin yoksa '' döner ve istem eskisi gibi kalır.
 function yorumSinifi(karar) {
   if (!['yorum', 'red'].includes(karar.tur) || typeof karar.metin !== 'string' || karar.metin.trim() === '') return '';
+  // önce kural tablosu (mdk-sinif): eşleşirse model çağrılmaz; iz kararmodel.jsonl'a yine düşer
+  const kural = yorumSinifla(karar.metin);
+  if (kural) {
+    try { appendFileSync(join(kok, 'kararmodel.jsonl'), JSON.stringify({ ts: new Date().toISOString(), tur: 'yorum', secim: kural.secim, gerekce: `kural: ${kural.kural}`, model: null, varsayilan: false, kaynak: 'kural' }) + '\n'); } catch {}
+    return ` Karar kuralı bu yorumu "${kural.secim}" olarak sınıfladı (kaynak: kural).`;
+  }
   mkdirSync(logDizin, { recursive: true });
   const girdi = join(logDizin, `yorum-${karar.ts}.txt`);
   writeFileSync(girdi, karar.metin);
@@ -71,7 +78,7 @@ function yorumSinifi(karar) {
   try {
     const o = JSON.parse((r.stdout || '').trim().split('\n').pop());
     if (o.varsayilan) return '';
-    return ` Karar modeli bu yorumu "${o.secim}" olarak sınıfladı (${o.gerekce}).`;
+    return ` Karar modeli bu yorumu "${o.secim}" olarak sınıfladı (${o.gerekce}; kaynak: ${o.kaynak || 'yz'}).`;
   } catch { return ''; }
 }
 
