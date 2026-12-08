@@ -158,5 +158,77 @@
     "durum": "bekliyor",
     "epic": 75,
     "ts": "2026-12-07T18:26:28.746Z"
+  },
+  {
+    "id": 24,
+    "baslik": "Epic ekranında eski 4 aşamalı rozet satırını kaldır; yalnız yeni 9 aşamalı…",
+    "not": "Epic 73 sonrası pürüz. uygulama/ekran/epic.mjs epicSagHtml içinde eski `asamalar` (Analiz/Tasarım/Geliştirme/Tamamlandı) ile plan-gorunum.mjs `asamaSeridiHtml` aynı anda görünüyor.",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-08T17:49:38.149Z"
+  },
+  {
+    "id": 25,
+    "baslik": "Analiz aşamasındaki eski \"Onayla / Figma'da çiz / Reddet\" düğmelerini plan…",
+    "not": "Epic 73 sonrası pürüz. epicKararHtml (uygulama/ekran/epic.mjs) eski tartışma akışının /api/karar düğmelerini gösteriyor; plan modunda onay terminalde (\"Plan hazır: terminalde onayla\") verildiği için karışıyor. Tartışma yoksa gizle ya da plan onayına bağla.",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-08T17:49:38.149Z"
+  },
+  {
+    "id": 26,
+    "baslik": "Plan kartlarında markdown'ı biçimli göster (**kalın**, `kod`, liste)",
+    "not": "Epic 73 sonrası pürüz. plan-gorunum.mjs planKartlariHtml bağlam/hazır çözüm metnini ham basıyor. Güvenli (kaçışlı) küçük bir markdown çizici yeter; panel/ciz.mjs cozumHtml:625 yeniden kullanılabilir.",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-08T17:49:38.149Z"
+  },
+  {
+    "id": 27,
+    "baslik": "Plan onayını ve geri bildirimi uygulamadan ver (Onayla / Geri bildirim / Reddet)",
+    "not": "Epic 73 sonraki adım adayı. Bugün onay terminalde. Kalıp: VS Code Plan agent \"Review Plan\" kartı; Plannotator (ExitPlanMode kancası). Seçenekler: terminale tuş gönderimi ya da PreToolUse kancasında karar bekletme.",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-08T17:49:38.149Z"
+  },
+  {
+    "id": 28,
+    "baslik": "Uygulamadan \"Personalara tartıştır\" düğmesi",
+    "not": "Epic 73 sonraki adım adayı. Plan modu akışında mdk-epic.mjs tartis hiç çalışmıyor; Tartışma aşaması hep \"atlandı\". Düğme tartis'i başlatsın, balonlar (tartismaHtml) canlı dolsun.",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-08T17:49:38.149Z"
+  },
+  {
+    "id": 29,
+    "baslik": "Koşu ekranında story kanbanı ve dalga görünümü; sonuç matrisi (senaryo × story…",
+    "not": "Epic 73 sonraki adım adayları (araştırma: Kiro waves, Factory Mission Control, Vibe Kanban).",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-08T17:49:38.149Z"
+  },
+  {
+    "id": 30,
+    "baslik": "Koştur paralelde Electron testli story'leri aynı anda başlatmasın",
+    "not": "Epic 73'te 346+347 birlikte koşunca ön regresyonda ~17 Electron e2e aynı anda açıldı, \"pencere açılmadı\" ile çıkış 4 (tek başına yeşil, ~4 dk). mdk-bagimsiz/kosu: uygulama/ yoluna dokunan story'leri tekil koştur ya da Electron testlerini kilitle.",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-08T17:49:38.149Z"
+  },
+  {
+    "id": 31,
+    "baslik": "Oynak test: tam regresyonda 1–40 dizisi bekleyen deepStrictEqual ara sıra…",
+    "not": "2026-12-08 tam koşuda bir kez kırmızı, hemen tekrarında yeşil. Dosya adı kesik çıktıda görünmedi; tekrar görülünce hangi test olduğu yakalanmalı.",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-08T17:49:38.149Z"
+  },
+  {
+    "id": 32,
+    "baslik": "Plan kancası: gerçek oturumda PreToolUse plan alanını ölç",
+    "not": "Epic 73 / story 346. Kanca planı tool_input.plan / planFilePath'ten okuyor; interaktif Claude Code'da PreToolUse girdisinde planın nerede geldiği ölçülmedi. Yeni bir Epic'te sağ bölme dolmazsa buradan başla.",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-08T17:49:38.149Z"
   }
 ]
