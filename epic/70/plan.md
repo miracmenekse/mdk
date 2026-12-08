@@ -1,66 +1,64 @@
-# Epic 70 — Testler kullanıcının akışını bozmasın
+# Epic 70 — Testler kullanıcının akışını bozmasın (düzeltilmiş plan)
 
 ## Context
-Masaüstü uygulamasının 14 e2e testi `spawn(ELECTRON, ['.', --remote-debugging-port, --user-data-dir])` ile gerçek, görünür, 1440×900 bir pencere açıyor (`uygulama/ana.mjs:56-64`; test kipi yok). Pencere odağı çalıyor ve Dock'a simge ekliyor. `mdk-adim.mjs` her story'de hızlı regresyonu iki kez koşuyor (`mdk-adim.mjs:133-140`, `mdk-isci.mjs:115`) ve Electron testleri bu listede (`test/hepsi.mjs` YAVAS'ta değiller). Sonuç: her story koşusunda ekranda art arda pencereler açılıyor. Kullanıcı başka yere tıklayınca odak bağımlı testler (terminal-e2e, oturum-e2e, istek-e2e, pano-wa) oynak kırılıyor.
+Epic 70 onaylıydı. Story 293 bitti: `uygulama/ana.mjs:22-27` `MDK_TEST_GIZLI` ile macOS'ta gizli kip açıyor. 294–297 PLAN.md'de (`PLAN.md:1094-1121`) bekliyor. Bugünkü kod okununca üç eksik çıktı:
 
-Hedef: kullanıcı çalışırken testler görünmez koşsun, odak ve Dock'a dokunmasın, gereksiz yere de hiç koşmasın.
+1. **Linux'ta (bu WSL makinesi) hiçbir şey sınanmıyor.** 16 Electron testinin hepsi `process.platform !== 'darwin'` olunca atlanıyor. `uygulama/node_modules/electron/dist/electron` Linux ikilisi (v45.6.1) burada duruyor ve WSLg (`DISPLAY=:0`) açık. Yani testler açılırsa pencereleri kullanıcının Windows masaüstüne düşer. 293'ün yöntemi Linux'ta işlemez. `electron.d.ts` şunu söylüyor: `setOpacity` "On Linux, does nothing", `focusable:false` ise Linux'ta "always stay on top in all workspaces". Bugünkü ayarla Linux'ta açmak durumu kötüleştirir.
+2. **Plandan sonra 16. bir test eklendi:** `test/uygulama-pano-ek-e2e.test.mjs`. 295'in kapısı bu dosya ve bilerek kendi açılışını yapan `test/uygulama-gizli-pencere.test.mjs` yüzünden kırmızı kalırdı.
+3. **296'nın E2E tanımı eksik:** yalnız `electronAc` arıyor, `uygulama-gizli-pencere` her hızlı regresyonda koşmaya devam ederdi.
 
-Kararlar (sorulara yanıt gelmediği için önerilen varsayılanlar; onayda değiştirilebilir):
-- **Gizleme:** `MDK_TEST_GIZLI=1` olunca pencere `showInactive` ile açılır; saydamlık 0, fare olaylarını geçirir, `focusable:false`, `skipTaskbar`, `backgroundThrottling:false`. macOS'ta `setActivationPolicy('accessory')` uygulanır (Dock simgesi yok, odak çalınmaz). `show:false` seçilmedi, çünkü gizli pencerede rAF, View Transitions ve xterm çizimi duraklayabilir.
-- **Tam regresyon:** yalnız push öncesinde koşar (değişmiyor). Hızlı regresyonda Electron testleri yalnız story'nin `Ne:` yolları `uygulama/` altına dokunuyorsa koşar. Tam koşuda her zaman koşar ve sıralıdır (aynı anda tek pencere).
-- **Yürütücü:** `test/` yürütücüye yasak, bu yüzden `test/` story'leri `Yürütücü: claude`. `uygulama/ana.mjs` ve `mdk-adim.mjs`/`mdk-isci.mjs` story'leri `opencode`.
-- **Odak:** testler gerçek odak yerine CDP `Emulation.setFocusEmulationEnabled({enabled:true})` kullanır.
-- **Görünür kip:** gerçek pencereyi görmek gerekirse `MDK_E2E_GORUNUR=1`.
+Kullanıcının kararları: Linux da desteklenecek, `pano-ek-e2e` 295'e girecek (`gizli-pencere` hariç tutulacak), düzeltmeler onaylı story'lerin üstüne yapılacak (yeni story açılmayacak).
 
-## Story taslağı (PLAN.md biçiminde; onayda uygulama yazar)
+**Uygulama yolu (önemli):** `mdk-epic.mjs plan-onay` (`mdk-epic.mjs:257-280`, `mdk-plan-onay.mjs:68-85`) yalnız ekler ve numarası en büyük numaradan (345) küçük ya da eşit olan her story'yi "story numarası çakışıyor" diye reddeder. Bu yüzden 294–296'yı uygulamanın "Planı onayla" düğmesi güncelleyemez. Bu plan onaylanınca, aşağıdaki metni PLAN.md'deki 294, 295 ve 296 bloklarının üstüne **Claude elle yazar**. `Kabul onayı: evet` satırları kalır. Sonra commit edilir ve 294 koşturulur. 293 ve 297 değişmez.
 
-- [ ] 293. Electron test kipi: görünmez, odak çalmayan pencere
-  - Kabul: Verilen kullanıcı başka bir uygulamada yazıyor, olunca masaüstü uygulaması `MDK_TEST_GIZLI=1` ile açılıyor, beklenen ekranda pencere görünmez, öndeki uygulama değişmez, Dock'ta simge çıkmaz ve sayfa çizilmeye devam eder (`visibilityState` "visible", rAF çalışır). Verilen değişken verilmemiş, olunca uygulama açılıyor, beklenen bugünkü gibi normal, görünür pencere.
-  - Ne: `uygulama/ana.mjs:1-64`. `MDK_TEST_GIZLI === '1'` ise `whenReady`'den önce `app.setActivationPolicy?.('accessory')` ve `app.dock?.hide()`. `BrowserWindow`'a `show:false, focusable:false, skipTaskbar:true, webPreferences.backgroundThrottling:false` eklenir. `ready-to-show`'da `setOpacity(0)`, `setIgnoreMouseEvents(true)`, `showInactive()`. Değişken yoksa davranış aynı kalır.
-  - Kapı: `node test/uygulama-gizli-pencere.test.mjs` (Electron'u `MDK_TEST_GIZLI=1` ile açar. `lsappinfo front` önce ve sonra aynı olmalı. CDP ile `document.visibilityState==='visible'` olmalı ve rAF 1 sn içinde ≥ 5 kez çağrılmalı. macOS dışında ya da Electron ikilisi yoksa atlanır.)
-  - Yürütücü: opencode
+## Story taslağı (PLAN.md'deki 294–296'nın yerine geçer)
 
-- [ ] 294. Ortak `electronAc()` yardımcısı + ilk 7 e2e testinin taşınması
-  - Kabul: Verilen e2e testi `electronAc()` ile açılıyor, olunca test koşuyor, beklenen pencere görünmez kipte açılır (`MDK_TEST_GIZLI=1`), sayfa odak benzetimiyle "odakta" sayılır ve test eskisi gibi yeşil geçer. Verilen `MDK_E2E_GORUNUR=1`, olunca aynı test koşuyor, beklenen görünür pencere.
-  - Ne: `test/yardim.mjs:90-140` içine `electronAc({ proje, env, kullanici })` eklenir. Görevi: port seçer, spawn eder, sayfayı bulur, `Runtime/Log.enable` ve `Emulation.setFocusEmulationEnabled` çağırır, wa bileşenleri için `:defined` bekler. `{ c, gonder, degerlendir, bekle, hatalar, kapat }` döner. Taşınacak testler: `test/uygulama-ekran-e2e`, `uygulama-istek-e2e`, `uygulama-oturum-e2e`, `uygulama-terminal-e2e`, `uygulama-gecis-e2e`, `uygulama-pano-wa`, `uygulama-wa-e2e` (`.test.mjs`). Odağa en bağımlı ve çizime duyarlı testler bunlar, bu yüzden önce taşınıyorlar.
-  - Kapı: `node -e "const fs=require('fs');for(const f of ['ekran-e2e','istek-e2e','oturum-e2e','terminal-e2e','gecis-e2e','pano-wa','wa-e2e'])if(/spawn\(ELECTRON/.test(fs.readFileSync('test/uygulama-'+f+'.test.mjs','utf8')))throw f" && for f in ekran-e2e istek-e2e oturum-e2e terminal-e2e gecis-e2e pano-wa wa-e2e; do node test/uygulama-$f.test.mjs || exit 1; done`
+- [ ] 294. Ortak `electronAc()` yardımcısı, Linux gizli kipi ve ilk 7 e2e testinin taşınması
+  - Kabul: Verilen e2e testi `electronAc()` ile açılıyor, olunca test macOS'ta ya da Linux'ta (WSLg) koşuyor, beklenen pencere ekranda hiç görünmez, odak çalınmaz, sayfa odak benzetimiyle "odakta" sayılır ve test eskisi gibi yeşil geçer. Verilen Linux'ta `MDK_TEST_GIZLI=1`, olunca uygulama açılıyor, beklenen pencere ekran dışı çizimle (offscreen) açılır, `isVisible()` false olur, sayfada `visibilityState==='visible'` olur ve rAF çalışır. Verilen `MDK_E2E_GORUNUR=1`, olunca aynı test koşuyor, beklenen görünür pencere.
+  - Ne: `uygulama/ana.mjs:22-27` ve pencerenin kurulduğu `BrowserWindow` bloğu. Linux'ta gizli kip `show:false`, `skipTaskbar:true` ve `webPreferences.offscreen:true` kullanır. `setOpacity`, `focusable:false` ve `showInactive` yalnız `darwin`/`win32`'de uygulanır, çünkü `focusable:false` Linux'ta pencereyi her şeyin üstüne sabitler. Gizli kipte ana süreç stdout'a bir kez `MDK_GIZLI offscreen=<bool> gorunur=<bool>` basar. `test/yardim.mjs:89-91` arasına `electronAc({ proje, env, kullanici })` eklenir:
+    - Platforma göre ikiliyi seçer: `Electron.app/.../MacOS/Electron` ya da `dist/electron`. İkili yoksa `null` döner, test atlar.
+    - Linux'ta `--no-sandbox` ekler.
+    - `MDK_E2E_GORUNUR!=='1'` ise `MDK_TEST_GIZLI=1` verir.
+    - Port seçer, spawn eder, sayfayı bulur, `Runtime/Log.enable` ve `Emulation.setFocusEmulationEnabled({enabled:true})` çağırır, `:defined` bekler.
+    - `{ c, gonder, degerlendir, bekle, hatalar, kapat, cikti }` döner.
+
+    `test/uygulama-gizli-pencere.test.mjs` Linux dalı kazanır. Orada `lsappinfo` yerine stdout'taki `MDK_GIZLI offscreen=true gorunur=false` ile `visibilityState` ve rAF ≥ 5/sn denetlenir. Taşınacak testler: `test/uygulama-ekran-e2e`, `uygulama-istek-e2e`, `uygulama-oturum-e2e`, `uygulama-terminal-e2e`, `uygulama-gecis-e2e`, `uygulama-pano-wa`, `uygulama-wa-e2e` (`.test.mjs`). Platform atlaması `darwin`'e değil ikilinin varlığına bağlanır.
+  - Kapı: `node -e "const fs=require('fs'),{spawnSync}=require('child_process');const L=['gizli-pencere','ekran-e2e','istek-e2e','oturum-e2e','terminal-e2e','gecis-e2e','pano-wa','wa-e2e'];for(const f of L.slice(1))if(/spawn\(ELECTRON/.test(fs.readFileSync('test/uygulama-'+f+'.test.mjs','utf8')))throw new Error('taşınmadı: '+f);for(const f of L){const r=spawnSync(process.execPath,['test/uygulama-'+f+'.test.mjs'],{encoding:'utf8',timeout:300000});const o=(r.stdout||'')+(r.stderr||'');if(r.status!==0)throw new Error(f+' kırmızı\n'+o.slice(-2000));if(/atlandı/.test(o))throw new Error(f+' atlandı: bu makinede ikili var, koşmalı')}"`
   - Yürütücü: claude
 
-- [ ] 295. Kalan 7 Electron testinin taşınması
-  - Kabul: Verilen test klasöründe Electron açan 14 test, olunca hepsi koşuyor, beklenen hiçbiri `spawn(ELECTRON` kullanmaz, hepsi görünmez kipte açılır ve yeşil geçer.
-  - Ne: `test/uygulama-epic-wa-e2e`, `uygulama-epic-karar`, `uygulama-etki-iframe`, `uygulama-modeller`, `uygulama-persona-stil`, `uygulama-kosu-ekran`, `uygulama-persona` (`.test.mjs`) içindeki açılış kodu `electronAc()` ile değiştirilir.
-  - Kapı: `node -e "const fs=require('fs');const k=fs.readdirSync('test').filter(f=>f.endsWith('.test.mjs')&&/spawn\(ELECTRON/.test(fs.readFileSync('test/'+f,'utf8')));if(k.length)throw k" && for f in epic-wa-e2e epic-karar etki-iframe modeller persona-stil kosu-ekran persona; do node test/uygulama-$f.test.mjs || exit 1; done`
+- [ ] 295. Kalan 8 Electron testinin taşınması
+  - Kabul: Verilen test klasöründe Electron açan testler, olunca hepsi koşuyor, beklenen `uygulama-gizli-pencere` dışında hiçbiri `spawn(ELECTRON` kullanmaz, hepsi gizli kipte açılır, bu makinede atlanmaz ve yeşil geçer.
+  - Ne: `test/uygulama-epic-wa-e2e`, `uygulama-epic-karar`, `uygulama-etki-iframe`, `uygulama-modeller`, `uygulama-persona-stil`, `uygulama-kosu-ekran`, `uygulama-persona`, `uygulama-pano-ek-e2e` (`.test.mjs`) içindeki açılış kodu `electronAc()` ile değiştirilir.
+  - Kapı: `node -e "const fs=require('fs'),{spawnSync}=require('child_process');const k=fs.readdirSync('test').filter(f=>f.endsWith('.test.mjs')&&f!=='uygulama-gizli-pencere.test.mjs'&&/spawn\(ELECTRON/.test(fs.readFileSync('test/'+f,'utf8')));if(k.length)throw new Error('taşınmadı: '+k);for(const f of ['epic-wa-e2e','epic-karar','etki-iframe','modeller','persona-stil','kosu-ekran','persona','pano-ek-e2e']){const r=spawnSync(process.execPath,['test/uygulama-'+f+'.test.mjs'],{encoding:'utf8',timeout:300000});const o=(r.stdout||'')+(r.stderr||'');if(r.status!==0)throw new Error(f+' kırmızı\n'+o.slice(-2000));if(/atlandı/.test(o))throw new Error(f+' atlandı')}"`
+  - Bağlı: 294
   - Yürütücü: claude
 
 - [ ] 296. Hızlı regresyonda Electron testleri yalnız ilgili story'de
-  - Kabul: Verilen story'nin `Ne:` yolları `uygulama/`'ya dokunmuyor, olunca hızlı regresyon koşuyor, beklenen Electron testleri "atlandı (e2e, ilgisiz)" diye geçilir ve hiç pencere açılmaz. Verilen yollar `uygulama/`'ya dokunuyor ya da tam koşu, olunca regresyon koşuyor, beklenen Electron testleri sıralı grupta (aynı anda tek pencere) koşar.
-  - Ne: `test/hepsi.mjs:26-55`. `electronAc` kullanan test dosyaları E2E sayılır. `HEPSI_HIZLI=1` iken `HEPSI_YOLLAR` (virgüllü) içinde `uygulama/` yoksa E2E testleri atlanır. E2E her zaman SIRALI gruba konur.
-  - Kapı: `node test/hepsi-e2e-sec.test.mjs` (geçici depoda sahte bir E2E testi ve sahte bir normal test bulunur. Önce `HEPSI_HIZLI=1 HEPSI_YOLLAR=panel/x.mjs` ile koşulur: E2E atlanmalı. Sonra `HEPSI_YOLLAR=uygulama/ana.mjs` ile koşulur: E2E koşmalı.)
+  - Kabul: Verilen story'nin `Ne:` yolları `uygulama/`'ya dokunmuyor, olunca hızlı regresyon koşuyor, beklenen Electron testleri (`uygulama-gizli-pencere` dahil) "atlandı (e2e, ilgisiz)" diye geçilir ve hiç pencere açılmaz. Verilen yollar `uygulama/`'ya dokunuyor ya da tam koşu, olunca regresyon koşuyor, beklenen Electron testleri sıralı grupta (aynı anda tek pencere) koşar.
+  - Ne: `test/hepsi.mjs:26-55`. İçeriği `electronAc` ya da `spawn(ELECTRON` geçen test dosyaları E2E sayılır. `HEPSI_HIZLI=1` iken `HEPSI_YOLLAR` (virgüllü) içinde `uygulama/` yoksa E2E testleri atlanır. E2E her zaman SIRALI gruba konur.
+  - Kapı: `node test/hepsi-e2e-sec.test.mjs` (geçici depoda iki sahte E2E testi bulunur, biri `electronAc` biri `spawn(ELECTRON` içerir. Bir de normal test vardır. Önce `HEPSI_HIZLI=1 HEPSI_YOLLAR=panel/x.mjs` ile koşulur: iki E2E de atlanmalı, normal test koşmalı. Sonra `HEPSI_YOLLAR=uygulama/ana.mjs` ile koşulur: ikisi de koşmalı.)
   - Yürütücü: claude
 
-- [ ] 297. Koşturucu, story'nin yollarını regresyona iletir
-  - Kabul: Verilen story `Ne:` satırında `uygulama/ana.mjs:1-64` var, olunca `mdk-adim` ya da `mdk-isci` hızlı regresyonu başlatıyor, beklenen `HEPSI_YOLLAR=uygulama/ana.mjs` ortamda verilir. Verilen `Ne:` yolu yok, olunca regresyon başlıyor, beklenen `HEPSI_YOLLAR` boş kalır ve E2E atlanır.
-  - Ne: `mdk-adim.mjs:133-140` ve `mdk-isci.mjs:110-120`. Adımın `Ne:` yollarını ayrıştıran var olan işlev (`mdk-bagimsiz.mjs`'teki yol ayrıştırıcı) yeniden kullanılır, sonuç `temizOrtam({ HEPSI_HIZLI:'1', HEPSI_YOLLAR })` ile verilir.
-  - Kapı: `node test/hepsi-yollar.test.mjs` (sahte `test/hepsi.mjs` aldığı `HEPSI_YOLLAR`'ı dosyaya yazar. `mdk-adim` sahte opencode ile koşulur ve yazılan değer beklenen yol olmalı.)
-  - Bağlı: 296
-  - Yürütücü: opencode
+(297 aynen kalır: `Bağlı: 296`, `Yürütücü: opencode`.)
 
 ## Sadelik öngörüsü
-- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 1, durum 0 (adlar: MDK_E2E_GORUNUR — yalnız elle görünür pencere isteyene; MDK_TEST_GIZLI ve HEPSI_YOLLAR iç değişken)
-- Kod: dosya 19, satır ~180, yeni dosya 3, yeni bağımlılık 0 (14 kopya açılış kodu silindiği için net satır azalır: ~−140)
-- Sadeleştirme: Electron açılışı, CDP bağlantısı, `bekle`/`degerlendir` ve `:defined` beklemesi 14 testte kopyalanmış durumda. Hepsi tek `electronAc()` yardımcısında toplanır. Gizli kip varsayılan olur, kullanıcının bir şey ayarlaması gerekmez. Regresyon kapsamı da elle verilmez, koşturucu onu story'nin `Ne:` yollarından kendisi çıkarır.
+- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 1, durum 0 (adlar: MDK_E2E_GORUNUR. MDK_TEST_GIZLI, HEPSI_YOLLAR ve MDK_GIZLI çıktı satırı iç ayrıntı)
+- Kod: dosya 21, satır ~210, yeni dosya 2, yeni bağımlılık 0. 15 kopya açılış kodu silindiği için net satır azalır, yaklaşık −150.
+- Sadeleştirme: platform seçimi, sandbox bayrağı, gizli kip ve odak benzetimi tek `electronAc()` içinde. Testler platform bilgisi taşımaz.
 
 ## Sıra
-293 → 294 → 295 (293'e bağlı). 296 → 297. 293 ile 296 paralel koşabilir.
+294 → 295. 296 → 297. 294 ile 296 farklı dosyalarda, paralel koşabilir.
 
 ## Doğrulama
-- Her story'de kendi kapısı ve kapı sonrası hızlı regresyon.
-- Epic sonunda elle kabul: kullanıcı başka bir uygulamada yazarken tam `node test/hepsi.mjs` 3 kez üst üste koşulur. Ekranda pencere belirmemeli, odak çalınmamalı, Dock'ta yeni simge görünmemeli ve üç koşu da yeşil geçmeli. `uygulama-oturum-e2e`'nin ara sıra "ilk oturum" adımında kırılması bu koşuda ayrıca izlenir.
-- `uygulama-gecis-e2e`, `uygulama-terminal-e2e` ve `uygulama-pano-wa` gizli kipte geçmeli. Geçmezlerse 293'teki ayar (opacity yerine ekran dışı konum) düzeltilir.
+- Her story kendi kapısıyla, ardından kapı sonrası hızlı regresyonla sınanır. 294 ve 295'in kapıları "atlandı" çıktısını kırmızı sayar, yani bu makinede gerçekten koşmak zorundalar.
+- **İlk gerçek Linux koşusu:** bu testler WSL'de ilk kez koşacak. Bu epic'le ilgisiz platform kırıkları çıkabilir: node-pty'nin Electron için derlenmemiş olması, kabuk farkları, yazı tipi ölçüleri. Böyle bir test Linux'ta açık gerekçeyle (`atlandı (linux: <neden>)`) atlanır ve kapı listesinden çıkarılır. Bu, göçün bozduğu bir şey olarak okunmaz ve kullanıcıya ayrıca bildirilir.
+- **Elle kabul:** kullanıcı Windows'ta başka bir uygulamada yazarken tam `node test/hepsi.mjs` 3 kez üst üste koşulur. Masaüstünde WSLg penceresi belirmemeli, odak çalınmamalı, görev çubuğunda yeni simge çıkmamalı ve üç koşu da yeşil geçmeli. Mac'te aynı kabul bir kez tekrarlanır.
+- Offscreen çizimde xterm ya da View Transitions geçmezse 294 kırmızı kalır ve Linux dalı ekran dışı konuma (`x:-10000`, X11 zorlamasıyla `--ozone-platform=x11`) çevrilir.
 
 ## Hazır çözüm
-- **Görünmez ama çizen pencere:** `showInactive()` + `setOpacity(0)` + `setIgnoreMouseEvents(true)` + `focusable:false` + `backgroundThrottling:false`, macOS'ta `setActivationPolicy('accessory')`. Pencere sistem için "görünür" sayıldığından rAF, View Transitions ve xterm çalışır. Kullanıcı pencereyi görmez, tıklaması da pencereye takılmaz.
-- **Odak benzetimi:** CDP `Emulation.setFocusEmulationEnabled({enabled:true})` ile `focus()`/`activeElement`/`hasFocus()` gerçek odak olmadan çalışır; kullanıcının tıklaması testi bozmaz.
-- **Tek açılış noktası:** `test/yardim.mjs` → `electronAc()`. 14 kopya açılış kodu tek yerde toplanır; gizli kip, odak benzetimi ve `:defined` beklemesi de oradan gelir.
-- **Gereksiz koşu yok:** hızlı regresyonda E2E yalnız `uygulama/`'ya dokunan story'de koşar. Tam koşuda (push öncesi) her zaman ve sıralı koşar.
-- **Kaçış:** `MDK_E2E_GORUNUR=1` ile eski görünür pencereye dönülür.
+- **Görünmez ama çizen pencere (macOS/Windows):** `showInactive()` + `setOpacity(0)` + `setIgnoreMouseEvents(true)` + `focusable:false` + `backgroundThrottling:false`, macOS'ta ayrıca `setActivationPolicy('accessory')`.
+- **Görünmez ama çizen pencere (Linux/WSLg):** `show:false` + `webPreferences.offscreen:true` + `skipTaskbar:true`. `setOpacity` Linux'ta etkisiz, `focusable:false` ise pencereyi her şeyin üstüne sabitler, bu yüzden ikisi de kullanılmaz. Electron ikilisi `uygulama/node_modules/electron/dist/electron`, sandbox SUID kurulu olmadığı için `--no-sandbox` gerekir.
+- **Odak benzetimi:** CDP `Emulation.setFocusEmulationEnabled({enabled:true})`.
+- **Tek açılış noktası:** `test/yardim.mjs` → `electronAc()`. İkili yoksa `null` döner. Testler `darwin`'e değil buna bakarak atlar.
+- **Gereksiz koşu yok:** E2E (`electronAc` ya da `spawn(ELECTRON`) hızlı regresyonda yalnız `uygulama/`'ya dokunan story'de koşar. Tam koşuda her zaman ve sıralı koşar.
+- **Kaçış:** `MDK_E2E_GORUNUR=1`.
