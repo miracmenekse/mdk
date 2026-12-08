@@ -81,17 +81,22 @@ const epic8 = (plan) => plan.slice(plan.indexOf('## Epic 8'), plan.indexOf('## S
   assert.ok(!existsSync(join(R, 'epic/8/plan.md')), 'Senaryo 2: plan.md yazılmaz');
 }
 
-// Senaryo 3: numara en büyük numaradan büyük değil (çakışma) → hiçbir story yazılmaz, numara söylenir
+// Senaryo 3: numara en büyük numaradan büyük değil (çakışma) → 326'dan beri reddedilmez, kaydırılır:
+// yazılan story numaralarının hepsi en büyük dolu numaradan (12) büyüktür, başlıklar korunur.
 {
   const R = kur();
-  const once = oku(join(R, 'PLAN.md'));
   const r = onayla(R, planMetni(`${story(13)}\n\n${story(12)}`));
-  assert.equal(r.kod, 1, 'Senaryo 3: çıkış 1\n' + r.cikti);
-  assert.match(r.cikti, /çakış[^\n]*12/, 'Senaryo 3: çakışan numara söylenir');
-  assert.equal(oku(join(R, 'PLAN.md')), once, 'Senaryo 3: hiçbir story yazılmaz (story 13 de)');
+  assert.equal(r.kod, 0, 'Senaryo 3: çakışmada kaydırılır (çıkış 0)\n' + r.cikti);
+  const bolum = epic8(oku(join(R, 'PLAN.md')));
+  const nolar = [...bolum.matchAll(/^- \[ \] (\d+)\./gm)].map((m) => Number(m[1]));
+  assert.equal(nolar.length, 2, 'Senaryo 3: iki story yazılır');
+  assert.ok(nolar.every((n) => n > 12), 'Senaryo 3: hiçbir numara dolu numarayla çakışmaz: ' + nolar);
+  assert.equal(new Set(nolar).size, 2, 'Senaryo 3: numaralar tekil');
+  assert.match(bolum, /Story 13 başlığı/, 'Senaryo 3: başlık korunur');
+  assert.match(bolum, /Story 12 başlığı/, 'Senaryo 3: başlık korunur');
 }
 
-// Senaryo 3 (arşiv): numara yalnız PLAN-gecmis.md'deki story ile çakışıyor
+// Senaryo 3 (arşiv): numara yalnız PLAN-gecmis.md'deki story ile çakışıyor → arşivdeki en büyükten sonraya kayar
 {
   const R = depo({
     'PLAN.md': PLAN,
@@ -99,11 +104,9 @@ const epic8 = (plan) => plan.slice(plan.indexOf('## Epic 8'), plan.indexOf('## S
     'epic/8/is.md': HAZIR,
   });
   commit(R, 'ilk');
-  const once = oku(join(R, 'PLAN.md'));
   const r = onayla(R, planMetni(story(30)));
-  assert.equal(r.kod, 1, 'Senaryo 3: arşivdeki numarayla da çakışır\n' + r.cikti);
-  assert.match(r.cikti, /çakış[^\n]*30/, 'Senaryo 3: arşiv çakışmasında numara söylenir');
-  assert.equal(oku(join(R, 'PLAN.md')), once, 'Senaryo 3: arşiv çakışmasında PLAN değişmez');
+  assert.equal(r.kod, 0, 'Senaryo 3: arşiv çakışmasında da kaydırılır\n' + r.cikti);
+  assert.match(epic8(oku(join(R, 'PLAN.md'))), /^- \[ \] 41\. Story 30 başlığı$/m, 'Senaryo 3: 30 → 41 yazılır');
 }
 
 // Senaryo 4: Kabul ya da Kapı eksik → hiçbir story yazılmaz, eksik story'nin numarası söylenir
