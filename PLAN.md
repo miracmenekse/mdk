@@ -1302,7 +1302,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - Planlayıcı: epic-plan-onay testindeki eski "çakışmada reddet" vakaları adım bitince kaydırmaya çevrilir.
   - Bağlı: 325
 
-- [ ] 327. Ana kopya koşturucuları story sonucunu motora yazar
+- [x] 327. Ana kopya koşturucuları story sonucunu motora yazar
   - Kabul: Verilen bir story `mdk-adim` ile ana kopyada geçer, olunca commit atılır, beklenen "story geçti" olayı ve izdüşümler aynı commit'te olur ve commit konusu yine "adım N: … (model, deneme D)" olur; Verilen deneme başarısız, olunca geri alınır, beklenen "başarısız" olayı yazılır ve geri alma bu olayı silmez; Verilen `MDK_PLAN_DOKUNMA=1` (worktree), olunca story geçer ya da başarısız olur, beklenen olay yazılmaz; Verilen story `mdk-rol kodcu` ile geçer, olunca commit atılır, beklenen olay aynı commit'te olur ve konu "adım N: … (model, rol kodcu)" kalır
   - Kabul onayı: evet
   - Ne: `mdk-adim.mjs:111-120,339-360`, `mdk-rol.mjs:146-168`, `mdk-fsm.mjs:28-60,125-150`.

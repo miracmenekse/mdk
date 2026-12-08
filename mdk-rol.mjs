@@ -154,6 +154,12 @@ async function main() {
     cik(1);
   }
 
+  // olay + izdüşüm story commit'inde (motor yoksa ya da story numaralı Epic'te değilse atlanır)
+  try {
+    const { storySonucu } = await import(new URL('./mdk-motor.mjs', import.meta.url));
+    const s = await storySonucu(process.cwd(), N, ['story_basladi', 'story_gecti'], { sahne: true });
+    if (s.hata) yaz(`UYARI: motor: ${s.hata}`);
+  } catch (h) { yaz(`UYARI: motor: ${h?.message || h}`); }
   writeFileSync(PLAN, readFileSync(PLAN, 'utf8').replace(new RegExp(`^- \\[ \\] ${N}\\.`, 'gm'), `- [x] ${N}.`));
   git('add', '-A');
   try {

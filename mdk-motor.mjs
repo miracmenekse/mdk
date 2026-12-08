@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -110,6 +111,32 @@ export async function uygula(kok, olay, { mesaj, sahne, ekYollar = [] } = {}) {
     git(kok, 'commit', '-qm', baslik, '--', ...yollar);
   }
   return sonuc;
+}
+
+// Koşturucu sonucu (mdk-adim, mdk-rol, mdk-isci…): story'nin olaylarını sırayla yazar; sonuncusu `secenek`le
+// (sahne/mesaj), öncekiler yalnız sahnelenir. Günlük yoksa önce göç. Story motor durumunda yoksa (numaralı Epic
+// dışında) hiçbir şey yazılmaz ve göçün açtığı günlük de geri alınır. Hata fırlatmaz: { ok } | { atlandi } | { hata }.
+export async function storySonucu(kok, no, turler, secenek = {}) {
+  const gunluk = join(kok, GUNLUK);
+  const vardi = existsSync(gunluk);
+  try {
+    await ilklendir(kok);
+    const n = sayi(no);
+    const d = indirge(olaylariOku(kok).olaylar);
+    if (n === null || !d.storyler[n]) {
+      if (!vardi) rmSync(gunluk, { force: true });
+      return { atlandi: true };
+    }
+    for (let i = 0; i < turler.length; i++) {
+      const tur = turler[i];
+      const olay = { tur, varlik: 'story', veri: { no: n }, aktor: 'kod', anahtar: `${tur}:${n}:${randomUUID()}` };
+      await uygula(kok, olay, i === turler.length - 1 ? secenek : { sahne: true });
+    }
+    return { ok: true };
+  } catch (h) {
+    if (!vardi) rmSync(gunluk, { force: true });
+    return { hata: h?.message || String(h) };
+  }
 }
 
 async function calistir(argv) {

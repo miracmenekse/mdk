@@ -34,6 +34,7 @@ const HEDEF = {
   figma_eklendi: null,
   story_basladi: 'kosuyor',
   story_gecti: 'gecti',
+  story_basarisiz: 'basarisiz',
 };
 
 // Epic geçiş izinleri: mevcut durum → izinli hedefler.
@@ -53,7 +54,7 @@ const STORY_IZIN = {
   bekliyor: new Set(['kosuyor', 'iptal']),
   kosuyor: new Set(['gecti', 'birlesti', 'basarisiz', 'eskale', 'yarida', 'iptal']),
   yarida: new Set(['kosuyor', 'iptal']),
-  basarisiz: new Set(['yarida', 'eskale', 'iptal']),
+  basarisiz: new Set(['kosuyor', 'yarida', 'eskale', 'iptal']), // yeniden koşu
   eskale: new Set(['yarida', 'iptal']),
   gecti: new Set(),
   birlesti: new Set(),
@@ -151,6 +152,12 @@ function uygula(durum, olay) {
     if (!story || !STORY_IZIN[story.durum]?.has('gecti')) return;
     story.durum = 'gecti';
     epicTamam(durum, story.epic);
+  }
+
+  if (tur === 'story_basarisiz') {
+    const story = kayit(durum.storyler, no);
+    if (!story || !STORY_IZIN[story.durum]?.has('basarisiz')) return;
+    story.durum = 'basarisiz';
   }
 }
 

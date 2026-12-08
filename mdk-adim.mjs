@@ -121,6 +121,17 @@ const sifirla = () => {
   CP = geri.cp;
   if (geri.uyari) yaz(geri.uyari);
 };
+// Story sonucu motora (olay günlüğü): worktree'de (MDK_PLAN_DOKUNMA=1) yazılmaz; motor yoksa ya da story numaralı
+// bir Epic'te değilse sessizce atlanır. Koşuyu hiçbir zaman düşürmez.
+async function motoraYaz(turler, secenek) {
+  if (e.MDK_PLAN_DOKUNMA === '1' || !existsSync(join(SELF, 'mdk-motor.mjs'))) return;
+  try {
+    const { pathToFileURL } = await import('node:url');
+    const { storySonucu } = await import(pathToFileURL(join(SELF, 'mdk-motor.mjs')).href);
+    const s = await storySonucu(process.cwd(), N, turler, secenek);
+    if (s.hata) yaz(`UYARI: motor: ${s.hata}`);
+  } catch (h) { yaz(`UYARI: motor: ${h?.message || h}`); }
+}
 const yazDurum = (model, deneme, durum, neden, acilis) => writeFileSync(DURUM, JSON.stringify({ adim: Number(N), baslik, model: model || '', deneme: Number(deneme || 0), durum, ...(neden ? { neden } : {}), ...(acilis ? { acilis } : {}), deney: DENEY, ts: Date.now() }));
 const yazMetrik = (o) => appendFileSync(METRIK, JSON.stringify(o) + '\n');
 
@@ -347,6 +358,7 @@ while (aday.length) {
       const baglamSonuc = baglamDenetle(o, BAGLAM_SINIR);
       yazMetrik({ ts: sn(), adim: Number(N), yurutucu: r.yurm, model: m, ana: ANA ? ANA.ad : null, gorev, deneme: d, gecti: !neden, sure_sn: sn() - r.t0, token: o.token, etkin: o.etkin, istek: o.istek, deney: DENEY, sade: Number(e.MDK_SADE || 0), graf: GRAF ? 1 : 0, maliyet: o.maliyet, eklenen: ek, silinen: sil, dosya: dos, okunan_dosya: o.okunanDosya || 0, okunan_satir: o.okunanSatir || 0, baglam_asim: baglamSonuc.asim, boyut: boyutSonuc ? boyutSonuc.tur : null, neden: neden || null });
       if (!neden) {
+        await motoraYaz(['story_basladi', 'story_gecti'], { sahne: true }); // olay + izdüşüm story commit'inde ([x]'ten önce: göç story'yi açık görsün)
         if (e.MDK_PLAN_DOKUNMA !== '1') writeFileSync(PLAN, oku(PLAN).replace(new RegExp(`^- \\[ \\] ${N}\\.`, 'gm'), `- [x] ${N}.`));
         git('add', '-A');
         try {
@@ -453,7 +465,7 @@ function kararModeli() {
     yaz(`karar modeli: ${j.secim}${j.gerekce ? ` — ${j.gerekce}` : ''}`);
   } catch {}
 }
-if (durdu === 'butce') { yazDurum('', 0, 'eskale'); yaz(`adım ${N} eskale: modeller tükendi, en az biri token bütçesini (${butce}/model) aştı`); kararModeli(); process.exit(2); }
+if (durdu === 'butce') { yazDurum('', 0, 'eskale'); yaz(`adım ${N} eskale: modeller tükendi, en az biri token bütçesini (${butce}/model) aştı`); kararModeli(); await motoraYaz(['story_basladi', 'story_basarisiz'], { mesaj: `adım ${N}: başarısız (bütçe)` }); process.exit(2); }
 if (SAGLAYICI) {
   yazDurum('', 0, 'saglayici', saglayiciNeden || undefined, hata.acilisZamani?.(saglayiciMetin) || undefined);
   if (kotaGoruldu) yaz(`adım ${N}: ücretsiz kota dolu (tüm modeller kota/sessizlik verdi)`);
@@ -463,4 +475,6 @@ if (SAGLAYICI) {
   if (bilgi) { yaz(bilgi.ileti); yaz(bilgi.oneri); }
   process.exit(6);
 }
-yazDurum('', 0, 'eskale'); yaz(`adım ${N} eskale: tüm modeller tükendi`); kararModeli(); process.exit(2);
+yazDurum('', 0, 'eskale'); yaz(`adım ${N} eskale: tüm modeller tükendi`); kararModeli();
+await motoraYaz(['story_basladi', 'story_basarisiz'], { mesaj: `adım ${N}: başarısız (modeller tükendi)` }); // geri almadan sonra, kendi commit'iyle
+process.exit(2);
