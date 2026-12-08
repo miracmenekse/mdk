@@ -134,11 +134,6 @@ async function birlestirDeneme(no, dal) {
     // Olay + izdüşüm ([x], pano, Epic durumu) birleştirme kilidinin içinde, [x] commit'inde
     const m = await storySonucu(ANA, no, ['story_basladi', 'story_birlesti'], { sahne: true });
     if (m.hata) yaz(`UYARI: motor: ${m.hata}`);
-    const planYol = join(ANA, 'PLAN.md');
-    if (existsSync(planYol)) {
-      const eski = oku(planYol), yeni = eski.replace(new RegExp(`^- \\[ \\] ${no}\\.`, 'gm'), `- [x] ${no}.`);
-      if (yeni !== eski) writeFileSync(planYol, yeni);
-    }
     const yollar = ['PLAN.md', '.mdk/olaylar.jsonl', 'yapilacaklar.json', 'PLAN-gecmis.md'].filter((y) => existsSync(join(ANA, y)));
     if (yollar.length) {
       git(ANA, 'add', '--', ...yollar);

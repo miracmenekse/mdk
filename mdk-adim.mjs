@@ -9,11 +9,13 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const BURASI = dirname(fileURLToPath(import.meta.url));
-const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs'];
+const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs',
+  // motor ve bekçi (olay günlüğü) ile bağımlılıkları
+  'mdk-motor.mjs', 'mdk-bekci.mjs', 'mdk-olay.mjs', 'mdk-fsm.mjs', 'mdk-izdusum.mjs', 'mdk-arsiv.mjs', 'panel/plan.mjs'];
 // donmuş kopya: bir adım koşturucuyu değiştirse ya da git geri alsa da çalışan koşturucu etkilenmez
 if (!process.env.MDK_DONMUS) {
   const asil = process.env.MDK_SELF_DIR || BURASI, d = join('.mdk-log', 'donmus');
-  mkdirSync(d, { recursive: true });
+  mkdirSync(join(d, 'panel'), { recursive: true });
   for (const f of MODULLER) if (existsSync(join(BURASI, f))) copyFileSync(join(BURASI, f), join(d, f));
   const r = spawnSync(process.execPath, [join(d, 'mdk-adim.mjs'), ...process.argv.slice(2)], { stdio: 'inherit', env: { ...process.env, MDK_DONMUS: '1', MDK_SELF_DIR: asil } });
   process.exit(r.status ?? 1);
@@ -124,10 +126,10 @@ const sifirla = () => {
 // Story sonucu motora (olay günlüğü): worktree'de (MDK_PLAN_DOKUNMA=1) yazılmaz; motor yoksa ya da story numaralı
 // bir Epic'te değilse sessizce atlanır. Koşuyu hiçbir zaman düşürmez.
 async function motoraYaz(turler, secenek) {
-  if (e.MDK_PLAN_DOKUNMA === '1' || !existsSync(join(SELF, 'mdk-motor.mjs'))) return;
+  if (e.MDK_PLAN_DOKUNMA === '1') return;
   try {
-    const { pathToFileURL } = await import('node:url');
-    const { storySonucu } = await import(pathToFileURL(join(SELF, 'mdk-motor.mjs')).href);
+    // motor bir kütüphane (mdk-ortak gibi): MDK_SELF_DIR'den değil koşturucunun kendi dizininden yüklenir
+    const { storySonucu } = await import(new URL('./mdk-motor.mjs', import.meta.url));
     const s = await storySonucu(process.cwd(), N, turler, secenek);
     if (s.hata) yaz(`UYARI: motor: ${s.hata}`);
   } catch (h) { yaz(`UYARI: motor: ${h?.message || h}`); }
@@ -147,6 +149,17 @@ if (!/^\s*- Kabul:/m.test(blok)) { yaz(`UYARI: adım ${N} için kabul ölçütü
 const GRAF_ADIM = /^\s*-\s*Graf:\s*evet\b/im.test(blok) || /^Graf:\s*evet\b/im.test(plan.split(/^##\s/m)[0] || '');
 if (GRAF_ADIM && e.MDK_ONKONTROL_YOK === undefined) e.MDK_ONKONTROL_YOK = '1';
 if (GRAF_ADIM && process.cwd() === SELF) spawnSync(process.execPath, [join(SELF, 'mdk-panel.mjs'), 'start', '.', '4747'], { stdio: 'ignore' });
+// ön kontrol (bekçi): olay günlüğü ve mdk-bekci.mjs varsa olaylarla dosyalar arasındaki fark koşuyu durdurur
+if (existsSync(join('.mdk', 'olaylar.jsonl')) && existsSync(join(BURASI, 'mdk-bekci.mjs'))) {
+  const { denetle } = await import(new URL('./mdk-bekci.mjs', import.meta.url));
+  const bak = denetle(process.cwd());
+  if (bak.farklar.length) {
+    yazDurum('', 0, 'bekci');
+    yaz(`adım ${N} başlamadı: bekçi olaylarla dosyalar arasında fark buldu (node mdk-bekci.mjs --duzelt):`);
+    for (const f of bak.farklar) yaz(`  ${f}`);
+    process.exit(4);
+  }
+}
 // ön kontrol: regresyon kapıları HEAD'de kırmızıysa hiçbir model geçemez (hızlı kip: uzun koşturucu testleri atlanır; eski projelerde test/hepsi.sh)
 const HEPSI = existsSync('test/hepsi.mjs') ? 'test/hepsi.mjs' : existsSync('test/hepsi.sh') ? 'test/hepsi.sh' : '';
 const REGRESYON = !!HEPSI && !e.MDK_ONKONTROL_YOK;
@@ -358,8 +371,7 @@ while (aday.length) {
       const baglamSonuc = baglamDenetle(o, BAGLAM_SINIR);
       yazMetrik({ ts: sn(), adim: Number(N), yurutucu: r.yurm, model: m, ana: ANA ? ANA.ad : null, gorev, deneme: d, gecti: !neden, sure_sn: sn() - r.t0, token: o.token, etkin: o.etkin, istek: o.istek, deney: DENEY, sade: Number(e.MDK_SADE || 0), graf: GRAF ? 1 : 0, maliyet: o.maliyet, eklenen: ek, silinen: sil, dosya: dos, okunan_dosya: o.okunanDosya || 0, okunan_satir: o.okunanSatir || 0, baglam_asim: baglamSonuc.asim, boyut: boyutSonuc ? boyutSonuc.tur : null, neden: neden || null });
       if (!neden) {
-        await motoraYaz(['story_basladi', 'story_gecti'], { sahne: true }); // olay + izdüşüm story commit'inde ([x]'ten önce: göç story'yi açık görsün)
-        if (e.MDK_PLAN_DOKUNMA !== '1') writeFileSync(PLAN, oku(PLAN).replace(new RegExp(`^- \\[ \\] ${N}\\.`, 'gm'), `- [x] ${N}.`));
+        await motoraYaz(['story_basladi', 'story_gecti'], { sahne: true }); // olay + izdüşüm ([x] yalnız buradan) story commit'inde
         git('add', '-A');
         try {
           const { pathToFileURL } = await import('node:url');

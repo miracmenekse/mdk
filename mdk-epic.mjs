@@ -264,7 +264,6 @@ if (komut === 'ac') {
   let yeni;
   try {
     yeni = setField(plan, no, 'Onay', 'evet');
-    yeni = setField(yeni, no, 'Durum', 'tasarim');
   } catch (e) {
     hata(e.message);
   }
@@ -290,7 +289,7 @@ if (komut === 'ac') {
   await motorHazir(olay);
   let yeni;
   try {
-    yeni = setField(plan, no, 'Durum', 'gelistirme');
+    yeni = plan; // Durum izdüşümle yazılır
   } catch (e) {
     hata(e.message);
   }
@@ -357,7 +356,6 @@ if (komut === 'ac') {
   try {
     yeni = planiUygula(plan, no, storyler);
     if (kat.tartisma) yeni = setField(yeni, no, 'Onay', 'evet');
-    yeni = setField(yeni, no, 'Durum', 'gelistirme');
   } catch (e) {
     hata(e.message);
   }

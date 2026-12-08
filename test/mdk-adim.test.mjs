@@ -23,6 +23,13 @@ const modeller = () => oku(join(T, 'modeller.log')).trim().split('\n').filter(Bo
 const p = (f) => oku(join(R, f));
 const temiz = () => git(R, 'status', '--porcelain').stdout === '';
 const head = () => git(R, 'rev-parse', 'HEAD').stdout.trim();
+// HEAD aynı: CP'den sonra yalnız motorun başarısızlık kaydı (327: "adım N: başarısız …", yalnız olay günlüğü) olabilir
+const headAyni = () => {
+  if (head() === CP) return true;
+  const konular = git(R, 'log', '--format=%s', `${CP}..HEAD`).stdout.trim().split('\n');
+  const dosyalar = git(R, 'diff', '--name-only', CP, 'HEAD').stdout.trim().split('\n');
+  return konular.every((k) => /^adım \d+: başarısız/.test(k)) && dosyalar.every((f) => f === '.mdk/olaylar.jsonl');
+};
 const k = (kosul, mesaj) => kontrol(kosul, mesaj, SON?.cikti);
 const izin = (n) => JSON.parse(oku(join(T, `izin-${n}.json`))).permission;
 
@@ -40,7 +47,7 @@ const V = {
   eskale() {
     setup(plan('m/a, m/b', KAPI), ''); commit0(); kosu();
     k(SON.kod === 2, 'çıkış 2'); k(gecti() === 'false,false', 'gecti'); k(p('durum.json').includes('eskale'), 'durum eskale');
-    k(temiz() && head() === CP, 'ağaç temiz, HEAD aynı'); k(modeller() === 'm/a,m/b', 'model sırası');
+    k(temiz() && headAyni(), 'ağaç temiz, HEAD aynı'); k(modeller() === 'm/a,m/b', 'model sırası');
   },
   donmus() { // model koşu sırasında koşturucu modüllerini bozsa da donmuş kopya etkilenmez
     setup(plan('m/a', KAPI), "for (const f of ['mdk-adim.mjs','mdk-ortak.mjs','mdk-adim-kapi.mjs']) fs.appendFileSync(f, 'KOTU (((\\n'); " + YAZ);
@@ -74,7 +81,7 @@ const V = {
   yanit_yok() {
     setup(plan('m/a, m/b', KAPI), "yetim('yetim-31339'); await uyu(60);"); commit0(); kosu({ ILK: '2', SURE: '60' });
     k(SON.kod === 6, 'çıkış 6'); k(SON.sn < 25, 'süre'); k(neden() === 'yanit_yok,yanit_yok', 'model başına tek deneme');
-    k(!yetimVar('yetim-31339'), 'yetim yok'); k(head() === CP, 'HEAD aynı');
+    k(!yetimVar('yetim-31339'), 'yetim yok'); k(headAyni(), 'HEAD aynı');
     setup(plan('m/a, m/b', KAPI), "if (M === 'm/a') { yetim('yetim-31339'); await uyu(60); } else " + YAZ); commit0(); kosu({ ILK: '2', SURE: '60' });
     k(SON.kod === 0, 'ikinci model geçer'); k(neden() === 'yanit_yok,-', 'neden'); k(!yetimVar('yetim-31339'), 'yetim yok');
   },
@@ -82,7 +89,7 @@ const V = {
     const hata = 'timestamp=x level=ERROR message="stream error" error.error="AI_APICallError: Free usage limit reached. Free models work in OpenCode"';
     setup(plan('m/a, m/b', KAPI), `process.stderr.write(${JSON.stringify(hata + '\n')}); yetim('yetim-31340'); await uyu(60);`); commit0(); kosu({ ILK: '30', SURE: '60' });
     k(SON.kod === 6, 'çıkış 6'); k(SON.sn < 15, 'ILK beklenmedi'); k(neden() === 'kota,kota', 'neden kota'); k(SON.cikti.includes('kota'), 'mesaj');
-    k(!yetimVar('yetim-31340'), 'yetim yok'); k(head() === CP, 'HEAD aynı');
+    k(!yetimVar('yetim-31340'), 'yetim yok'); k(headAyni(), 'HEAD aynı');
     setup(plan('m/a, m/b', KAPI), `if (M === 'm/a') { process.stderr.write(${JSON.stringify(hata + '\n')}); await uyu(60); } else ${YAZ}`); commit0(); kosu({ ILK: '30', SURE: '60' });
     k(SON.kod === 0, 'ikinci model'); k(SON.sn < 15, 'hızlı'); k(neden() === 'kota,-', 'neden');
     k(readFileSync(RUNNER, 'utf8').includes('--print-logs'), 'gerçek opencode hatayı yalnız --print-logs ile stderr\'e yazar');
@@ -105,7 +112,7 @@ const V = {
   sorun() {
     setup(plan('m/a', KAPI), "yaz('SORUN.md', 'plan eksik\\n'); " + YAZ); commit0(); kosu();
     k(SON.kod === 2, 'SORUN.md varsa başarısız'); k(readdirSync(join(R, '.mdk-log')).some((f) => f.startsWith('sorun-1-')), 'reset öncesi kopya');
-    k(neden() === 'sorun', 'neden sorun'); k(head() === CP, 'HEAD aynı');
+    k(neden() === 'sorun', 'neden sorun'); k(headAyni(), 'HEAD aynı');
   },
   once() {
     setup(plan('m/a, m/b', KAPI), ''); commit0(); kosu({ ONCE: 'm/b' }); k(modeller() === 'm/b,m/a', 'ONCE önce');

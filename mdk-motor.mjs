@@ -36,24 +36,26 @@ export async function ilklendir(kok) {
   const olaylar = [];
 
   for (const kategori of plan.kategoriler) {
+    // Numarasız bölümün (ör. "## K") story'leri de göç eder (epic: null): [x] yalnız izdüşümle yazıldığından
     const no = sayi(kategori.no);
-    if (no === null) continue;
     const storyler = kategori.adimlar.map((a) => a.no).filter((n) => Number.isFinite(n));
-    const panoKaydi = pano.find((x) => sayi(x.epic) === no);
-    olaylar.push({
-      tur: 'epic_acildi',
-      varlik: 'epic',
-      veri: { no, storyler, pano: panoKaydi ? sayi(panoKaydi.id) : null },
-      aktor: 'goc',
-      anahtar: `goc:epic:${no}`,
-    });
+    if (no !== null) {
+      const panoKaydi = pano.find((x) => sayi(x.epic) === no);
+      olaylar.push({
+        tur: 'epic_acildi',
+        varlik: 'epic',
+        veri: { no, storyler, pano: panoKaydi ? sayi(panoKaydi.id) : null },
+        aktor: 'goc',
+        anahtar: `goc:epic:${no}`,
+      });
 
-    // Epic'in PLAN'daki durumu: tasarım ya da geliştirme ise olayla taşınır
-    const ic = epicDurum(kategori);
-    if (ic === 'tasarim') {
-      olaylar.push({ tur: 'karar_verildi', varlik: 'epic', veri: { no }, aktor: 'goc', anahtar: `goc:karar:${no}` });
-    } else if (ic === 'gelistirme' && storyler.length > 0) {
-      olaylar.push({ tur: 'gelistirmeye_gecildi', varlik: 'epic', veri: { no }, aktor: 'goc', anahtar: `goc:gelistirme:${no}` });
+      // Epic'in PLAN'daki durumu: tasarım ya da geliştirme ise olayla taşınır
+      const ic = epicDurum(kategori);
+      if (ic === 'tasarim') {
+        olaylar.push({ tur: 'karar_verildi', varlik: 'epic', veri: { no }, aktor: 'goc', anahtar: `goc:karar:${no}` });
+      } else if (ic === 'gelistirme' && storyler.length > 0) {
+        olaylar.push({ tur: 'gelistirmeye_gecildi', varlik: 'epic', veri: { no }, aktor: 'goc', anahtar: `goc:gelistirme:${no}` });
+      }
     }
 
     for (const adim of kategori.adimlar) {

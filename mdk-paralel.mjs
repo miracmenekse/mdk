@@ -82,7 +82,6 @@ for (const n of NOS) {
   // olay + izdüşüm [x] commit'inde (motor yoksa ya da story numaralı Epic'te değilse atlanır)
   const m = await storySonucu(process.cwd(), n, ['story_basladi', 'story_birlesti'], { sahne: true });
   if (m.hata) yaz(`UYARI: motor: ${m.hata}`);
-  writeFileSync('PLAN.md', oku('PLAN.md').replace(new RegExp(`^- \\[ \\] ${n}\\.`, 'gm'), `- [x] ${n}.`));
   git('add', 'PLAN.md');
   if (git('diff', '--cached', '--quiet').status !== 0) git('commit', '-qm', `adım ${n}: [x] işaretlendi (paralel)`);
 }

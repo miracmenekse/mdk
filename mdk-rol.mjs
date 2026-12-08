@@ -160,7 +160,6 @@ async function main() {
     const s = await storySonucu(process.cwd(), N, ['story_basladi', 'story_gecti'], { sahne: true });
     if (s.hata) yaz(`UYARI: motor: ${s.hata}`);
   } catch (h) { yaz(`UYARI: motor: ${h?.message || h}`); }
-  writeFileSync(PLAN, readFileSync(PLAN, 'utf8').replace(new RegExp(`^- \\[ \\] ${N}\\.`, 'gm'), `- [x] ${N}.`));
   git('add', '-A');
   try {
     const { epicSonu } = await import(new URL('./mdk-sadelik.mjs', import.meta.url));

@@ -1330,7 +1330,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/sunucu-motor.test.mjs`
   - Bağlı: 322
 
-- [ ] 330. Gölgeden çıkış: eski doğrudan yazmalar kalkar, bekçi ön kontrole girer
+- [x] 330. Gölgeden çıkış: eski doğrudan yazmalar kalkar, bekçi ön kontrole girer
   - Kabul: Verilen koşturucu kaynakları, olunca taranır, beklenen hiçbirinde PLAN.md'ye `[x]` ya da `- Durum:` doğrudan yazımı kalmaz; Verilen olaylarla dosyalar arasında fark var, olunca `mdk-adim` başlar, beklenen ön kontrol çıkış 4 ile durur ve farkı söyler; Verilen temiz proje, olunca `mdk-adim` başlar, beklenen bekçi geçer ve koşu sürer; Verilen olay günlüğü ya da `mdk-bekci.mjs` olmayan proje, olunca `mdk-adim` başlar, beklenen bekçi atlanır
   - Kabul onayı: evet
   - Ne: `mdk-adim.mjs:138-155,347`, `mdk-rol.mjs:155`, `mdk-isci.mjs:130-135`, `mdk-paralel.mjs:81-82`, `mdk-epic.mjs:300-321`.
