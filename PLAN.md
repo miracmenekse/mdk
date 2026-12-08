@@ -681,7 +681,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/plan-gonder.test.mjs`
   - Bağlı: 326
 
-- [ ] 340. Koruma kancası: Claude durum dosyalarına ve süreç komutlarına doğrudan dokunamaz
+- [x] 340. Koruma kancası: Claude durum dosyalarına ve süreç komutlarına doğrudan dokunamaz
   - Kabul: Verilen uygulamadaki Claude oturumu PLAN.md, `yapilacaklar.json` ya da `.mdk/olaylar.jsonl`'u düzenlemek ister, olunca araç çağrılır, beklenen kanca reddeder ve "mdk_plan_gonder kullan" der; Verilen Claude `mdk-epic.mjs gelistir|karar|plan-onay` ya da `git cherry-pick|reset --hard` çalıştırmak ister, olunca çağrılır, beklenen reddedilir; Verilen Claude test dosyası yazar ya da `mdk-epic durum` çalıştırır, olunca çağrılır, beklenen izin verilir; Verilen kanca ayarı, olunca oturum açılır, beklenen PostToolUse'un yanında PreToolUse da bulunur
   - Kabul onayı: evet
   - Ne: Yeni `mdk-koruma.mjs:1-90`, `uygulama/terminal.mjs:55-65`.

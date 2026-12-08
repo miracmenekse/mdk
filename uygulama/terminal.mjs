@@ -63,7 +63,11 @@ export function terminalYoneticisi({
     const taslakKomut = `node "${betik}" --taslak ${anahtar(epic)}`;
     writeFileSync(yol, JSON.stringify({
       hooks: {
-        PreToolUse: [{ matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: taslakKomut }] }],
+        PreToolUse: [
+          { matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: taslakKomut }] },
+          // 340: durum dosyaları ve süreç komutları motorundur; planlayıcı doğrudan dokunamaz
+          { matcher: 'Edit|Write|MultiEdit|Bash', hooks: [{ type: 'command', command: `node "${join(mdkKok, 'mdk-koruma.mjs')}"` }] },
+        ],
         PostToolUse: [{ matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: komut }] }],
       },
     }, null, 2));
