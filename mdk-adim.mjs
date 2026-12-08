@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const BURASI = dirname(fileURLToPath(import.meta.url));
-const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs'];
+const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs'];
 // donmuş kopya: bir adım koşturucuyu değiştirse ya da git geri alsa da çalışan koşturucu etkilenmez
 if (!process.env.MDK_DONMUS) {
   const asil = process.env.MDK_SELF_DIR || BURASI, d = join('.mdk-log', 'donmus');
@@ -22,6 +22,7 @@ if (!process.env.MDK_DONMUS) {
 const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, denemeyiGeriAl, depoHaritasi, epicBlogu, grafDilimi, kilitAl, kilitBirak, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
 const { eksikKapilar, izinYapilandirmasi, kabukKos, kapiUret, temizOrtam } = await import('./mdk-adim-kapi.mjs');
 const { senaryoKapisi } = await import('./mdk-senaryo.mjs');
+const { storyDosyalari } = await import('./mdk-bagimsiz.mjs');
 // donmuş kopya elde mdk-hata.mjs yoksa (ör. eski bir depo) koşturucu yine açılsın: hata yönetimi devre dışı kalır
 const hata = await import('./mdk-hata.mjs').catch(() => ({ gunlukHatasi: () => null, iletiBul: () => null, bekleMs: (t, b = 5000, c = 60000) => Math.min(c, b * 3 ** (t - 1)) }));
 const { gunlukHatasi, iletiBul, bekleMs } = hata;
@@ -138,8 +139,9 @@ if (GRAF_ADIM && process.cwd() === SELF) spawnSync(process.execPath, [join(SELF,
 const HEPSI = existsSync('test/hepsi.mjs') ? 'test/hepsi.mjs' : existsSync('test/hepsi.sh') ? 'test/hepsi.sh' : '';
 const REGRESYON = !!HEPSI && !e.MDK_ONKONTROL_YOK;
 const regresyon = () => {
-  if (HEPSI.endsWith('.sh')) return kabukKos('bash test/hepsi.sh', { env: temizOrtam({ HEPSI_HIZLI: '1' }) });
-  const r = spawnSync(process.execPath, [HEPSI], { env: temizOrtam({ HEPSI_HIZLI: '1' }), encoding: 'utf8', maxBuffer: 256 << 20 });
+  const yollar = storyDosyalari(blok).dosyalar.join(',');
+  if (HEPSI.endsWith('.sh')) return kabukKos('bash test/hepsi.sh', { env: temizOrtam({ HEPSI_HIZLI: '1', HEPSI_YOLLAR: yollar }) });
+  const r = spawnSync(process.execPath, [HEPSI], { env: temizOrtam({ HEPSI_HIZLI: '1', HEPSI_YOLLAR: yollar }), encoding: 'utf8', maxBuffer: 256 << 20 });
   return { ok: r.status === 0, metin: (r.stdout || '') + (r.stderr || '') };
 };
 if (REGRESYON) {

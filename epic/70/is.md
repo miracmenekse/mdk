@@ -16,3 +16,7 @@ Sadelik öngörüsü: orta · kullanıcıya yeni 1 · kod ~180 satır, +3 dosya,
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 1, durum 0 (adlar: MDK_E2E_GORUNUR — yalnız elle görünür pencere isteyene; MDK_TEST_GIZLI ve HEPSI_YOLLAR iç değişken)
 - Kod: dosya 19, satır ~180, yeni dosya 3, yeni bağımlılık 0 (14 kopya açılış kodu silindiği için net satır azalır: ~−140)
 - Sadeleştirme: Electron açılışı, CDP bağlantısı, `bekle`/`degerlendir` ve `:defined` beklemesi 14 testte kopyalanmış durumda. Hepsi tek `electronAc()` yardımcısında toplanır. Gizli kip varsayılan olur, kullanıcının bir şey ayarlaması gerekmez. Regresyon kapsamı da elle verilmez, koşturucu onu story'nin `Ne:` yollarından kendisi çıkarır.
+
+## Sadelik raporu
+Sadelik raporu: öngörü orta → gerçek kod düşük · dosya 19→3, satır ~180→46, yeni dosya 3→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 1, durum 0 (adlar: MDK_E2E_GORUNUR — yalnız elle görünür pencere isteyene; MDK_TEST_GIZLI ve HEPSI_YOLLAR iç değişken)

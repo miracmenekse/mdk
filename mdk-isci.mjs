@@ -6,7 +6,8 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
-import { komutHazirla, kilitAl, kilitBirak } from './mdk-ortak.mjs';
+import { adimBlogu, komutHazirla, kilitAl, kilitBirak } from './mdk-ortak.mjs';
+import { storyDosyalari } from './mdk-bagimsiz.mjs';
 
 const SELF = dirname(fileURLToPath(import.meta.url));
 const BAGLAR = ['node_modules', 'uygulama/node_modules', 'graphify-out'];
@@ -112,8 +113,10 @@ async function birlestirDeneme(no, dal) {
     const taban = git(ANA, 'merge-base', anaHead, dal).stdout.trim();
     if (!taban || anaHead !== taban) {
       if (git(wt, 'rebase', anaHead).status !== 0) { git(wt, 'rebase', '--abort'); wtSil(wt); return 9; }
+      const planYolu = existsSync(join(wt, 'PLAN.md')) ? join(wt, 'PLAN.md') : join(ANA, 'PLAN.md');
+      const yollar = storyDosyalari(adimBlogu(oku(planYolu), no)).dosyalar.join(',');
       const t = spawnSync(process.execPath, [join(wt, 'test', 'hepsi.mjs')], {
-        cwd: wt, env: { ...process.env, HEPSI_HIZLI: '1' }, encoding: 'utf8', maxBuffer: 64 << 20,
+        cwd: wt, env: { ...process.env, HEPSI_HIZLI: '1', HEPSI_YOLLAR: yollar }, encoding: 'utf8', maxBuffer: 64 << 20,
       });
       if (t.status !== 0) { wtSil(wt); return 4; }
     }

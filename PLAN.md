@@ -1120,7 +1120,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/hepsi-e2e-sec.test.mjs` (geçici depoda iki sahte E2E testi bulunur, biri `electronAc` biri `spawn(ELECTRON` içerir. Bir de normal test vardır. Önce `HEPSI_HIZLI=1 HEPSI_YOLLAR=panel/x.mjs` ile koşulur: iki E2E de atlanmalı, normal test koşmalı. Sonra `HEPSI_YOLLAR=uygulama/ana.mjs` ile koşulur: ikisi de koşmalı.)
   - Yürütücü: claude
 
-- [ ] 297. Koşturucu, story'nin yollarını regresyona iletir
+- [x] 297. Koşturucu, story'nin yollarını regresyona iletir
   - Kabul: Verilen story `Ne:` satırında `uygulama/ana.mjs:1-64` var, olunca `mdk-adim` ya da `mdk-isci` hızlı regresyonu başlatıyor, beklenen `HEPSI_YOLLAR=uygulama/ana.mjs` ortamda verilir. Verilen `Ne:` yolu yok, olunca regresyon başlıyor, beklenen `HEPSI_YOLLAR` boş kalır ve E2E atlanır.
   - Kabul onayı: evet
   - Ne: `mdk-adim.mjs:11` ve `mdk-adim.mjs:137-144`, `mdk-isci.mjs:110-120`. Yollar `mdk-bagimsiz.mjs:42` `storyDosyalari(blok).dosyalar` ile çıkarılır, virgülle birleştirilir ve `temizOrtam({ HEPSI_HIZLI:'1', HEPSI_YOLLAR })` ile verilir. Yol yoksa `HEPSI_YOLLAR: ''` verilir, dışarıdan gelen değer ezilir. mdk-adim donmuş kopyadan koştuğu için `mdk-bagimsiz.mjs` `MODULLER` listesine (`mdk-adim.mjs:11`) eklenir. mdk-isci'de de aynı değer worktree regresyonuna verilir.
