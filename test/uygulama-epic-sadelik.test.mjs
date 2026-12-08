@@ -47,7 +47,7 @@ const rozet = (h) => (h.match(/<wa-badge[^>]*variant="([a-z]+)"/) || [])[1];
   assert.ok(!kotu.includes('<img'), 'Senaryo 1: metin kaçırılır');
   assert.equal(rozet(kotu), 'success', 'Senaryo 1: düşük seviye başarı rozeti');
   const ekran = readFileSync(join(KOK, 'uygulama/ekran/ekran.mjs'), 'utf8');
-  assert.match(ekran, /epicSagHtml\(ayrinti,[^\n]*isMetni\)/, 'Senaryo 1: Epic ekranı iş metnini sağ bölmeye geçirir');
+  assert.match(ekran, /epicSagHtml\(ayrinti,[^\n]*isMetni[,)]/, 'Senaryo 1: Epic ekranı iş metnini sağ bölmeye geçirir');
 }
 
 // Senaryo 2: Epic bitti ve rapor yazıldı → aynı yerde "öngörü → gerçek" satırı (öngörü satırı yerine)
