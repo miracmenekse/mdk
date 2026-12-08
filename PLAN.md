@@ -1209,12 +1209,17 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - [ ] 348. Plan görünümü Epic ekranına bağlanır, canlı yenilenir; epikler hatası düzelir
   - Kabul: Verilen Claude terminalde plan yazıp ExitPlanMode çağırdı, olunca `plan-taslak.md` oluşur, beklenen sağ bölme sayfa yenilenmeden plan kartlarını ve "Plan hazır: terminalde onayla" çağrısını gösterir; Verilen plan onaylandı, olunca story'ler PLAN.md'ye yazılır, beklenen şeritte Onay tamam, Koşu etkin olur ve onaylanan plan kartları "Onaylanan plan" başlığıyla açılır-kapanır kalır; Verilen Epic'in kararı alındı, olunca Epic açılır, beklenen karar durumu görünür (`epikler` okunur); Verilen Epic'te tartışma var, olunca açılır, beklenen balonlar Tartışma aşamasında görünür; Verilen yeni Epic başlatılır, olunca planlayıcı istemi gönderilir, beklenen istem planda sabit başlıklar ister (`## Bağlam`, `## Senaryolar`, `## Story'ler`, `## Hazır çözüm`, `## Sadelik öngörüsü`)
   - Kabul onayı: evet
-  - Ne: `uygulama/ekran/epic.mjs:30-125` ve `:246-299`, `uygulama/ekran/ekran.mjs:40-60`.
-    - `epicVerisi` `epikler` okur, taslak/onayli yapıları geçirir.
-    - `epicSagHtml` şeridi ve kartları çağırır.
-    - `storyHtml` Kabul'ü senaryo kartı olarak çizer.
-    - İstem metni güncellenir.
-    - Yenileme var olan dosya izleme olayına bağlanır (`uygulama/kopru.mjs`).
+  - Ne: `uygulama/ekran/epic.mjs:49-68` ve `:246-262`, `uygulama/ekran/ekran.mjs:44-48` ve `:238-243`, `panel/sunucu.mjs:28` ve `:105-125`.
+    - `epicVerisi` `durum.epikler` okur (eski `epicler` yedek kalabilir).
+    - `epicSagHtml`'e isteğe bağlı yeni parametre `plan = { taslak, onayli, tartisma }` eklenir; mevcut çağrılar bozulmaz.
+      - Şerit: `plan-gorunum.mjs` `asamaSeridiHtml(epik, yapi)`. `epik.onay` onaylı yapı varsa true; `yapi.tartisma` tartışmada tur varsa true.
+      - Onaylı yapı yoksa taslak kartları (`planKartlariHtml`) ve "Plan hazır: terminalde onayla ya da geri bildirim yaz." satırı.
+      - Onaylı yapı varsa kartlar `<wa-details summary="Onaylanan plan">` içinde; "terminalde onayla" yazılmaz.
+      - Tartışma varsa `tartismaHtml(tartisma)`.
+    - `ekran.mjs` `epicGoster` `/api/epic` yanıtından `taslak?.yapi`, `onayli?.yapi`, `tartisma`'yı `epicSagHtml`'e geçirir.
+    - `ilkIstem` planda sabit başlıkları ister: `## Bağlam`, `## Senaryolar`, `## Story'ler`, `## Hazır çözüm`, `## Sadelik öngörüsü`.
+    - `storyHtml` değişmez: Kabul cümleleri ham kalır (`test/uygulama-ekran.test.mjs` cümleyi bütün arar).
+    - Sunucu `epic/` dizinini de izler (`etkiIzle` kalıbı, `recursive: true`): `epic/<no>/plan-taslak.md` değişince `planla()` çağrılır, SSE olayı gider.
   - Kapı: `node test/uygulama-epic-plan-bagla.test.mjs`
   - İncele: evet
 
