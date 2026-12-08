@@ -1209,7 +1209,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - [ ] 348. Plan görünümü Epic ekranına bağlanır, canlı yenilenir; epikler hatası düzelir
   - Kabul: Verilen Claude terminalde plan yazıp ExitPlanMode çağırdı, olunca `plan-taslak.md` oluşur, beklenen sağ bölme sayfa yenilenmeden plan kartlarını ve "Plan hazır: terminalde onayla" çağrısını gösterir; Verilen plan onaylandı, olunca story'ler PLAN.md'ye yazılır, beklenen şeritte Onay tamam, Koşu etkin olur ve onaylanan plan kartları "Onaylanan plan" başlığıyla açılır-kapanır kalır; Verilen Epic'in kararı alındı, olunca Epic açılır, beklenen karar durumu görünür (`epikler` okunur); Verilen Epic'te tartışma var, olunca açılır, beklenen balonlar Tartışma aşamasında görünür; Verilen yeni Epic başlatılır, olunca planlayıcı istemi gönderilir, beklenen istem planda sabit başlıklar ister (`## Bağlam`, `## Senaryolar`, `## Story'ler`, `## Hazır çözüm`, `## Sadelik öngörüsü`)
   - Kabul onayı: evet
-  - Bağlı: 345
   - Ne: `uygulama/ekran/epic.mjs:30-125` ve `:246-299`, `uygulama/ekran/ekran.mjs:40-60`.
     - `epicVerisi` `epikler` okur, taslak/onayli yapıları geçirir.
     - `epicSagHtml` şeridi ve kartları çağırır.
