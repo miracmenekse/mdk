@@ -6,6 +6,7 @@ import { parse } from './panel/plan.mjs';
 import { tumPlanMetni } from './mdk-arsiv.mjs';
 import { olayEkle, olaylariOku } from './mdk-olay.mjs';
 import { indirge, gecisDenetle } from './mdk-fsm.mjs';
+import { izdusumUygula } from './mdk-izdusum.mjs';
 
 const GUNLUK = join('.mdk', 'olaylar.jsonl');
 
@@ -24,10 +25,6 @@ function panoOku(kok) {
   } catch {
     return [];
   }
-}
-
-function izdusum() {
-  return [];
 }
 
 export async function ilklendir(kok) {
@@ -86,7 +83,8 @@ export async function uygula(kok, olay, { mesaj, sahne } = {}) {
   if (!denetim.ok) throw new Error(denetim.neden || 'geçersiz geçiş');
 
   const sonuc = await olayEkle(kok, olay);
-  const yollar = [...new Set([GUNLUK, ...izdusum(kok, durum, olay)])];
+  const guncel = indirge(olaylariOku(kok).olaylar);
+  const yollar = [...new Set([GUNLUK, ...(await izdusumUygula(kok, guncel))])];
 
   if (!sonuc.yeni && yollar.length === 1) return sonuc;
   if (!existsSync(join(kok, '.git'))) return sonuc;

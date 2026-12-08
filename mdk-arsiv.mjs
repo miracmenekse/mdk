@@ -71,6 +71,25 @@ export function tumPlanMetni(kok) {
   return [...planSatir.slice(0, yer), arsivMetni + planSatir.slice(yer).join('\n')].join('\n');
 }
 
+// PLAN.md'deki bitmiş Epic'leri PLAN-gecmis.md'ye taşır; değişen yolları döndürür.
+export function arsivUygula(kok, { tut = 2 } = {}) {
+  const planYolu = join(kok, 'PLAN.md');
+  if (!existsSync(planYolu)) return { kod: 4, yollar: [], tasinan: 0 };
+
+  const { kalan, tasinan } = arsivle(readFileSync(planYolu, 'utf8'), { tut });
+  if (tasinan.length === 0) return { kod: 0, yollar: [], tasinan: 0 };
+
+  const arsivYolu = join(kok, ARSIV);
+  let arsiv = existsSync(arsivYolu)
+    ? readFileSync(arsivYolu, 'utf8')
+    : "# PLAN geçmişi (mdk-arsiv.mjs; bitmiş Epic'ler)\n";
+  if (!arsiv.endsWith('\n')) arsiv += '\n';
+  // Önce arşiv, sonra plan: aradaki kesintide Epic kaybolmaz, en fazla çift kalır
+  writeFileSync(arsivYolu, arsiv + tasinan.join('\n'));
+  writeFileSync(planYolu, kalan);
+  return { kod: 0, yollar: ['PLAN.md', ARSIV], tasinan: tasinan.length };
+}
+
 function calistir(argv) {
   let kok = '.';
   let tut = 2;
@@ -85,25 +104,16 @@ function calistir(argv) {
       kok = argv[i];
     }
   }
-  const planYolu = join(kok, 'PLAN.md');
-  if (!existsSync(planYolu)) {
+  if (!existsSync(join(kok, 'PLAN.md'))) {
     process.stderr.write('PLAN.md yok\n');
     return 4;
   }
-  const { kalan, tasinan, adlar } = arsivle(readFileSync(planYolu, 'utf8'), { tut });
-  if (tasinan.length === 0) {
+  const sonuc = arsivUygula(kok, { tut });
+  if (sonuc.tasinan === 0) {
     process.stdout.write('taşınacak Epic yok\n');
     return 0;
   }
-  const arsivYolu = join(kok, ARSIV);
-  let arsiv = existsSync(arsivYolu)
-    ? readFileSync(arsivYolu, 'utf8')
-    : "# PLAN geçmişi (mdk-arsiv.mjs; bitmiş Epic'ler)\n";
-  if (!arsiv.endsWith('\n')) arsiv += '\n';
-  // Önce arşiv, sonra plan: aradaki kesintide Epic kaybolmaz, en fazla çift kalır
-  writeFileSync(arsivYolu, arsiv + tasinan.join('\n'));
-  writeFileSync(planYolu, kalan);
-  process.stdout.write(`taşındı: ${tasinan.length} Epic\n`);
+  process.stdout.write(`taşındı: ${sonuc.tasinan} Epic\n`);
   return 0;
 }
 

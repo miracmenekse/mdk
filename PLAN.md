@@ -1213,7 +1213,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/mdk-motor.test.mjs` — `test/yardim.mjs` `depo()` ile 6 senaryo.
   - Bağlı: 320, 321
 
-- [ ] 323. İzdüşüm: pano, Epic durumu, story işareti ve arşiv olaylardan kendiliğinden yazılır
+- [x] 323. İzdüşüm: pano, Epic durumu, story işareti ve arşiv olaylardan kendiliğinden yazılır
   - Kabul: Verilen bir Epic'in son story'si "geçti" olayı alır, olunca izdüşüm yazılır, beklenen PLAN.md'de story `[x]` olur, Epic "tamamlandı" sayılır ve panodaki maddesi "bitti" olur; Verilen Epic iç durumu "onay bekliyor", olunca izdüşüm yazılır, beklenen PLAN'daki `- Durum:` bugünkü değerlerden biri olur ve yeni değer yazılmaz; Verilen tamamlanan Epic'ler arşiv eşiğini aşar (son 2 Epic hariç), olunca izdüşüm yazılır, beklenen eski Epic'ler PLAN-gecmis.md'ye taşınır; Verilen izdüşüm ikinci kez yazılır, olunca dosyalar karşılaştırılır, beklenen hiçbir bayt değişmez; Verilen projede `yapilacaklar.json` yok, olunca izdüşüm yazılır, beklenen pano adımı sessizce atlanır
   - Kabul onayı: evet
   - Ne: Yeni `mdk-izdusum.mjs:1-170`, `mdk-arsiv.mjs:80-112`, `mdk-motor.mjs:1-190`.
