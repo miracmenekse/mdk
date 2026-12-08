@@ -229,7 +229,7 @@ vaka('4. mdk-karar.mjs: adım no verilince antigravity karar modeli seçilir');
 {
   const D = gecici('mdk-agy-saltoku-karar-');
   const girdiYol = join(D, 'girdi.txt');
-  writeFileSync(girdiYol, 'Hata çıktısı: AssertionError in test\\nAdım: 1\\n');
+  writeFileSync(girdiYol, 'Hata çıktısı: beklenmeyen çıktı (kural dışı; 336)\\nAdım: 1\\n');
 
   const YUR = join(D, 'yurutuculer.json');
   writeFileSync(

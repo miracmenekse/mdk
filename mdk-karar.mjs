@@ -10,6 +10,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { agySaltOkuArgs, kos, metinAyikla, modelListesi, opencodeSec, oturumKapat, planSatiri } from './mdk-ortak.mjs';
 import { anaOku, anaSec, gorevModelleri } from './mdk-ana.mjs';
+import { kuralSinifla } from './mdk-sinif.mjs';
+import { gorevCalistir } from './mdk-gorev.mjs';
 
 export const TURLER = {
   basarisizlik: {
@@ -78,43 +80,34 @@ if (dogrudan) {
   const POLL = Number(process.env.POLL || 3);
   const ILK = Number(process.env.MDK_KARAR_ILK || 90);
   const SURE = Number(process.env.MDK_KARAR_SURE || 200);
-  const istem = `Aşağıda bir "${tur}" karar girdisi var. Bu bir sınıflandırma görevi: kod yazma, dosya yaratma ya da değiştirme yok.
-${turTanim.aciklama}
-Seçenekler: ${turTanim.secenekler.join(', ')}
 
-Girdi:
-${girdi.slice(0, 12000)}
-
-Yanıt biçimi: iki satır yaz, başka bir şey yazma.
-SEÇİM: <seçenek adlarından biri, yalnız listedekilerden>
-GEREKÇE: <tek kısa cümle>`;
-
+  // 1) Kural tablosu (mdk-sinif): eşleşirse model çağrılmaz. 2) Yoksa YZ, mdk-gorev sözleşmesiyle (şema, süre, yedek).
   let sonuc = null;
-  for (const m of modeller) {
+  const kural = kuralSinifla(tur, girdi);
+  if (kural) sonuc = { secim: kural.secim, gerekce: `kural: ${kural.kural}`, model: null, varsayilan: false, kaynak: 'kural' };
+  // tek model çağrısı; eski "SEÇİM:/GEREKÇE:" metin yanıtı da JSON'a çevrilir (onarım yok: bozuk yanıtta sıradaki model)
+  const cagir = async ({ model: m, istem: ist }) => {
     const log = join(LOGD, `karar-${tur}-${Date.now()}.jsonl`);
     if (m.startsWith('agy/')) {
-      const ad = m.slice(4);
-      await kos({
-        komut: process.env.MDK_AGY || 'agy',
-        args: agySaltOkuArgs(ad, istem),
-        env: process.env,
-        log,
-        ilk: ILK,
-        sure: SURE,
-        poll: POLL * 1000,
-      });
+      await kos({ komut: process.env.MDK_AGY || 'agy', args: agySaltOkuArgs(m.slice(4), ist), env: process.env, log, ilk: ILK, sure: SURE, poll: POLL * 1000 });
     } else {
       const env = { ...process.env, OPENCODE_LOG_LEVEL: 'error' };
-      const { neden } = await kos({ komut: OC, args: ['run', '--format', 'json', '-m', m, '--title', `karar-${tur}`, '--agent', 'plan', istem], env, log, ilk: ILK, sure: SURE, poll: POLL * 1000 });
+      const { neden } = await kos({ komut: OC, args: ['run', '--format', 'json', '-m', m, '--title', `karar-${tur}`, '--agent', 'plan', ist], env, log, ilk: ILK, sure: SURE, poll: POLL * 1000 });
       if (neden) oturumKapat(OC, log, null);
     }
-    const ayr = kararAyristir(metinAyikla(log), turTanim.secenekler);
-    if (ayr) { sonuc = { ...ayr, model: m, varsayilan: false }; break; }
+    const metin = metinAyikla(log);
+    const ayr = kararAyristir(metin, turTanim.secenekler);
+    return ayr ? JSON.stringify(ayr) : metin;
+  };
+  if (!sonuc && modeller.length) {
+    const sema = { type: 'object', required: ['secim'], properties: { secim: { type: 'string', enum: turTanim.secenekler }, gerekce: { type: 'string' } } };
+    const g = await gorevCalistir({ ad: `karar-${tur}`, girdi, sema, modeller, onarim: 0, sure: (SURE + 30) * modeller.length, kos: cagir, aciklama: `${turTanim.aciklama}\nSeçenekler: ${turTanim.secenekler.join(', ')}\n(Eski biçim de kabul: "SEÇİM: <seçenek>" ve "GEREKÇE: <tek cümle>" satırları.)` });
+    if (g.ok) sonuc = { secim: g.cikti.secim, gerekce: g.cikti.gerekce || '', model: g.model, varsayilan: false, kaynak: 'yz' };
   }
   // model yok ya da hiçbiri okunur yanıt vermedi: güvenli varsayılan
-  if (!sonuc) sonuc = { secim: turTanim.varsayilan, gerekce: '', model: null, varsayilan: true };
+  if (!sonuc) sonuc = { secim: turTanim.varsayilan, gerekce: '', model: null, varsayilan: true, kaynak: 'varsayilan' };
 
-  const cikti = { tur, secim: sonuc.secim, gerekce: sonuc.gerekce, model: sonuc.model, varsayilan: sonuc.varsayilan };
+  const cikti = { tur, secim: sonuc.secim, gerekce: sonuc.gerekce, model: sonuc.model, varsayilan: sonuc.varsayilan, kaynak: sonuc.kaynak };
   appendFileSync(join(process.cwd(), 'kararmodel.jsonl'), JSON.stringify({ ts: new Date().toISOString(), ...cikti }) + '\n');
   console.log(JSON.stringify(cikti));
   process.exit(0);

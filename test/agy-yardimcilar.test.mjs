@@ -223,7 +223,7 @@ vaka('4. mdk-karar.mjs: MDK_ANA=antigravity ve basarisizlik kararı');
 {
   const D = gecici('mdk-karar-test-');
   const girdiYol = join(D, 'girdi.txt');
-  writeFileSync(girdiYol, 'Hata çıktısı: AssertionError in test\\nAdım: 1\\n');
+  writeFileSync(girdiYol, 'Hata çıktısı: beklenmeyen çıktı (kural dışı; 336)\\nAdım: 1\\n');
 
   const YUR = join(D, 'yurutuculer.json');
   writeFileSync(

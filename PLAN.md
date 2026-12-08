@@ -644,7 +644,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - Kayıt `.mdk-log/gorev.jsonl`'a gider.
   - Kapı: `node test/mdk-gorev.test.mjs` — sahte model ile 4 senaryo.
 
-- [ ] 336. Başarısızlık nedeni önce kuralla bulunur
+- [x] 336. Başarısızlık nedeni önce kuralla bulunur
   - Kabul: Verilen kapı çıktısında `ERR_MODULE_NOT_FOUND`, olunca sınıflanır, beklenen "ortam" kuralla bulunur ve model çağrılmaz; Verilen SORUN.md "test mantıksız" diyor, olunca sınıflanır, beklenen "kapı yanlış" olur; Verilen `AssertionError`, olunca sınıflanır, beklenen "model zayıf" olur; Verilen hiçbir kurala uymayan çıktı, olunca sınıflanır, beklenen karar modeli `mdk-gorev` ile çağrılır ve sonuçta kaynak "yz" yazar; Verilen sınıflama yapıldı, olunca `kararmodel.jsonl`'a bakılır, beklenen `kaynak: kural|yz` alanı vardır
   - Kabul onayı: evet
   - Ne: Yeni `mdk-sinif.mjs:1-90`, `mdk-karar.mjs:60-121`.
