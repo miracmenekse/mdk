@@ -132,3 +132,50 @@ export async function izdusumUygula(kok, durum) {
 
   return yollar;
 }
+
+// ---------------------------------------------------------------------------
+// PLAN.md tam izdüşüm (342): PLAN.md kayıpsız bloklara bölünür; olaylar blok metinlerini ve sırasını taşır.
+// Bloklar: "bas" (ilk `## `'e kadar), "epic:N" (Epic başlığından ilk story'ye), "story:N" (story satırı ve altı,
+// yalnız Epic bölümlerinde), "bolum:<başlık>" (Epic dışı `## ` bölümü). Yinelenen kimliğe "#2", "#3" eklenir.
+// Blokların art arda eklenmesi dosyanın kendisidir (bayt bayt).
+const EPIC_BASLIK = /^## (?:Epic|Faz) (\d+)\b/;
+const STORY_SATIR = /^- \[[ xX]\] (\d+)\./;
+
+export function planBloklari(metin) {
+  const satirlar = String(metin ?? '').split(/(?<=\n)/); // satır sonları korunur
+  const bloklar = [];
+  const gorulen = new Map();
+  const yeni = (kimlik) => {
+    const n = (gorulen.get(kimlik) || 0) + 1;
+    gorulen.set(kimlik, n);
+    bloklar.push({ kimlik: n === 1 ? kimlik : `${kimlik}#${n}`, metin: '' });
+  };
+  yeni('bas');
+  let epicte = false;
+  for (const s of satirlar) {
+    const e = s.match(EPIC_BASLIK);
+    if (e) { epicte = true; yeni(`epic:${e[1]}`); }
+    else if (s.startsWith('## ')) { epicte = false; yeni(`bolum:${s.slice(3).trim()}`); }
+    else if (epicte && STORY_SATIR.test(s)) yeni(`story:${s.match(STORY_SATIR)[1]}`);
+    bloklar[bloklar.length - 1].metin += s;
+  }
+  return bloklar;
+}
+
+// Olay durumundaki bloklardan PLAN.md metni; blok kaydı yoksa null.
+export function planUret(durum) {
+  const p = durum?.plan;
+  if (!p || !Array.isArray(p.sira)) return null;
+  return p.sira.map((k) => p.bloklar?.[k] ?? '').join('');
+}
+
+// Diskteki PLAN.md ile olay durumu arasındaki fark: { sira: bool, bloklar: [kimlik] } (blok kaydı yoksa null)
+export function planFarki(metin, durum) {
+  const p = durum?.plan;
+  if (!p || !Array.isArray(p.sira)) return null;
+  const disk = planBloklari(metin);
+  const diskSira = disk.map((b) => b.kimlik);
+  const farkli = disk.filter((b) => (p.bloklar?.[b.kimlik] ?? null) !== b.metin).map((b) => b.kimlik);
+  for (const k of p.sira) if (!diskSira.includes(k)) farkli.push(k);
+  return { sira: diskSira.join('\n') !== p.sira.join('\n'), bloklar: [...new Set(farkli)] };
+}

@@ -30,3 +30,8 @@ Sadelik öngörüsü: yüksek · kullanıcıya yeni 5 · kod ~3700 satır, +12 d
 - Kullanıcıya yeni: ekran 0, düğme/karar 1, terim 3, durum 1 (adlar: "Otomatik koşu" ayarı; terimler olay günlüğü, bekçi, YZ payı; durum "onay bekliyor")
 - Kod: dosya 27, satır ~3700, yeni dosya 12, yeni bağımlılık 0
 - Sadeleştirme: Yeni kavramlar kullanıcıya görünmez; ekranda yalnız bir "deterministiklik" satırı ve bir ayar eklenir. Altı ayrı PLAN/pano yazıcısı tek `uygula`'ya, üç birleştirme yolu tek `mdk-isci`'ye, düzyazı süreç kuralları koda iner. 331'de iki `BAGLAR` kopyası, 330'da doğrudan `[x]` yazımları, 340'tan sonra CLAUDE.md süreç kuralları silinir; net süreç yüzeyi küçülür.
+
+## Sadelik raporu
+Sadelik raporu: öngörü yüksek → gerçek kod yüksek · dosya 27→35, satır ~3700→2539, yeni dosya 12→11, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 1, terim 3, durum 1 (adlar: "Otomatik koşu" ayarı; terimler olay günlüğü, bekçi, YZ payı; durum "onay bekliyor")
+- Büyüyen dosya: mdk-adim.mjs, panel/sunucu.mjs, .mdk/olaylar.jsonl

@@ -46,6 +46,9 @@ const HEDEF = {
   pano_eklendi: null,
   pano_degisti: null,
   pano_epic_baglandi: null,
+  // PLAN.md blokları (342): ham metin ve sıra
+  plan_bolumu: null,
+  plan_sirasi: null,
 };
 
 // Epic geçiş izinleri: mevcut durum → izinli hedefler.
@@ -112,6 +115,17 @@ function uygula(durum, olay) {
   const { tur } = olay;
   const veri = olay.veri || {};
   const no = sayi(veri.no);
+
+  // PLAN.md blokları (342): metin null → blok silindi; sıra ayrı olayla
+  if (tur === 'plan_bolumu' || tur === 'plan_sirasi') {
+    if (!durum.plan) durum.plan = { bloklar: {}, sira: null };
+    if (tur === 'plan_sirasi' && Array.isArray(veri.liste)) durum.plan.sira = veri.liste.map(String);
+    if (tur === 'plan_bolumu' && typeof veri.kimlik === 'string') {
+      if (veri.metin === null || veri.metin === undefined) delete durum.plan.bloklar[veri.kimlik];
+      else durum.plan.bloklar[veri.kimlik] = String(veri.metin);
+    }
+    return;
+  }
 
   // Epic sonu incelemesi (341): sonuç tutulur; uyum < 80 → inceleme bekliyor, ≥ 80 → (yeniden) tamamlandı
   if (tur === 'inceleme_sonuclandi') {
@@ -211,7 +225,7 @@ function uygula(durum, olay) {
 }
 
 export function indirge(olaylar) {
-  const durum = { epicler: {}, storyler: {}, pano: {}, sonNo: 0, sonSeq: 0 };
+  const durum = { epicler: {}, storyler: {}, pano: {}, sonNo: 0, sonSeq: 0, plan: null };
   for (const olay of Array.isArray(olaylar) ? olaylar : []) {
     const seq = sayi(olay?.seq);
     if (seq !== null) durum.sonSeq = Math.max(durum.sonSeq, seq);
@@ -227,8 +241,8 @@ export function gecisDenetle(durum, olay) {
   if (!Object.hasOwn(HEDEF, tur)) return { ok: false, neden: `bilinmeyen olay: ${tur}` };
   const hedef = HEDEF[tur];
 
-  // Ayar ve pano kayıtları her zaman yazılabilir
-  if (varlik === 'ayar' || varlik === 'pano') return { ok: true, neden: '' };
+  // Ayar, pano ve PLAN blok kayıtları her zaman yazılabilir
+  if (varlik === 'ayar' || varlik === 'pano' || varlik === 'plan') return { ok: true, neden: '' };
 
   // Yarıda kalan koşu (uzlaştırıcı): bitmemiş story yeniden bekler
   if (tur === 'story_yarida_kaldi') {

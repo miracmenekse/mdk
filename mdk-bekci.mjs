@@ -2,7 +2,8 @@
 // Kullanım: node mdk-bekci.mjs [--duzelt] [--json]
 // Çıkış 0 temiz, 1 bulgu. --duzelt izdüşüm motorunu uygular ve tek commit atar.
 import { standartDenetle } from './mdk-standart.mjs';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { planFarki, planUret } from './mdk-izdusum.mjs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -57,6 +58,15 @@ function planKirli(kok) {
   const r = spawnSync('git', ['status', '--porcelain', '--', 'PLAN.md'], { cwd: kok, encoding: 'utf8' });
   if (r.status !== 0 || !(r.stdout || '').trim()) return [];
   return ['fark: PLAN.md commit edilmemiş değişiklik var (git durumu kirli)'];
+}
+
+// PLAN.md olaylardaki bloklardan farklıysa (342): elle düzenleme
+function planElle(kok, durum) {
+  if (!durum?.plan?.sira || !existsSync(join(kok, 'PLAN.md'))) return [];
+  const f = planFarki(readFileSync(join(kok, 'PLAN.md'), 'utf8'), durum);
+  if (!f) return [];
+  const cozum = '(olaylardaki hâle dön: node mdk-bekci.mjs --duzelt; düzenlemeyi kabul et: node mdk-motor.mjs plan-al)';
+  return [...f.bloklar.map((k) => `fark: elle düzenleme: PLAN.md ${k} ${cozum}`), ...(f.sira && !f.bloklar.length ? [`fark: elle düzenleme: PLAN.md blok sırası ${cozum}`] : [])];
 }
 
 // "gelistirme" durumunda story'si olmayan Epic'ler değişmez ihlalidir.
@@ -175,7 +185,7 @@ export function denetle(kok = process.cwd()) {
   const { olaylar } = olaylariOku(kok);
   const durum = indirge(olaylar);
 
-  const farklar = [...panoFarklari(kok, durum), ...planKirli(kok)];
+  const farklar = [...panoFarklari(kok, durum), ...planKirli(kok), ...planElle(kok, durum)];
   const ihlaller = [...storysuzEpicler(kok), ...cakismalar(kok), ...incelemeBekleyenler(durum), ...standartIhlalleri(kok)];
   const sahipsiz = sahipsizler(kok);
   const { aktorler, yzPayi } = aktorOzet(olaylar);
@@ -199,7 +209,12 @@ async function calistir(argv) {
   if (duzelt) {
     const { izdusumUygula } = await import('./mdk-izdusum.mjs');
     const durum = indirge(olaylariOku(kok).olaylar);
-    const yollar = await izdusumUygula(kok, durum);
+    // PLAN.md önce olaylardaki bloklardan yeniden üretilir (342), sonra izdüşüm
+    const uretilen = planUret(durum);
+    const planYol = join(kok, 'PLAN.md');
+    const planDegisti = uretilen !== null && existsSync(planYol) && readFileSync(planYol, 'utf8') !== uretilen;
+    if (planDegisti) writeFileSync(planYol, uretilen);
+    const yollar = [...new Set([...(planDegisti ? ['PLAN.md'] : []), ...(await izdusumUygula(kok, durum))])];
     if (yollar.length) tekCommit(kok, yollar);
   }
 

@@ -7,7 +7,7 @@ import { parse, epicDurum } from './panel/plan.mjs';
 import { tumPlanMetni } from './mdk-arsiv.mjs';
 import { olayEkle, olaylariOku } from './mdk-olay.mjs';
 import { indirge, gecisDenetle } from './mdk-fsm.mjs';
-import { izdusumUygula } from './mdk-izdusum.mjs';
+import { izdusumUygula, planBloklari } from './mdk-izdusum.mjs';
 
 const GUNLUK = join('.mdk', 'olaylar.jsonl');
 
@@ -93,7 +93,91 @@ export async function ilklendir(kok) {
     const sonuc = await olayEkle(kok, olay);
     if (sonuc.yeni) eklenen += 1;
   }
+  // PLAN.md blok göçü (342): günlükte blok kaydı yoksa her bloğun ham metni ve sırası bir kez yazılır
+  const planMetni = planOku(kok);
+  if (planMetni !== null && !indirge(olaylariOku(kok).olaylar).plan?.sira) {
+    const bloklar = planBloklari(planMetni);
+    for (const b of bloklar) {
+      const r = await olayEkle(kok, { tur: 'plan_bolumu', varlik: 'plan', veri: { kimlik: b.kimlik, metin: b.metin }, aktor: 'goc', anahtar: `goc:plan:${b.kimlik}` });
+      if (r.yeni) eklenen += 1;
+    }
+    const r = await olayEkle(kok, { tur: 'plan_sirasi', varlik: 'plan', veri: { liste: bloklar.map((b) => b.kimlik) }, aktor: 'goc', anahtar: 'goc:plan:sira' });
+    if (r.yeni) eklenen += 1;
+  }
   return eklenen;
+}
+
+const planOku = (kok) => { try { return readFileSync(join(kok, 'PLAN.md'), 'utf8'); } catch { return null; } };
+const blokKoku = (k) => k.replace(/#\d+$/, '');
+
+// Olayın sahibi olduğu PLAN blokları (342): yalnız bunlar ve izdüşümün değiştirdikleri günlüğe emilir.
+function sahipMi(durum, olay) {
+  const veri = olay?.veri || {};
+  const no = sayi(veri.no);
+  if (olay?.varlik === 'ayar') return (k) => k === 'bas';
+  if (olay?.varlik === 'story') {
+    const epic = durum?.storyler?.[no]?.epic ?? null;
+    return (k) => k === `story:${no}` || (epic !== null && k === `epic:${epic}`);
+  }
+  if (olay?.varlik === 'epic') {
+    const storyler = new Set([...(durum?.epicler?.[no]?.storyler || []), ...(Array.isArray(veri.storyler) ? veri.storyler.map(sayi) : [])]);
+    return (k) => k === `epic:${no}` || (k.startsWith('story:') && storyler.has(sayi(k.slice(6))));
+  }
+  return () => false;
+}
+
+// Komut yazımı ve izdüşüm sonrası PLAN bloklarını günlüğe emer; elle düzenlenmiş başka bloklara dokunmaz.
+async function planEm(kok, durum, olay, onceki, sonraki, aktor) {
+  const p = durum?.plan;
+  if (!p || !Array.isArray(p.sira) || sonraki === null || olay?.varlik === 'plan') return 0;
+  const pre = new Map(planBloklari(onceki ?? '').map((b) => [b.kimlik, b.metin]));
+  const postListe = planBloklari(sonraki);
+  const post = new Map(postListe.map((b) => [b.kimlik, b.metin]));
+  const sahip = sahipMi(durum, olay);
+  const izdusum = (k) => (pre.get(k) ?? null) !== (post.get(k) ?? null);
+  const emilir = (k) => sahip(blokKoku(k)) || izdusum(k);
+  let n = 0;
+  for (const k of new Set([...post.keys(), ...p.sira])) {
+    if (!emilir(k)) continue;
+    const yeni = post.get(k) ?? null;
+    if (yeni === (p.bloklar?.[k] ?? null)) continue;
+    await olayEkle(kok, { tur: 'plan_bolumu', varlik: 'plan', veri: { kimlik: k, metin: yeni }, aktor, anahtar: `plan_bolumu:${k}:${randomUUID()}` });
+    n++;
+  }
+  const yeniSira = postListe.map((b) => b.kimlik);
+  if (yeniSira.join('\n') !== p.sira.join('\n')) {
+    const eklenen = yeniSira.filter((k) => !p.sira.includes(k)), silinen = p.sira.filter((k) => !yeniSira.includes(k));
+    if ((eklenen.length || silinen.length) && [...eklenen, ...silinen].every(emilir)) {
+      await olayEkle(kok, { tur: 'plan_sirasi', varlik: 'plan', veri: { liste: yeniSira }, aktor, anahtar: `plan_sirasi:${randomUUID()}` });
+      n++;
+    }
+  }
+  return n;
+}
+
+// `node mdk-motor.mjs plan-al`: PLAN.md'nin elle düzenlenmiş hâlini bilerek günlüğe alır (insan aktörü, tek commit).
+export async function planAl(kok) {
+  await ilklendir(kok);
+  const metin = planOku(kok);
+  const p = indirge(olaylariOku(kok).olaylar).plan;
+  if (metin === null || !p?.sira) return 0;
+  const liste = planBloklari(metin);
+  let n = 0;
+  for (const k of new Set([...liste.map((b) => b.kimlik), ...p.sira])) {
+    const yeni = liste.find((b) => b.kimlik === k)?.metin ?? null;
+    if (yeni === (p.bloklar?.[k] ?? null)) continue;
+    await olayEkle(kok, { tur: 'plan_bolumu', varlik: 'plan', veri: { kimlik: k, metin: yeni }, aktor: 'insan', anahtar: `plan_bolumu:${k}:${randomUUID()}` });
+    n++;
+  }
+  if (liste.map((b) => b.kimlik).join('\n') !== p.sira.join('\n')) {
+    await olayEkle(kok, { tur: 'plan_sirasi', varlik: 'plan', veri: { liste: liste.map((b) => b.kimlik) }, aktor: 'insan', anahtar: `plan_sirasi:${randomUUID()}` });
+    n++;
+  }
+  if (n && existsSync(join(kok, '.git'))) {
+    git(kok, 'add', '--', GUNLUK, 'PLAN.md');
+    git(kok, 'commit', '-qm', 'motor: PLAN.md elle düzenlemesi alındı', '--', GUNLUK, 'PLAN.md');
+  }
+  return n;
 }
 
 // ekYollar: olayla birlikte commit'e girecek çağıran dosyaları (PLAN.md, epic/<no>); var olmalı.
@@ -102,11 +186,14 @@ export async function uygula(kok, olay, { mesaj, sahne, ekYollar = [] } = {}) {
   const denetim = gecisDenetle(durum, olay);
   if (!denetim.ok) throw new Error(denetim.neden || 'geçersiz geçiş');
 
+  const planOnce = planOku(kok); // komutun kendi yazımı dahil, izdüşümden önce
   const sonuc = await olayEkle(kok, olay);
-  const guncel = indirge(olaylariOku(kok).olaylar);
+  let guncel = indirge(olaylariOku(kok).olaylar);
   // ek yol diskte yoksa yalnız git'te izleniyorsa (silme) eklenir; aksi hâlde `git add` tümden düşerdi
   const izlenen = (y) => existsSync(join(kok, y)) || (existsSync(join(kok, '.git')) && git(kok, 'ls-files', '--', y).stdout.trim() !== '');
   const yollar = [...new Set([GUNLUK, ...(await izdusumUygula(kok, guncel)), ...ekYollar.filter(izlenen)])];
+  // PLAN blokları (342): olayın sahibi olduğu ve izdüşümün değiştirdiği bloklar günlüğe emilir
+  if (sonuc.yeni && await planEm(kok, guncel, olay, planOnce, planOku(kok), olay.aktor || 'kod')) guncel = indirge(olaylariOku(kok).olaylar);
   // Epic sonu (341): bu olayla tamamlanan Epic'in sadelik raporu aynı commit'e girer
   const son = sonuc.yeni ? await epicSonuIsle(kok, durum, guncel, olay) : { raporlar: [], yollar: [], inceleme: [] };
   for (const y of son.yollar) if (!yollar.includes(y)) yollar.push(y);
@@ -228,6 +315,12 @@ export async function storySonucu(kok, no, turler, secenek = {}) {
 async function calistir(argv) {
   const [komut, arg] = argv;
   const kok = process.cwd();
+
+  if (komut === 'plan-al') {
+    const n = await planAl(kok);
+    process.stdout.write(n ? `PLAN.md düzenlemesi alındı: ${n} olay\n` : 'PLAN.md olaylarla aynı\n');
+    return 0;
+  }
 
   if (komut === 'inceleme') {
     const [, e, n] = argv;

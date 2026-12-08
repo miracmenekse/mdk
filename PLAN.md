@@ -699,7 +699,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/epic-sonu-motor.test.mjs`
   - Bağlı: 327, 328
 
-- [ ] 342. PLAN.md tamamen olaylardan üretilir
+- [x] 342. PLAN.md tamamen olaylardan üretilir
   - Kabul: Verilen göç edilmiş proje, olunca PLAN.md olaylardan yeniden üretilir, beklenen bugünkü dosyayla bayt bayt aynı olur ve Epic dışı bölümler (baş kısım, "Karar notu", "Süreç", "Sonraki iyileştirmeler") yerinde ve aynı sırada kalır; Verilen PLAN.md elle değiştirildi, olunca bekçi çalışır, beklenen fark "elle düzenleme" olarak gösterilir ve `--duzelt` olaylardaki hâle döndürür; Verilen yeni story'ler onaylandı, olunca PLAN.md üretilir, beklenen story metni olaydaki metinle aynı olur
   - Kabul onayı: evet
   - Ne: `mdk-izdusum.mjs:170-330`, `mdk-motor.mjs:1-120`.
