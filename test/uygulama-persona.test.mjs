@@ -84,12 +84,13 @@ if (!ELECTRON) {
     await bekle(`!${orta('Berk Yönetici')} && ${orta('Ayşe Bekçi')} && !!document.querySelector('#orta form#persona-ekle')`, 'silinen persona ekrandan kalkar');
 
     // Senaryo 2: persona eklenir → takım dosyası güncellenir, ekran yenilenir.
-    assert.ok(await degerlendir(formGonder('#orta form#persona-ekle', { ad: 'Cem Ürün', optimize: 'ürün değeri', korluk: 'maliyet', soru: 'hangi sorun?' })), 'ekleme formu bulunur');
+    // Yeniden çizim formu bir an kaldırabilir; form yoksa hiçbir şey gönderilmez, bu yüzden yeniden denemek güvenli.
+    await bekle(formGonder('#orta form#persona-ekle', { ad: 'Cem Ürün', optimize: 'ürün değeri', korluk: 'maliyet', soru: 'hangi sorun?' }), 'ekleme formu bulunur');
     await dosyaBekle((t) => t.personalar.some((p) => p.ad === 'Cem Ürün' && p.optimize === 'ürün değeri'), 'ekleme');
     await bekle(`${orta('Cem Ürün')} && !!document.querySelector('#orta form[data-persona-yorum="0"]')`, 'eklenen persona görünür');
 
     // Senaryo 3: geri bildirim gönderilir → kaydedilir (personanın yorumlar listesi) ve görünür.
-    assert.ok(await degerlendir(formGonder('#orta form[data-persona-yorum="0"]', { metin: 'daha kısa sor' })), 'geri bildirim formu bulunur');
+    await bekle(formGonder('#orta form[data-persona-yorum="0"]', { metin: 'daha kısa sor' }), 'geri bildirim formu bulunur');
     await dosyaBekle((t) => (t.personalar[0].yorumlar || []).some((y) => (typeof y === 'string' ? y : y.metin) === 'daha kısa sor'), 'geri bildirim');
     await bekle(orta('daha kısa sor'), 'geri bildirim ekranda görünür');
 

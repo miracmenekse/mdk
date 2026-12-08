@@ -22,7 +22,8 @@ if (!process.env.MDK_DONMUS) {
 const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, denemeyiGeriAl, depoHaritasi, epicBlogu, grafDilimi, kilitAl, kilitBirak, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
 const { eksikKapilar, izinYapilandirmasi, kabukKos, kapiUret, temizOrtam } = await import('./mdk-adim-kapi.mjs');
 const { senaryoKapisi } = await import('./mdk-senaryo.mjs');
-const { storyDosyalari } = await import('./mdk-bagimsiz.mjs');
+// mdk-bagimsiz.mjs yoksa (ör. eski bir depo) regresyona yol iletilmez: E2E hızlı kipte atlanır
+const { storyDosyalari } = await import('./mdk-bagimsiz.mjs').catch(() => ({ storyDosyalari: () => ({ dosyalar: [] }) }));
 // donmuş kopya elde mdk-hata.mjs yoksa (ör. eski bir depo) koşturucu yine açılsın: hata yönetimi devre dışı kalır
 const hata = await import('./mdk-hata.mjs').catch(() => ({ gunlukHatasi: () => null, iletiBul: () => null, bekleMs: (t, b = 5000, c = 60000) => Math.min(c, b * 3 ** (t - 1)) }));
 const { gunlukHatasi, iletiBul, bekleMs } = hata;
