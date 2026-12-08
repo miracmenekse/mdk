@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { adimBlogu, komutHazirla, kilitAl, kilitBirak } from './mdk-ortak.mjs';
 import { storyDosyalari } from './mdk-bagimsiz.mjs';
+import { storySonucu } from './mdk-motor.mjs';
 
 const SELF = dirname(fileURLToPath(import.meta.url));
 const BAGLAR = ['node_modules', 'uygulama/node_modules', 'graphify-out'];
@@ -130,12 +131,19 @@ async function birlestirDeneme(no, dal) {
     if (commits.length) {
       if (git(ANA, 'cherry-pick', ...commits).status !== 0) { git(ANA, 'cherry-pick', '--abort'); wtSil(wt); return 9; }
     }
+    // Olay + izdüşüm ([x], pano, Epic durumu) birleştirme kilidinin içinde, [x] commit'inde
+    const m = await storySonucu(ANA, no, ['story_basladi', 'story_birlesti'], { sahne: true });
+    if (m.hata) yaz(`UYARI: motor: ${m.hata}`);
     const planYol = join(ANA, 'PLAN.md');
     if (existsSync(planYol)) {
       const eski = oku(planYol), yeni = eski.replace(new RegExp(`^- \\[ \\] ${no}\\.`, 'gm'), `- [x] ${no}.`);
-      if (yeni !== eski) {
-        writeFileSync(planYol, yeni);
-        git(ANA, 'commit', '-qm', `adım ${no}: [x] işaretlendi (paralel)`, '--', 'PLAN.md');
+      if (yeni !== eski) writeFileSync(planYol, yeni);
+    }
+    const yollar = ['PLAN.md', '.mdk/olaylar.jsonl', 'yapilacaklar.json', 'PLAN-gecmis.md'].filter((y) => existsSync(join(ANA, y)));
+    if (yollar.length) {
+      git(ANA, 'add', '--', ...yollar);
+      if (git(ANA, 'diff', '--cached', '--quiet', '--', ...yollar).status !== 0) {
+        git(ANA, 'commit', '-qm', `adım ${no}: [x] işaretlendi (paralel)`, '--', ...yollar);
       }
     }
     bekleyenCikar(no);

@@ -35,6 +35,8 @@ const HEDEF = {
   story_basladi: 'kosuyor',
   story_gecti: 'gecti',
   story_basarisiz: 'basarisiz',
+  story_birlesti: 'birlesti',
+  story_geri_alindi: 'bekliyor',
 };
 
 // Epic geçiş izinleri: mevcut durum → izinli hedefler.
@@ -56,8 +58,8 @@ const STORY_IZIN = {
   yarida: new Set(['kosuyor', 'iptal']),
   basarisiz: new Set(['kosuyor', 'yarida', 'eskale', 'iptal']), // yeniden koşu
   eskale: new Set(['yarida', 'iptal']),
-  gecti: new Set(),
-  birlesti: new Set(),
+  gecti: new Set(['bekliyor']), // yalnız geri alma (story_geri_alindi)
+  birlesti: new Set(['bekliyor']),
   iptal: new Set(),
 };
 
@@ -152,6 +154,24 @@ function uygula(durum, olay) {
     if (!story || !STORY_IZIN[story.durum]?.has('gecti')) return;
     story.durum = 'gecti';
     epicTamam(durum, story.epic);
+  }
+
+  if (tur === 'story_birlesti') {
+    const story = kayit(durum.storyler, no);
+    if (!story || !STORY_IZIN[story.durum]?.has('birlesti')) return;
+    story.durum = 'birlesti';
+    epicTamam(durum, story.epic);
+    return;
+  }
+
+  // Geri alınan story yeniden bekler; tamamlanmış Epic'i yeniden geliştirmeye döner
+  if (tur === 'story_geri_alindi') {
+    const story = kayit(durum.storyler, no);
+    if (!story || !STORY_IZIN[story.durum]?.has('bekliyor')) return;
+    story.durum = 'bekliyor';
+    const epic = kayit(durum.epicler, story.epic);
+    if (epic && epic.durum === 'tamamlandi') epic.durum = 'gelistirme';
+    return;
   }
 
   if (tur === 'story_basarisiz') {

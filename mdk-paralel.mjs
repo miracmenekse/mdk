@@ -5,6 +5,7 @@
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { storySonucu } from './mdk-motor.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 
 const SELF = dirname(fileURLToPath(import.meta.url));
@@ -78,8 +79,12 @@ for (const n of NOS) {
     if (r.status !== 0) { git('cherry-pick', '--abort'); CP[n] = 'çakıştı'; CAKISMA = n; break; }
   }
   CP[n] = 'alındı';
+  // olay + izdüşüm [x] commit'inde (motor yoksa ya da story numaralı Epic'te değilse atlanır)
+  const m = await storySonucu(process.cwd(), n, ['story_basladi', 'story_birlesti'], { sahne: true });
+  if (m.hata) yaz(`UYARI: motor: ${m.hata}`);
   writeFileSync('PLAN.md', oku('PLAN.md').replace(new RegExp(`^- \\[ \\] ${n}\\.`, 'gm'), `- [x] ${n}.`));
-  if (git('diff', '--quiet', '--', 'PLAN.md').status !== 0) { git('add', 'PLAN.md'); git('commit', '-qm', `adım ${n}: [x] işaretlendi (paralel)`); }
+  git('add', 'PLAN.md');
+  if (git('diff', '--cached', '--quiet').status !== 0) git('commit', '-qm', `adım ${n}: [x] işaretlendi (paralel)`);
 }
 
 // biten worktree'leri sil; dallar kalır

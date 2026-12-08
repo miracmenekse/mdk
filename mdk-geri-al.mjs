@@ -3,7 +3,7 @@
 // Tamamlanan bir story'yi git revert ile geri sarar ve planda yeniden açık gösterir.
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 function git(...args) {
@@ -84,11 +84,22 @@ if (sonrakiRes.status === 0) {
   }
 }
 
+// Motor: göç geri sarmadan önce (story henüz [x], geçti olarak taşınsın); olay geri alma commit'inde yazılır.
+let motor = null;
+const gunlukYolu = '.mdk/olaylar.jsonl';
+const gunlukVardi = existsSync(gunlukYolu);
+try {
+  motor = await import('./mdk-motor.mjs');
+  await motor.ilklendir(process.cwd());
+} catch (h) { console.error(`UYARI: motor: ${h?.message || h}`); motor = null; }
+const gocuGeriAl = () => { if (!gunlukVardi) rmSync(gunlukYolu, { force: true }); };
+
 // Yeni → eski sırayla geri sar; çakışırsa temiz biçimde dur.
 for (const sha of adimCommitler) {
   const revRes = git('revert', '--no-commit', sha);
   if (revRes.status !== 0) {
     if (git('revert', '--abort').status !== 0) git('reset', '--hard', 'HEAD');
+    gocuGeriAl();
     console.error('geri alma çakıştı');
     process.exit(1);
   }
@@ -101,6 +112,10 @@ if (existsSync(plan)) {
   writeFileSync(plan, yeni);
 }
 
+if (motor) {
+  const m = await motor.storySonucu(process.cwd(), N, ['story_geri_alindi'], { sahne: true });
+  if (m.hata) console.error(`UYARI: motor: ${m.hata}`);
+}
 git('add', '-A');
 git('commit', '--allow-empty', '-m', `adım ${N} geri alındı`);
 git('tag', '-d', `mdk/adim-${N}`);

@@ -1313,7 +1313,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/kosturucu-motor.test.mjs`
   - Bağlı: 322
 
-- [ ] 328. İşçi, paralel koşu ve geri alma da motora yazar
+- [x] 328. İşçi, paralel koşu ve geri alma da motora yazar
   - Kabul: Verilen story `mdk-isci` ile worktree'de geçer, olunca ana dala alınır, beklenen "birleşti" olayı birleştirme commit'inde olur ve worktree'de olay yazılmaz; Verilen `mdk-paralel` ile iki story geçer, olunca alınırlar, beklenen her biri için olay yazılır; Verilen `mdk-geri-al` bir story'yi geri sarar, olunca bakılır, beklenen "geri alındı" olayı yazılır ve Epic yeniden "gelistirme" olur; Verilen Epic'in son story'si birleşti, olunca panoya bakılır, beklenen maddesi "bitti" olur
   - Kabul onayı: evet
   - Ne: `mdk-isci.mjs:99-140`, `mdk-paralel.mjs:78-84`, `mdk-geri-al.mjs:90-105`.
