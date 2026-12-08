@@ -89,6 +89,8 @@ export function kosuYoneticisi({
   zamanlayici = setTimeout,
   beklemeDk = 30,
   olay = () => {},
+  // açılışta yarıda kalan koşuları toparlayan uzlaştırıcı (333; mdk-uzlas.mjs)
+  uzlas = (k) => import(pathToFileURL(join(mdkKok, 'mdk-uzlas.mjs')).href).then((m) => m.uzlastir(k)),
 }) {
   const bekleyenYolu = join(kok, BEKLEYEN_DOSYA);
   const calisanlar = new Map();
@@ -99,6 +101,8 @@ export function kosuYoneticisi({
   const son = {};
   let cikti = [];
   let aktifZamanlayici = null;
+  // koşu yöneticisi başlarken bir kez: ölü koşuların worktree'si silinir, story'leri yeniden bekler (hata koşuyu durdurmaz)
+  Promise.resolve().then(() => uzlas(kok)).catch(() => {});
 
   function ilkCalisan() {
     return calisanlar.size > 0 ? calisanlar.keys().next().value : null;

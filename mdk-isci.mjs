@@ -10,6 +10,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { adimBlogu, komutHazirla, kilitAl, kilitBirak } from './mdk-ortak.mjs';
 import { storyDosyalari } from './mdk-bagimsiz.mjs';
 import { storySonucu } from './mdk-motor.mjs';
+import { kosuKaydiYaz, kosuKaydiSil } from './mdk-uzlas.mjs';
 
 const SELF = dirname(fileURLToPath(import.meta.url));
 // git'in yok saydığı, worktree'ye ana kopyadan bağlanan dizinler: tek kaynak `.mdk/bagla.json` (dizi), yoksa bu varsayılan
@@ -186,6 +187,12 @@ const ac = git(ANA, 'worktree', 'add', '-q', '-B', dal, wt, 'HEAD');
 if (ac.status !== 0) hata(`worktree açılamadı: ${(ac.stderr || '').trim()}`, 4);
 baglariKur(wt);
 
+// koşu kaydı (333): aşama, pid, worktree, dal, nabız; bitince silinir (ölen sürecinkini mdk-uzlas toparlar)
+kosuKaydiYaz(ANA, arg, { asama: 'kosu', pid: process.pid, worktree: wt, dal, baslangic: Date.now() });
+const nabiz = setInterval(() => { try { kosuKaydiYaz(ANA, arg, {}); } catch {} }, 30_000);
+nabiz.unref();
+process.on('exit', () => { try { kosuKaydiSil(ANA, arg); } catch {} });
+
 // MDK_ISCI_ROL=kodcu: story mdk-rol (kodcu) ile koşar (332: ana kopyadan yönlendirilen `mdk-rol kodcu N`)
 const ROL = process.env.MDK_ISCI_ROL;
 const betik = ROL ? join(SELF, 'mdk-rol.mjs') : (process.env.MDK_ADIM_BETIGI || join(SELF, 'mdk-adim.mjs'));
@@ -212,4 +219,5 @@ if (process.env.MDK_ISCI_BEKLET === '1') {
   yaz(`adım ${arg}: geçti, birleştirmeye hazır (${dal})`);
   process.exit(0);
 }
+kosuKaydiYaz(ANA, arg, { asama: 'birlestirme' });
 process.exit(await birlestirDeneme(arg, dal));

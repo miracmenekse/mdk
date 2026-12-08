@@ -37,6 +37,7 @@ const HEDEF = {
   story_basarisiz: 'basarisiz',
   story_birlesti: 'birlesti',
   story_geri_alindi: 'bekliyor',
+  story_yarida_kaldi: 'bekliyor',
   // durum değiştirmeyen kayıt olayları (panel/CLI yazımları)
   kabul_onaylandi: null,
   ayar_degisti: null,
@@ -180,6 +181,12 @@ function uygula(durum, olay) {
     return;
   }
 
+  if (tur === 'story_yarida_kaldi') {
+    const story = kayit(durum.storyler, no);
+    if (story && !['gecti', 'birlesti', 'iptal'].includes(story.durum)) story.durum = 'bekliyor';
+    return;
+  }
+
   if (tur === 'story_basarisiz') {
     const story = kayit(durum.storyler, no);
     if (!story || !STORY_IZIN[story.durum]?.has('basarisiz')) return;
@@ -206,6 +213,14 @@ export function gecisDenetle(durum, olay) {
 
   // Ayar ve pano kayıtları her zaman yazılabilir
   if (varlik === 'ayar' || varlik === 'pano') return { ok: true, neden: '' };
+
+  // Yarıda kalan koşu (uzlaştırıcı): bitmemiş story yeniden bekler
+  if (tur === 'story_yarida_kaldi') {
+    const story = kayit(durum.storyler, sayi(veri.no));
+    if (!story) return { ok: false, neden: `story ${veri.no} yok` };
+    if (['gecti', 'birlesti', 'iptal'].includes(story.durum)) return { ok: false, neden: `story ${veri.no} zaten ${story.durum}` };
+    return { ok: true, neden: '' };
+  }
 
   // Kabul onayı: bilinmeyen story (numaralı Epic dışı) serbest; geçmiş story'ye onay anlamsız → red
   if (tur === 'kabul_onaylandi') {

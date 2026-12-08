@@ -617,7 +617,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/ana-kopya-kosu-yok.test.mjs`
   - Bağlı: 331
 
-- [ ] 333. Koşu kaydı ve uzlaştırıcı: yarıda kalan koşu bulunur ve toparlanır
+- [x] 333. Koşu kaydı ve uzlaştırıcı: yarıda kalan koşu bulunur ve toparlanır
   - Kabul: Verilen koşan story, olunca `.mdk-log/kosu/<no>.json` okunur, beklenen aşama, pid, worktree, dal ve son nabız görünür; Verilen süreci ölmüş bir koşu kaydı, olunca uzlaştırıcı çalışır, beklenen worktree silinir, "yarıda kaldı" olayı yazılır ve story yeniden "bekliyor" olur; Verilen yaşayan koşu, olunca uzlaştırıcı çalışır, beklenen dokunulmaz; Verilen uygulama açılır, olunca koşu yöneticisi başlar, beklenen uzlaştırıcı bir kez çalışır
   - Kabul onayı: evet
   - Ne: Yeni `mdk-uzlas.mjs:1-120`, `mdk-isci.mjs:99-180`, `uygulama/kosu.mjs:82-130`.
