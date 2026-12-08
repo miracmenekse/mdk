@@ -85,13 +85,13 @@ const storyDurum = (R) => { const s = indirge(olaylar(R)).storyler; return (Arra
   assert.ok(temiz(R), 'Senaryo 4: ağaç temiz');
 }
 
-// Senaryo 5: numaralı Epic'te olmayan story → koşu eskisi gibi geçer, motor hata vermez.
+// Senaryo 3 (Epic dışı): numaralı Epic'te olmayan story → koşu eskisi gibi geçer, motor hata vermez.
 {
   const E = kur(planSiz('m/a'), YAZ);
   const r = adim(E);
-  assert.equal(r.kod, 0, 'Senaryo 5: Epic\'siz story de geçmeli\n' + r.cikti);
-  assert.match(konu(E.R), /^adım 1: İş \(m\/a, deneme 1\)$/, 'Senaryo 5: konu korunmalı');
-  assert.ok(temiz(E.R), 'Senaryo 5: ağaç temiz');
+  assert.equal(r.kod, 0, 'Senaryo 3 (Epic dışı): Epic\'siz story de geçmeli\n' + r.cikti);
+  assert.match(konu(E.R), /^adım 1: İş \(m\/a, deneme 1\)$/, 'Senaryo 3 (Epic dışı): konu korunmalı');
+  assert.ok(temiz(E.R), 'Senaryo 3 (Epic dışı): ağaç temiz');
 }
 
 console.log('kosturucu-motor ok');
