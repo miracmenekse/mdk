@@ -244,6 +244,16 @@ export function sadelikSatiriHtml(is = null) {
   return `<p class="sadelik"><wa-badge variant="${SADELIK_VARIANT[seviye]}">${kac(seviye)}</wa-badge> ${kac(satir)}${oneri ? ` · ${kac(oneri)}` : ''}</p>`;
 }
 
+// Deterministiklik satırı (345): Epic'in olaylarında aktör payı (yüzde) ve bekçi bulgu sayısı.
+// ozet: /api/epic `deterministik` alanı { kod, insan, yz, bulgu }; null (olay günlüğü yok) → satır çizilmez.
+export function deterministikSatiriHtml(ozet = null) {
+  if (!ozet || typeof ozet !== 'object') return '';
+  const yuzde = (x) => kac(String(Math.round(Number(x) || 0)));
+  const bulgu = Math.max(0, Math.round(Number(ozet.bulgu) || 0));
+  const rozet = bulgu ? ` <wa-badge variant="warning">bekçi: ${kac(String(bulgu))} bulgu</wa-badge>` : '';
+  return `<p class="deterministik">kod %${yuzde(ozet.kod)} · insan %${yuzde(ozet.insan)} · YZ %${yuzde(ozet.yz)}${rozet}</p>`;
+}
+
 // Plan bölümü: onaylı plan varsa katlanır "Onaylanan plan"; yoksa taslak kartları ve terminal onay çağrısı.
 function planBolumuHtml(plan) {
   const onayli = plan?.onayli?.yapi ?? null;
@@ -257,7 +267,8 @@ function planBolumuHtml(plan) {
 // oturum: Epic'in kayıtlı Claude oturumu var mı. kosu: 261 durum() anlık görüntüsü, maliyet: /api/maliyet yanıtı.
 // is: Epic'in iş dosyası metni (sadelik satırı için); yoksa satır çizilmez.
 // plan (isteğe bağlı): { taslak, onayli, tartisma } — /api/epic yanıtının alanları; yoksa plan görünümü çizilmez.
-export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '', is = null, plan = null) {
+// deterministik (isteğe bağlı): /api/epic `deterministik` özeti; sadelik satırının altına çizilir.
+export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '', is = null, plan = null, deterministik = null) {
   if (!ayrinti) return '<section class="epic-sag"><p class="bos">Bir Epic seç</p></section>';
   const aktif = asamaDizini(ayrinti.durum);
   const asamalar = `<ol class="asamalar">${ASAMALAR.map(([ad], i) => `<li class="${i === aktif ? 'aktif' : i < aktif ? 'tamam' : ''}"><wa-badge variant="${i === aktif ? 'brand' : i < aktif ? 'success' : 'neutral'}">${kac(ad)}</wa-badge></li>`).join('')}</ol>`;
@@ -271,7 +282,7 @@ export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null
     )
     : '';
   const planHtml = plan ? `${planSerit}${planBolumuHtml(plan)}${tartismaHtml(tartisma)}` : '';
-  const sadelik = sadelikSatiriHtml(is);
+  const sadelik = sadelikSatiriHtml(is) + deterministikSatiriHtml(deterministik);
   const oturumDugme = oturum
     ? '<wa-button data-oturum-devam="1">Devam et</wa-button>'
     : '<wa-button data-oturum-ac="1">Oturumu aç</wa-button>';

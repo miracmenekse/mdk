@@ -17,6 +17,9 @@ import { takimDenetle } from './persona.mjs';
 import { doktorRaporu } from '../mdk-doktor.mjs';
 import { planYapisi } from './plan-yapi.mjs';
 import { yazVeUygula } from '../mdk-motor.mjs';
+import { olaylariOku } from '../mdk-olay.mjs';
+import { indirge } from '../mdk-fsm.mjs';
+import { denetle as bekciDenetle } from '../mdk-bekci.mjs';
 import { randomUUID } from 'node:crypto';
 
 const IP = '127.0.0.1';
@@ -24,6 +27,32 @@ const IP = '127.0.0.1';
 // doktor raporu önbelleği: kurulum denetimi açılışı kilitlemesin diye sonucu 60 sn saklar
 let doktorOnbellek = null;
 let doktorOnbellekZamani = 0;
+
+// Epic'in deterministiklik özeti (345): Epic'e ait olaylarda (göç hariç) kod/insan/yz yüzdesi + bekçi bulgu sayısı.
+// Olay günlüğü yoksa ya da Epic'in olayı yoksa null.
+function deterministikOzet(kok, no) {
+  if (!no || !/^\d+$/.test(no) || !existsSync(join(kok, '.mdk', 'olaylar.jsonl'))) return null;
+  try {
+    const { olaylar } = olaylariOku(kok);
+    const d = indirge(olaylar);
+    const epicNo = Number(no);
+    const storyEpic = (n) => (d.storyler?.[n]?.epic ?? null);
+    const sayac = { kod: 0, insan: 0, yz: 0 };
+    for (const o of olaylar) {
+      if (!(o.aktor in sayac)) continue; // göç olayları sayılmaz
+      const n = Number(o.veri?.no);
+      const ait = o.varlik === 'story' ? storyEpic(n) === epicNo : o.varlik === 'epic' && n === epicNo;
+      if (ait) sayac[o.aktor]++;
+    }
+    const toplam = sayac.kod + sayac.insan + sayac.yz;
+    if (!toplam) return null;
+    const b = bekciDenetle(kok);
+    const yuzde = (x) => Math.round((x / toplam) * 100);
+    return { kod: yuzde(sayac.kod), insan: yuzde(sayac.insan), yz: yuzde(sayac.yz), bulgu: b.farklar.length + b.ihlaller.length + b.sahipsiz.length };
+  } catch {
+    return null;
+  }
+}
 
 export async function baslat(dir, port, { calistir } = {}) {
   const kok = resolve(dir);
@@ -1329,7 +1358,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       const taslak = taslakMetni !== null ? { yapi: planYapisi(taslakMetni) } : null;
       const onayli = planMetni !== null ? { yapi: planYapisi(planMetni) } : null;
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-      yanit.end(JSON.stringify({ no, tartisma, plan: planMetni, is: isMetni, taslak, onayli }));
+      yanit.end(JSON.stringify({ no, tartisma, plan: planMetni, is: isMetni, taslak, onayli, deterministik: deterministikOzet(kok, no) }));
       return;
     }
 

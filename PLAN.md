@@ -728,7 +728,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/mdk-standart.test.mjs`
   - Bağlı: 330
 
-- [ ] 345. Epic ekranında deterministiklik satırı: YZ payı ve bekçi bulguları tek bakışta
+- [x] 345. Epic ekranında deterministiklik satırı: YZ payı ve bekçi bulguları tek bakışta
   - Kabul: Verilen Epic'in olayları var, olunca Epic açılır, beklenen sağ bölmede sadelik satırının altında "kod %N · insan %M · YZ %K" satırı görünür; Verilen bekçi bulgusu var, olunca Epic açılır, beklenen satırda uyarı rozeti ve bulgu sayısı görünür; Verilen olay günlüğü yok, olunca Epic açılır, beklenen satır hiç çizilmez; Verilen açık ya da koyu tema, olunca bakılır, beklenen iki temada da okunur
   - Kabul onayı: evet
   - Ne: `uygulama/ekran/epic.mjs:223-260`, `uygulama/ekran/stil.css`.
