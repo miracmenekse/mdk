@@ -1283,10 +1283,11 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - [ ] 325. Epic komutları motordan geçer
   - Kabul: Verilen `mdk-epic ac` çalışır, olunca Epic açılır, beklenen "Epic açıldı" olayı "epic N: ac" konulu aynı commit'te olur; Verilen `tartis`, `karar`, `gelistir`, `figma` ya da `plan-onay`, olunca çalışır, beklenen her biri kendi olayını yazar, commit konusu eskisiyle aynı kalır ve PLAN.md çıktısı eskisiyle bayt bayt aynı olur; Verilen geçersiz sıra (ör. analizdeki Epic'e `gelistir`), olunca çalışır, beklenen motor reddeder ve PLAN.md değişmez; Verilen olay günlüğü yok (eski proje), olunca komut çalışır, beklenen önce `ilklendir` kendiliğinden yapılır
   - Kabul onayı: evet
-  - Ne: `mdk-epic.mjs:81-87,139-359`.
-    - `commitEt` → `uygula(kok, olay, { mesaj: 'epic N: <komut>' })`.
-    - Komut dalları aynı çağrıyı `tur` adıyla yapar.
-    - Eski `setField` yazımı gölge modda sürer.
+  - Ne: `mdk-epic.mjs:81-87,139-359`, `mdk-fsm.mjs:28-160`, `mdk-motor.mjs:30-75`, `mdk-izdusum.mjs:44-80`.
+    - `commitEt` → `uygula(kok, olay, { mesaj: 'epic N: <komut>' })`; günlük yoksa önce `ilklendir`.
+    - Olay türleri: ac → `epic_acildi`, tartis → `tartisma_basladi`, karar → `karar_verildi`, gelistir → `gelistirmeye_gecildi`, plan-onay → `plan_onaylandi` (`veri.storyler`), figma → `figma_eklendi`. `mdk-fsm.mjs` bunları tanır ve geçişini denetler (karar: tartisma/analiz → tasarim; tasarim → tasarim reddedilir); `plan_onaylandi` story'leri Epic'e ekler.
+    - `ilklendir` Epic durumunu (`epicDurum`) ve [x] story'leri taşır; izdüşüm `- Durum:` satırı olmayan Epic'e satır eklemez. Böylece ilk komut PLAN.md'yi bozmaz.
+    - Eski `setField` yazımı gölge modda sürer; motor reddederse PLAN.md yazılmaz.
   - Kapı: `node test/epic-motor.test.mjs`
   - Bağlı: 322
 
