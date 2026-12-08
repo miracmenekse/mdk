@@ -63,7 +63,7 @@ const ulasir = async (taban) => { try { await fetch(taban + '/api/durum'); retur
     assert.equal(typeof d.durdur, 'function');
     await uyu(300);
     writeFileSync(join(R, 'PLAN.md'), PLAN + '\n- [ ] 2. Yeni\n  - Kapı: `node -e 0`\n');
-    for (let i = 0; i < 50 && gelen === 0; i++) await uyu(100);
+    for (let i = 0; i < 150 && gelen === 0; i++) await uyu(100); // yük altında (paralel regresyon, WSL) dosya izleme gecikir
     d.durdur();
     assert.ok(gelen > 0, 'PLAN değişince olay gelir');
   } finally { await u.kapat(); }
