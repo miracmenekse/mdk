@@ -1305,9 +1305,10 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - [ ] 327. Ana kopya koşturucuları story sonucunu motora yazar
   - Kabul: Verilen bir story `mdk-adim` ile ana kopyada geçer, olunca commit atılır, beklenen "story geçti" olayı ve izdüşümler aynı commit'te olur ve commit konusu yine "adım N: … (model, deneme D)" olur; Verilen deneme başarısız, olunca geri alınır, beklenen "başarısız" olayı yazılır ve geri alma bu olayı silmez; Verilen `MDK_PLAN_DOKUNMA=1` (worktree), olunca story geçer ya da başarısız olur, beklenen olay yazılmaz; Verilen story `mdk-rol kodcu` ile geçer, olunca commit atılır, beklenen olay aynı commit'te olur ve konu "adım N: … (model, rol kodcu)" kalır
   - Kabul onayı: evet
-  - Ne: `mdk-adim.mjs:111-120,339-352`, `mdk-rol.mjs:146-168`.
-    - Commit'ten önce `uygula(…, { sahne: true })` çağrılır.
-    - Başarısızlık olayı `denemeyiGeriAl`'dan sonra yazılır.
+  - Ne: `mdk-adim.mjs:111-120,339-360`, `mdk-rol.mjs:146-168`, `mdk-fsm.mjs:28-60,125-150`.
+    - Geçen story: commit'ten önce (günlük yoksa `ilklendir`) `uygula(…, { sahne: true })` ile `story_basladi` + `story_gecti` (veri.no = N); konu değişmez.
+    - Başarısız koşu (çıkış ≠ 0, geri almadan sonra): `story_basarisiz` olayı kendi commit'iyle ("adım N: başarısız (<neden>)"); ağaç temiz kalır. `mdk-fsm.mjs`: `story_basarisiz` olayı ve `basarisiz → kosuyor` geçişi.
+    - `MDK_PLAN_DOKUNMA=1` → olay yok. Story numaralı bir Epic'te değilse (motor durumunda yoksa) motor atlanır, koşu eskisi gibi.
     - Eski `[x]` yazımı gölge modda sürer.
   - Kapı: `node test/kosturucu-motor.test.mjs`
   - Bağlı: 322
