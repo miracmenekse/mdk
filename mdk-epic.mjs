@@ -18,6 +18,7 @@ import { anaOku, anaBul } from './mdk-ana.mjs';
 import { tumPlanMetni } from './mdk-arsiv.mjs';
 import { planStoryleri, hazirCozumBolumu, planiUygula } from './mdk-plan-onay.mjs';
 import { ongoruOku, seviye, ongoruSatiri, bolumMetni, ORNEK_BOLUM } from './mdk-sadelik.mjs';
+import { denetle } from './mdk-bekci.mjs';
 
 const betikDizini = dirname(fileURLToPath(import.meta.url));
 
@@ -393,7 +394,11 @@ if (komut === 'ac') {
     }
     satirlar.push(`Epic ${no} · ${statu} · sıradaki: ${hamle}`);
   }
-  process.stdout.write(satirlar.length ? satirlar.join('\n') + '\n' : '');
+  const bak = denetle(process.cwd());
+  const bulgu = bak.farklar.length + bak.ihlaller.length + bak.sahipsiz.length;
+  let cikti = satirlar.length ? satirlar.join('\n') + '\n' : '';
+  if (bulgu > 0) cikti += `bekçi: ${bulgu} bulgu (node mdk-bekci.mjs)\n`;
+  process.stdout.write(cikti);
   process.exit(0);
 } else {
   kullanim(`bilinmeyen komut: ${komut}`);

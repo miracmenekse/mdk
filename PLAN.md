@@ -1225,7 +1225,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/mdk-izdusum.test.mjs` — 5 senaryo.
   - Bağlı: 322
 
-- [ ] 324. Bekçi: kayma, değişmez ihlali, sahipsiz koşu ve YZ payı tek komutta
+- [x] 324. Bekçi: kayma, değişmez ihlali, sahipsiz koşu ve YZ payı tek komutta
   - Kabul: Verilen Epic bitti ama pano "bekliyor", olunca `node mdk-bekci.mjs` çalışır, beklenen fark satırı basılır ve çıkış 1 olur; Verilen aynı durum, olunca `--duzelt` ile çalışır, beklenen motor düzeltir, tek commit atılır ve tekrar koşunca çıkış 0 olur; Verilen "gelistirme" durumunda story'si olmayan Epic, olunca bekçi çalışır, beklenen değişmez ihlali adıyla söylenir; Verilen PLAN ve arşivde aynı numaralı iki story, olunca bekçi çalışır, beklenen ikisi de adıyla söylenir; Verilen `.mdk-log/wt/` altında koşan süreci olmayan bir worktree, olunca bekçi çalışır, beklenen "sahipsiz koşu" uyarısı çıkar; Verilen olaylarda aktörler kod 8, insan 1, yz 1, olunca `--json` ile çalışır, beklenen `yzPayi` 0.1 olur; Verilen commit edilmemiş PLAN.md değişikliği, olunca bekçi çalışır, beklenen bulgu olarak söylenir
   - Kabul onayı: evet
   - Ne: Yeni `mdk-bekci.mjs:1-200`, `mdk-epic.mjs:360-397`.
