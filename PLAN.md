@@ -1203,7 +1203,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `planDurumu(ic)`: iç durumu PLAN değerine eşler.
   - Kapı: `node test/mdk-fsm.test.mjs` — 6 senaryo, olay dizileriyle.
 
-- [ ] 322. Tek yazıcı ve göç: motor bugünkü PLAN ve panodan başlar
+- [x] 322. Tek yazıcı ve göç: motor bugünkü PLAN ve panodan başlar
   - Kabul: Verilen olay günlüğü olmayan bugünkü bir proje, olunca `node mdk-motor.mjs ilklendir` çalışır, beklenen PLAN.md, arşiv ve panodaki her Epic, story ve pano maddesi "göç" olayı olur ve ikinci çalıştırma hiçbir şey eklemez; Verilen geçerli bir komut, olunca `uygula` çağrılır, beklenen olay eklenir ve yalnız değişen dosyalar tek commit'le kaydedilir, başka kirli dosyalar commit'e girmez; Verilen `mesaj` "epic 7: gelistir", olunca `uygula` commit atar, beklenen commit konusu tam olarak o olur; Verilen `sahne: true`, olunca `uygula` çağrılır, beklenen dosyalar sahnelenir ama commit atılmaz; Verilen geçersiz geçiş, olunca `uygula` çağrılır, beklenen hiçbir dosya ve olay değişmez ve çıkış 1 olur; Verilen git deposu olmayan dizin, olunca `uygula` çağrılır, beklenen olay yazılır ama commit denenmez
   - Kabul onayı: evet
   - Ne: Yeni `mdk-motor.mjs:1-190`.
