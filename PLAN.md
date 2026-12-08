@@ -634,7 +634,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `storyDosyalari`: `- Kapı:` içindeki `node <yol>` yolları ve `- Ne:` altındaki girintili satırlardaki yollar da `dosyalar`'a eklenir.
   - Kapı: `node test/bagimsiz-kapi.test.mjs`
 
-- [ ] 335. Görev sözleşmesi: YZ çağrısı şemalı, bütçeli ve yedekli olur
+- [x] 335. Görev sözleşmesi: YZ çağrısı şemalı, bütçeli ve yedekli olur
   - Kabul: Verilen geçerli JSON döndüren model, olunca görev çalışır, beklenen çıktı şemadan geçer ve "yz" aktörlü bir kayıt düşer; Verilen şemaya uymayan yanıt, olunca görev çalışır, beklenen modele hata listesiyle en çok 2 onarım isteği gider; Verilen onarımdan sonra da geçersiz, olunca görev sürer, beklenen sıradaki modele geçilir; Verilen tüm modeller tükenir ya da süre dolar, olunca görev biter, beklenen `{ ok: false, neden }` döner ve hiçbir durum değişmez
   - Kabul onayı: evet
   - Ne: Yeni `mdk-gorev.mjs:1-200`.
