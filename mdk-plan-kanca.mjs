@@ -13,14 +13,17 @@ import { fileURLToPath } from 'node:url';
 
 const burada = dirname(fileURLToPath(import.meta.url));
 
+const argumanlar = process.argv.slice(2);
+const taslakKipi = argumanlar[0] === '--taslak';
+
 function bitir(kod, mesaj) {
+  // Taslak kipi (PreToolUse) hiçbir zaman engellemez: çıkış 2 ExitPlanMode'u, yani plan onayını bloklar.
+  if (taslakKipi && kod !== 0) { process.stderr.write(`${mesaj}\n`); process.exit(0); }
   if (kod === 0) process.stdout.write(mesaj);
   else process.stderr.write(`${mesaj}\n`);
   process.exit(kod);
 }
 
-const argumanlar = process.argv.slice(2);
-const taslakKipi = argumanlar[0] === '--taslak';
 const epic = taslakKipi ? argumanlar[1] : argumanlar[0];
 if (!epic) bitir(2, 'kullanım: node mdk-plan-kanca.mjs [--taslak] <epic>');
 
