@@ -27,7 +27,7 @@ export function asamaSeridiHtml(epik, yapi) {
   const storyler = Array.isArray(y.storyler) ? y.storyler : [];
   const asamalar = [
     ['İş', e.ad ? 'tamam' : 'bekliyor'],
-    ['Araştırma', y.arastirma ? 'tamam' : 'atlandi'],
+    ['Araştırma', y.arastirma || y.hazirCozum ? 'tamam' : 'atlandi'],
     ['Tartışma', y.tartisma ? 'tamam' : 'atlandi'],
     ['Senaryolar', senaryolar.length ? 'tamam' : 'bekliyor'],
     ['UX etkisi', y.etki ? 'tamam' : 'atlandi'],
