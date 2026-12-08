@@ -1297,8 +1297,9 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `mdk-plan-onay.mjs:1-120`, `mdk-epic.mjs:256-321`.
     - `numaraKaydir(planMetni, enBuyuk)` → `{ metin, esleme }`, ~60 satır.
     - `plan-onay` reddetmek yerine kaydırır; en büyük numara `mdk-fsm.mjs` `numaraAyir` ile alınır.
-  - Kapı: `node test/plan-numara-kaydir.test.mjs` — 4 senaryo. (`test/epic-plan-onay.test.mjs` eski "çakışmada reddet" vakaları adım bitince kaydırmaya çevrilir.)
+  - Kapı: `node test/plan-numara-kaydir.test.mjs` — 4 senaryo.
     - Kaydırılan yalnız story başvuruları: `- [ ] N.`, `- Bağlı:` listesi, metindeki "N'e bağlı"; dosya satır aralıkları (`x.mjs:293-295`) ve plan dışı bağlar değişmez. Kaydırma `epic/<no>/plan.md`'ye de yazılır.
+    - Planlayıcı: epic-plan-onay testindeki eski "çakışmada reddet" vakaları adım bitince kaydırmaya çevrilir.
   - Bağlı: 325
 
 - [ ] 327. Ana kopya koşturucuları story sonucunu motora yazar
