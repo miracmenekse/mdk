@@ -21,6 +21,7 @@ function kosu(ne) {
   return { r, kayitlar };
 }
 
+// Senaryo 1: yollar regresyona iletilir
 vaka('Ne: satırında uygulama/ yolu var: regresyon HEPSI_YOLLAR ile bu yolları alır');
 let { r, kayitlar } = kosu('`uygulama/ana.mjs:1-64` ve `panel/x.mjs:3-9` değişir.');
 kontrol(r.kod === 0, `mdk-adim çıkış 0 (gelen ${r.kod})`, r.cikti);
@@ -28,6 +29,7 @@ kontrol(kayitlar.length >= 1, 'hızlı regresyon en az bir kez koşmalı', r.cik
 kontrol(kayitlar.every((k) => k.hizli === '1'), 'regresyon hızlı kipte koşmalı', JSON.stringify(kayitlar));
 kontrol(kayitlar.every((k) => k.yollar === 'uygulama/ana.mjs,panel/x.mjs'), 'HEPSI_YOLLAR story yollarını virgülle taşımalı', JSON.stringify(kayitlar));
 
+// Senaryo 1 (devam): yol yoksa HEPSI_YOLLAR boş
 vaka('Ne: satırında yol yok: HEPSI_YOLLAR boş kalır (dışarıdan sızmaz)');
 ({ r, kayitlar } = kosu('bir şey yap'));
 kontrol(r.kod === 0, `mdk-adim çıkış 0 (gelen ${r.kod})`, r.cikti);
