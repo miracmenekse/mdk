@@ -1197,7 +1197,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - Önce gerçek bir oturumla PreToolUse girdisinde planın nerede geldiği ölçülür (`tool_input.plan` / `planFilePath` / transkript).
   - Kapı: `node test/plan-yapi.test.mjs`
 
-- [ ] 347. Epic ekranında aşama şeridi ve plan kartları
+- [x] 347. Epic ekranında aşama şeridi ve plan kartları
   - Kabul: Verilen taslak yapısı var ve onay yok, olunca Epic açılır, beklenen sağ bölmenin üstünde dokuz aşamalı şerit görünür ve "Onay" aşaması "bekliyor" işaretlidir; Verilen taslakta 3 senaryo var, olunca bakılır, beklenen her biri "Verilen / olunca / beklenen" satırlı ayrı kart olarak görünür; Verilen story'nin Kapı'sı var, olunca story kartındaki "teknik ayrıntı" açılır, beklenen kapı komutu ve Ne yolları görünür; Verilen yapıda uyarı var, olunca bakılır, beklenen uyarı kutusu story'lerin üstünde görünür; Verilen tartışma ve etki yok, olunca bakılır, beklenen o aşamalar "atlandı" diye soluk görünür; Verilen açık ya da koyu tema, olunca bakılır, beklenen iki temada da okunur
   - Kabul onayı: evet
   - Ne: `uygulama/ekran/plan-gorunum.mjs` (yeni), `uygulama/ekran/stil.css`.

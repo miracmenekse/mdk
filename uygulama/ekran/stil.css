@@ -219,3 +219,26 @@ wa-card.story { display: block; margin: 0 0 10px; --padding: 10px 12px; }
 .persona-yorum wa-input { flex: 1; min-width: 0; }
 .persona-ekle, #persona-ekle { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 .persona-ekle wa-button, #persona-ekle wa-button { align-self: flex-end; }
+
+/* Epic plan görünümü (adım 347): aşama şeridi, plan kartları, tartışma balonları */
+.pg-serit { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0 0 10px; padding: 0; }
+.pg-serit li { display: flex; gap: 4px; align-items: center; padding: 3px 8px; font-size: 12px; color: var(--metin); background: var(--bolme); border: 1px solid var(--kenar); }
+.pg-serit li.tamam { border-color: var(--yesil); }
+.pg-serit li.bekliyor { color: var(--soluk); border: 1px dashed var(--soluk); }
+.pg-serit li.atlandi { color: var(--soluk); opacity: .45; }
+.pg-durum { font-size: 11px; color: var(--soluk); }
+.pg-kartlar { display: flex; flex-direction: column; gap: 8px; }
+.pg-kartlar wa-card { --padding: 10px 12px; }
+.pg-satir { margin: 4px 0; font-size: 13px; color: var(--metin); }
+.pg-etiket { display: inline-block; min-width: 64px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--soluk); }
+.pg-metin { margin: 4px 0 0; font-size: 13px; color: var(--metin); white-space: pre-wrap; }
+.pg-tartisma { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.pg-tur-ayrac { margin-top: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--soluk); }
+.persona-balon { display: flex; gap: 8px; align-items: flex-start; }
+.pg-avatar { flex: 0 0 26px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: var(--bolme); color: var(--metin); border: 1px solid var(--kenar); }
+.persona-a .pg-avatar { color: var(--vurgu); border: 1px solid var(--vurgu); }
+.persona-b .pg-avatar { color: var(--metin); border: 1px solid var(--kenar); }
+.persona-c .pg-avatar { color: var(--metin); border: 1px solid var(--soluk); }
+.persona-d .pg-avatar { color: var(--vurgu); border: 1px solid var(--kenar); }
+.pg-icerik { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.pg-rol { font-size: 12px; font-weight: 600; color: var(--metin); }
