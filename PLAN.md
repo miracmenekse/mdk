@@ -1113,7 +1113,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Bağlı: 294
   - Yürütücü: claude
 
-- [ ] 296. Hızlı regresyonda Electron testleri yalnız ilgili story'de
+- [x] 296. Hızlı regresyonda Electron testleri yalnız ilgili story'de
   - Kabul: Verilen story'nin `Ne:` yolları `uygulama/`'ya dokunmuyor, olunca hızlı regresyon koşuyor, beklenen Electron testleri (`uygulama-gizli-pencere` dahil) "atlandı (e2e, ilgisiz)" diye geçilir ve hiç pencere açılmaz. Verilen yollar `uygulama/`'ya dokunuyor ya da tam koşu, olunca regresyon koşuyor, beklenen Electron testleri sıralı grupta (aynı anda tek pencere) koşar.
   - Kabul onayı: evet
   - Ne: `test/hepsi.mjs:26-55`. İçeriği `electronAc` ya da `spawn(ELECTRON` geçen test dosyaları E2E sayılır. `HEPSI_HIZLI=1` iken `HEPSI_YOLLAR` (virgüllü) içinde `uygulama/` yoksa E2E testleri atlanır. E2E her zaman SIRALI gruba konur.

@@ -1,5 +1,7 @@
 // Tüm kapı testlerini çalıştırır (regresyon). Kullanım (proje kökünde): node test/hepsi.mjs
 // HEPSI_HIZLI=1: ön kontrol kipi; yavaş koşturucu testleri (mdk-adim, mdk-hiz) atlanır.
+// HEPSI_YOLLAR (virgüllü, story'nin Ne: yolları): hızlı kipte gerçek Electron açan (E2E) testler yalnız
+// bu yollardan biri uygulama/ altındaysa koşar; yoksa hiç pencere açılmaz. Tam koşuda E2E her zaman koşar.
 import { existsSync, readdirSync, readFileSync, writeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +33,12 @@ const IOS = /^test\/ios-/; // simülatör ister; yalnız kendi adımının kapı
 const DISARIDA = ['test/hepsi-hizli.test.mjs', // hepsi.mjs'i kendisi koşar (sonsuz döngü)
   'test/uygulama-gizli-pencere.test.mjs']; // OS odağı ister (masaüstü durumuna bağlı); yalnız kendi adımının (293) kapısında koşar
 
+// E2E: gerçek Electron penceresi açan test (Epic 70)
+const E2E_IZ = new RegExp(['electron' + 'Ac\\(', 'spawn\\(' + 'ELECTRON'].join('|'));
+const e2eMi = (t) => E2E_IZ.test(readFileSync(t, 'utf8'));
+const YOLLAR = (process.env.HEPSI_YOLLAR || '').split(',').map((y) => y.trim().replace(/^\.\//, '')).filter(Boolean);
+const E2E_KOS = process.env.HEPSI_HIZLI !== '1' || YOLLAR.some((y) => y.startsWith('uygulama/'));
+
 const dosyalar = [];
 for (const d of ['panel', 'etki', 'test']) {
   if (!existsSync(d)) continue;
@@ -48,11 +56,12 @@ for (const t of dosyalar) {
   if (IOS.test(t) || DISARIDA.includes(t)) continue;
   if (BEKLEYEN.has(t)) { yaz(`atlandı (bekleyen adımın kapısı): ${t}`); continue; }
   if (process.env.HEPSI_HIZLI === '1' && YAVAS.includes(t)) { yaz(`atlandı (hızlı): ${t}`); continue; }
+  if (!E2E_KOS && e2eMi(t)) { yaz(`atlandı (e2e, ilgisiz): ${t}`); continue; }
   (SIRALI.includes(t) ? sirali : paralel).push(t);
 }
 // Gerçek Electron açan testler aynı anda iki pencere açınca birbirini bozar (yük altında "Bağlanıyor…"da kalır):
-// bunlar kendi şeridinde sırayla, diğer paralel testlerle eşzamanlı koşar.
-const elektron = paralel.filter((t) => /electron/i.test(readFileSync(t, 'utf8')));
+// bunlar kendi şeridinde sırayla (aynı anda tek pencere), diğer paralel testlerle eşzamanlı koşar.
+const elektron = paralel.filter(e2eMi);
 const digerleri = paralel.filter((t) => !elektron.includes(t));
 const sonuc = [];
 let i = 0;
