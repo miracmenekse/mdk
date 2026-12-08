@@ -1291,7 +1291,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/epic-motor.test.mjs`
   - Bağlı: 322
 
-- [ ] 326. Numara otoritesi: çakışan story numaraları onayda kaydırılır
+- [x] 326. Numara otoritesi: çakışan story numaraları onayda kaydırılır
   - Kabul: Verilen plandaki story'ler 293-295 ama 293-297 dolu, olunca plan onaylanır, beklenen story'ler 298-300 olarak yazılır ve eski→yeni eşleme tablosu basılır; Verilen plan içinde `- Bağlı: 294` ve metinde "294'e bağlı" geçer, olunca kaydırılır, beklenen ikisi de 299 olur; Verilen numaralar çakışmıyor, olunca plan onaylanır, beklenen numaralar aynen kalır ve tablo basılmaz; Verilen kaydırılmış plan, olunca `epic/<no>/plan.md`'ye bakılır, beklenen yeni numaralı hâli kaydedilmiş olur
   - Kabul onayı: evet
   - Ne: `mdk-plan-onay.mjs:1-120`, `mdk-epic.mjs:256-321`.

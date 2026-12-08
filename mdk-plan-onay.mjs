@@ -1,6 +1,7 @@
 // Onaylanan plandaki story bloklarını PLAN.md'nin Epic bölümüne yazmak için yardımcılar.
 // İçe aktarımda yan etki yok; yalnız Node yerleşikleri ve mdk-senaryo.mjs kullanılır.
 import { senaryolar } from './mdk-senaryo.mjs';
+import { numaraAyir } from './mdk-fsm.mjs';
 
 const STORY_RE = /^- \[ \] (\d+)\.\s+(.+)$/;
 
@@ -37,6 +38,32 @@ export function planStoryleri(metin) {
     });
   }
   return sonuc;
+}
+
+// Çakışan story numaralarını en büyük dolu numaradan (enBuyuk ve plandaki en büyük) sonraya kaydırır.
+// Yalnız plan içinde tanımlı ve enBuyuk'e eşit/küçük numaralar kaydırılır; plan dışı bağlar (ör. arşivdeki 250) değişmez.
+// Kaydırılan yerler: `- [ ] N.` satırı, `- Bağlı:` listesi ve metindeki "N'e bağlı" kalıbı. Dosya satır aralıkları değişmez.
+// Dönüş: { metin, esleme: [{ eski, yeni }] }; çakışma yoksa esleme boş ve metin aynıdır.
+export function numaraKaydir(planMetni, enBuyuk) {
+  const metin = String(planMetni);
+  const taban0 = Number(enBuyuk) || 0;
+  const planNolar = [...metin.matchAll(/^- \[[ xX]\] (\d+)\./gm)].map((m) => Number(m[1]));
+  const cakisan = [...new Set(planNolar.filter((n) => n <= taban0))].sort((a, b) => a - b);
+  if (cakisan.length === 0) return { metin, esleme: [] };
+
+  const yeniler = numaraAyir({ sonNo: Math.max(taban0, ...planNolar) }, cakisan.length);
+  const harita = new Map(cakisan.map((eski, i) => [eski, yeniler[i]]));
+  const sayiDegistir = (s) => String(harita.get(Number(s)) ?? s);
+
+  const yeniMetin = metin
+    .replace(/^(- \[[ xX]\] )(\d+)(\.)/gm, (_, on, n, nokta) => `${on}${sayiDegistir(n)}${nokta}`)
+    .replace(/^(\s*-\s+Bağlı:)(.*)$/gm, (_, on, govde) => `${on}${govde.replace(/\d+/g, sayiDegistir)}`)
+    .replace(/(\d+)(?=['’]\S* bağlı)/gu, (n) => sayiDegistir(n));
+
+  return {
+    metin: yeniMetin,
+    esleme: cakisan.map((eski) => ({ eski, yeni: harita.get(eski) })),
+  };
 }
 
 // Planda "## Hazır çözüm" (2–3 # düzeyi) bölümünün gövdesi; dolu değilse null.

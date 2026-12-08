@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { parse, epicDurum } from './panel/plan.mjs';
 import { anaOku, anaBul } from './mdk-ana.mjs';
 import { tumPlanMetni } from './mdk-arsiv.mjs';
-import { planStoryleri, hazirCozumBolumu, planiUygula } from './mdk-plan-onay.mjs';
+import { planStoryleri, hazirCozumBolumu, planiUygula, numaraKaydir } from './mdk-plan-onay.mjs';
 import { ongoruOku, seviye, ongoruSatiri, bolumMetni, ORNEK_BOLUM } from './mdk-sadelik.mjs';
 import { denetle } from './mdk-bekci.mjs';
 import { ilklendir, uygula } from './mdk-motor.mjs';
@@ -306,17 +306,19 @@ if (komut === 'ac') {
   if (!kat) hata('Epic yok');
   let planMetni;
   try { planMetni = readFileSync(argv[2], 'utf8'); } catch (e) { hata(`plan okunamadı: ${argv[2]}`); }
-  const storyler = planStoryleri(planMetni);
-  if (storyler.length === 0) hata('planda story yok');
+  if (planStoryleri(planMetni).length === 0) hata('planda story yok');
 
-  // Numara yalnız PLAN.md'de değil arşivde de yeniden kullanılmasın
+  // Numara yalnız PLAN.md'de değil arşivde de yeniden kullanılmasın; çakışan numaralar kaydırılır
   let tumu = plan;
   try { tumu = tumPlanMetni('.'); } catch (e) { tumu = plan; }
   let enBuyuk = 0;
   for (const m of tumu.matchAll(/^- \[[ xX]\] (\d+)\./gm)) enBuyuk = Math.max(enBuyuk, Number(m[1]));
-  for (const s of storyler) {
-    if (s.no <= enBuyuk) hata(`story numarası çakışıyor: ${s.no}`);
+  const kaydir = numaraKaydir(planMetni, enBuyuk);
+  planMetni = kaydir.metin;
+  if (kaydir.esleme.length) {
+    process.stdout.write(`numara çakıştı, kaydırıldı (eski → yeni):\n${kaydir.esleme.map((e) => `  ${e.eski} → ${e.yeni}`).join('\n')}\n`);
   }
+  const storyler = planStoryleri(planMetni);
   for (const s of storyler) {
     if (!s.kabul) hata(`story ${s.no}: Kabul eksik`);
     if (!s.kapi) hata(`story ${s.no}: Kapı eksik`);
