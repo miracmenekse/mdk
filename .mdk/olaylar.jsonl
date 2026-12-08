@@ -1014,3 +1014,5 @@
 {"seq":1014,"ts":1796756929628,"tur":"pano_eklendi","varlik":"pano","veri":{"id":30,"epic":null,"durum":"bekliyor","baslik":"Koştur paralelde Electron testli story'leri aynı anda başlatmasın"},"aktor":"goc","anahtar":"goc:pano:30"}
 {"seq":1015,"ts":1796756929629,"tur":"pano_eklendi","varlik":"pano","veri":{"id":31,"epic":null,"durum":"bekliyor","baslik":"Oynak test: tam regresyonda 1–40 dizisi bekleyen deepStrictEqual ara sıra…"},"aktor":"goc","anahtar":"goc:pano:31"}
 {"seq":1016,"ts":1796756929630,"tur":"pano_eklendi","varlik":"pano","veri":{"id":32,"epic":null,"durum":"bekliyor","baslik":"Plan kancası: gerçek oturumda PreToolUse plan alanını ölç"},"aktor":"goc","anahtar":"goc:pano:32"}
+{"seq":1017,"ts":1796757563752,"tur":"story_basladi","varlik":"story","veri":{"no":331},"aktor":"kod","anahtar":"story_basladi:331:0c843c2a-04a7-4acc-b483-6808c6cd6615"}
+{"seq":1018,"ts":1796757563775,"tur":"story_gecti","varlik":"story","veri":{"no":331},"aktor":"kod","anahtar":"story_gecti:331:48bca4f3-b8a1-4265-8c6b-8455d54d51c2"}

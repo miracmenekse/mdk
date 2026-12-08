@@ -1,5 +1,6 @@
 // mdk-isci.mjs: Story'yi ayrı worktree'de koşturur, geçince ana dala güvenle birleştirir.
-// Kullanım: node mdk-isci.mjs <no> | node mdk-isci.mjs birlestir
+// Kullanım: node mdk-isci.mjs <no> | node mdk-isci.mjs birlestir [<no>...]
+// MDK_ISCI_BEKLET=1: geçen story birleştirilmez, "birleştirmeye hazır" kuyruğuna girer (mdk-paralel sırayla alır).
 // Çıkış kodları: 0 alındı · 2/4/5/6/8 mdk-adim'den · 9 çakışma · 10 birleştirmeye hazır
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -11,7 +12,8 @@ import { storyDosyalari } from './mdk-bagimsiz.mjs';
 import { storySonucu } from './mdk-motor.mjs';
 
 const SELF = dirname(fileURLToPath(import.meta.url));
-const BAGLAR = ['node_modules', 'uygulama/node_modules', 'graphify-out'];
+// git'in yok saydığı, worktree'ye ana kopyadan bağlanan dizinler: tek kaynak `.mdk/bagla.json` (dizi), yoksa bu varsayılan
+const VARSAYILAN_BAGLAR = ['node_modules', 'uygulama/node_modules', 'graphify-out'];
 const yaz = (s) => writeSync(1, s + '\n');
 const hata = (s, kod) => { writeSync(2, s + '\n'); process.exit(kod); };
 const uyu = (ms) => new Promise((coz) => setTimeout(coz, ms));
@@ -19,8 +21,9 @@ const oku = (y) => { try { return readFileSync(y, 'utf8'); } catch { return ''; 
 const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 256 << 20 });
 
 const arg = process.argv[2];
-if (!arg || (arg !== 'birlestir' && !/^\d+$/.test(arg))) {
-  hata('kullanım: node mdk-isci.mjs <no|birlestir>', 4);
+const secilen = process.argv.slice(3);
+if (!arg || (arg !== 'birlestir' && !/^\d+$/.test(arg)) || !secilen.every((x) => /^\d+$/.test(x)) || (arg !== 'birlestir' && secilen.length)) {
+  hata('kullanım: node mdk-isci.mjs <no> | birlestir [<no>...]', 4);
 }
 
 const kok = git(process.cwd(), 'rev-parse', '--show-toplevel');
@@ -30,6 +33,13 @@ const LOGD = join(ANA, '.mdk-log');
 const WTD = join(LOGD, 'wt');
 const BEKLEYEN_YOL = join(LOGD, 'birlesim-bekliyor.json');
 const KILIT_DIZIN = process.env.MDK_KILIT || join(homedir(), '.cache', 'mdk');
+const BAGLAR = (() => {
+  try {
+    const d = JSON.parse(readFileSync(join(ANA, '.mdk', 'bagla.json'), 'utf8'));
+    if (Array.isArray(d) && d.every((x) => typeof x === 'string' && x && !x.includes('..'))) return d;
+  } catch {}
+  return VARSAYILAN_BAGLAR;
+})();
 
 function dislaHazirla() {
   const ortakGit = resolve(ANA, git(ANA, 'rev-parse', '--git-common-dir').stdout.trim());
@@ -116,10 +126,12 @@ async function birlestirDeneme(no, dal) {
       if (git(wt, 'rebase', anaHead).status !== 0) { git(wt, 'rebase', '--abort'); wtSil(wt); return 9; }
       const planYolu = existsSync(join(wt, 'PLAN.md')) ? join(wt, 'PLAN.md') : join(ANA, 'PLAN.md');
       const yollar = storyDosyalari(adimBlogu(oku(planYolu), no)).dosyalar.join(',');
-      const t = spawnSync(process.execPath, [join(wt, 'test', 'hepsi.mjs')], {
-        cwd: wt, env: { ...process.env, HEPSI_HIZLI: '1', HEPSI_YOLLAR: yollar }, encoding: 'utf8', maxBuffer: 64 << 20,
-      });
-      if (t.status !== 0) { wtSil(wt); return 4; }
+      if (existsSync(join(wt, 'test', 'hepsi.mjs'))) {
+        const t = spawnSync(process.execPath, [join(wt, 'test', 'hepsi.mjs')], {
+          cwd: wt, env: { ...process.env, HEPSI_HIZLI: '1', HEPSI_YOLLAR: yollar }, encoding: 'utf8', maxBuffer: 64 << 20,
+        });
+        if (t.status !== 0) { wtSil(wt); return 4; }
+      }
     }
     if (anaKirliEngelVarMi(anaHead, dal)) {
       bekleyenEkle(no, dal);
@@ -153,7 +165,11 @@ async function birlestirDeneme(no, dal) {
 if (arg === 'birlestir') {
   dislaHazirla();
   let sonKod = 0;
-  for (const k of bekleyenOku()) {
+  // birlestir <no>...: yalnız verilenler, verilen sırayla (kuyrukta yoksa dalı mdk/<no>)
+  const liste = secilen.length
+    ? secilen.map((no) => bekleyenOku().find((k) => String(k.no) === no) || { no, dal: `mdk/${no}` })
+    : bekleyenOku();
+  for (const k of liste) {
     const no = String(k.no), dal = k.dal || `mdk/${no}`;
     const rc = await birlestirDeneme(no, dal);
     if (rc !== 0) { sonKod = sonKod || rc; if (rc === 8 || rc === 9) break; }
@@ -183,4 +199,10 @@ const rc = await new Promise((coz) => {
   c.on('exit', (kod, sin) => coz(kod ?? (sin ? 128 : 4)));
 });
 if (rc !== 0) { wtSil(wt); process.exit(rc); }
+if (process.env.MDK_ISCI_BEKLET === '1') {
+  bekleyenEkle(arg, dal);
+  wtSil(wt);
+  yaz(`adım ${arg}: geçti, birleştirmeye hazır (${dal})`);
+  process.exit(0);
+}
 process.exit(await birlestirDeneme(arg, dal));

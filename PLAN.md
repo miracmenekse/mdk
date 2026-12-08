@@ -599,7 +599,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/golge-cikis.test.mjs`
   - Bağlı: 324, 325, 327, 328, 329
 
-- [ ] 331. Tek birleştirme yolu: CLI ve Epic dağıtıcı da işçinin birleştiricisini kullanır
+- [x] 331. Tek birleştirme yolu: CLI ve Epic dağıtıcı da işçinin birleştiricisini kullanır
   - Kabul: Verilen `mdk-paralel` iki bağımsız story koşturur, olunca geçerler, beklenen ana dala `mdk-isci` ile aynı kurallarla (kilit, kirli ana kopyaya dokunmama, çıkış 10) alınırlar; Verilen `mdk-dagit birlestir`, olunca çalışır, beklenen aynı birleştirici ve kilit kullanılır; Verilen yok sayılan bağımlılık listesi, olunca kaynak taranır, beklenen tek yerde (`.mdk/bagla.json`, yoksa varsayılan) tanımlı olur
   - Kabul onayı: evet
   - Ne: `mdk-isci.mjs:12-140`, `mdk-paralel.mjs:34-99`, `mdk-dagit.mjs:137-191`.
