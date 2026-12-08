@@ -18,10 +18,6 @@ const PLAN = `# PLAN
 
 Görev kod: opencode/x
 
-## Epic 1 — Eski bitmiş
-- [x] 10. Bitmiş story
-  - Kapı: \`node -e "0"\`
-
 ## Epic 2 — Geliştirmede
 - Durum: gelistirme
 
@@ -37,6 +33,10 @@ Görev kod: opencode/x
 
 ## Epic 4 — Analizde
 - Durum: analiz
+
+## Epic 1 — Eski bitmiş
+- [x] 10. Bitmiş story
+  - Kapı: \`node -e "0"\`
 
 ## Sonraki iyileştirmeler
 - bir madde
