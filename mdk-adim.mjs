@@ -35,7 +35,7 @@ if (!process.env.MDK_DONMUS) {
 
 const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, denemeyiGeriAl, depoHaritasi, epicBlogu, grafDilimi, kilitAl, kilitBirak, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
 const { eksikKapilar, izinYapilandirmasi, kabukKos, kapiUret, temizOrtam } = await import('./mdk-adim-kapi.mjs');
-const { senaryoKapisi } = await import('./mdk-senaryo.mjs');
+const { senaryoKapisi, kapsamDenetle, senaryolar: senaryoListesi } = await import('./mdk-senaryo.mjs');
 // mdk-bagimsiz.mjs yoksa (ör. eski bir depo) regresyona yol iletilmez: E2E hızlı kipte atlanır
 const { storyDosyalari } = await import('./mdk-bagimsiz.mjs').catch(() => ({ storyDosyalari: () => ({ dosyalar: [] }) }));
 // donmuş kopya elde mdk-hata.mjs yoksa (ör. eski bir depo) koşturucu yine açılsın: hata yönetimi devre dışı kalır
@@ -395,13 +395,26 @@ while (aday.length) {
         kilitBirak(kilit);
         // hakem: story geçtikten sonra kendiliğinden çalışır (uyarı, bağlayıcı değil)
         if (planSatiri(plan, 'Görev hakem') !== null && /^\s*-\s*Kabul:/m.test(blok) && e.MDK_HAKEM !== '0' && existsSync(join(SELF, 'mdk-hakem.mjs'))) {
+          // 338: önce senaryo eşleme. İncele: evet yoksa ve kapı her "Senaryo N" etiketini içeriyorsa model çağrılmaz;
+          // eksik etiket varsa hakem yalnız o ölçütler için (--olcutler) çağrılır.
+          const incele = /^\s*-\s*İncele:\s*evet\b/im.test(blok);
+          const kps = incele ? null : kapsamDenetle(blok);
+          const hakemArg = [N, PLAN];
+          let hakemBitti = false;
+          if (kps?.gerekli && kps.eksik.length === 0) {
+            const olc = senaryoListesi(blok);
+            appendFileSync('hakem.jsonl', JSON.stringify({ ts: new Date().toISOString(), adim: Number(N), model: null, kaynak: 'senaryo', hukum: 'gecti', olcutler: olc.map((m, i) => ({ no: i + 1, metin: m, sonuc: 'gecti', gerekce: `kapıda "Senaryo ${i + 1}" geçti` })) }) + '\n');
+            yaz(`hakem: geçti (senaryo eşleme: ${olc.length} senaryo kapıda; model çağrılmadı)`);
+            hakemBitti = true;
+          } else if (kps?.gerekli && kps.eksik.length < kps.sayi) hakemArg.push('--olcutler', kps.eksik.join(','));
+          if (hakemBitti) { /* hüküm yazıldı */ }
           // MDK_HAKEM_ARKA=1: hakem arka planda koşar, koşturucu beklemez (hüküm hakem.jsonl'a ve panele düşer)
-          if (e.MDK_HAKEM_ARKA === '1') {
+          else if (e.MDK_HAKEM_ARKA === '1') {
             const { spawn } = await import('node:child_process');
-            spawn(process.execPath, [join(SELF, 'mdk-hakem.mjs'), N, PLAN], { stdio: 'ignore', detached: true, env: temizOrtam() }).unref();
+            spawn(process.execPath, [join(SELF, 'mdk-hakem.mjs'), ...hakemArg], { stdio: 'ignore', detached: true, env: temizOrtam() }).unref();
             yaz('hakem: arka planda koşuyor (hüküm panelde story kartında görünür)');
           } else {
-          const hr = spawnSync(process.execPath, [join(SELF, 'mdk-hakem.mjs'), N, PLAN], { stdio: 'ignore', env: temizOrtam({ ILK: e.MDK_HAKEM_ILK || '60', SURE: e.MDK_HAKEM_SURE || '180' }), timeout: Number(e.MDK_HAKEM_TAVAN || 420) * 1000 }); // hakem uyarıdır: koşuyu en çok 7 dk bekletir
+          const hr = spawnSync(process.execPath, [join(SELF, 'mdk-hakem.mjs'), ...hakemArg], { stdio: 'ignore', env: temizOrtam({ ILK: e.MDK_HAKEM_ILK || '60', SURE: e.MDK_HAKEM_SURE || '180' }), timeout: Number(e.MDK_HAKEM_TAVAN || 420) * 1000 }); // hakem uyarıdır: koşuyu en çok 7 dk bekletir
           if (hr.status === 0) {
             const satirlar = oku('hakem.jsonl').trim().split(/\n/).filter(Boolean);
             let kayit = null;

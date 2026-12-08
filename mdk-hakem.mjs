@@ -52,9 +52,14 @@ const DIR = process.env.MDK_SELF_DIR || dirname(fileURLToPath(import.meta.url));
 const dogrudan = Boolean(process.argv[1]) && pathToFileURL(process.argv[1]).href === import.meta.url;
 
 if (dogrudan) {
-  const N = process.argv[2];
+  // --olcutler 2,4 (338): yalnız bu ölçütler sorulur (kapıda senaryo etiketi olmayanlar); kayıtta özgün numaralar kalır
+  const argv = process.argv.slice(2);
+  const oi = argv.indexOf('--olcutler');
+  const SECILI = oi >= 0 ? new Set(String(argv[oi + 1] || '').split(',').map(Number).filter((x) => x > 0)) : null;
+  if (oi >= 0) argv.splice(oi, 2);
+  const N = argv[0];
   if (!N) { console.error('adım no gerekli'); process.exit(1); }
-  const PLAN = process.argv[3] || 'PLAN.md';
+  const PLAN = argv[1] || 'PLAN.md';
   const POLL = Number(process.env.POLL || 3);
   const ILK = Number(process.env.ILK || 90);
   const SURE = Number(process.env.SURE || 300);
@@ -75,6 +80,9 @@ if (dogrudan) {
     const m = l.match(/^\s*-\s+Kabul:\s*(.*)/);
     if (m) olcutMetinleri.push(...m[1].split(';').map((s) => s.trim()).filter(Boolean));
   }
+  // özgün numara (1'den) → istemde sıra; seçili yoksa hepsi
+  const OZGUN = olcutMetinleri.map((_, i) => i + 1).filter((no) => !SECILI || SECILI.has(no));
+  if (SECILI) { const kalan = OZGUN.map((no) => olcutMetinleri[no - 1]); olcutMetinleri.length = 0; olcutMetinleri.push(...kalan); }
   if (!olcutMetinleri.length) cik(`adım ${N} için kabul ölçütü yok`, 4);
 
   const sha = (git('log', '-1', '--format=%H', '--grep', `^adım ${N}: `).stdout || '').trim();
@@ -169,9 +177,10 @@ Yanıt biçimi: her ölçüt için tam olarak bir satır 'ÖLÇÜT <i>: GEÇTİ|
     adim: Number(N),
     model,
     yazan,
+    kaynak: 'yz',
     hukum: ayr.hukum,
     olcutler: ayr.olcutler.map((o) => ({
-      no: o.no,
+      no: OZGUN[o.no - 1] ?? o.no,
       metin: olcutMetinleri[o.no - 1] ?? '',
       sonuc: o.sonuc,
       gerekce: o.gerekce,

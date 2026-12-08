@@ -662,7 +662,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/yorum-sinif.test.mjs`
   - Bağlı: 336
 
-- [ ] 338. Hakem yerine senaryo eşleme: kapı her senaryoyu kapsıyorsa model çağrılmaz
+- [x] 338. Hakem yerine senaryo eşleme: kapı her senaryoyu kapsıyorsa model çağrılmaz
   - Kabul: Verilen kapı dosyası tüm `// Senaryo N` etiketlerini içeriyor ve geçti, olunca story geçer, beklenen hakem modeli çağrılmaz ve `hakem.jsonl`'a `kaynak: senaryo, hukum: gecti` yazılır; Verilen iki senaryonun etiketi yok, olunca story geçer, beklenen hakem yalnız bu iki ölçüt için çağrılır; Verilen `- İncele: evet` olan story, olunca geçer, beklenen hakem eskisi gibi tüm ölçütlerle çağrılır
   - Kabul onayı: evet
   - Ne: `mdk-adim.mjs:355-375`, `mdk-hakem.mjs:60-110`.
