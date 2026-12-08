@@ -2,7 +2,7 @@
 // İçe aktarımda yan etki yoktur; süreç çalıştırıcı, saat ve zamanlayıcı dışarıdan enjekte edilebilir.
 
 import { spawn as varsayilanSpawn } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, unlinkSync, watch, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -89,6 +89,9 @@ export function kosuYoneticisi({
   zamanlayici = setTimeout,
   beklemeDk = 30,
   olay = () => {},
+  // otonom döngü (343): verilirse olay günlüğü izlenir; yeni plan_onaylandi olayında otomatik() açıksa story'ler sıraya girer
+  otomatik = null,
+  izle = varsayilanIzle,
   // açılışta yarıda kalan koşuları toparlayan uzlaştırıcı (333; mdk-uzlas.mjs)
   uzlas = (k) => import(pathToFileURL(join(mdkKok, 'mdk-uzlas.mjs')).href).then((m) => m.uzlastir(k)),
 }) {
@@ -281,14 +284,23 @@ export function kosuYoneticisi({
         return;
       }
 
-      sira = [];
-      if (!kotaModu && calisanlar.size === 0) bekleyenDosyaSil();
+      // başarısız/eskale (343): yalnız o story'nin Epic'i durur, başka Epic'lerin story'leri sürer
+      // (Epic'i bilinmeyen story'de eskisi gibi tüm sıra boşalır)
+      const epikler = storyEpikleri(planOku());
+      const durEpic = epikler.get(no) ?? null;
+      sira = durEpic === null ? [] : sira.filter((n) => epikler.get(n) !== durEpic);
+      if (!kotaModu && calisanlar.size === 0 && sira.length === 0) bekleyenDosyaSil();
       olay({ tur: 'durdu', no, kod, ileti, durum: durum() });
       kotaKontrolEt();
+      if (sira.length) siradakiniBaslat();
     };
 
     cocuk.on('error', () => sonlandir(-1));
     cocuk.on('close', (kod) => sonlandir(kod));
+  }
+
+  function planOku() {
+    try { return readFileSync(join(kok, 'PLAN.md'), 'utf8'); } catch { return ''; }
   }
 
   function siradakiniBaslat() {
@@ -380,5 +392,58 @@ export function kosuYoneticisi({
     }
   } catch {}
 
-  return { kostur, durdur, durum, zamanlayiciBirak };
+  // Otonom döngü: açılıştaki son seq'ten sonraki plan_onaylandi olayları bir kez sıraya alınır
+  let sonGorulen = planOnaylari(kok).reduce((m, o) => Math.max(m, o.seq), 0);
+  const gorulenAnahtar = new Set(planOnaylari(kok).map((o) => o.anahtar));
+  function olayTara() {
+    const yeni = planOnaylari(kok).filter((o) => !gorulenAnahtar.has(o.anahtar) && (o.seq > sonGorulen || o.seq === 0));
+    for (const o of yeni) { gorulenAnahtar.add(o.anahtar); sonGorulen = Math.max(sonGorulen, o.seq); }
+    if (!yeni.length || typeof otomatik !== 'function' || !otomatik()) return;
+    const nolar = yeni.flatMap((o) => o.storyler).filter((n) => !sira.includes(n) && !calisanlar.has(n));
+    if (nolar.length) { olay({ tur: 'otomatik', nolar, ileti: 'plan onaylandı: otomatik koşu' }); kostur(nolar); }
+  }
+  const izlemeKapat = typeof otomatik === 'function' ? izle(join(kok, '.mdk', 'olaylar.jsonl'), olayTara) : () => {};
+  const birak = zamanlayiciBirak;
+
+  return { kostur, durdur, durum, zamanlayiciBirak: () => { birak(); try { izlemeKapat(); } catch {} }, olayTara };
+}
+
+// Günlükteki plan_onaylandi olayları: { seq, anahtar, storyler }
+function planOnaylari(kok) {
+  let metin = '';
+  try { metin = readFileSync(join(kok, '.mdk', 'olaylar.jsonl'), 'utf8'); } catch { return []; }
+  const liste = [];
+  for (const satir of metin.split('\n')) {
+    if (!satir.trim()) continue;
+    try {
+      const o = JSON.parse(satir);
+      if (o?.tur !== 'plan_onaylandi') continue;
+      const storyler = (Array.isArray(o.veri?.storyler) ? o.veri.storyler : []).map(Number).filter((n) => Number.isInteger(n) && n > 0);
+      liste.push({ seq: Number(o.seq) || 0, anahtar: o.anahtar || `${o.seq}:${o.ts}`, storyler });
+    } catch {}
+  }
+  return liste;
+}
+
+// Story no → Epic no (PLAN.md başlıklarından); Epic dışı story'ler eşlenmez
+function storyEpikleri(plan) {
+  const m = new Map();
+  let epic = null;
+  for (const satir of String(plan || '').split('\n')) {
+    const b = satir.match(/^##\s+(?:Epic|Faz)\s+(\d+)\b/);
+    if (b) { epic = Number(b[1]); continue; }
+    if (/^##\s/.test(satir)) { epic = null; continue; }
+    const s = satir.match(/^- \[[ xX]\] (\d+)\./);
+    if (s && epic !== null) m.set(Number(s[1]), epic);
+  }
+  return m;
+}
+
+// Günlüğü izler: fs.watch (.mdk dizini) + 5 sn yoklama (watch olmayan dosya sistemleri); süreci canlı tutmaz
+function varsayilanIzle(yol, cb) {
+  let izci = null;
+  try { izci = watch(dirname(yol), () => cb()); izci.unref?.(); } catch {}
+  const aralik = setInterval(cb, 5000);
+  aralik.unref?.();
+  return () => { clearInterval(aralik); try { izci?.close(); } catch {} };
 }

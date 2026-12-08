@@ -709,7 +709,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/plan-uret.test.mjs` — gerçek `PLAN.md`'nin geçici kopyasıyla gidiş-dönüş eşitliği sınanır.
   - Bağlı: 330, 339
 
-- [ ] 343. Otonom döngü: onaylanan plan kendiliğinden koşar
+- [x] 343. Otonom döngü: onaylanan plan kendiliğinden koşar
   - Kabul: Verilen "Otomatik koşu" açık ve bir plan onaylandı, olunca motor olayı yazar, beklenen uygulama "Koştur"a basılmadan story'leri sıraya alır; Verilen kota doldu (çıkış 6), olunca döngü sürer, beklenen yeni koşu başlamaz ve açılış saatinde kendiliğinden devam eder; Verilen story eskale oldu (çıkış 2), olunca döngü sürer, beklenen o Epic durur ve diğer Epic'ler sürer; Verilen ayar kapalı, olunca plan onaylanır, beklenen hiçbir şey kendiliğinden başlamaz
   - Kabul onayı: evet
   - Ne: `uygulama/kosu.mjs:290-379`, `uygulama/ayar.mjs:1-60`.

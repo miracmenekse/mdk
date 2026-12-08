@@ -5,19 +5,25 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { dirname, join } from 'node:path';
 
 // Ayar dosyasını okur. Dosya yoksa ya da bozuksa proje null döner (hata fırlatmaz).
+// otomatikKosu (343): onaylanan plan "Koştur"a basılmadan koşar; varsayılan kapalı.
 export function ayarOku(dosya) {
   try {
     const veri = JSON.parse(readFileSync(dosya, 'utf8'));
-    return { proje: typeof veri?.proje === 'string' && veri.proje ? veri.proje : null };
+    return { proje: typeof veri?.proje === 'string' && veri.proje ? veri.proje : null, otomatikKosu: veri?.otomatikKosu === true };
   } catch {
-    return { proje: null };
+    return { proje: null, otomatikKosu: false };
   }
 }
 
-// Ayarı yazar; üst klasör yoksa oluşturur.
+// Ayarı yazar (verilmeyen alan eski değerini korur); üst klasör yoksa oluşturur.
 export function ayarYaz(dosya, ayar) {
   mkdirSync(dirname(dosya), { recursive: true });
-  writeFileSync(dosya, JSON.stringify({ proje: ayar?.proje ?? null }, null, 2) + '\n');
+  const eski = ayarOku(dosya);
+  const yeni = {
+    proje: ayar && 'proje' in ayar ? ayar.proje ?? null : eski.proje,
+    otomatikKosu: ayar && 'otomatikKosu' in ayar ? ayar.otomatikKosu === true : eski.otomatikKosu,
+  };
+  writeFileSync(dosya, JSON.stringify(yeni, null, 2) + '\n');
 }
 
 // Proje geçerli mi: klasör var ve içinde PLAN.md bulunur.

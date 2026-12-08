@@ -123,6 +123,7 @@ app.whenReady().then(async () => {
     kok,
     mdkKok,
     olay: (veri) => pencereyeGonder('kosu:olay', veri),
+    otomatik: () => ayarOku(ayarDosyasi()).otomatikKosu, // 343: ayar.json'da "otomatikKosu": true
   });
   ipcMain.handle('kosu:baslat', (_olay, govde) => kosu.kostur(Array.isArray(govde) ? govde : govde?.nolar));
   ipcMain.handle('kosu:durdur', () => kosu.durdur());
