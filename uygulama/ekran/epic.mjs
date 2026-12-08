@@ -1,6 +1,8 @@
 // Epic ekranı: Epic listesi, Epic ayrıntısı (durum adımları, story'ler, senaryolar, Kabul onayı), kararlar.
 // Saf işlevler DOM gerektirmez; modül içe aktarılınca DOM'a dokunmaz.
 
+import { asamaSeridiHtml, planKartlariHtml, tartismaHtml } from './plan-gorunum.mjs';
+
 const kac = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const ASAMALAR = [['Analiz', /^analiz/i], ['Tasarım', /^tasar/i], ['Geliştirme', /^geli/i], ['Tamamlandı', /^tamamland/i]];
@@ -48,7 +50,9 @@ const doluMetin = (...degerler) => degerler.map((v) => (typeof v === 'string' ? 
 // /api/durum ve /api/epic?no= yanıtlarından Epic'in karar/bağlantı alanlarını birleştirir.
 export function epicVerisi(durum = {}, no, detay = null) {
   const kat = (durum?.plan?.kategoriler ?? []).find((k) => numarali(k) && String(k.no) === String(no));
-  const ep = (Array.isArray(durum?.epicler) ? durum.epicler : []).find((x) => String(x?.no) === String(no));
+  // Panel durum.epikler'i yazar; eski durum.epicler yedek olarak okunur.
+  const epikListesi = Array.isArray(durum?.epikler) ? durum.epikler : Array.isArray(durum?.epicler) ? durum.epicler : [];
+  const ep = epikListesi.find((x) => String(x?.no) === String(no));
   const pl = detay?.plan && typeof detay.plan === 'object' ? detay.plan : null;
   if (!kat && !ep && !pl) return null;
   // Story'leri hepsi bitmiş Epic, kayıtlı durumu ne olursa olsun "Tamamlandı" olur.
@@ -240,13 +244,33 @@ export function sadelikSatiriHtml(is = null) {
   return `<p class="sadelik"><wa-badge variant="${SADELIK_VARIANT[seviye]}">${kac(seviye)}</wa-badge> ${kac(satir)}${oneri ? ` · ${kac(oneri)}` : ''}</p>`;
 }
 
+// Plan bölümü: onaylı plan varsa katlanır "Onaylanan plan"; yoksa taslak kartları ve terminal onay çağrısı.
+function planBolumuHtml(plan) {
+  const onayli = plan?.onayli?.yapi ?? null;
+  const taslak = plan?.taslak?.yapi ?? null;
+  if (onayli) return `<wa-details summary="Onaylanan plan">${planKartlariHtml(onayli)}</wa-details>`;
+  if (taslak) return `${planKartlariHtml(taslak)}<p class="bos">Plan hazır: terminalde onayla ya da geri bildirim yaz.</p>`;
+  return '';
+}
+
 // Sağ bölme: Epic ayrıntısı (durum adımları, story'ler, senaryolar, Kabul onayı, karar formu). Seçim yoksa ipucu.
 // oturum: Epic'in kayıtlı Claude oturumu var mı. kosu: 261 durum() anlık görüntüsü, maliyet: /api/maliyet yanıtı.
 // is: Epic'in iş dosyası metni (sadelik satırı için); yoksa satır çizilmez.
-export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '', is = null) {
+// plan (isteğe bağlı): { taslak, onayli, tartisma } — /api/epic yanıtının alanları; yoksa plan görünümü çizilmez.
+export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '', is = null, plan = null) {
   if (!ayrinti) return '<section class="epic-sag"><p class="bos">Bir Epic seç</p></section>';
   const aktif = asamaDizini(ayrinti.durum);
   const asamalar = `<ol class="asamalar">${ASAMALAR.map(([ad], i) => `<li class="${i === aktif ? 'aktif' : i < aktif ? 'tamam' : ''}"><wa-badge variant="${i === aktif ? 'brand' : i < aktif ? 'success' : 'neutral'}">${kac(ad)}</wa-badge></li>`).join('')}</ol>`;
+  const onayli = plan?.onayli ?? null;
+  const tartisma = plan?.tartisma ?? null;
+  const yapi = onayli?.yapi ?? plan?.taslak?.yapi ?? null;
+  const planSerit = plan
+    ? asamaSeridiHtml(
+      { ...ayrinti, onay: Boolean(ayrinti.onay || onayli) },
+      { ...(yapi ?? {}), tartisma: Array.isArray(tartisma?.turlar) && tartisma.turlar.length > 0 },
+    )
+    : '';
+  const planHtml = plan ? `${planSerit}${planBolumuHtml(plan)}${tartismaHtml(tartisma)}` : '';
   const sadelik = sadelikSatiriHtml(is);
   const oturumDugme = oturum
     ? '<wa-button data-oturum-devam="1">Devam et</wa-button>'
@@ -259,7 +283,7 @@ export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null
     ? ayrinti.adimlar.map((s) => storyHtml(s, kosu, maliyet)).join('')
     : '<p class="bos">Story yok</p>';
   const karar = `<form class="karar" data-epic="${kac(ayrinti.no)}"><wa-textarea name="metin" placeholder="Yorum yaz…"></wa-textarea><wa-button type="submit" data-tur="yorum">Yorum</wa-button></form><p class="bos karar-durum"></p>`;
-  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2><div class="sag-bildirim"></div>${asamalar}${sadelik}<div class="oturum-satir">${oturumDugme}${epicKostur}</div>${kararKutusu}${storyler}${karar}</section>`;
+  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2><div class="sag-bildirim"></div>${asamalar}${sadelik}${planHtml}<div class="oturum-satir">${oturumDugme}${epicKostur}</div>${kararKutusu}${storyler}${karar}</section>`;
 }
 
 export function epicHtml(epicler, ayrinti, is = null) {

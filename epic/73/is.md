@@ -25,3 +25,8 @@ Sadelik öngörüsü: orta · kullanıcıya yeni 5 · kod ~550 satır, +2 dosya,
 - Kullanıcıya yeni: ekran 0, düğme/karar 1, terim 1, durum 3 (adlar: teknik ayrıntı açılımı; aşama şeridi; bekliyor / atlandı / tamam)
 - Kod: dosya 9, satır ~550, yeni dosya 2, yeni bağımlılık 0
 - Sadeleştirme: onay düğmeleri ve "tartıştır" tetikleyicisi bu Epic'e alınmadı; onay terminalde kalıyor. Mevcut ayrıştırıcılar (`mdk-plan-onay.mjs`, `mdk-senaryo.mjs`) ve eski balon çizimi yeniden kullanılıyor.
+
+## Sadelik raporu
+Sadelik raporu: öngörü orta → gerçek kod düşük · dosya 9→9, satır ~550→276, yeni dosya 2→2, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 1, terim 1, durum 3 (adlar: teknik ayrıntı açılımı; aşama şeridi; bekliyor / atlandı / tamam)
+- Büyüyen dosya: panel/sunucu.mjs, uygulama/ekran/ekran.mjs

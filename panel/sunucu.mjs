@@ -112,16 +112,32 @@ export async function baslat(dir, port, { calistir } = {}) {
     }
   };
 
+  // epic/ altındaki plan taslağı (epic/<no>/plan-taslak.md) da paneli canlı yeniden çizdirir: Epic ekranı SSE ile yenilenir.
+  let epicIzleyici = null;
+  const epicIzle = () => {
+    if (epicIzleyici) return;
+    try {
+      mkdirSync(join(kok, 'epic'), { recursive: true });
+      epicIzleyici = watch(join(kok, 'epic'), { recursive: true }, (olay, dosya) => {
+        if (!dosya || /(^|[\\/])plan-taslak\.md$/.test(String(dosya))) planla();
+      });
+    } catch {
+      // epic/ izlenemiyorsa plan taslağı yine Epic ekranının yenilenmesinde okunur
+    }
+  };
+
   let izleyici = null;
   try {
     izleyici = watch(kok, (olay, dosya) => {
       if (dosya === 'etki') etkiIzle();
+      if (dosya === 'epic') epicIzle();
       if (!dosya || izlenecekler.includes(join(kok, dosya))) planla();
     });
   } catch {
     // dizin yok ya da izlenemiyorsa SSE yalnızca ilk anlık görüntüyü gönderir
   }
   if (existsSync(join(kok, 'etki'))) etkiIzle();
+  if (existsSync(join(kok, 'epic'))) epicIzle();
 
   const hata = (yanit, kod, neden) => {
     yanit.writeHead(kod, { 'content-type': 'application/json; charset=utf-8' });
@@ -1418,6 +1434,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       clearInterval(fetchSaati);
       izleyici?.close();
       etkiIzleyici?.close();
+      epicIzleyici?.close();
       for (const res of clientler) res.end();
       clientler.clear();
       sunucu.closeAllConnections();

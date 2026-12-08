@@ -1206,7 +1206,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - Yalnız var olan jetonlar ve `wa-*` bileşenleri kullanılır.
   - Kapı: `node test/uygulama-plan-gorunum.test.mjs`
 
-- [ ] 348. Plan görünümü Epic ekranına bağlanır, canlı yenilenir; epikler hatası düzelir
+- [x] 348. Plan görünümü Epic ekranına bağlanır, canlı yenilenir; epikler hatası düzelir
   - Kabul: Verilen Claude terminalde plan yazıp ExitPlanMode çağırdı, olunca `plan-taslak.md` oluşur, beklenen sağ bölme sayfa yenilenmeden plan kartlarını ve "Plan hazır: terminalde onayla" çağrısını gösterir; Verilen plan onaylandı, olunca story'ler PLAN.md'ye yazılır, beklenen şeritte Onay tamam, Koşu etkin olur ve onaylanan plan kartları "Onaylanan plan" başlığıyla açılır-kapanır kalır; Verilen Epic'in kararı alındı, olunca Epic açılır, beklenen karar durumu görünür (`epikler` okunur); Verilen Epic'te tartışma var, olunca açılır, beklenen balonlar Tartışma aşamasında görünür; Verilen yeni Epic başlatılır, olunca planlayıcı istemi gönderilir, beklenen istem planda sabit başlıklar ister (`## Bağlam`, `## Senaryolar`, `## Story'ler`, `## Hazır çözüm`, `## Sadelik öngörüsü`)
   - Kabul onayı: evet
   - Ne: `uygulama/ekran/epic.mjs:49-68` ve `:246-262`, `uygulama/ekran/ekran.mjs:44-48` ve `:238-243`, `panel/sunucu.mjs:28` ve `:105-125`.

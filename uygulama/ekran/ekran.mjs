@@ -44,7 +44,7 @@ const cubukHtml = (parcalar) => parcalar
 // Claude'un ilk istemi: Epic'in adı ve iş dosyası. Oturum açılışında ve "Devam et"te gider.
 export function ilkIstem(no, baslik) {
   const ad = String(baslik ?? '').replace(/^Epic\s+\S+\s*[—–-]\s*/, '').trim();
-  return `Epic ${no}${ad ? ` (${ad})` : ''} için planlayıcısın. epic/${no}/is.md dosyasını oku ve \`node mdk-epic.mjs durum\` ile başla. Önce sorularını sor, sonra planı ve senaryolu ('Verilen…, olunca…, beklenen…') story taslağını sun. Plandaki story'leri PLAN.md biçiminde yaz (\`- [ ] N.\` satırı, altında \`- Kabul:\`, \`- Ne:\`, \`- Kapı:\`), planın sonuna \`## Hazır çözüm\` bölümü koy. Planı onayladığımda uygulama story'leri PLAN.md'ye kendisi yazar; onaydan sonra story'leri yeniden yazma.`;
+  return `Epic ${no}${ad ? ` (${ad})` : ''} için planlayıcısın. epic/${no}/is.md dosyasını oku ve \`node mdk-epic.mjs durum\` ile başla. Önce sorularını sor, sonra planı ve senaryolu ('Verilen…, olunca…, beklenen…') story taslağını sun. Plandaki story'leri PLAN.md biçiminde yaz (\`- [ ] N.\` satırı, altında \`- Kabul:\`, \`- Ne:\`, \`- Kapı:\`), planın sonuna \`## Hazır çözüm\` bölümü koy. Planı şu sabit başlıklarla yaz: ## Bağlam, ## Senaryolar, ## Story'ler, ## Hazır çözüm, ## Sadelik öngörüsü. Planı onayladığımda uygulama story'leri PLAN.md'ye kendisi yazar; onaydan sonra story'leri yeniden yazma.`;
 }
 
 // Orta bölmede iş dosyası, katlanabilir; altında Claude Code terminali (#terminal-kap) bölmeyi doldurur.
@@ -239,7 +239,8 @@ export async function ekraniKur({ belge, mdk }) {
     }
     const kararKutusu = epicKararHtml(epicVerisi(d, ayrinti.no, epicDetay), epicDetay?.tartisma ?? null);
     const acik = acikBolumler(sag);
-    yaz(sag, epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu, isMetni));
+    const plan = { taslak: epicDetay?.taslak ?? null, onayli: epicDetay?.onayli ?? null, tartisma: epicDetay?.tartisma ?? null };
+    yaz(sag, epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu, isMetni, plan));
     bolumleriGeriAc(sag, acik);
     if (sonSag && String(sonSag.epic) !== String(ayrinti.no)) sonSag = null;
     sagBildirim(sonSag);
