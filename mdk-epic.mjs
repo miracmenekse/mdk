@@ -19,6 +19,10 @@ import { tumPlanMetni } from './mdk-arsiv.mjs';
 import { planStoryleri, hazirCozumBolumu, planiUygula } from './mdk-plan-onay.mjs';
 import { ongoruOku, seviye, ongoruSatiri, bolumMetni, ORNEK_BOLUM } from './mdk-sadelik.mjs';
 import { denetle } from './mdk-bekci.mjs';
+import { ilklendir, uygula } from './mdk-motor.mjs';
+import { indirge, gecisDenetle } from './mdk-fsm.mjs';
+import { olaylariOku } from './mdk-olay.mjs';
+import { randomUUID } from 'node:crypto';
 
 const betikDizini = dirname(fileURLToPath(import.meta.url));
 
@@ -86,6 +90,30 @@ function commitEt(no, komut) {
   spawnSync('git', ['add', ...yollar], { cwd: process.cwd(), encoding: 'utf8' });
   spawnSync('git', ['commit', '-qm', `epic ${no}: ${komut}`], { cwd: process.cwd(), encoding: 'utf8' });
 }
+
+// Motor denetimi: olay günlüğü yoksa (eski proje) önce göç yapar; geçişi reddederse çıkar.
+// Bu adım PLAN.md'ye dokunmaz; yazım olayYaz'da yapılır.
+async function motorHazir(olay) {
+  const kok = process.cwd();
+  if (!existsSync(join(kok, '.mdk', 'olaylar.jsonl'))) await ilklendir(kok);
+  const denetim = gecisDenetle(indirge(olaylariOku(kok).olaylar), olay);
+  if (!denetim.ok) hata(denetim.neden);
+}
+
+// PLAN metnini yazar ve olayı günlüğe ekler; PLAN.md, epic/<no> ve günlük tek commit'te "epic <no>: <komut>".
+async function olayYaz(no, komut, olay, plan) {
+  const kok = process.cwd();
+  try {
+    writeFileSync('PLAN.md', plan);
+    const ekYollar = ['PLAN.md', `epic/${no}`].filter((y) => existsSync(join(kok, y)));
+    await uygula(kok, olay, { mesaj: `epic ${no}: ${komut}`, ekYollar });
+  } catch (e) {
+    hata(e.message);
+  }
+}
+
+// Her olay için benzersiz anahtar: aynı komutun yeniden koşması sessizce yutulmasın.
+const olayKimligi = (tur, no) => `${tur}:${no}:${randomUUID()}`;
 
 function tartismaDurum(no) {
   try {
@@ -172,14 +200,15 @@ if (komut === 'ac') {
     yeniPlan += `\n## Epic ${no} — ${ad}\n- Durum: analiz\n\n`;
   }
 
+  const olay = { tur: 'epic_acildi', varlik: 'epic', veri: { no, storyler: [], pano: null }, aktor: 'mdk-epic', anahtar: olayKimligi('epic_acildi', no) };
+  await motorHazir(olay);
   try {
     mkdirSync(join('epic', String(no)), { recursive: true });
     writeFileSync(join('epic', String(no), 'is.md'), isIcerik);
-    writeFileSync('PLAN.md', yeniPlan);
   } catch (e) {
     hata(`yazma hatası: ${e.message}`);
   }
-  commitEt(no, 'ac');
+  await olayYaz(no, 'ac', olay, yeniPlan);
   process.stdout.write(`${no}\n`);
   process.exit(0);
 } else if (komut === 'tartis') {
@@ -192,6 +221,9 @@ if (komut === 'ac') {
   if (!kat) hata('Epic yok');
   if (epicDurum(kat) !== 'analiz') hata('Epic analiz durumunda değil');
 
+  const olay = { tur: 'tartisma_basladi', varlik: 'epic', veri: { no: Number(no) }, aktor: 'mdk-epic', anahtar: olayKimligi('tartisma_basladi', no) };
+  await motorHazir(olay);
+
   const extra = argv.slice(2);
   const betik = process.env.MDK_EPIC_TARTIS || join(betikDizini, 'epic-tartis.mjs');
   const r = spawnSync(process.execPath, [betik, no, ...extra], { cwd: process.cwd(), env: process.env, encoding: 'utf8' });
@@ -200,14 +232,14 @@ if (komut === 'ac') {
   const code = r.status === null ? 1 : r.status;
   if (code !== 0) process.exit(code);
 
+  let yeni;
   try {
     const plan2 = readFileSync('PLAN.md', 'utf8');
-    const yeni = setField(plan2, no, 'Tartışma', `epic/${no}`);
-    writeFileSync('PLAN.md', yeni);
+    yeni = setField(plan2, no, 'Tartışma', `epic/${no}`);
   } catch (e) {
     hata(e.message);
   }
-  commitEt(no, 'tartis');
+  await olayYaz(no, 'tartis', olay, yeni);
   process.exit(0);
 } else if (komut === 'karar') {
   if (argv.length !== 3 || argv[2] !== 'onay') kullanim('kullanım: mdk-epic.mjs karar <no> onay');
@@ -220,15 +252,16 @@ if (komut === 'ac') {
   if (!kat.tartisma) hata('tartışma yok');
   if (tartismaDurum(no) !== 'bitti') hata('tartışma bitti değil');
 
+  const olay = { tur: 'karar_verildi', varlik: 'epic', veri: { no: Number(no) }, aktor: 'mdk-epic', anahtar: olayKimligi('karar_verildi', no) };
+  await motorHazir(olay);
+  let yeni;
   try {
-    let yeni = plan;
-    yeni = setField(yeni, no, 'Onay', 'evet');
+    yeni = setField(plan, no, 'Onay', 'evet');
     yeni = setField(yeni, no, 'Durum', 'tasarim');
-    writeFileSync('PLAN.md', yeni);
   } catch (e) {
     hata(e.message);
   }
-  commitEt(no, 'karar');
+  await olayYaz(no, 'karar', olay, yeni);
   process.exit(0);
 } else if (komut === 'gelistir') {
   if (argv.length !== 2) kullanim('kullanım: mdk-epic.mjs gelistir <no>');
@@ -246,13 +279,15 @@ if (komut === 'ac') {
     hata(`epic/${no}/is.md içinde dolu bir "## Hazır çözüm" bölümü yok: ne arandı, ne bulundu, neden yetmedi yaz`);
   }
 
+  const olay = { tur: 'gelistirmeye_gecildi', varlik: 'epic', veri: { no: Number(no) }, aktor: 'mdk-epic', anahtar: olayKimligi('gelistirmeye_gecildi', no) };
+  await motorHazir(olay);
+  let yeni;
   try {
-    const yeni = setField(plan, no, 'Durum', 'gelistirme');
-    writeFileSync('PLAN.md', yeni);
+    yeni = setField(plan, no, 'Durum', 'gelistirme');
   } catch (e) {
     hata(e.message);
   }
-  commitEt(no, 'gelistir');
+  await olayYaz(no, 'gelistir', olay, yeni);
   process.exit(0);
 } else if (komut === 'plan-onay') {
   if (argv.length !== 3) kullanim('kullanım: mdk-epic.mjs plan-onay <no> <plan-dosyası>');
@@ -301,6 +336,14 @@ if (komut === 'ac') {
   if (!isDolu) yeniIs = hazirCozumYaz(isIcerik, planBolum);
   yeniIs = sadelikYaz(yeniIs ?? isIcerik, bolumMetni(ongoru));
 
+  const olay = {
+    tur: 'plan_onaylandi',
+    varlik: 'epic',
+    veri: { no: Number(no), storyler: storyler.map((s) => s.no) },
+    aktor: 'mdk-epic',
+    anahtar: olayKimligi('plan_onaylandi', no),
+  };
+  await motorHazir(olay);
   let yeni;
   try {
     yeni = planiUygula(plan, no, storyler);
@@ -313,11 +356,10 @@ if (komut === 'ac') {
     mkdirSync(join('epic', String(no)), { recursive: true });
     writeFileSync(join('epic', String(no), 'is.md'), yeniIs);
     writeFileSync(join('epic', String(no), 'plan.md'), planMetni);
-    writeFileSync('PLAN.md', yeni);
   } catch (e) {
     hata(`yazma hatası: ${e.message}`);
   }
-  commitEt(no, 'plan onayı');
+  await olayYaz(no, 'plan onayı', olay, yeni);
   process.stdout.write(`${storyler.length} story yazıldı\n${ongoruSatiri(ongoru)}\n`);
   process.exit(0);
 } else if (komut === 'figma') {
@@ -331,13 +373,15 @@ if (komut === 'ac') {
   const kat = parsed.kategoriler.find((k) => k.no === no);
   if (!kat) hata('Epic yok');
 
+  const olay = { tur: 'figma_eklendi', varlik: 'epic', veri: { no: Number(no), url }, aktor: 'mdk-epic', anahtar: olayKimligi('figma_eklendi', no) };
+  await motorHazir(olay);
+  let yeni;
   try {
-    const yeni = setField(plan, no, 'Figma', url);
-    writeFileSync('PLAN.md', yeni);
+    yeni = setField(plan, no, 'Figma', url);
   } catch (e) {
     hata(e.message);
   }
-  commitEt(no, 'figma');
+  await olayYaz(no, 'figma', olay, yeni);
   process.exit(0);
 } else if (komut === 'ana') {
   if (argv.length !== 3) kullanim('kullanım: mdk-epic.mjs ana <no> <ad>');

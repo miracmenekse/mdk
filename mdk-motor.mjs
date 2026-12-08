@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { parse } from './panel/plan.mjs';
+import { parse, epicDurum } from './panel/plan.mjs';
 import { tumPlanMetni } from './mdk-arsiv.mjs';
 import { olayEkle, olaylariOku } from './mdk-olay.mjs';
 import { indirge, gecisDenetle } from './mdk-fsm.mjs';
@@ -44,6 +44,15 @@ export async function ilklendir(kok) {
       aktor: 'goc',
       anahtar: `goc:epic:${no}`,
     });
+
+    // Epic'in PLAN'daki durumu: tasarım ya da geliştirme ise olayla taşınır
+    const ic = epicDurum(kategori);
+    if (ic === 'tasarim') {
+      olaylar.push({ tur: 'karar_verildi', varlik: 'epic', veri: { no }, aktor: 'goc', anahtar: `goc:karar:${no}` });
+    } else if (ic === 'gelistirme' && storyler.length > 0) {
+      olaylar.push({ tur: 'gelistirmeye_gecildi', varlik: 'epic', veri: { no }, aktor: 'goc', anahtar: `goc:gelistirme:${no}` });
+    }
+
     for (const adim of kategori.adimlar) {
       const sn = sayi(adim.no);
       if (sn === null) continue;
@@ -54,6 +63,11 @@ export async function ilklendir(kok) {
         aktor: 'goc',
         anahtar: `goc:story:${sn}`,
       });
+      // Biten story'ler başlayıp geçti olarak taşınır (bekliyor → kosuyor → gecti)
+      if (adim.bitti) {
+        olaylar.push({ tur: 'story_basladi', varlik: 'story', veri: { no: sn }, aktor: 'goc', anahtar: `goc:story-basladi:${sn}` });
+        olaylar.push({ tur: 'story_gecti', varlik: 'story', veri: { no: sn }, aktor: 'goc', anahtar: `goc:story-gecti:${sn}` });
+      }
     }
   }
 
@@ -77,14 +91,15 @@ export async function ilklendir(kok) {
   return eklenen;
 }
 
-export async function uygula(kok, olay, { mesaj, sahne } = {}) {
+// ekYollar: olayla birlikte commit'e girecek çağıran dosyaları (PLAN.md, epic/<no>); var olmalı.
+export async function uygula(kok, olay, { mesaj, sahne, ekYollar = [] } = {}) {
   const durum = indirge(olaylariOku(kok).olaylar);
   const denetim = gecisDenetle(durum, olay);
   if (!denetim.ok) throw new Error(denetim.neden || 'geçersiz geçiş');
 
   const sonuc = await olayEkle(kok, olay);
   const guncel = indirge(olaylariOku(kok).olaylar);
-  const yollar = [...new Set([GUNLUK, ...(await izdusumUygula(kok, guncel))])];
+  const yollar = [...new Set([GUNLUK, ...(await izdusumUygula(kok, guncel)), ...ekYollar])];
 
   if (!sonuc.yeni && yollar.length === 1) return sonuc;
   if (!existsSync(join(kok, '.git'))) return sonuc;

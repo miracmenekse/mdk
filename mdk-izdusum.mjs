@@ -40,7 +40,8 @@ function storyIsaretle(metin, gecen) {
     .join('\n');
 }
 
-// Epic iç durumunu PLAN'daki bugünkü `- Durum:` değerine eşler (yeni değer yazmaz).
+// Epic iç durumunu PLAN'daki bugünkü `- Durum:` değerine eşler. Yalnız var olan `- Durum:` satırını
+// değiştirir; satırı olmayan Epic'e satır eklemez (bayt bayt eski PLAN korunur).
 function epicDurumYaz(metin, durum) {
   const esleme = new Map();
   for (const epic of kayitlar(durum?.epicler)) {
@@ -61,19 +62,11 @@ function epicDurumYaz(metin, durum) {
     if (!baslik) continue;
 
     const deger = esleme.get(sayi(baslik[1])) || null;
-    const bolumBas = cikti.length;
-    let durumVar = false;
     while (i < satirlar.length && !/^##\s/.test(satirlar[i])) {
       const alan = satirlar[i].match(/^(\s*-\s+Durum:\s*)(.*)$/);
-      if (alan) {
-        durumVar = true;
-        cikti.push(deger ? `${alan[1]}${deger}` : satirlar[i]);
-      } else {
-        cikti.push(satirlar[i]);
-      }
+      cikti.push(alan && deger ? `${alan[1]}${deger}` : satirlar[i]);
       i += 1;
     }
-    if (deger && !durumVar) cikti.splice(bolumBas, 0, `- Durum: ${deger}`);
   }
   return cikti.join('\n');
 }

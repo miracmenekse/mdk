@@ -24,10 +24,14 @@ export const STORY_GECIS = [
   'iptal',
 ];
 
-// Olay türünün hedef durumu.
+// Olay türünün hedef durumu. null: durum değiştirmez (yalnız Epic'in varlığını ister).
 const HEDEF = {
+  epic_acildi: 'analiz',
+  tartisma_basladi: 'tartisma',
+  karar_verildi: 'tasarim',
   plan_onaylandi: 'gelistirme',
   gelistirmeye_gecildi: 'gelistirme',
+  figma_eklendi: null,
   story_basladi: 'kosuyor',
   story_gecti: 'gecti',
 };
@@ -106,12 +110,21 @@ function uygula(durum, olay) {
     return;
   }
 
-  if (tur === 'plan_onaylandi' || tur === 'gelistirmeye_gecildi') {
+  if (tur === 'tartisma_basladi' || tur === 'karar_verildi' || tur === 'plan_onaylandi' || tur === 'gelistirmeye_gecildi') {
     const epic = kayit(durum.epicler, no);
     if (!epic) return;
     if (tur === 'gelistirmeye_gecildi' && (epic.storyler || []).length === 0) return;
-    if (!EPIC_IZIN[epic.durum]?.has('gelistirme')) return;
-    epic.durum = 'gelistirme';
+    const hedef = HEDEF[tur];
+    if (!EPIC_IZIN[epic.durum]?.has(hedef)) return;
+    epic.durum = hedef;
+    if (tur === 'plan_onaylandi') {
+      // Onaylanan plandaki story'ler Epic'e eklenir ve bekliyor başlar
+      const yeniStoryler = (Array.isArray(veri.storyler) ? veri.storyler : []).map(sayi).filter((x) => x !== null);
+      for (const sn of yeniStoryler) {
+        durum.storyler[sn] = { no: sn, durum: 'bekliyor', epic: no };
+        if (!(epic.storyler || []).includes(sn)) epic.storyler = [...(epic.storyler || []), sn];
+      }
+    }
     return;
   }
 
@@ -144,13 +157,17 @@ export function gecisDenetle(durum, olay) {
   if (!olay || typeof olay !== 'object') return { ok: false, neden: 'geçersiz olay' };
   const { tur, varlik } = olay;
   const veri = olay.veri || {};
+  if (!Object.hasOwn(HEDEF, tur)) return { ok: false, neden: `bilinmeyen olay: ${tur}` };
   const hedef = HEDEF[tur];
-  if (!hedef) return { ok: false, neden: `bilinmeyen olay: ${tur}` };
 
   if (varlik === 'epic' || tur.startsWith('epic')) {
     const no = sayi(veri.no);
     const epic = kayit(durum.epicler, no);
+    if (tur === 'epic_acildi') {
+      return epic ? { ok: false, neden: `epic ${no} zaten var` } : { ok: true, neden: '' };
+    }
     if (!epic) return { ok: false, neden: `epic ${no} yok` };
+    if (hedef === null) return { ok: true, neden: '' };
     if (tur === 'gelistirmeye_gecildi' && (epic.storyler || []).length === 0) {
       return { ok: false, neden: `epic ${no} story'si yok; geliştirmeye geçemez` };
     }
