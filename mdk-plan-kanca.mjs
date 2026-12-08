@@ -62,15 +62,30 @@ if (taslakKipi) {
   process.exit(0);
 }
 
+// 339: Epic'in gönderilmiş planı (mdk_plan_gonder) onay bekliyorsa ExitPlanMode metni değil o onaylanır.
+async function gonderimBekliyor(kok) {
+  try {
+    const { olaylariOku } = await import('./mdk-olay.mjs');
+    const { indirge } = await import('./mdk-fsm.mjs');
+    const ep = indirge(olaylariOku(kok).olaylar).epicler;
+    const e = Array.isArray(ep) ? ep.find((x) => x.no === Number(epic)) : ep[Number(epic)];
+    return Boolean(e?.planOzet);
+  } catch { return false; }
+}
+
 const gecici = mkdtempSync(join(tmpdir(), 'mdk-plan-'));
 let r;
 try {
+  if (await gonderimBekliyor(girdi.cwd || process.cwd())) {
+    r = spawnSync(process.execPath, [join(burada, 'mdk-epic.mjs'), 'plan-onay', epic], { cwd: girdi.cwd || process.cwd(), encoding: 'utf8' });
+  } else {
   const dosya = join(gecici, 'plan.md');
   writeFileSync(dosya, plan);
   r = spawnSync(process.execPath, [join(burada, 'mdk-epic.mjs'), 'plan-onay', epic, dosya], {
     cwd: girdi.cwd || process.cwd(),
     encoding: 'utf8',
   });
+  }
 } finally {
   rmSync(gecici, { recursive: true, force: true });
 }

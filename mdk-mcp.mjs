@@ -3,7 +3,8 @@
 // Taşıma: stdio, satır satır JSON-RPC 2.0. MCP SDK yok; yalnız Node yerleşikleri.
 // Proje kökü MDK_PROJE (yoksa çalışma dizini). Betikler bu dosyanın klasöründen; MDK_MCP_BETIK_DIZINI ile değişir (test için).
 import { spawn } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -68,6 +69,20 @@ const ARAC = {
       if (!tamSayi(a.no)) return gecersiz('no');
       if (a.islem === 'karar' || a.islem === 'figma' || a.islem === 'ana') return a.deger ? calistir('mdk-epic.mjs', [a.islem, String(a.no), a.deger]) : gecersiz('deger');
       return calistir('mdk-epic.mjs', [a.islem, String(a.no)]);
+    },
+  },
+  mdk_plan_gonder: {
+    aciklama: 'Planı motora tipli taslak olarak gönderir (mdk-epic.mjs plan-gonder): story\'ler (- [ ] N. + Kabul + Ne + Kapı), ## Hazır çözüm ve ## Sadelik öngörüsü doğrulanır; Epic onay bekler, story\'ler kullanıcı "Planı onayla" deyince yazılır. PLAN.md\'yi elle düzenleme.',
+    sema: { type: 'object', properties: { epic: { type: 'integer' }, plan: { type: 'string' } }, required: ['epic', 'plan'] },
+    async cagir(a) {
+      if (!tamSayi(a.epic)) return gecersiz('epic');
+      if (typeof a.plan !== 'string' || !a.plan.trim()) return gecersiz('plan');
+      const d = mkdtempSync(join(tmpdir(), 'mdk-plan-gonder-'));
+      try {
+        const dosya = join(d, 'plan.md');
+        writeFileSync(dosya, a.plan);
+        return await calistir('mdk-epic.mjs', ['plan-gonder', String(a.epic), dosya]);
+      } finally { rmSync(d, { recursive: true, force: true }); }
     },
   },
   mdk_orca_kos: {

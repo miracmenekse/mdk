@@ -4,7 +4,8 @@
 //   node mdk-epic.mjs tartis <no> [--persona …] [--neden …]
 //   node mdk-epic.mjs karar <no> onay
 //   node mdk-epic.mjs gelistir <no>
-//   node mdk-epic.mjs plan-onay <no> <plan-dosyası>
+//   node mdk-epic.mjs plan-gonder <no> <plan-dosyası>   (339: doğrular, Epic onay bekler; story yazmaz)
+//   node mdk-epic.mjs plan-onay <no> [plan-dosyası]     (dosya yoksa gönderilmiş planı onaylar)
 //   node mdk-epic.mjs figma <no> <url>
 //   node mdk-epic.mjs ana <no> <ad>
 //   node mdk-epic.mjs durum [no]
@@ -22,7 +23,7 @@ import { denetle } from './mdk-bekci.mjs';
 import { ilklendir, uygula } from './mdk-motor.mjs';
 import { indirge, gecisDenetle } from './mdk-fsm.mjs';
 import { olaylariOku } from './mdk-olay.mjs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 const betikDizini = dirname(fileURLToPath(import.meta.url));
 
@@ -295,16 +296,32 @@ if (komut === 'ac') {
   }
   await olayYaz(no, 'gelistir', olay, yeni);
   process.exit(0);
-} else if (komut === 'plan-onay') {
-  if (argv.length !== 3) kullanim('kullanım: mdk-epic.mjs plan-onay <no> <plan-dosyası>');
+} else if (komut === 'plan-gonder' || komut === 'plan-onay') {
+  // plan-gonder <no> <dosya> (339): plan doğrulanır, epic/<no>/plan-gonderilen.md'ye yazılır, plan_gonderildi olayı;
+  //   Epic onay bekler, story'ler PLAN'a yazılmaz.
+  // plan-onay <no> [dosya]: dosya yoksa gönderilmiş plan onaylanır (özeti olaydakiyle aynı olmalı); story'ler yazılır.
+  const gonder = komut === 'plan-gonder';
+  if (gonder ? argv.length !== 3 : argv.length < 2 || argv.length > 3) kullanim(gonder ? 'kullanım: mdk-epic.mjs plan-gonder <no> <plan-dosyası>' : 'kullanım: mdk-epic.mjs plan-onay <no> [plan-dosyası]');
   const no = argv[1];
   let plan;
   try { plan = readFileSync('PLAN.md', 'utf8'); } catch (e) { hata('PLAN.md okunamadı'); }
   const parsed = parse(plan);
   const kat = parsed.kategoriler.find((k) => k.no === no);
   if (!kat) hata('Epic yok');
+  const gonderilenYol = join('epic', String(no), 'plan-gonderilen.md');
+  const ozetAl = (t) => createHash('sha256').update(t).digest('hex');
   let planMetni;
-  try { planMetni = readFileSync(argv[2], 'utf8'); } catch (e) { hata(`plan okunamadı: ${argv[2]}`); }
+  if (argv[2]) {
+    try { planMetni = readFileSync(argv[2], 'utf8'); } catch (e) { hata(`plan okunamadı: ${argv[2]}`); }
+  } else {
+    // gönderilmiş planın onayı: olaydaki özet dosyayla aynı olmalı
+    let epicDurumu = null;
+    try { const ep = indirge(olaylariOku(process.cwd()).olaylar).epicler; epicDurumu = Array.isArray(ep) ? ep.find((x) => x.no === Number(no)) : ep[Number(no)]; } catch {}
+    if (!epicDurumu?.planOzet) hata(`epic ${no}: gönderilmiş plan yok; planı mdk_plan_gonder ile gönder`);
+    try { planMetni = readFileSync(gonderilenYol, 'utf8'); } catch (e) { hata(`gönderilmiş plan okunamadı: ${gonderilenYol}; planı yeniden gönder`); }
+    if (ozetAl(planMetni) !== epicDurumu.planOzet) hata(`epic ${no}: gönderilmiş plan gönderimden sonra değişmiş (özet farklı); planı yeniden gönder (mdk_plan_gonder)`);
+  }
+  const gonderilen = planMetni;
   if (planStoryleri(planMetni).length === 0) hata('planda story yok');
 
   // Numara yalnız PLAN.md'de değil arşivde de yeniden kullanılmasın; çakışan numaralar kaydırılır
@@ -314,7 +331,7 @@ if (komut === 'ac') {
   for (const m of tumu.matchAll(/^- \[[ xX]\] (\d+)\./gm)) enBuyuk = Math.max(enBuyuk, Number(m[1]));
   const kaydir = numaraKaydir(planMetni, enBuyuk);
   planMetni = kaydir.metin;
-  if (kaydir.esleme.length) {
+  if (kaydir.esleme.length && !gonder) {
     process.stdout.write(`numara çakıştı, kaydırıldı (eski → yeni):\n${kaydir.esleme.map((e) => `  ${e.eski} → ${e.yeni}`).join('\n')}\n`);
   }
   const storyler = planStoryleri(planMetni);
@@ -340,6 +357,18 @@ if (komut === 'ac') {
     hata(`Sadelik öngörüsü yüksek; "- Sadeleştirme: …" satırı eksik ya da boş (sadeleştirme önerisi yaz). ${ornekIleti}`);
   }
 
+  if (gonder) {
+    const olay = { tur: 'plan_gonderildi', varlik: 'epic', veri: { no: Number(no), ozet: ozetAl(gonderilen) }, aktor: 'yz', anahtar: olayKimligi('plan_gonderildi', no) };
+    await motorHazir(olay);
+    try {
+      mkdirSync(join('epic', String(no)), { recursive: true });
+      writeFileSync(gonderilenYol, gonderilen);
+    } catch (e) { hata(`yazma hatası: ${e.message}`); }
+    await olayYaz(no, 'plan gönderildi', olay, plan);
+    process.stdout.write(`plan gönderildi: ${storyler.length} story; Epic ${no} onay bekliyor (uygulamada "Planı onayla")\n`);
+    process.exit(0);
+  }
+
   let yeniIs = null;
   if (!isDolu) yeniIs = hazirCozumYaz(isIcerik, planBolum);
   yeniIs = sadelikYaz(yeniIs ?? isIcerik, bolumMetni(ongoru));
@@ -363,6 +392,7 @@ if (komut === 'ac') {
     mkdirSync(join('epic', String(no)), { recursive: true });
     writeFileSync(join('epic', String(no), 'is.md'), yeniIs);
     writeFileSync(join('epic', String(no), 'plan.md'), planMetni);
+    rmSync(gonderilenYol, { force: true }); // onaylanan gönderim plan.md'ye geçti
   } catch (e) {
     hata(`yazma hatası: ${e.message}`);
   }

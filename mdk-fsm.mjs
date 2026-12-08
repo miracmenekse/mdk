@@ -29,6 +29,7 @@ const HEDEF = {
   epic_acildi: 'analiz',
   tartisma_basladi: 'tartisma',
   karar_verildi: 'tasarim',
+  plan_gonderildi: 'onay_bekliyor',
   plan_onaylandi: 'gelistirme',
   gelistirmeye_gecildi: 'gelistirme',
   figma_eklendi: null,
@@ -51,7 +52,7 @@ const EPIC_IZIN = {
   analiz: new Set(['tartisma', 'tasarim', 'onay_bekliyor', 'gelistirme']),
   tartisma: new Set(['tasarim', 'onay_bekliyor', 'gelistirme']),
   tasarim: new Set(['onay_bekliyor', 'gelistirme']),
-  onay_bekliyor: new Set(['gelistirme']),
+  onay_bekliyor: new Set(['onay_bekliyor', 'gelistirme']), // yeniden gönderim ya da onay
   gelistirme: new Set(['inceleme_bekliyor', 'tamamlandi']),
   inceleme_bekliyor: new Set(['tamamlandi', 'gelistirme']),
   tamamlandi: new Set(['arsiv']),
@@ -131,13 +132,16 @@ function uygula(durum, olay) {
     return;
   }
 
-  if (tur === 'tartisma_basladi' || tur === 'karar_verildi' || tur === 'plan_onaylandi' || tur === 'gelistirmeye_gecildi') {
+  if (tur === 'tartisma_basladi' || tur === 'karar_verildi' || tur === 'plan_gonderildi' || tur === 'plan_onaylandi' || tur === 'gelistirmeye_gecildi') {
     const epic = kayit(durum.epicler, no);
     if (!epic) return;
     if (tur === 'gelistirmeye_gecildi' && (epic.storyler || []).length === 0) return;
     const hedef = HEDEF[tur];
     if (!EPIC_IZIN[epic.durum]?.has(hedef)) return;
     epic.durum = hedef;
+    // gönderilmiş planın özeti onaya kadar tutulur (339); onaylanınca düşer
+    if (tur === 'plan_gonderildi') epic.planOzet = veri.ozet || null;
+    if (tur === 'plan_onaylandi') delete epic.planOzet;
     if (tur === 'plan_onaylandi') {
       // Onaylanan plandaki story'ler Epic'e eklenir ve bekliyor başlar
       const yeniStoryler = (Array.isArray(veri.storyler) ? veri.storyler : []).map(sayi).filter((x) => x !== null);

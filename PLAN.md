@@ -671,7 +671,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/hakem-senaryo.test.mjs`
   - Bağlı: 335
 
-- [ ] 339. Plan gönderme aracı: plan motora tipli bir taslak olarak gelir
+- [x] 339. Plan gönderme aracı: plan motora tipli bir taslak olarak gelir
   - Kabul: Verilen Claude ya da Antigravity MCP ile `mdk_plan_gonder` çağırır, olunca plan doğrulanır, beklenen "plan gönderildi" olayı yazılır, Epic "onay bekliyor" olur ve story'ler henüz PLAN'a yazılmaz; Verilen eksik Kabul ya da Kapı, olunca gönderilir, beklenen araç hatayla döner ve eksik alanı söyler; Verilen uygulamada "Planı onayla" ya da ExitPlanMode kancası, olunca onay gelir, beklenen motor gönderilmiş planı (numara kaydırmalı) yazar ve Epic "gelistirme" olur; Verilen onaydan sonra plan değişmiş (özet farklı), olunca onay gelir, beklenen reddedilir ve yeniden gönderme istenir
   - Kabul onayı: evet
   - Ne: `mdk-mcp.mjs:16-80`, `mdk-motor.mjs:1-260`, `mdk-plan-kanca.mjs:30-70`.
