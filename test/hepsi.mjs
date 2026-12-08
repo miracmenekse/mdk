@@ -28,7 +28,8 @@ const SIRALI = ['mdk-adim', 'mdk-hiz', 'mdk-paralel', 'persona-tur', 'persona-go
 // hızlı kipte atlananlar: koşturucunun kendi uzun testleri (eskiden hepsi.sh'te de hızlı kipte atlanır ya da hiç koşmazdı)
 const YAVAS = ['mdk-adim', 'mdk-hiz', 'mdk-paralel', 'persona-tur', 'persona-gorev', 'mdk-incele', 'epic-onay'].map((a) => `test/${a}.test.mjs`);
 const IOS = /^test\/ios-/; // simülatör ister; yalnız kendi adımının kapısında koşar
-const DISARIDA = ['test/hepsi-hizli.test.mjs']; // hepsi.mjs'i kendisi koşar (sonsuz döngü)
+const DISARIDA = ['test/hepsi-hizli.test.mjs', // hepsi.mjs'i kendisi koşar (sonsuz döngü)
+  'test/uygulama-gizli-pencere.test.mjs']; // OS odağı ister (masaüstü durumuna bağlı); yalnız kendi adımının (293) kapısında koşar
 
 const dosyalar = [];
 for (const d of ['panel', 'etki', 'test']) {
