@@ -18,12 +18,12 @@ test('farklı dosyalara dokunan storyler aynı anda başlatılabilir ve satır a
   ].join('\n');
 
   assert.deepEqual(storyDosyalari(adimBlogu(plan, 287)), {
-    dosyalar: ['a.mjs'],
+    dosyalar: ['a.mjs', 'test/a.test.mjs'], // 334: kapı yolu da sayılır
     bagli: [],
     tekil: false,
   });
   assert.deepEqual(storyDosyalari(adimBlogu(plan, 288)), {
-    dosyalar: ['b.mjs'],
+    dosyalar: ['b.mjs', 'test/b.test.mjs'],
     bagli: [],
     tekil: false,
   });
@@ -110,7 +110,7 @@ test('dosyası belli olmayan story tekil sayılır ve yalnız kimse koşmuyorken
   ].join('\n');
 
   assert.deepEqual(storyDosyalari(adimBlogu(plan, 20)), {
-    dosyalar: [],
+    dosyalar: ['test/genel.test.mjs'], // Ne yolu yok → yine tekil
     bagli: [],
     tekil: true,
   });

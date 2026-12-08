@@ -627,7 +627,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/mdk-uzlas.test.mjs`
   - Bağlı: 331
 
-- [ ] 334. Bağımsızlık hesabına kapı dosyaları da girer
+- [x] 334. Bağımsızlık hesabına kapı dosyaları da girer
   - Kabul: Verilen iki story farklı kod ama aynı test dosyasına dokunuyor, olunca başlatılabilirlik hesaplanır, beklenen yalnız küçük numaralı başlar; Verilen kapısı `node -e` olan story, olunca hesaplanır, beklenen kapı yolu eklenmez; Verilen kapı `test/hepsi.mjs` içeriyor, olunca hesaplanır, beklenen story tekil olur; Verilen `- Ne:` satırının altındaki girintili satırlarda dosya yolu var, olunca hesaplanır, beklenen o yollar da sayılır
   - Kabul onayı: evet
   - Ne: `mdk-bagimsiz.mjs:42-62`.

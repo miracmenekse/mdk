@@ -39,12 +39,38 @@ function bagliNumaralari(blok) {
 }
 
 // Adım bloğundan dokunulan dosyaları, bağlı story numaralarını ve tekil koşu durumunu döner.
+// `- Ne:` satırı ve altındaki daha girintili satırlar (bir sonraki kardeş `- Alan:` satırına kadar).
+function neMetni(metin) {
+  const satirlar = metin.split(/\r?\n/);
+  const i = satirlar.findIndex((s) => /^\s*-\s*Ne:/.test(s));
+  if (i < 0) return '';
+  const girinti = satirlar[i].match(/^\s*/)[0].length;
+  const parca = [satirlar[i].replace(/^\s*-\s*Ne:\s*/, '')];
+  for (let j = i + 1; j < satirlar.length; j++) {
+    const s = satirlar[j];
+    if (!s.trim()) continue;
+    if (s.match(/^\s*/)[0].length <= girinti) break;
+    parca.push(s);
+  }
+  return parca.join('\n');
+}
+
+// `- Kapı:` komutlarındaki `node <yol>` betik yolları (`node -e` yol değildir).
+function kapiYollari(metin) {
+  const bulunan = new Set();
+  for (const m of metin.matchAll(/^\s*-\s*Kapı:\s*(.*)$/gm)) {
+    for (const k of m[1].matchAll(/\bnode\s+(?!-)(\.?\/?[A-Za-z0-9_][A-Za-z0-9_./-]*\.(?:mjs|cjs|js|sh))/g)) bulunan.add(k[1].replace(/^\.\//, ''));
+  }
+  return [...bulunan];
+}
+
 export function storyDosyalari(blok) {
   const metin = String(blok || '');
-  const neEslesme = metin.match(/^\s*-\s*Ne:\s*(.*)$/m);
-  const dosyalar = neYollari(neEslesme ? neEslesme[1] : '');
+  const neDosyalari = neYollari(neMetni(metin));
+  const dosyalar = [...new Set([...neDosyalari, ...kapiYollari(metin)])];
   const bagli = bagliNumaralari(metin);
-  const tekil = dosyalar.length === 0 || dosyalar.some((d) => ORTAK_DOSYALAR.has(d));
+  // Ne yolu olmayan story tekil kalır; ortak dosyaya (kapıdaki test/hepsi.mjs dahil) dokunan da tekil
+  const tekil = neDosyalari.length === 0 || dosyalar.some((d) => ORTAK_DOSYALAR.has(d));
   return { dosyalar, bagli, tekil };
 }
 
