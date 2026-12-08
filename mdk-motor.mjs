@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +29,9 @@ function panoOku(kok) {
 }
 
 export async function ilklendir(kok) {
-  const plan = parse(tumPlanMetni(kok));
+  let metin = '';
+  try { metin = tumPlanMetni(kok); } catch { metin = ''; } // PLAN.md'siz kök (yalnız pano)
+  const plan = parse(metin);
   const pano = panoOku(kok);
   const olaylar = [];
 
@@ -100,7 +102,9 @@ export async function uygula(kok, olay, { mesaj, sahne, ekYollar = [] } = {}) {
 
   const sonuc = await olayEkle(kok, olay);
   const guncel = indirge(olaylariOku(kok).olaylar);
-  const yollar = [...new Set([GUNLUK, ...(await izdusumUygula(kok, guncel)), ...ekYollar])];
+  // ek yol diskte yoksa yalnız git'te izleniyorsa (silme) eklenir; aksi hâlde `git add` tümden düşerdi
+  const izlenen = (y) => existsSync(join(kok, y)) || (existsSync(join(kok, '.git')) && git(kok, 'ls-files', '--', y).stdout.trim() !== '');
+  const yollar = [...new Set([GUNLUK, ...(await izdusumUygula(kok, guncel)), ...ekYollar.filter(izlenen)])];
 
   if (!sonuc.yeni && yollar.length === 1) return sonuc;
   if (!existsSync(join(kok, '.git'))) return sonuc;
@@ -111,6 +115,23 @@ export async function uygula(kok, olay, { mesaj, sahne, ekYollar = [] } = {}) {
     git(kok, 'commit', '-qm', baslik, '--', ...yollar);
   }
   return sonuc;
+}
+
+// Komut yazıcısı (panel, CLI): göç → geçiş denetimi → `yaz()` (dosyaları yazar) → olay + izdüşüm + tek commit.
+// Reddedilirse hiçbir dosya ve günlük değişmez (göçün eklediği de geri alınır): { ok: false, neden }.
+export async function yazVeUygula(kok, olay, { mesaj, ekYollar = [], yaz } = {}) {
+  const gunluk = join(kok, GUNLUK);
+  const onceki = existsSync(gunluk) ? readFileSync(gunluk) : null;
+  const geriAl = () => {
+    if (onceki === null) rmSync(gunluk, { force: true });
+    else writeFileSync(gunluk, onceki);
+  };
+  await ilklendir(kok);
+  const denetim = gecisDenetle(indirge(olaylariOku(kok).olaylar), olay);
+  if (!denetim.ok) { geriAl(); return { ok: false, neden: denetim.neden }; }
+  if (yaz) await yaz();
+  await uygula(kok, olay, { mesaj, ekYollar });
+  return { ok: true };
 }
 
 // Koşturucu sonucu (mdk-adim, mdk-rol, mdk-isci…): story'nin olaylarını sırayla yazar; sonuncusu `secenek`le

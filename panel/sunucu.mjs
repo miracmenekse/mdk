@@ -16,6 +16,8 @@ import { yazmaIzni, uzakAyar } from './uzak.mjs';
 import { takimDenetle } from './persona.mjs';
 import { doktorRaporu } from '../mdk-doktor.mjs';
 import { planYapisi } from './plan-yapi.mjs';
+import { yazVeUygula } from '../mdk-motor.mjs';
+import { randomUUID } from 'node:crypto';
 
 const IP = '127.0.0.1';
 
@@ -475,6 +477,19 @@ export async function baslat(dir, port, { calistir } = {}) {
 
   // POST /api/gorev-model: `Görev <tür>:` satırındaki bir modeli değiştirir/yedek ekler.
   // Gövde { gorev, sira, model }; yalnız o satır yazılır, dosyanın geri kalanı korunur.
+  // Yazımı motordan geçirir: göç → geçiş denetimi → yaz() → olay + izdüşüm + tek commit (git deposuysa).
+  // Reddedilirse 409, yazım hatasında 500 döner ve false; dosya ve günlük değişmez.
+  const motorla = async (yanit, olay, secenek, hataMetni = 'yazılamadı') => {
+    try {
+      const r = await yazVeUygula(kok, { aktor: 'insan', anahtar: `${olay.tur}:${randomUUID()}`, ...olay }, secenek);
+      if (!r.ok) { hata(yanit, 409, r.neden || 'motor reddetti'); return false; }
+      return true;
+    } catch (e) {
+      hata(yanit, 500, hataMetni);
+      return false;
+    }
+  };
+
   const gorevModelAl = (istek, yanit) => {
     const izin = yazmaIzni(istek.headers, uzakAyar(kok));
     if (!izin.izin) {
@@ -502,7 +517,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       parcalar.push(parca);
     });
 
-    istek.on('end', () => {
+    istek.on('end', async () => {
       if (kesildi) return;
 
       let girdi;
@@ -522,12 +537,9 @@ export async function baslat(dir, port, { calistir } = {}) {
         return;
       }
 
-      try {
-        writeFileSync(join(kok, 'PLAN.md'), yeni);
-      } catch {
-        hata(yanit, 500, 'PLAN.md yazılamadı');
-        return;
-      }
+      const olay = { tur: 'ayar_degisti', varlik: 'ayar', veri: { ayar: 'gorev', gorev: girdi?.gorev, sira: girdi?.sira, model: girdi?.model } };
+      const ok = await motorla(yanit, olay, { mesaj: `ayar: görev ${girdi?.gorev}`, ekYollar: ['PLAN.md'], yaz: () => writeFileSync(join(kok, 'PLAN.md'), yeni) }, 'PLAN.md yazılamadı');
+      if (!ok) return;
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       yanit.end(JSON.stringify({ tamam: true }));
       planla();
@@ -568,7 +580,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       parcalar.push(parca);
     });
 
-    istek.on('end', () => {
+    istek.on('end', async () => {
       if (kesildi) return;
 
       let girdi;
@@ -597,13 +609,9 @@ export async function baslat(dir, port, { calistir } = {}) {
 
       const yol = join(kok, 'PLAN.md');
       const gecici = join(kok, `PLAN.md.${process.pid}.tmp`);
-      try {
-        writeFileSync(gecici, yeni);
-        renameSync(gecici, yol);
-      } catch {
-        hata(yanit, 500, 'PLAN.md yazılamadı');
-        return;
-      }
+      const olay = { tur: 'ayar_degisti', varlik: 'ayar', veri: { ayar: 'profil', ad: girdi.ad } };
+      const ok = await motorla(yanit, olay, { mesaj: `ayar: profil ${girdi.ad}`, ekYollar: ['PLAN.md'], yaz: () => { writeFileSync(gecici, yeni); renameSync(gecici, yol); } }, 'PLAN.md yazılamadı');
+      if (!ok) return;
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       yanit.end(JSON.stringify({ tamam: true, etkin: girdi.ad }));
       planla();
@@ -646,7 +654,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       parcalar.push(parca);
     });
 
-    istek.on('end', () => {
+    istek.on('end', async () => {
       if (kesildi) return;
 
       let girdi;
@@ -690,18 +698,13 @@ export async function baslat(dir, port, { calistir } = {}) {
         return;
       }
 
-      try {
-        yapilacakYaz(kok, liste);
-      } catch {
-        hata(yanit, 500, 'yapilacaklar.json yazılamadı');
-        return;
-      }
       const yollar = ['yapilacaklar.json'];
       if (girdi?.islem === 'ekle' && ekler.length) yollar.push(`yapilacak-ek/${liste.at(-1).id}`);
-      if (existsSync(join(kok, '.git'))) {
-        spawnSync('git', ['add', ...yollar], { cwd: kok });
-        spawnSync('git', ['commit', '-qm', konu, '--', ...yollar], { cwd: kok });
-      }
+      const olay = girdi?.islem === 'ekle'
+        ? { tur: 'pano_eklendi', varlik: 'pano', veri: { id: liste.at(-1).id, baslik: liste.at(-1).baslik, durum: 'bekliyor' } }
+        : { tur: 'pano_degisti', varlik: 'pano', veri: { id: Number(girdi.id), islem: girdi.islem, ...(girdi.durum ? { durum: girdi.durum } : {}) } };
+      const ok = await motorla(yanit, olay, { mesaj: konu, ekYollar: yollar, yaz: () => yapilacakYaz(kok, liste) }, 'yapilacaklar.json yazılamadı');
+      if (!ok) return;
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       yanit.end(JSON.stringify({ tamam: true, liste }));
     });
@@ -789,7 +792,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       cocuk.stdout.on('data', (d) => { cikti += d; });
       cocuk.stderr.on('data', (d) => { hatali += d; });
       cocuk.on('error', () => bitir(500, 'Epic betiği başlatılamadı'));
-      cocuk.on('close', (kod) => {
+      cocuk.on('close', async (kod) => {
         if (bitti) return;
         const satirlar = (s) => s.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
         const sonSatir = (s) => satirlar(s).at(-1) || '';
@@ -800,16 +803,14 @@ export async function baslat(dir, port, { calistir } = {}) {
         }
         const epic = Number(son);
         const yeni = yapilacakOku(kok).map((o) => (o.id === id ? { ...o, epic } : o));
+        let sonuc;
         try {
-          yapilacakYaz(kok, yeni);
+          sonuc = await yazVeUygula(kok, { tur: 'pano_epic_baglandi', varlik: 'pano', veri: { id, epic }, aktor: 'insan', anahtar: `pano_epic_baglandi:${randomUUID()}` }, { mesaj: `yapılacak: epic #${id}`, ekYollar: ['yapilacaklar.json'], yaz: () => yapilacakYaz(kok, yeni) });
         } catch {
           bitir(500, 'yapilacaklar.json yazılamadı');
           return;
         }
-        if (existsSync(join(kok, '.git'))) {
-          spawnSync('git', ['add', 'yapilacaklar.json'], { cwd: kok });
-          spawnSync('git', ['commit', '-qm', `yapılacak: epic #${id}`, '--', 'yapilacaklar.json'], { cwd: kok });
-        }
+        if (!sonuc.ok) { bitir(409, sonuc.neden || 'motor reddetti'); return; }
         bitti = true;
         yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
         yanit.end(JSON.stringify({ tamam: true, epic, liste: yeni }));
@@ -851,7 +852,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       parcalar.push(parca);
     });
 
-    istek.on('end', () => {
+    istek.on('end', async () => {
       if (kesildi) return;
 
       let girdi;
@@ -913,13 +914,9 @@ export async function baslat(dir, port, { calistir } = {}) {
       cikti.splice(kabulIdx + 1, 0, indent + '- Kabul onayı: evet');
       const yol = join(kok, 'PLAN.md');
       const gecici = join(kok, `PLAN.md.${process.pid}.tmp`);
-      try {
-        writeFileSync(gecici, cikti.join('\n'));
-        renameSync(gecici, yol);
-      } catch {
-        hata(yanit, 500, 'PLAN.md yazılamadı');
-        return;
-      }
+      const olay = { tur: 'kabul_onaylandi', varlik: 'story', veri: { no } };
+      const ok = await motorla(yanit, olay, { mesaj: `adım ${no}: kabul onayı`, ekYollar: ['PLAN.md'], yaz: () => { writeFileSync(gecici, cikti.join('\n')); renameSync(gecici, yol); } }, 'PLAN.md yazılamadı');
+      if (!ok) return;
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       yanit.end(JSON.stringify({ tamam: true }));
       planla();

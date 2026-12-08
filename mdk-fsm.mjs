@@ -37,6 +37,12 @@ const HEDEF = {
   story_basarisiz: 'basarisiz',
   story_birlesti: 'birlesti',
   story_geri_alindi: 'bekliyor',
+  // durum değiştirmeyen kayıt olayları (panel/CLI yazımları)
+  kabul_onaylandi: null,
+  ayar_degisti: null,
+  pano_eklendi: null,
+  pano_degisti: null,
+  pano_epic_baglandi: null,
 };
 
 // Epic geçiş izinleri: mevcut durum → izinli hedefler.
@@ -197,6 +203,18 @@ export function gecisDenetle(durum, olay) {
   const veri = olay.veri || {};
   if (!Object.hasOwn(HEDEF, tur)) return { ok: false, neden: `bilinmeyen olay: ${tur}` };
   const hedef = HEDEF[tur];
+
+  // Ayar ve pano kayıtları her zaman yazılabilir
+  if (varlik === 'ayar' || varlik === 'pano') return { ok: true, neden: '' };
+
+  // Kabul onayı: bilinmeyen story (numaralı Epic dışı) serbest; geçmiş story'ye onay anlamsız → red
+  if (tur === 'kabul_onaylandi') {
+    const story = kayit(durum.storyler, sayi(veri.no));
+    if (story && (story.durum === 'gecti' || story.durum === 'birlesti')) {
+      return { ok: false, neden: `story ${veri.no} zaten ${story.durum}; Kabul onayı verilemez` };
+    }
+    return { ok: true, neden: '' };
+  }
 
   if (varlik === 'epic' || tur.startsWith('epic')) {
     const no = sayi(veri.no);

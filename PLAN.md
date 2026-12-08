@@ -1321,7 +1321,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/isci-motor.test.mjs`
   - Bağlı: 322
 
-- [ ] 329. Uygulama yazıcıları motordan geçer: commit edilmemiş PLAN satırı kalmaz
+- [x] 329. Uygulama yazıcıları motordan geçer: commit edilmemiş PLAN satırı kalmaz
   - Kabul: Verilen uygulamada Kabul onayı verilir, olunca bakılır, beklenen PLAN.md değişikliği ve olay aynı commit'te olur ve çalışma ağacı temiz kalır; Verilen görev modeli ya da profil değişir, olunca bakılır, beklenen "ayar değişti" olayıyla commit atılır; Verilen pano maddesi eklenir ya da Epic'e çevrilir, olunca bakılır, beklenen olay yazılır ve commit konusu eskisi gibi "yapılacak: …" olur; Verilen motor geçişi reddeder, olunca istek yanıtlanır, beklenen 409 döner ve dosya değişmez
   - Kabul onayı: evet
   - Ne: `panel/sunucu.mjs:461-918`.
