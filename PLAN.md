@@ -1186,7 +1186,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 73 — UI'ın değiştirilmesi. bu konuyu derinlemesine araştıracağız. Eski panelde kurduğumuz yapıp artık kullanımıyoruz. bunu güncel ile değiştirmemiz lazım.
 - Durum: gelistirme
 
-- [ ] 346. Plan taslağı yakalanır ve yapılandırılmış olarak sunulur
+- [x] 346. Plan taslağı yakalanır ve yapılandırılmış olarak sunulur
   - Kabul: Verilen Claude plan modunda `ExitPlanMode` çağırır, olunca PreToolUse kancası çalışır, beklenen plan metni `epic/<no>/plan-taslak.md`'ye yazılır ve PLAN.md değişmez; Verilen `plan-taslak.md` var, olunca `/api/epic?no=` istenir, beklenen yanıtta `taslak.yapi` içinde bağlam, hazır çözüm, senaryolar ve story'ler (her story'de no, başlık, Verilen/olunca/beklenen'e ayrılmış kabul, ne, kapı) gelir; Verilen story'de Kapı eksik, olunca yapı çıkarılır, beklenen `uyarilar` içinde "story N: Kapı eksik" bulunur; Verilen plan onaylanmış ve `plan.md` var, olunca `/api/epic` istenir, beklenen aynı biçimde `onayli.yapi` gelir
   - Kabul onayı: evet
   - Ne: `panel/plan-yapi.mjs` (yeni), `mdk-plan-kanca.mjs`, `uygulama/terminal.mjs:55-66`, `panel/sunucu.mjs:1254-1316`.

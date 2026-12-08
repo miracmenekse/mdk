@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Claude Code PostToolUse · ExitPlanMode kancası (story 259): onaylanan plandaki story'leri
-// `mdk-epic.mjs plan-onay` ile PLAN.md'ye Kabul onaylı yazar. Tek onay: kullanıcı planı onaylayınca yeter.
-// Kullanım: node mdk-plan-kanca.mjs <epic>   (stdin: Claude Code kanca girdisi JSON)
+// Claude Code · ExitPlanMode kancası (story 259, adım 346).
+// PreToolUse `--taslak`: plan metnini epic/<no>/plan-taslak.md'ye yazar (PLAN.md'ye dokunmaz).
+// PostToolUse (kip yok): onaylanan plandaki story'leri `mdk-epic.mjs plan-onay` ile PLAN.md'ye Kabul onaylı yazar.
+// Kullanım: node mdk-plan-kanca.mjs [--taslak] <epic>   (stdin: Claude Code kanca girdisi JSON)
 // Yalnız Node yerleşikleri.
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,8 +19,10 @@ function bitir(kod, mesaj) {
   process.exit(kod);
 }
 
-const epic = process.argv[2];
-if (!epic) bitir(2, 'kullanım: node mdk-plan-kanca.mjs <epic>');
+const argumanlar = process.argv.slice(2);
+const taslakKipi = argumanlar[0] === '--taslak';
+const epic = taslakKipi ? argumanlar[1] : argumanlar[0];
+if (!epic) bitir(2, 'kullanım: node mdk-plan-kanca.mjs [--taslak] <epic>');
 
 let girdi;
 try {
@@ -42,6 +45,19 @@ function planBul(g) {
 
 const plan = planBul(girdi);
 if (plan === null) bitir(2, 'Plan okunamadı: kanca girdisinde plan metni ya da plan dosyası yok');
+
+// Taslak kipi: planı epic/<no>/plan-taslak.md'ye yaz, plan-onay çağırma, PLAN.md'ye dokunma.
+if (taslakKipi) {
+  const kokDizin = girdi.cwd || process.cwd();
+  const dizin = join(kokDizin, 'epic', String(epic));
+  try {
+    mkdirSync(dizin, { recursive: true });
+    writeFileSync(join(dizin, 'plan-taslak.md'), plan);
+  } catch (e) {
+    bitir(2, `Plan taslağı yazılamadı: ${e.message}`);
+  }
+  process.exit(0);
+}
 
 const gecici = mkdtempSync(join(tmpdir(), 'mdk-plan-'));
 let r;

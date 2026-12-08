@@ -15,6 +15,7 @@ import { yapilacakOku, yapilacakEkle, yapilacakDurum, yapilacakTasi, yapilacakSi
 import { yazmaIzni, uzakAyar } from './uzak.mjs';
 import { takimDenetle } from './persona.mjs';
 import { doktorRaporu } from '../mdk-doktor.mjs';
+import { planYapisi } from './plan-yapi.mjs';
 
 const IP = '127.0.0.1';
 
@@ -1293,6 +1294,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       }
       let planMetni = null;
       let isMetni = null;
+      let taslakMetni = null;
       if (no && /^\d+$/.test(no)) {
         try {
           const kokGercek = realpathSync(kok);
@@ -1307,10 +1309,14 @@ export async function baslat(dir, port, { calistir } = {}) {
           };
           planMetni = guvenliOku('plan.md');
           isMetni = guvenliOku('is.md');
+          taslakMetni = guvenliOku('plan-taslak.md');
         } catch {}
       }
+      // yapılandırılmış plan: taslak (PreToolUse) ve onaylı (plan.md) aynı biçimde sunulur
+      const taslak = taslakMetni !== null ? { yapi: planYapisi(taslakMetni) } : null;
+      const onayli = planMetni !== null ? { yapi: planYapisi(planMetni) } : null;
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-      yanit.end(JSON.stringify({ no, tartisma, plan: planMetni, is: isMetni }));
+      yanit.end(JSON.stringify({ no, tartisma, plan: planMetni, is: isMetni, taslak, onayli }));
       return;
     }
 

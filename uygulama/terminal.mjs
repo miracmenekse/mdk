@@ -52,14 +52,20 @@ export function terminalYoneticisi({
   const anahtar = (epic) => String(epic);
   const oturumDosyasi = (epic) => join(kok, 'epic', anahtar(epic), 'oturum.json');
 
-  // Plan onayı kancası (story 259): ExitPlanMode sonrası mdk-plan-kanca.mjs <epic> çalışır (claude'a --settings ile verilir)
+  // Plan kancaları (story 259, adım 346): PreToolUse planı epic/<no>/plan-taslak.md'ye yazar,
+  // PostToolUse onaylanan planı PLAN.md'ye işler (claude'a --settings ile verilir)
   function kancaAyarYaz(epic) {
     const dizin = join(tmpdir(), 'mdk-kanca');
     mkdirSync(dizin, { recursive: true });
     const yol = join(dizin, `${anahtar(epic)}-${createHash('sha1').update(kok).digest('hex').slice(0, 8)}.json`);
-    const komut = `node "${join(mdkKok, 'mdk-plan-kanca.mjs')}" ${anahtar(epic)}`;
+    const betik = join(mdkKok, 'mdk-plan-kanca.mjs');
+    const komut = `node "${betik}" ${anahtar(epic)}`;
+    const taslakKomut = `node "${betik}" --taslak ${anahtar(epic)}`;
     writeFileSync(yol, JSON.stringify({
-      hooks: { PostToolUse: [{ matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: komut }] }] },
+      hooks: {
+        PreToolUse: [{ matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: taslakKomut }] }],
+        PostToolUse: [{ matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: komut }] }],
+      },
     }, null, 2));
     return yol;
   }
