@@ -1184,7 +1184,40 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/denemeyi-geri-al.test.mjs` — geçici git deposunda `mdk-ortak.mjs`'ten `denemeyiGeriAl` ile: (a) HEAD = cp, izlenen dosya değiştirilmiş ve izlenmeyen `yeni.txt` eklenmiş, `.mdk-log/x.log` var → çağrıdan sonra izlenen dosya commit'teki hâlinde, `yeni.txt` yok, `.mdk-log/x.log` duruyor, `ok: true`, dönen cp aynı. (b) cp alındıktan sonra başka bir commit (`baska.txt`) atılmış ve izlenen bir dosya kirli → çağrıdan sonra HEAD o commit, `baska.txt` diskte, kirli dosya HEAD hâline dönmüş, `ok: true`, dönen cp yeni HEAD, `uyari` boş değil. (c) cp'den ayrılan bir dala `git checkout -B` ile geçilmiş (cp HEAD'in atası değil) ve bir dosya kirli → `ok: false`, kirli dosyanın içeriği değişmemiş, HEAD değişmemiş. (d) Davranış: `mdk-rol.mjs` ve `mdk-adim.mjs` içinde artık `'reset', '-q', '--hard', CP` geçmez.
 
 ## Epic 73 — UI'ın değiştirilmesi. bu konuyu derinlemesine araştıracağız. Eski panelde kurduğumuz yapıp artık kullanımıyoruz. bunu güncel ile değiştirmemiz lazım.
-- Durum: analiz
+- Durum: gelistirme
+
+- [ ] 346. Plan taslağı yakalanır ve yapılandırılmış olarak sunulur
+  - Kabul: Verilen Claude plan modunda `ExitPlanMode` çağırır, olunca PreToolUse kancası çalışır, beklenen plan metni `epic/<no>/plan-taslak.md`'ye yazılır ve PLAN.md değişmez; Verilen `plan-taslak.md` var, olunca `/api/epic?no=` istenir, beklenen yanıtta `taslak.yapi` içinde bağlam, hazır çözüm, senaryolar ve story'ler (her story'de no, başlık, Verilen/olunca/beklenen'e ayrılmış kabul, ne, kapı) gelir; Verilen story'de Kapı eksik, olunca yapı çıkarılır, beklenen `uyarilar` içinde "story N: Kapı eksik" bulunur; Verilen plan onaylanmış ve `plan.md` var, olunca `/api/epic` istenir, beklenen aynı biçimde `onayli.yapi` gelir
+  - Kabul onayı: evet
+  - Ne: `panel/plan-yapi.mjs` (yeni), `mdk-plan-kanca.mjs`, `uygulama/terminal.mjs:55-66`, `panel/sunucu.mjs:1254-1316`.
+    - `planYapisi(metin)` saf olmalı. `mdk-plan-onay.mjs` `planStoryleri`/`hazirCozumBolumu` ve `mdk-senaryo.mjs` `senaryolar` yeniden kullanılır; Verilen/olunca/beklenen ayrımı ek yapılır.
+    - `mdk-plan-kanca.mjs --taslak <epic>` kipi plan-onay çağırmaz, yalnız dosya yazar.
+    - `kancaAyarYaz` PreToolUse girdisi ekler.
+    - `.gitignore`'a `epic/*/plan-taslak.md` eklenir.
+    - Önce gerçek bir oturumla PreToolUse girdisinde planın nerede geldiği ölçülür (`tool_input.plan` / `planFilePath` / transkript).
+  - Kapı: `node test/plan-yapi.test.mjs`
+
+- [ ] 347. Epic ekranında aşama şeridi ve plan kartları
+  - Kabul: Verilen taslak yapısı var ve onay yok, olunca Epic açılır, beklenen sağ bölmenin üstünde dokuz aşamalı şerit görünür ve "Onay" aşaması "bekliyor" işaretlidir; Verilen taslakta 3 senaryo var, olunca bakılır, beklenen her biri "Verilen / olunca / beklenen" satırlı ayrı kart olarak görünür; Verilen story'nin Kapı'sı var, olunca story kartındaki "teknik ayrıntı" açılır, beklenen kapı komutu ve Ne yolları görünür; Verilen yapıda uyarı var, olunca bakılır, beklenen uyarı kutusu story'lerin üstünde görünür; Verilen tartışma ve etki yok, olunca bakılır, beklenen o aşamalar "atlandı" diye soluk görünür; Verilen açık ya da koyu tema, olunca bakılır, beklenen iki temada da okunur
+  - Kabul onayı: evet
+  - Ne: `uygulama/ekran/plan-gorunum.mjs` (yeni), `uygulama/ekran/stil.css`.
+    - Saf `asamaSeridiHtml(epik, yapi)` ve `planKartlariHtml(yapi)`.
+    - Balon görünümü `panel/ciz.mjs:665` `epicBalon` kalıbından taşınır: `tartismaHtml(tartisma)`.
+    - Yalnız var olan jetonlar ve `wa-*` bileşenleri kullanılır.
+  - Kapı: `node test/uygulama-plan-gorunum.test.mjs`
+
+- [ ] 348. Plan görünümü Epic ekranına bağlanır, canlı yenilenir; epikler hatası düzelir
+  - Kabul: Verilen Claude terminalde plan yazıp ExitPlanMode çağırdı, olunca `plan-taslak.md` oluşur, beklenen sağ bölme sayfa yenilenmeden plan kartlarını ve "Plan hazır: terminalde onayla" çağrısını gösterir; Verilen plan onaylandı, olunca story'ler PLAN.md'ye yazılır, beklenen şeritte Onay tamam, Koşu etkin olur ve onaylanan plan kartları "Onaylanan plan" başlığıyla açılır-kapanır kalır; Verilen Epic'in kararı alındı, olunca Epic açılır, beklenen karar durumu görünür (`epikler` okunur); Verilen Epic'te tartışma var, olunca açılır, beklenen balonlar Tartışma aşamasında görünür; Verilen yeni Epic başlatılır, olunca planlayıcı istemi gönderilir, beklenen istem planda sabit başlıklar ister (`## Bağlam`, `## Senaryolar`, `## Story'ler`, `## Hazır çözüm`, `## Sadelik öngörüsü`)
+  - Kabul onayı: evet
+  - Bağlı: 345
+  - Ne: `uygulama/ekran/epic.mjs:30-125` ve `:246-299`, `uygulama/ekran/ekran.mjs:40-60`.
+    - `epicVerisi` `epikler` okur, taslak/onayli yapıları geçirir.
+    - `epicSagHtml` şeridi ve kartları çağırır.
+    - `storyHtml` Kabul'ü senaryo kartı olarak çizer.
+    - İstem metni güncellenir.
+    - Yenileme var olan dosya izleme olayına bağlanır (`uygulama/kopru.mjs`).
+  - Kapı: `node test/uygulama-epic-plan-bagla.test.mjs`
+  - İncele: evet
 
 ## Epic 74 — sistemi determinisitik bir siteme geçirmek. ve bunuda ayrıca sistemin…
 - Durum: gelistirme
