@@ -83,7 +83,7 @@
     "id": 14,
     "baslik": "bu panelde geliştirilecek başka ne kaldı?",
     "not": "",
-    "durum": "bekliyor",
+    "durum": "bitti",
     "epic": 63,
     "ts": "2026-12-05T20:48:24.657Z"
   },
@@ -91,7 +91,7 @@
     "id": 15,
     "baslik": "geri kalan işlerin tamamını bitirelim.",
     "not": "",
-    "durum": "bekliyor",
+    "durum": "bitti",
     "epic": 65,
     "ts": "2026-12-05T22:50:42.633Z"
   },
@@ -99,7 +99,7 @@
     "id": 16,
     "baslik": "MDK'da bir ürün proje geliştirirken bilişsel yükün az olması, karmaşıklığın az olması gerekiyor.bunu gözetmek için geliştirme aşamasında bu kaygıları gözeten bir yapı kurmamız gerekiyor, bu konu üzerine personları tartıştır.",
     "not": "",
-    "durum": "bekliyor",
+    "durum": "bitti",
     "epic": 68,
     "ts": "2026-12-06T09:56:41.209Z"
   },
@@ -107,7 +107,7 @@
     "id": 17,
     "baslik": "panoya bir bilgi girerken sınır istiyor, ben böyle bir şey istemiyorum. buradan YZ'ye girebileceğimiz her şeyin girilebilmesini istiyorum.persona tartıştır.",
     "not": "",
-    "durum": "bekliyor",
+    "durum": "bitti",
     "epic": 69,
     "ts": "2026-12-06T09:57:34.984Z"
   },
@@ -115,7 +115,7 @@
     "id": 18,
     "baslik": "claudemni yaptığı tesler bilgisayarı kullanılmaz bırakıyor. bunu değiştireceğiz. kişinin normal akışını bozamayız. yapılacaklar  listesine al",
     "not": "",
-    "durum": "bekliyor",
+    "durum": "bitti",
     "epic": 70,
     "ts": "2026-12-06T14:12:35.577Z"
   },
@@ -131,7 +131,7 @@
     "id": 20,
     "baslik": "burada işlerin paralel gitmesini yapamıyoruz. bunu düzeltmek istiyorum. sistem paralel işlere izin verecek şekilde olmalı. buna göre kod yazmalı",
     "not": "",
-    "durum": "bekliyor",
+    "durum": "bitti",
     "epic": 72,
     "ts": "2026-12-06T18:40:10.071Z"
   },
@@ -139,7 +139,7 @@
     "id": 21,
     "baslik": "UI'ın değiştirilmesi. bu konuyu derinlemesine araştıracağız. Eski panelde kurduğumuz yapıp artık kullanımıyoruz. bunu güncel ile değiştirmemiz lazım.",
     "not": "",
-    "durum": "bekliyor",
+    "durum": "bitti",
     "epic": 73,
     "ts": "2026-12-07T17:57:16.780Z"
   },
