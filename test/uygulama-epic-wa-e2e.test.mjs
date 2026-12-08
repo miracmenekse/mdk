@@ -1,11 +1,10 @@
 // Kapı: story 276 — Epic ekranı Web Awesome ile: düğmeler, metin alanları, katlanır bölümler, geri bildirim.
 // Saf HTML vakaları (epicSagHtml, storyHtml, epicKararHtml) + gerçek Electron penceresinde geçici proje klasörüyle uçtan uca.
-// Electron ikilisi yoksa ya da macOS dışındaysa gerçek pencere bölümü atlanır.
+// Electron ikilisi yoksa gerçek pencere bölümü atlanır.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KOK, depo, commit, uyu } from './yardim.mjs';
+import { ELECTRON, electronAc, KOK, depo, commit, uyu } from './yardim.mjs';
 
 const { epicSagHtml, storyHtml, epicKararHtml } = await import('../uygulama/ekran/epic.mjs');
 
@@ -72,9 +71,8 @@ const AYRINTI = {
 // ---------------------------------------------------------------------------
 // Gerçek Electron penceresi
 // ---------------------------------------------------------------------------
-const ELECTRON = join(KOK, 'uygulama', 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
-if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
-  console.log('uygulama-epic-wa-e2e gerçek pencere bölümü atlandı (Electron ikilisi yok ya da macOS değil)');
+if (!ELECTRON) {
+  console.log('uygulama-epic-wa-e2e gerçek pencere bölümü atlandı (Electron ikilisi yok)');
   console.log('uygulama-epic-wa-e2e ok');
   process.exit(0);
 }
@@ -114,32 +112,10 @@ mkdirSync(join(R, '.claude-projeler'), { recursive: true });
 const SINIR = setTimeout(() => { console.error('uygulama-epic-wa-e2e: 240 sn sınırı aşıldı'); process.exit(1); }, 240000);
 SINIR.unref();
 
-const PORT = 9400 + Math.floor(Math.random() * 400);
-const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(R, '.electron-veri')}`], {
-  cwd: join(KOK, 'uygulama'),
-  env: { ...process.env, MDK_PROJE: R, MDK_CLAUDE: SAHTE_CLAUDE, CLAUDE_PROJECTS: join(R, '.claude-projeler') },
-  stdio: 'ignore',
-});
+const e = await electronAc({ proje: R, env: { MDK_CLAUDE: SAHTE_CLAUDE, CLAUDE_PROJECTS: join(R, '.claude-projeler') }, log: false });
 
 try {
-  let sayfa = null;
-  for (let i = 0; i < 80 && !sayfa; i++) {
-    try { sayfa = (await (await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(2000) })).json()).find((x) => x.type === 'page') ?? null; } catch {}
-    if (!sayfa) await uyu(250);
-  }
-  if (!sayfa) throw new Error('pencere açılmadı');
-  const ws = new WebSocket(sayfa.webSocketDebuggerUrl);
-  let id = 0; const bek = new Map(); const hatalar = [];
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && bek.has(m.id)) { bek.get(m.id)(m); bek.delete(m.id); }
-    if (m.method === 'Runtime.exceptionThrown') hatalar.push(m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text);
-  };
-  await new Promise((coz, red) => { ws.onopen = coz; setTimeout(() => red(new Error('CDP zaman aşımı')), 10000); });
-  const gonder = (method, params = {}) => new Promise((coz) => { const i = ++id; bek.set(i, coz); ws.send(JSON.stringify({ id: i, method, params })); setTimeout(() => { if (bek.delete(i)) coz({}); }, 5000); });
-  ws.onclose = () => { for (const [, coz] of bek) coz({}); bek.clear(); };
-  await gonder('Runtime.enable');
-  const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
+  const { gonder, degerlendir, hatalar } = e;
   const bekle = async (ifade, ad) => {
     for (let i = 0; i < 120; i++) { if (await degerlendir(ifade)) return; await uyu(100); }
     throw new Error(`beklenen olmadı: ${ad} · sağ: ${JSON.stringify(String(await degerlendir('document.getElementById("sag")?.innerText || ""')).slice(0, 500))} · istisnalar: ${JSON.stringify(hatalar)}`);
@@ -197,9 +173,7 @@ try {
   await kararBekle((l) => l.some((k) => k.epic === '23' && k.tur === 'red' && k.metin === 'Kapsamı daraltalım'), 'Senaryo 4: ret kaydı');
 
   assert.deepEqual(hatalar.filter(Boolean), [], 'konsol istisnası olmamalı');
-  ws.close();
 } finally {
-  c.kill();
-  await uyu(300);
+  await e.kapat();
 }
 console.log('uygulama-epic-wa-e2e ok');

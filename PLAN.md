@@ -1105,7 +1105,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node -e "const fs=require('fs'),{spawnSync}=require('child_process');const L=['gizli-pencere','ekran-e2e','istek-e2e','oturum-e2e','terminal-e2e','gecis-e2e','pano-wa','wa-e2e'];for(const f of L.slice(1))if(/spawn\(ELECTRON/.test(fs.readFileSync('test/uygulama-'+f+'.test.mjs','utf8')))throw new Error('taşınmadı: '+f);for(const f of L){const r=spawnSync(process.execPath,['test/uygulama-'+f+'.test.mjs'],{encoding:'utf8',timeout:300000});const o=(r.stdout||'')+(r.stderr||'');if(r.status!==0)throw new Error(f+' kırmızı\n'+o.slice(-2000));if(/atlandı/.test(o))throw new Error(f+' atlandı: bu makinede ikili var, koşmalı')}"`
   - Yürütücü: claude
 
-- [ ] 295. Kalan 8 Electron testinin taşınması
+- [x] 295. Kalan 8 Electron testinin taşınması
   - Kabul: Verilen test klasöründe Electron açan testler, olunca hepsi koşuyor, beklenen `uygulama-gizli-pencere` dışında hiçbiri `spawn(ELECTRON` kullanmaz, hepsi gizli kipte açılır, bu makinede atlanmaz ve yeşil geçer.
   - Kabul onayı: evet
   - Ne: `test/uygulama-epic-wa-e2e`, `uygulama-epic-karar`, `uygulama-etki-iframe`, `uygulama-modeller`, `uygulama-persona-stil`, `uygulama-kosu-ekran`, `uygulama-persona`, `uygulama-pano-ek-e2e` (`.test.mjs`) içindeki açılış kodu `electronAc()` ile değiştirilir.

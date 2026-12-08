@@ -1,13 +1,11 @@
 // Kapı: story 279 — Personalar ekranı düzenli görünür (gerçek Electron + CDP, ölçülen yerleşim).
-// Electron ikilisi yoksa ya da macOS dışındaysa atlanır.
+// Electron ikilisi yoksa atlanır.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { KOK, depo, uyu } from './yardim.mjs';
+import { ELECTRON, electronAc, KOK, depo, uyu } from './yardim.mjs';
 
-const ELECTRON = join(KOK, 'uygulama', 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
-if (process.platform !== 'darwin' || !existsSync(ELECTRON)) { console.log('uygulama-persona-stil atlandı'); process.exit(0); }
+if (!ELECTRON) { console.log('uygulama-persona-stil atlandı'); process.exit(0); }
 
 const PLAN = ['Kurallar (tüm adımlar için):', '- x', '', '## Epic 7 — Deneme Epic', '- Durum: analiz', ''].join('\n');
 const TAKIM = { personalar: [
@@ -16,21 +14,12 @@ const TAKIM = { personalar: [
 ] };
 const R = depo({ 'PLAN.md': PLAN, 'persona/takim.json': JSON.stringify(TAKIM, null, 2) + '\n' });
 const SINIR = setTimeout(() => { console.error('uygulama-persona-stil: 180 sn sınırı'); process.exit(1); }, 180000); SINIR.unref();
-const PORT = 9800 + Math.floor(Math.random() * 150);
-const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(R, '.electron-veri')}`], { cwd: join(KOK, 'uygulama'), env: { ...process.env, MDK_PROJE: R }, stdio: 'ignore' });
+const e = await electronAc({ proje: R, log: false });
 
 try {
-  let sayfa = null;
-  for (let i = 0; i < 80 && !sayfa; i++) { try { sayfa = (await (await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(2000) })).json()).find((x) => x.type === 'page') ?? null; } catch {} if (!sayfa) await uyu(250); }
-  if (!sayfa) throw new Error('pencere açılmadı');
-  const ws = new WebSocket(sayfa.webSocketDebuggerUrl);
-  let id = 0; const bek = new Map();
-  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && bek.has(m.id)) { bek.get(m.id)(m); bek.delete(m.id); } };
-  await new Promise((coz, red) => { ws.onopen = coz; setTimeout(() => red(new Error('CDP zaman aşımı')), 10000); });
-  const gonder = (method, params = {}) => new Promise((coz) => { const i = ++id; bek.set(i, coz); ws.send(JSON.stringify({ id: i, method, params })); setTimeout(() => { if (bek.delete(i)) coz({}); }, 5000); });
+  const { gonder } = e;
   const ol = async (x) => (await gonder('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true })).result?.result?.value;
   const bekle = async (x, ad) => { for (let i = 0; i < 100; i++) { if (await ol(x)) return; await uyu(150); } throw new Error('beklenen olmadı: ' + ad); };
-  await gonder('Runtime.enable');
   await bekle(`!!document.querySelector('#sol [data-ekran="persona"]')?.matches(':defined')`, 'menü');
   await ol(`document.querySelector('#sol [data-ekran="persona"]').click(); true`);
   await bekle(`document.querySelectorAll('#orta .persona-kart').length === 2 && [...document.querySelectorAll('#orta wa-button, #orta wa-input')].every((e) => e.matches(':defined'))`, 'persona kartları');
@@ -64,6 +53,5 @@ try {
     // Senaryo 4: alan etiketleri (optimize eder, körlüğü, sorusu) metinden ayrışan soluk renkte
     assert.notEqual(o.etiketRenk, o.metinRenk, ek + 'Senaryo 4: etiket rengi metinden farklı');
   }
-  ws.close();
-} finally { c.kill(); await uyu(300); }
+} finally { await e.kapat(); }
 console.log('uygulama-persona-stil ok');

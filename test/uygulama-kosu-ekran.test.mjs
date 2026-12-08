@@ -2,10 +2,9 @@
 // Saf storyHtml/epicSagHtml/cubukVerisi vakaları + gerçek Electron penceresinde sahte mdk-adim ile Koştur → canlı satır → sonuç.
 // Kullanım: node test/uygulama-kosu-ekran.test.mjs
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KOK, depo, commit, uyu } from './yardim.mjs';
+import { ELECTRON, electronAc, KOK, depo, commit, uyu } from './yardim.mjs';
 
 const { storyHtml, epicSagHtml, epicAyrinti } = await import('../uygulama/ekran/epic.mjs');
 const { cubukVerisi } = await import('../uygulama/ekran/durum-cubugu.mjs');
@@ -117,9 +116,8 @@ const kosuBos = () => ({ calisan: null, sira: [], bekleyen: null, son: {} });
 // ---------------------------------------------------------------------------
 // Gerçek pencere: geçici kökte sahte mdk-adim ile "Koştur" → canlı satır → sonuç
 // ---------------------------------------------------------------------------
-const ELECTRON = join(KOK, 'uygulama', 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
-if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
-  console.log('uygulama-kosu-ekran e2e atlandı (Electron ikilisi yok ya da macOS değil)');
+if (!ELECTRON) {
+  console.log('uygulama-kosu-ekran e2e atlandı (Electron ikilisi yok)');
   console.log('uygulama-kosu-ekran ok');
   process.exit(0);
 }
@@ -159,40 +157,11 @@ writeFileSync(SAHTE_CLAUDE, '#!/usr/bin/env node\nprocess.stdout.write("SAHTE\\r
 chmodSync(SAHTE_CLAUDE, 0o755);
 commit(T, 'ilk');
 
-const PORT = 9600 + Math.floor(Math.random() * 300);
-const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(T, '.electron-veri')}`], {
-  cwd: join(T, 'uygulama'),
-  env: { ...process.env, MDK_PROJE: T, MDK_CLAUDE: SAHTE_CLAUDE },
-  stdio: 'ignore',
-});
+const e = await electronAc({ proje: T, cwd: join(T, 'uygulama'), env: { MDK_CLAUDE: SAHTE_CLAUDE } });
 
-async function sayfaBul() {
-  for (let i = 0; i < 100; i++) {
-    try {
-      const l = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-      const s = l.find((x) => x.type === 'page');
-      if (s) return s;
-    } catch {}
-    await uyu(250);
-  }
-  throw new Error('pencere açılmadı');
-}
 
 try {
-  const sayfa = await sayfaBul();
-  const ws = new WebSocket(sayfa.webSocketDebuggerUrl);
-  let id = 0; const bek = new Map(); const hatalar = [];
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && bek.has(m.id)) { bek.get(m.id)(m); bek.delete(m.id); }
-    if (m.method === 'Runtime.exceptionThrown') hatalar.push(m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text);
-    if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') hatalar.push(m.params.entry.text);
-  };
-  await new Promise((coz) => (ws.onopen = coz));
-  const gonder = (method, params = {}) => new Promise((coz) => { const i = ++id; bek.set(i, coz); ws.send(JSON.stringify({ id: i, method, params })); setTimeout(() => { if (bek.delete(i)) coz({}); }, 5000); });
-  ws.onclose = () => { for (const [, coz] of bek) { coz({}); } bek.clear(); };
-  await gonder('Runtime.enable'); await gonder('Log.enable');
-  const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
+  const { gonder, degerlendir, hatalar } = e;
   const bekle = async (ifade, ad) => {
     for (let i = 0; i < 100; i++) {
       if (await degerlendir(ifade)) return;
@@ -228,12 +197,10 @@ try {
   assert.match(govde, /0[.,]50?/, 'story maliyeti görünür');
 
   assert.deepEqual(hatalar.filter(Boolean), [], 'konsol hatası olmamalı');
-  ws.close();
 } finally {
   // Sahte işçi serbest bırakılmadan kapatılırsa süreç sızmasın
   try { if (existsSync(join(T, '.basladi-5')) && !existsSync(join(T, '.birak-5'))) writeFileSync(join(T, '.birak-5'), '1'); } catch {}
-  c.kill();
-  await uyu(400);
+  await e.kapat();
 }
 
 console.log('uygulama-kosu-ekran ok');

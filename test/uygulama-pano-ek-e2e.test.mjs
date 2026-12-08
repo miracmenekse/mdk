@@ -1,14 +1,12 @@
 // Kapı (story 291): Pano ekleri, Enter/Shift+Enter ve sürükle-bırak gerçek uygulamada (ekran.mjs) çalışır.
 // Gerçek Electron + geçici depo + sahte claude/sorgu; uygulama-istek-e2e kalıbı. Planlayıcı yazdı (kapı modelleri kota/süre).
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KOK, depo, commit, uyu } from './yardim.mjs';
+import { ELECTRON, electronAc, KOK, depo, commit, uyu } from './yardim.mjs';
 
-const ELECTRON = join(KOK, 'uygulama', 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
-if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
-  console.log('uygulama-pano-ek-e2e atlandı (Electron ikilisi yok ya da macOS değil)');
+if (!ELECTRON) {
+  console.log('uygulama-pano-ek-e2e atlandı (Electron ikilisi yok)');
   process.exit(0);
 }
 
@@ -21,28 +19,16 @@ commit(R, 'ilk');
 
 const SAHTE = join(R, '.sahte-sorgu.mjs');
 writeFileSync(SAHTE, "export function query() { const it = (async function* () { await new Promise(() => {}); })(); it.setPermissionMode = async () => {}; it.interrupt = async () => {}; return it; }\n");
-const PORT = 9400 + Math.floor(Math.random() * 400);
 const kullanici = join(R, '.electron-veri');
 const SAHTE_CLAUDE = join(R, '.sahte-claude');
 writeFileSync(SAHTE_CLAUDE, '#!/usr/bin/env node\nprocess.stdout.write("SAHTE\\r\\n"); process.stdin.resume();\n');
 chmodSync(SAHTE_CLAUDE, 0o755);
-const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici}`], { cwd: join(KOK, 'uygulama'), env: { ...process.env, MDK_CLAUDE: SAHTE_CLAUDE, MDK_PROJE: R, MDK_OTURUM_SAHTE: SAHTE }, stdio: 'ignore' });
+const e = await electronAc({ proje: R, kullanici, env: { MDK_CLAUDE: SAHTE_CLAUDE, MDK_OTURUM_SAHTE: SAHTE } });
 
 const YAP = join(R, 'yapilacaklar.json');
 const liste = () => { try { return JSON.parse(readFileSync(YAP, 'utf8')); } catch { return []; } };
 const ham = () => { try { return readFileSync(YAP, 'utf8'); } catch { return ''; } };
 
-async function sayfaBul() {
-  for (let i = 0; i < 80; i++) {
-    try {
-      const l = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-      const s = l.find((x) => x.type === 'page');
-      if (s) return s;
-    } catch {}
-    await uyu(250);
-  }
-  throw new Error('pencere açılmadı');
-}
 
 // Pano'daki forma bir dosya bırakır (gerçek DataTransfer + DragEvent)
 const birak = (ad, icerik) => `(() => {
@@ -57,20 +43,7 @@ const enter = (shift) => `(() => { const k = document.getElementById('istek-meti
 const ciplerMetni = `(document.getElementById('istek-ekler')?.innerText || '')`;
 
 try {
-  const sayfa = await sayfaBul();
-  const ws = new WebSocket(sayfa.webSocketDebuggerUrl);
-  let id = 0; const bek = new Map(); const hatalar = [];
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && bek.has(m.id)) { bek.get(m.id)(m); bek.delete(m.id); }
-    if (m.method === 'Runtime.exceptionThrown') hatalar.push(m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text);
-    if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') hatalar.push(m.params.entry.text);
-  };
-  await new Promise((coz) => (ws.onopen = coz));
-  const gonder = (method, params = {}) => new Promise((coz) => { const i = ++id; bek.set(i, coz); ws.send(JSON.stringify({ id: i, method, params })); setTimeout(() => { if (bek.delete(i)) coz({}); }, 5000); });
-  ws.onclose = () => { for (const [i, coz] of bek) { bek.delete(i); coz({}); } };
-  await gonder('Runtime.enable'); await gonder('Log.enable');
-  const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
+  const { gonder, degerlendir, hatalar } = e;
   const bekle = async (ifade, ad, kez = 60) => { for (let i = 0; i < kez; i++) { if (await degerlendir(ifade)) return; await uyu(250); } throw new Error('beklenen olmadı: ' + ad + ' · ekran: ' + JSON.stringify(String(await degerlendir('document.body.innerText')).slice(0, 400)) + ' · hatalar: ' + JSON.stringify(hatalar)); };
   const panoHazir = `!!document.getElementById('istek-metin')?.matches(':defined') && !!document.querySelector('#pano-kartlar') && !!document.querySelector('#istek [type=submit]')?.matches(':defined')`;
 
@@ -128,10 +101,8 @@ try {
   assert.ok(await degerlendir(`${ciplerMetni}.includes('b.png')`), 'Senaryo 7: çip kaldı');
 
   assert.deepEqual(hatalar.filter(Boolean).filter((h) => !/yapilacaklar\.json|500|Internal Server Error/i.test(h)), [], 'konsol hatası olmamalı');
-  ws.close();
 } finally {
-  c.kill();
-  await uyu(300);
+  await e.kapat();
 }
 
 console.log('uygulama-pano-ek-e2e ok');

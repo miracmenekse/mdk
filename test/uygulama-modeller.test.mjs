@@ -1,10 +1,9 @@
 // Kapı: adım 264 — ekran menüsü ve Modeller ekranı.
 // Saf HTML: menuHtml, modellerOrta, modelSag, modellerBagla. Gerçek pencere: menü → Modeller → model → görev modeli kaydı.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KOK, depo, commit, uyu } from './yardim.mjs';
+import { ELECTRON, electronAc, KOK, depo, commit, uyu } from './yardim.mjs';
 import { menuHtml } from '../uygulama/ekran/menu.mjs';
 import { modellerOrta, modelSag, modellerBagla } from '../uygulama/ekran/modeller.mjs';
 import { baslat } from '../panel/sunucu.mjs';
@@ -200,9 +199,8 @@ function olayVer(hedef, tur, hedefEl) {
 }
 
 // Gerçek pencere: menü → Modeller → model seçimi → görev modeli kaydı; yazılmamış ekran yer tutucusu.
-const ELECTRON = join(KOK, 'uygulama', 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
-if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
-  console.log('uygulama-modeller gerçek pencere bölümü atlandı (Electron ikilisi yok ya da macOS değil)');
+if (!ELECTRON) {
+  console.log('uygulama-modeller gerçek pencere bölümü atlandı (Electron ikilisi yok)');
 } else {
   const PLAN = [
     'Kurallar (tüm adımlar için):',
@@ -241,48 +239,15 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
 
   commit(R, 'ilk');
 
-  const PORT = 9400 + Math.floor(Math.random() * 400);
   const kullanici = join(R, '.electron-veri');
   const SAHTE_CLAUDE = join(R, '.sahte-claude');
   writeFileSync(SAHTE_CLAUDE, '#!/usr/bin/env node\nprocess.stdout.write("SAHTE\\r\\n"); process.stdin.resume();\n');
   chmodSync(SAHTE_CLAUDE, 0o755);
-  const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici}`], {
-    cwd: join(KOK, 'uygulama'),
-    env: { ...process.env, MDK_PROJE: R, MDK_CLAUDE: SAHTE_CLAUDE, CLAUDE_PROJECTS: CLAUDE },
-    stdio: 'ignore',
-  });
+  const e = await electronAc({ proje: R, kullanici, env: { MDK_CLAUDE: SAHTE_CLAUDE, CLAUDE_PROJECTS: CLAUDE }, log: false });
 
-  const sayfaBul = async () => {
-    for (let i = 0; i < 80; i++) {
-      try {
-        const l = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-        const s = l.find((x) => x.type === 'page');
-        if (s) return s;
-      } catch {}
-      await uyu(250);
-    }
-    throw new Error('pencere açılmadı');
-  };
 
   try {
-    const sayfa = await sayfaBul();
-    const ws = new WebSocket(sayfa.webSocketDebuggerUrl);
-    let id = 0;
-    const bek = new Map();
-    ws.onmessage = (e) => {
-      const m = JSON.parse(e.data);
-      if (m.id && bek.has(m.id)) { bek.get(m.id)(m); bek.delete(m.id); }
-    };
-    await new Promise((coz) => (ws.onopen = coz));
-    const gonder = (method, params = {}) => new Promise((coz) => {
-      const i = ++id;
-      bek.set(i, coz);
-      ws.send(JSON.stringify({ id: i, method, params }));
-      setTimeout(() => { if (bek.delete(i)) coz({}); }, 5000);
-    });
-    ws.onclose = () => { for (const [i, coz] of bek) { bek.delete(i); coz({}); } };
-    await gonder('Runtime.enable');
-    const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
+    const { gonder, degerlendir, hatalar } = e;
     const bekle = async (ifade, ad) => {
       for (let i = 0; i < 80; i++) {
         if (await degerlendir(ifade)) return;
@@ -362,10 +327,8 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
       assert.ok(await degerlendir(`!!document.querySelector('#sol [data-ekran="modeller"]')`), 'menü her zaman görünür');
     }
 
-    ws.close();
   } finally {
-    c.kill();
-    await uyu(300);
+    await e.kapat();
   }
 
   console.log('uygulama-modeller gerçek pencere ok');

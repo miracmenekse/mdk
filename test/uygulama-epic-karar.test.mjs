@@ -1,10 +1,9 @@
 // Kapı: story 268 — Epic ekranında kararlar: tartışma, etki krokisi, Figma ve onay/ret.
 // Saf HTML vakaları (epicKararHtml) + gerçek Electron penceresinde geçici proje klasörüyle uçtan uca doğrulama.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KOK, depo, commit, uyu } from './yardim.mjs';
+import { ELECTRON, electronAc, KOK, depo, commit, uyu } from './yardim.mjs';
 
 const epicModul = await import('../uygulama/ekran/epic.mjs');
 const { epicKararHtml } = epicModul;
@@ -135,9 +134,8 @@ const EPIK_ANALIZ = {
 // ---------------------------------------------------------------------------
 // Gerçek Electron penceresi: geçici proje klasöründe tartışma, kroki, Figma ve /api/karar
 // ---------------------------------------------------------------------------
-const ELECTRON = join(KOK, 'uygulama', 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
-if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
-  console.log('uygulama-epic-karar gerçek pencere bölümü atlandı (Electron ikilisi yok ya da macOS değil)');
+if (!ELECTRON) {
+  console.log('uygulama-epic-karar gerçek pencere bölümü atlandı (Electron ikilisi yok)');
 } else {
   const PLAN = [
     'Görev kod: m/a',
@@ -199,52 +197,16 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
     throw new Error('kararlar.jsonl beklenen kaydı almadı: ' + ad + ' · mevcut: ' + JSON.stringify(kararKayitlari()));
   };
 
-  const PORT = 9400 + Math.floor(Math.random() * 400);
   const SAHTE_CLAUDE = join(R, '.sahte-claude');
   writeFileSync(SAHTE_CLAUDE, '#!/usr/bin/env node\nprocess.stdout.write("SAHTE\\r\\n"); process.stdin.resume();\n');
   chmodSync(SAHTE_CLAUDE, 0o755);
   mkdirSync(join(R, '.claude-projeler'), { recursive: true });
 
-  const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(R, '.electron-veri')}`], {
-    cwd: join(KOK, 'uygulama'),
-    env: { ...process.env, MDK_PROJE: R, MDK_CLAUDE: SAHTE_CLAUDE, CLAUDE_PROJECTS: join(R, '.claude-projeler') },
-    stdio: 'ignore',
-  });
+  const e = await electronAc({ proje: R, env: { MDK_CLAUDE: SAHTE_CLAUDE, CLAUDE_PROJECTS: join(R, '.claude-projeler') }, log: false });
 
-  const sayfaBul = async () => {
-    for (let i = 0; i < 80; i++) {
-      try {
-        const s = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((x) => x.type === 'page');
-        if (s) return s;
-      } catch {}
-      await uyu(250);
-    }
-    throw new Error('pencere açılmadı');
-  };
 
   try {
-    const ws = new WebSocket((await sayfaBul()).webSocketDebuggerUrl);
-    let id = 0;
-    const bek = new Map();
-    const istisnalar = [];
-    ws.onmessage = (e) => {
-      const m = JSON.parse(e.data);
-      if (m.id && bek.has(m.id)) { bek.get(m.id)(m); bek.delete(m.id); }
-      if (m.method === 'Runtime.exceptionThrown') {
-        istisnalar.push(m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text);
-      }
-    };
-    await new Promise((coz) => (ws.onopen = coz));
-    const gonder = (method, params = {}) => new Promise((coz) => {
-      const i = ++id;
-      bek.set(i, coz);
-      ws.send(JSON.stringify({ id: i, method, params }));
-      setTimeout(() => { if (bek.delete(i)) coz({}); }, 5000);
-    });
-    ws.onclose = () => { for (const [, coz] of bek) coz({}); bek.clear(); };
-    await gonder('Runtime.enable');
-
-    const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
+    const { gonder, degerlendir, hatalar: istisnalar } = e;
     const bekle = async (ifade, ad) => {
       for (let i = 0; i < 120; i++) {
         if (await degerlendir(ifade)) return;
@@ -400,10 +362,8 @@ if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
     assert.equal(await degerlendir(`!!document.querySelector('#sag [data-epic-karar="figma"]')`), false, 'geliştirmedeki Epic figma düğmesi göstermez');
 
     assert.deepEqual(istisnalar.filter(Boolean), [], 'çalışma zamanı JS hatası olmamalı');
-    ws.close();
   } finally {
-    c.kill();
-    await uyu(300);
+    await e.kapat();
   }
   console.log('uygulama-epic-karar gerçek pencere ok');
 }
