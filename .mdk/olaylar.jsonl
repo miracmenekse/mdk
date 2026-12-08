@@ -1016,3 +1016,7 @@
 {"seq":1016,"ts":1796756929630,"tur":"pano_eklendi","varlik":"pano","veri":{"id":32,"epic":null,"durum":"bekliyor","baslik":"Plan kancası: gerçek oturumda PreToolUse plan alanını ölç"},"aktor":"goc","anahtar":"goc:pano:32"}
 {"seq":1017,"ts":1796757563752,"tur":"story_basladi","varlik":"story","veri":{"no":331},"aktor":"kod","anahtar":"story_basladi:331:0c843c2a-04a7-4acc-b483-6808c6cd6615"}
 {"seq":1018,"ts":1796757563775,"tur":"story_gecti","varlik":"story","veri":{"no":331},"aktor":"kod","anahtar":"story_gecti:331:48bca4f3-b8a1-4265-8c6b-8455d54d51c2"}
+{"seq":1019,"ts":1796758381800,"tur":"story_basladi","varlik":"story","veri":{"no":331},"aktor":"goc","anahtar":"goc:story-basladi:331"}
+{"seq":1020,"ts":1796758381801,"tur":"story_gecti","varlik":"story","veri":{"no":331},"aktor":"goc","anahtar":"goc:story-gecti:331"}
+{"seq":1021,"ts":1796758381846,"tur":"story_basladi","varlik":"story","veri":{"no":332},"aktor":"kod","anahtar":"story_basladi:332:f09e1cc5-24ad-4111-ab7a-7ece21efc7b7"}
+{"seq":1022,"ts":1796758381870,"tur":"story_gecti","varlik":"story","veri":{"no":332},"aktor":"kod","anahtar":"story_gecti:332:26f5b428-bd1d-48af-90f9-de03c84d3327"}

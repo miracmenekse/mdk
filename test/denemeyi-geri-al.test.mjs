@@ -118,6 +118,7 @@ test('ana kopyada başarısız deneme yalnız kendi değişikliklerini geri alı
       encoding: 'utf8',
       env: {
         ...process.env,
+        MDK_ANA_KOPYA: '1',
         MDK_ANA: 'claude',
         MDK_CLAUDE: sahteClaude,
         MDK_YURUTUCULER: YURUTUCULER_YOLU,
@@ -277,6 +278,7 @@ test('geçmiş beklenmedik biçimde değiştiyse koşturucu hiçbir şeyi silmed
       encoding: 'utf8',
       env: {
         ...process.env,
+        MDK_ANA_KOPYA: '1',
         MDK_ANA: 'claude',
         MDK_CLAUDE: sahteClaude,
         MDK_YURUTUCULER: YURUTUCULER_YOLU,

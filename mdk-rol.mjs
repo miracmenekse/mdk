@@ -3,7 +3,7 @@
 //   node mdk-rol.mjs tasarimci <is-dosyası>           iş dosyasını ana yürütücünün tasarım modeline verir, sonucu tasarim.md'ye yazar
 // Çıkış: 0 geçti/yazıldı | 1 kapı kırmızı, kurcalama ya da sonuç yazılmadı | 2 argüman hatası | 4 ön koşul ya da ortam (ana yürütücü, model, git)
 import { existsSync, mkdirSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { anaOku, anaSec, rolModeli } from './mdk-ana.mjs';
@@ -64,8 +64,21 @@ function kayit(n, yurutucu, model, gecti, neden, ek = {}) {
   spawnSync(process.execPath, args, { stdio: 'ignore' });
 }
 
+const BURASI_YON = dirname(fileURLToPath(import.meta.url));
+// Ana kopyada koşu yok (332): ana kopyada (git-dir = ortak git-dir) çağrılan story koşusu mdk-isci ile worktree'de
+// koşar; worktree içinden (MDK_PLAN_DOKUNMA=1) ya da MDK_ANA_KOPYA=1 ile eski davranış. Dönüş: çıkış kodu ya da null.
+function anaKopyaYonlendir(no, ekEnv = {}) {
+  if (process.env.MDK_DONMUS || process.env.MDK_PLAN_DOKUNMA === '1' || process.env.MDK_ANA_KOPYA === '1' || !/^\d+$/.test(no || '')) return null;
+  const g = spawnSync('git', ['rev-parse', '--absolute-git-dir', '--git-common-dir'], { encoding: 'utf8' });
+  const [gitDir, ortak] = (g.stdout || '').trim().split('\n');
+  if (g.status !== 0 || !gitDir || !ortak || resolve(gitDir) !== resolve(ortak)) return null;
+  const r = spawnSync(process.execPath, [join(BURASI_YON, 'mdk-isci.mjs'), no], { stdio: 'inherit', env: { ...process.env, ...ekEnv } });
+  return r.status ?? 1;
+}
+
 async function main() {
   const [rol, hedef, planArg] = process.argv.slice(2);
+  if (rol === 'kodcu' && !planArg) { const k = anaKopyaYonlendir(hedef, { MDK_ISCI_ROL: 'kodcu' }); if (k !== null) cik(k); }
   if (!['kodcu', 'tasarimci'].includes(rol) || !hedef) {
     hataYaz('Kullanım: node mdk-rol.mjs kodcu <adım-no> [plan] | node mdk-rol.mjs tasarimci <is-dosyası>');
     cik(2);
@@ -157,7 +170,7 @@ async function main() {
   // olay + izdüşüm story commit'inde (motor yoksa ya da story numaralı Epic'te değilse atlanır)
   try {
     const { storySonucu } = await import(new URL('./mdk-motor.mjs', import.meta.url));
-    const s = await storySonucu(process.cwd(), N, ['story_basladi', 'story_gecti'], { sahne: true });
+    const s = process.env.MDK_PLAN_DOKUNMA === '1' ? {} : await storySonucu(process.cwd(), N, ['story_basladi', 'story_gecti'], { sahne: true });
     if (s.hata) yaz(`UYARI: motor: ${s.hata}`);
   } catch (h) { yaz(`UYARI: motor: ${h?.message || h}`); }
   git('add', '-A');

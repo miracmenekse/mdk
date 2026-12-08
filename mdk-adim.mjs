@@ -4,11 +4,23 @@
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, writeSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const BURASI = dirname(fileURLToPath(import.meta.url));
+const BURASI_YON = BURASI;
+// Ana kopyada koşu yok (332): ana kopyada (git-dir = ortak git-dir) çağrılan story koşusu mdk-isci ile worktree'de
+// koşar; worktree içinden (MDK_PLAN_DOKUNMA=1) ya da MDK_ANA_KOPYA=1 ile eski davranış. Dönüş: çıkış kodu ya da null.
+function anaKopyaYonlendir(no, ekEnv = {}) {
+  if (process.env.MDK_DONMUS || process.env.MDK_PLAN_DOKUNMA === '1' || process.env.MDK_ANA_KOPYA === '1' || !/^\d+$/.test(no || '')) return null;
+  const g = spawnSync('git', ['rev-parse', '--absolute-git-dir', '--git-common-dir'], { encoding: 'utf8' });
+  const [gitDir, ortak] = (g.stdout || '').trim().split('\n');
+  if (g.status !== 0 || !gitDir || !ortak || resolve(gitDir) !== resolve(ortak)) return null;
+  const r = spawnSync(process.execPath, [join(BURASI_YON, 'mdk-isci.mjs'), no], { stdio: 'inherit', env: { ...process.env, ...ekEnv } });
+  return r.status ?? 1;
+}
+if (process.argv.length === 3) { const k = anaKopyaYonlendir(process.argv[2]); if (k !== null) process.exit(k); }
 const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs',
   // motor ve bekçi (olay günlüğü) ile bağımlılıkları
   'mdk-motor.mjs', 'mdk-bekci.mjs', 'mdk-olay.mjs', 'mdk-fsm.mjs', 'mdk-izdusum.mjs', 'mdk-arsiv.mjs', 'panel/plan.mjs'];
@@ -257,7 +269,7 @@ async function calistir(cm, bas, ist, log, bd) {
     yurm = 'agy'; const ad = cm.slice(4);
     komut = e.MDK_AGY || 'agy'; args = [...(ad === 'varsayilan' ? [] : ['--model', ad]), ...((ANA && ANA.agy_ek) || []), '-p', ist]; env = temizOrtam();
   } else {
-    yurm = 'opencode'; komut = OC; args = ['run', '-m', cm, '--title', bas, '--format', 'json', '--print-logs', ist]; env = temizOrtam({ OPENCODE_LOG_LEVEL: 'error' });
+    yurm = 'opencode'; komut = OC; args = ['run', '-m', cm, '--title', bas, '--format', 'json', '--print-logs', '--dir', process.cwd(), ist]; env = temizOrtam({ OPENCODE_LOG_LEVEL: 'error' }); // --dir: worktree'de proje kökünü ana kopya sanmasın
   }
   const durdur = () => {
     if (yurm === 'agy' ? agyKota(log) : kotaVar(log)) return 'kota'; // kota dolu: stderr'deki log ya da v2'nin stdout error olayı; ILK'yı bekleme

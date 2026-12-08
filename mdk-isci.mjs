@@ -186,11 +186,16 @@ const ac = git(ANA, 'worktree', 'add', '-q', '-B', dal, wt, 'HEAD');
 if (ac.status !== 0) hata(`worktree açılamadı: ${(ac.stderr || '').trim()}`, 4);
 baglariKur(wt);
 
-const betik = process.env.MDK_ADIM_BETIGI || join(SELF, 'mdk-adim.mjs');
+// MDK_ISCI_ROL=kodcu: story mdk-rol (kodcu) ile koşar (332: ana kopyadan yönlendirilen `mdk-rol kodcu N`)
+const ROL = process.env.MDK_ISCI_ROL;
+const betik = ROL ? join(SELF, 'mdk-rol.mjs') : (process.env.MDK_ADIM_BETIGI || join(SELF, 'mdk-adim.mjs'));
 const env = { ...process.env, MDK_PLAN_DOKUNMA: '1', MDK_METRIK: join(ANA, 'metrikler.jsonl'), MDK_DURUM: join(LOGD, 'durum', `${arg}.json`) };
 delete env.MDK_DONMUS;
 
-const [kmt, kArgs] = komutHazirla(betik, [arg]);
+const [kmt, kArgs] = komutHazirla(betik, ROL ? [ROL, arg] : [arg]);
+// sızıntı denetimi: koşu sırasında ana kopyada beliren yeni/kirlenen yollar (worktree dışına yazan araç) bildirilir
+const anaDurum = () => new Set(git(ANA, 'status', '--porcelain', '-uall').stdout.split('\n').filter(Boolean).map((l) => l.slice(3)));
+const anaOnce = anaDurum();
 const fd = openSync(join(LOGD, `isci-${arg}.log`), 'w');
 let c;
 try { c = spawn(kmt, kArgs, { cwd: wt, env, stdio: ['ignore', fd, fd] }); } finally { closeSync(fd); }
@@ -198,6 +203,8 @@ const rc = await new Promise((coz) => {
   c.on('error', () => coz(4));
   c.on('exit', (kod, sin) => coz(kod ?? (sin ? 128 : 4)));
 });
+const sizan = [...anaDurum()].filter((y) => !anaOnce.has(y) && !y.startsWith('.mdk-log/'));
+if (sizan.length) yaz(`UYARI: koşu sırasında ana kopyada yeni değişiklik (worktree dışına yazılmış olabilir): ${sizan.join(', ')}`);
 if (rc !== 0) { wtSil(wt); process.exit(rc); }
 if (process.env.MDK_ISCI_BEKLET === '1') {
   bekleyenEkle(arg, dal);

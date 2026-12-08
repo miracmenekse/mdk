@@ -609,7 +609,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/tek-birlestirici.test.mjs`
   - Bağlı: 330
 
-- [ ] 332. Ana kopyada koşu yok: doğrudan çağrılan koşturucu da worktree'ye geçer
+- [x] 332. Ana kopyada koşu yok: doğrudan çağrılan koşturucu da worktree'ye geçer
   - Kabul: Verilen ana kopyada `node mdk-adim.mjs N`, olunca çalışır, beklenen story `mdk-isci` yoluyla worktree'de koşar ve ana kopyadaki commit edilmemiş başka iş değişmez; Verilen worktree içinden çağrı (`MDK_PLAN_DOKUNMA=1`), olunca çalışır, beklenen yönlendirme olmaz; Verilen `MDK_ANA_KOPYA=1`, olunca çalışır, beklenen eski davranış sürer
   - Kabul onayı: evet
   - Ne: `mdk-adim.mjs:100-125`, `mdk-rol.mjs:100-120`.
