@@ -144,6 +144,7 @@ async function motoraYaz(turler, secenek) {
     const { storySonucu } = await import(new URL('./mdk-motor.mjs', import.meta.url));
     const s = await storySonucu(process.cwd(), N, turler, secenek);
     if (s.hata) yaz(`UYARI: motor: ${s.hata}`);
+    for (const r of s.raporlar || []) yaz(r); // Epic sonu sadelik raporu
   } catch (h) { yaz(`UYARI: motor: ${h?.message || h}`); }
 }
 const yazDurum = (model, deneme, durum, neden, acilis) => writeFileSync(DURUM, JSON.stringify({ adim: Number(N), baslik, model: model || '', deneme: Number(deneme || 0), durum, ...(neden ? { neden } : {}), ...(acilis ? { acilis } : {}), deney: DENEY, ts: Date.now() }));
@@ -383,14 +384,10 @@ while (aday.length) {
       const baglamSonuc = baglamDenetle(o, BAGLAM_SINIR);
       yazMetrik({ ts: sn(), adim: Number(N), yurutucu: r.yurm, model: m, ana: ANA ? ANA.ad : null, gorev, deneme: d, gecti: !neden, sure_sn: sn() - r.t0, token: o.token, etkin: o.etkin, istek: o.istek, deney: DENEY, sade: Number(e.MDK_SADE || 0), graf: GRAF ? 1 : 0, maliyet: o.maliyet, eklenen: ek, silinen: sil, dosya: dos, okunan_dosya: o.okunanDosya || 0, okunan_satir: o.okunanSatir || 0, baglam_asim: baglamSonuc.asim, boyut: boyutSonuc ? boyutSonuc.tur : null, neden: neden || null });
       if (!neden) {
-        await motoraYaz(['story_basladi', 'story_gecti'], { sahne: true }); // olay + izdüşüm ([x] yalnız buradan) story commit'inde
+        // kod önce sahnelenir: Epic sonu sadelik ölçümü (motor, 341) son story'nin değişikliğini de görsün
         git('add', '-A');
-        try {
-          const { pathToFileURL } = await import('node:url');
-          const { epicSonu } = await import(pathToFileURL(join(SELF, 'mdk-sadelik.mjs')).href);
-          const sRapor = epicSonu({ kok: '.', planMetni: oku(PLAN), n: N });
-          if (sRapor) yaz(sRapor);
-        } catch (h) { yaz(`UYARI: sadelik raporu yazılamadı: ${h?.message || h}`); }
+        await motoraYaz(['story_basladi', 'story_gecti'], { sahne: true }); // olay + izdüşüm + Epic sonu story commit'inde
+        git('add', '-A');
         git('commit', '-qm', `adım ${N}: ${baslik} (${m}, deneme ${d})`); git('tag', '-f', `mdk/adim-${N}`, 'HEAD'); yazDurum(m, d, 'gecti');
         kilitBirak(kilit);
         // hakem: story geçtikten sonra kendiliğinden çalışır (uyarı, bağlayıcı değil)

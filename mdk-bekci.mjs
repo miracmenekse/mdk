@@ -157,13 +157,20 @@ function aktorOzet(olaylar) {
   return { aktorler, yzPayi };
 }
 
+// Epic sonu incelemesi uyum < 80 kaldıysa (341): diff'i planlayıcı okumalı
+function incelemeBekleyenler(durum) {
+  return Object.values(durum?.epicler || {})
+    .filter((e) => e?.durum === 'inceleme_bekliyor')
+    .map((e) => `epic ${e.no}: inceleme bekliyor (uyum ${e.inceleme?.uyum ?? '?'} < 80; story ${e.inceleme?.story ?? '?'} diff'ini oku: node mdk-incele.mjs ${e.inceleme?.story ?? ''})`.trim());
+}
+
 // Tüm denetimleri tek geçişte yapar; hiçbir dosyayı değiştirmez.
 export function denetle(kok = process.cwd()) {
   const { olaylar } = olaylariOku(kok);
   const durum = indirge(olaylar);
 
   const farklar = [...panoFarklari(kok, durum), ...planKirli(kok)];
-  const ihlaller = [...storysuzEpicler(kok), ...cakismalar(kok)];
+  const ihlaller = [...storysuzEpicler(kok), ...cakismalar(kok), ...incelemeBekleyenler(durum)];
   const sahipsiz = sahipsizler(kok);
   const { aktorler, yzPayi } = aktorOzet(olaylar);
 

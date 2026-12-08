@@ -45,7 +45,7 @@ for (const d of ['panel', 'etki', 'test']) {
   for (const f of readdirSync(d).sort()) if (f.endsWith('.test.mjs')) dosyalar.push(`${d}/${f}`);
 }
 const kos = (t) => new Promise((coz) => {
-  const c = spawn(process.execPath, [t], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const c = spawn(process.execPath, [t], { stdio: ['ignore', 'pipe', 'pipe'], env: { MDK_INCELE_OTO: '0', ...process.env } }); // testler gerçek Epic sonu incelemesi başlatmasın
   let o = ''; c.stdout.on('data', (x) => (o += x)); c.stderr.on('data', (x) => (o += x));
   c.on('error', (e) => coz({ t, ok: false, o: String(e) }));
   c.on('close', (k) => coz({ t, ok: k === 0, o }));

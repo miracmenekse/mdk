@@ -170,15 +170,12 @@ async function main() {
   // olay + izdüşüm story commit'inde (motor yoksa ya da story numaralı Epic'te değilse atlanır)
   try {
     const { storySonucu } = await import(new URL('./mdk-motor.mjs', import.meta.url));
+    git('add', '-A'); // kod önce sahnelenir: Epic sonu sadelik ölçümü (motor, 341) son story'yi de görsün
     const s = process.env.MDK_PLAN_DOKUNMA === '1' ? {} : await storySonucu(process.cwd(), N, ['story_basladi', 'story_gecti'], { sahne: true });
     if (s.hata) yaz(`UYARI: motor: ${s.hata}`);
+    for (const r of s.raporlar || []) yaz(r);
   } catch (h) { yaz(`UYARI: motor: ${h?.message || h}`); }
   git('add', '-A');
-  try {
-    const { epicSonu } = await import(new URL('./mdk-sadelik.mjs', import.meta.url));
-    const sRapor = epicSonu({ kok: '.', planMetni: oku(PLAN), n: N });
-    if (sRapor) yaz(sRapor);
-  } catch (h) { yaz(`UYARI: sadelik raporu yazılamadı: ${h?.message || h}`); }
   git('commit', '-qm', `adım ${N}: ${baslik} (${model}, rol kodcu)`);
   git('tag', '-f', `mdk/adim-${N}`, 'HEAD');
   kayit(N, ana.ad, model, true, null, ek);

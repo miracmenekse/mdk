@@ -690,7 +690,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/mdk-koruma.test.mjs`
   - Bağlı: 339
 
-- [ ] 341. Epic sonu kendiliğinden: inceleme, sadelik raporu, arşiv ve pano tek adımda
+- [x] 341. Epic sonu kendiliğinden: inceleme, sadelik raporu, arşiv ve pano tek adımda
   - Kabul: Verilen Epic'in son story'si birleşti, olunca motor Epic sonunu işler, beklenen sadelik raporu, pano "bitti" ve arşiv tek commit'te olur; Verilen planda `Görev inceleme:` var, olunca Epic biter, beklenen `mdk-incele` son story için arka planda kendiliğinden başlar ve sonucu olay olarak yazılır; Verilen inceleme uyumu 80'in altında, olunca sonuç gelir, beklenen Epic iç durumu "inceleme bekliyor" olur ve bekçi bunu bulgu olarak gösterir
   - Kabul onayı: evet
   - Ne: `mdk-motor.mjs:190-260`, `mdk-fsm.mjs:1-200`.

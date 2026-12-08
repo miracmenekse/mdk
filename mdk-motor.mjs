@@ -1,8 +1,8 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { parse, epicDurum } from './panel/plan.mjs';
 import { tumPlanMetni } from './mdk-arsiv.mjs';
 import { olayEkle, olaylariOku } from './mdk-olay.mjs';
@@ -107,16 +107,74 @@ export async function uygula(kok, olay, { mesaj, sahne, ekYollar = [] } = {}) {
   // ek yol diskte yoksa yalnız git'te izleniyorsa (silme) eklenir; aksi hâlde `git add` tümden düşerdi
   const izlenen = (y) => existsSync(join(kok, y)) || (existsSync(join(kok, '.git')) && git(kok, 'ls-files', '--', y).stdout.trim() !== '');
   const yollar = [...new Set([GUNLUK, ...(await izdusumUygula(kok, guncel)), ...ekYollar.filter(izlenen)])];
+  // Epic sonu (341): bu olayla tamamlanan Epic'in sadelik raporu aynı commit'e girer
+  const son = sonuc.yeni ? await epicSonuIsle(kok, durum, guncel, olay) : { raporlar: [], yollar: [], inceleme: [] };
+  for (const y of son.yollar) if (!yollar.includes(y)) yollar.push(y);
+  const donus = { ...sonuc, raporlar: son.raporlar, yollar };
 
-  if (!sonuc.yeni && yollar.length === 1) return sonuc;
-  if (!existsSync(join(kok, '.git'))) return sonuc;
+  if (!sonuc.yeni && yollar.length === 1) return donus;
+  if (!existsSync(join(kok, '.git'))) return donus;
 
   git(kok, 'add', '--', ...yollar);
   if (!sahne) {
     const baslik = mesaj || `motor: ${olay.tur} ${olay.varlik}`;
     git(kok, 'commit', '-qm', baslik, '--', ...yollar);
   }
+  // inceleme commit'ten sonra arka planda başlar (sahnede çağıran commit'ini atınca "adım N:" commit'ini bekler)
+  for (const [e, n] of son.inceleme) incelemeBaslat(kok, e, n);
+  return donus;
+}
+
+// Bu olayla 'tamamlandi'ya geçen Epic'ler: sadelik raporu (mdk-sadelik epicSonu) ve inceleme isteği.
+async function epicSonuIsle(kok, once, sonra, olay) {
+  const sonuc = { raporlar: [], yollar: [], inceleme: [] };
+  const epicler = Object.values(sonra?.epicler || {}).filter((e) => e?.durum === 'tamamlandi' && once?.epicler?.[e.no]?.durum !== 'tamamlandi');
+  if (!epicler.length) return sonuc;
+  let plan = '';
+  try { plan = readFileSync(join(kok, 'PLAN.md'), 'utf8'); } catch {}
+  const incele = process.env.MDK_INCELE_OTO !== '0' && /^Görev inceleme:\s*\S/m.test(plan.split(/^##\s/m)[0] || '');
+  for (const e of epicler) {
+    const olayNo = sayi(olay?.veri?.no);
+    const n = olay?.varlik === 'story' && (e.storyler || []).includes(olayNo) ? olayNo : Math.max(...(e.storyler || [0]));
+    if (existsSync(join(kok, '.git')) && existsSync(join(kok, 'epic', String(e.no), 'is.md'))) {
+      try {
+        const { epicSonu } = await import('./mdk-sadelik.mjs');
+        const r = epicSonu({ kok, planMetni: plan, n });
+        if (r) { sonuc.raporlar.push(r); sonuc.yollar.push(`epic/${e.no}/is.md`); }
+      } catch (h) { sonuc.raporlar.push(`UYARI: sadelik raporu yazılamadı: ${h?.message || h}`); }
+    }
+    if (incele && n > 0) sonuc.inceleme.push([e.no, n]);
+  }
   return sonuc;
+}
+
+// `node mdk-motor.mjs inceleme <epic> <story>` ayrık süreçte; çıktı .mdk-log/inceleme-<epic>.log
+function incelemeBaslat(kok, epicNo, storyNo) {
+  try {
+    const d = join(kok, '.mdk-log');
+    mkdirSync(d, { recursive: true });
+    if (!existsSync(join(d, '.gitignore'))) writeFileSync(join(d, '.gitignore'), '*\n');
+    const fd = openSync(join(d, `inceleme-${epicNo}.log`), 'a');
+    const c = spawn(process.execPath, [fileURLToPath(import.meta.url), 'inceleme', String(epicNo), String(storyNo)], { cwd: kok, detached: true, stdio: ['ignore', fd, fd], env: process.env });
+    closeSync(fd);
+    c.on('error', () => {});
+    c.unref();
+  } catch {}
+}
+
+// İnceleme süreci: story'nin "adım N:" commit'ini bekler (en çok MDK_INCELE_BEKLE sn), mdk-incele'yi koşar,
+// "UYUM: N" sonucunu inceleme_sonuclandi olayıyla kendi commit'inde yazar.
+async function incelemeKos(kok, epicNo, storyNo) {
+  const bitis = Date.now() + Number(process.env.MDK_INCELE_BEKLE || 600) * 1000;
+  while (Date.now() < bitis && !git(kok, 'log', '-1', '--format=%H', '--grep', `^adım ${storyNo}: `).stdout.trim()) await new Promise((r) => setTimeout(r, 500));
+  const betik = process.env.MDK_INCELE_BETIGI || join(dirname(fileURLToPath(import.meta.url)), 'mdk-incele.mjs');
+  const r = spawnSync(process.execPath, [betik, String(storyNo)], { cwd: kok, encoding: 'utf8', timeout: Number(process.env.MDK_INCELE_TAVAN || 1200) * 1000 });
+  process.stdout.write(r.stdout || '');
+  const m = String(r.stdout || '').match(/UYUM:\s*(\d+)/);
+  const uyum = m ? Number(m[1]) : null;
+  const olay = { tur: 'inceleme_sonuclandi', varlik: 'epic', veri: { no: Number(epicNo), story: Number(storyNo), uyum }, aktor: 'yz', anahtar: `inceleme_sonuclandi:${epicNo}:${randomUUID()}` };
+  await uygula(kok, olay, { mesaj: `epic ${epicNo}: inceleme (story ${storyNo}, uyum ${uyum ?? '?'})` });
+  return uyum === null ? 1 : 0;
 }
 
 // Komut yazıcısı (panel, CLI): göç → geçiş denetimi → `yaz()` (dosyaları yazar) → olay + izdüşüm + tek commit.
@@ -150,12 +208,17 @@ export async function storySonucu(kok, no, turler, secenek = {}) {
       if (!vardi) rmSync(gunluk, { force: true });
       return { atlandi: true };
     }
+    const raporlar = [];
+    const sahnelenen = []; // önceki olayların izdüşüm yolları (ör. arşiv) son commit'e de girsin
     for (let i = 0; i < turler.length; i++) {
       const tur = turler[i];
       const olay = { tur, varlik: 'story', veri: { no: n }, aktor: 'kod', anahtar: `${tur}:${n}:${randomUUID()}` };
-      await uygula(kok, olay, i === turler.length - 1 ? secenek : { sahne: true });
+      const sonOlay = i === turler.length - 1;
+      const r = await uygula(kok, olay, sonOlay ? { ...secenek, ekYollar: [...(secenek.ekYollar || []), ...sahnelenen] } : { sahne: true });
+      raporlar.push(...(r?.raporlar || []));
+      sahnelenen.push(...(r?.yollar || []));
     }
-    return { ok: true };
+    return { ok: true, raporlar };
   } catch (h) {
     if (!vardi) rmSync(gunluk, { force: true });
     return { hata: h?.message || String(h) };
@@ -165,6 +228,12 @@ export async function storySonucu(kok, no, turler, secenek = {}) {
 async function calistir(argv) {
   const [komut, arg] = argv;
   const kok = process.cwd();
+
+  if (komut === 'inceleme') {
+    const [, e, n] = argv;
+    if (!sayi(e) || !sayi(n)) { process.stderr.write('kullanım: node mdk-motor.mjs inceleme <epic> <story>\n'); return 2; }
+    try { return await incelemeKos(kok, e, n); } catch (h) { process.stderr.write(`${h?.message || h}\n`); return 1; }
+  }
 
   if (komut === 'ilklendir') {
     try {

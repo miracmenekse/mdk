@@ -33,6 +33,7 @@ const HEDEF = {
   plan_onaylandi: 'gelistirme',
   gelistirmeye_gecildi: 'gelistirme',
   figma_eklendi: null,
+  inceleme_sonuclandi: null, // uyum < 80 → tamamlandi'dan inceleme_bekliyor'a (indirgeyicide)
   story_basladi: 'kosuyor',
   story_gecti: 'gecti',
   story_basarisiz: 'basarisiz',
@@ -55,7 +56,7 @@ const EPIC_IZIN = {
   onay_bekliyor: new Set(['onay_bekliyor', 'gelistirme']), // yeniden gönderim ya da onay
   gelistirme: new Set(['inceleme_bekliyor', 'tamamlandi']),
   inceleme_bekliyor: new Set(['tamamlandi', 'gelistirme']),
-  tamamlandi: new Set(['arsiv']),
+  tamamlandi: new Set(['arsiv', 'inceleme_bekliyor']),
   arsiv: new Set(),
 };
 
@@ -111,6 +112,17 @@ function uygula(durum, olay) {
   const { tur } = olay;
   const veri = olay.veri || {};
   const no = sayi(veri.no);
+
+  // Epic sonu incelemesi (341): sonuç tutulur; uyum < 80 → inceleme bekliyor, ≥ 80 → (yeniden) tamamlandı
+  if (tur === 'inceleme_sonuclandi') {
+    const epic = kayit(durum.epicler, no);
+    if (!epic) return;
+    const uyum = typeof veri.uyum === 'number' ? veri.uyum : null;
+    epic.inceleme = { story: sayi(veri.story), uyum };
+    if (uyum !== null && uyum < 80 && epic.durum === 'tamamlandi') epic.durum = 'inceleme_bekliyor';
+    else if (uyum !== null && uyum >= 80 && epic.durum === 'inceleme_bekliyor') epic.durum = 'tamamlandi';
+    return;
+  }
 
   if (tur === 'epic_acildi') {
     const storyler = (Array.isArray(veri.storyler) ? veri.storyler : []).map(sayi).filter((x) => x !== null);
