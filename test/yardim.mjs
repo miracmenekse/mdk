@@ -87,5 +87,69 @@ export const metrikler = (yol) => oku(yol).split('\n').filter(Boolean).map((l) =
 export const satirlar = (yol) => oku(yol).split('\n').filter(Boolean);
 // aynı işaretle yaşayan yetim süreç var mı (POSIX; Windows'ta denetlenmez)
 export const yetimVar = (isaret) => !WIN && spawnSync('pgrep', ['-f', isaret]).status === 0;
+// Electron e2e (Epic 70): tek açılış noktası. Pencere varsayılan olarak görünmez açılır (MDK_TEST_GIZLI=1),
+// odak CDP ile benzetilir; kullanıcı başka yerde çalışırken test odak çalmaz, tıklaması testi bozmaz.
+// MDK_E2E_GORUNUR=1 ile eski görünür pencere. Bu platformda ikili yoksa ELECTRON null, electronAc null döner.
+export const ELECTRON = (() => {
+  const d = join(KOK, 'uygulama', 'node_modules', 'electron', 'dist');
+  const y = process.platform === 'darwin' ? join(d, 'Electron.app', 'Contents', 'MacOS', 'Electron')
+    : process.platform === 'win32' ? join(d, 'electron.exe') : join(d, 'electron');
+  return existsSync(y) ? y : null;
+})();
+export async function electronAc({ proje, env = {}, kullanici, cwd = join(KOK, 'uygulama'), port, tanimli = true, log = true } = {}) {
+  if (!ELECTRON) return null;
+  const PORT = port ?? 9400 + Math.floor(Math.random() * 500);
+  const args = ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici || join(proje || gecici(), '.electron-veri')}`];
+  if (process.platform === 'linux') args.push('--no-sandbox');
+  const ortam = { ...process.env, ...(proje ? { MDK_PROJE: proje } : {}), ...env };
+  if (ortam.MDK_E2E_GORUNUR === '1') delete ortam.MDK_TEST_GIZLI; else ortam.MDK_TEST_GIZLI = '1';
+  const c = spawn(ELECTRON, args, { cwd, env: ortam, stdio: ['ignore', 'pipe', 'pipe'] });
+  let cikti = '';
+  c.stdout.on('data', (x) => (cikti += x)); c.stderr.on('data', (x) => (cikti += x));
+  const kapat = async () => {
+    try { ws?.close(); } catch {}
+    if (c.exitCode === null && c.signalCode === null) {
+      c.kill('SIGTERM');
+      for (let i = 0; i < 30 && c.exitCode === null && c.signalCode === null; i++) await uyu(100);
+      if (c.exitCode === null && c.signalCode === null) c.kill('SIGKILL');
+    }
+  };
+  let sayfa = null, ws = null;
+  for (let i = 0; i < 120 && !sayfa && c.exitCode === null; i++) {
+    try { sayfa = (await (await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(2000) })).json()).find((x) => x.type === 'page') ?? null; } catch {}
+    if (!sayfa) await uyu(250);
+  }
+  if (!sayfa) { await kapat(); throw new Error('pencere açılmadı · çıktı: ' + cikti.slice(-1500)); }
+  ws = new WebSocket(sayfa.webSocketDebuggerUrl);
+  let id = 0; const bek = new Map(); const hatalar = []; const olaylar = [];
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && bek.has(m.id)) { bek.get(m.id)(m); bek.delete(m.id); }
+    if (m.method === 'Runtime.exceptionThrown') hatalar.push(m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text);
+    if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') hatalar.push(m.params.entry.text);
+    if (m.method) for (const f of olaylar) f(m);
+  };
+  ws.onclose = () => { for (const [i, coz] of bek) { bek.delete(i); coz({}); } };
+  await new Promise((coz, red) => { ws.onopen = coz; ws.onerror = red; });
+  const gonder = (method, params = {}, sure = 5000) => new Promise((coz) => {
+    const i = ++id; bek.set(i, coz); ws.send(JSON.stringify({ id: i, method, params }));
+    setTimeout(() => { if (bek.delete(i)) coz({}); }, sure);
+  });
+  const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
+  const bekle = async (ifade, ad = ifade, sure = 15000) => {
+    for (const son = Date.now() + sure; Date.now() < son;) { if (await degerlendir(ifade)) return; await uyu(250); }
+    throw new Error('beklenen olmadı: ' + ad + ' · ekran: ' + JSON.stringify(String(await degerlendir('document.body?.innerText')).slice(0, 400)) + ' · hatalar: ' + JSON.stringify(hatalar));
+  };
+  await gonder('Runtime.enable'); if (log) await gonder('Log.enable');
+  await gonder('Emulation.setFocusEmulationEnabled', { enabled: true });
+  // Web Awesome bileşenleri tanımlanmadan ölçüm/tıklama yapılmasın (en çok 10 sn; tanımsız kalırsa test kendi denetler)
+  if (tanimli) {
+    for (const son = Date.now() + 10000; Date.now() < son;) {
+      if (await degerlendir(`document.readyState === 'complete' && ![...document.querySelectorAll(':not(:defined)')].some((e) => e.localName.startsWith('wa-'))`)) break;
+      await uyu(100);
+    }
+  }
+  return { c, port: PORT, ws, gonder, degerlendir, bekle, hatalar, kapat, cikti: () => cikti, olayDinle: (f) => olaylar.push(f) };
+}
 export const ekle = appendFileSync;
 export { existsSync, readFileSync, writeFileSync, mkdirSync, join };

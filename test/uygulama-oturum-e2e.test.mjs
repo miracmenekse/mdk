@@ -1,15 +1,13 @@
 // Kapı: story 253 — Pano'dan iş gönderilince Epic açılır ve plan modunda Claude oturumu başlar; Devam et / Oturumu aç.
 // Epic 64'ten beri oturum Claude Code terminalinde (story 258). Gerçek Claude yerine sahte `claude` betiği (MDK_CLAUDE).
-// Electron yoksa ya da macOS dışındaysa atlanır.
+// Electron yoksa atlanır.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KOK, depo, commit, uyu } from './yardim.mjs';
+import { electronAc, ELECTRON, KOK, depo, commit, uyu } from './yardim.mjs';
 
-const ELECTRON = join(KOK, 'uygulama', 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
-if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
-  console.log('uygulama-oturum-e2e atlandı (Electron ikilisi yok ya da macOS değil)');
+if (!ELECTRON) {
+  console.log('uygulama-oturum-e2e atlandı (Electron ikilisi yok)');
   process.exit(0);
 }
 
@@ -35,36 +33,12 @@ const acilislar = () => { try { return readFileSync(KAYIT, 'utf8').split('\n').f
 const deger = (a, ad) => (a.includes(ad) ? a[a.indexOf(ad) + 1] : null);
 const epicNolari = () => [...readFileSync(join(R, 'PLAN.md'), 'utf8').matchAll(/^## Epic (\d+)/gm)].map((m) => Number(m[1]));
 
-const PORT = 9400 + Math.floor(Math.random() * 400);
 const kullanici = join(R, '.electron-veri');
-const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici}`], { cwd: join(KOK, 'uygulama'), env: { ...process.env, MDK_PROJE: R, MDK_CLAUDE: SAHTE }, stdio: 'ignore' });
+const e = await electronAc({ proje: R, kullanici, env: { MDK_CLAUDE: SAHTE }, log: false });
 
-async function sayfaBul() {
-  for (let i = 0; i < 80; i++) {
-    try {
-      const l = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-      const s = l.find((x) => x.type === 'page');
-      if (s) return s;
-    } catch {}
-    await uyu(250);
-  }
-  throw new Error('pencere açılmadı');
-}
 
 try {
-  const sayfa = await sayfaBul();
-  const ws = new WebSocket(sayfa.webSocketDebuggerUrl);
-  let id = 0; const bek = new Map(); const hatalar = [];
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && bek.has(m.id)) { bek.get(m.id)(m); bek.delete(m.id); }
-    if (m.method === 'Runtime.exceptionThrown') hatalar.push(m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text);
-  };
-  await new Promise((coz) => (ws.onopen = coz));
-  const gonder = (method, params = {}) => new Promise((coz) => { const i = ++id; bek.set(i, coz); ws.send(JSON.stringify({ id: i, method, params })); setTimeout(() => { if (bek.delete(i)) coz({}); }, 5000); });
-  ws.onclose = () => { for (const [i, coz] of bek) { bek.delete(i); coz({}); } };
-  await gonder('Runtime.enable');
-  const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
+  const { gonder, degerlendir, hatalar } = e;
   const bekle = async (ifade, ad) => { for (let i = 0; i < 80; i++) { if (await degerlendir(ifade)) return; await uyu(250); } throw new Error('beklenen olmadı: ' + ad + ' · ekran: ' + JSON.stringify(String(await degerlendir('document.body.innerText')).slice(0, 600)) + ' · hatalar: ' + JSON.stringify(hatalar)); };
 
   const terminalMetni = `(document.querySelector('#orta .xterm-rows')?.innerText ?? '')`;
@@ -120,10 +94,8 @@ try {
   assert.equal(epicNolari().length, once2.length + 1, 'Epic yine oluşur');
   await bekle(`${terminalMetni}.includes('Claude Code bulunamadı')`, 'hata iletisi terminalde');
 
-  ws.close();
 } finally {
-  c.kill();
-  await uyu(300);
+  await e.kapat();
 }
 
 console.log('uygulama-oturum-e2e ok');

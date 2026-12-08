@@ -1,16 +1,17 @@
 // Kapı: PLAN adım 293 — Electron test kipi: görünmez, odak çalmayan pencere.
 // Senaryo 1: MDK_TEST_GIZLI=1 ile açılınca pencere görünmez, öndeki uygulama değişmez,
 // Dock'ta simge çıkmaz ve sayfa çizilmeye devam eder; değişken yokken bugünkü gibi normal, görünür pencere açılır.
-// macOS dışında ya da Electron ikilisi yoksa atlanır (çıkış 0).
+// Linux (Epic 70 story 294): pencere ekran dışı çizilir (offscreen), hiç gösterilmez; ana süreç bunu
+// "MDK_GIZLI offscreen=true gorunur=false" diye basar. Linux'ta görünür vaka koşulmaz (kullanıcının ekranına pencere düşmesin).
+// Electron ikilisi yoksa ya da Windows'ta atlanır (çıkış 0).
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KOK, commit, depo, uyu } from './yardim.mjs';
+import { ELECTRON, KOK, commit, depo, electronAc, uyu } from './yardim.mjs';
 
-const ELECTRON = join(KOK, 'uygulama', 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
-if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
-  console.log('uygulama-gizli-pencere atlandı (Electron ikilisi yok ya da macOS değil)');
+if (!ELECTRON || !['darwin', 'linux'].includes(process.platform)) {
+  console.log('uygulama-gizli-pencere atlandı (Electron ikilisi yok ya da macOS/Linux değil)');
   process.exit(0);
 }
 
@@ -26,6 +27,29 @@ commit(R, 'ilk');
 const SAHTE_CLAUDE = join(R, '.sahte-claude');
 writeFileSync(SAHTE_CLAUDE, '#!/usr/bin/env node\nprocess.stdout.write("SAHTE\\r\\n"); process.stdin.resume();\n');
 chmodSync(SAHTE_CLAUDE, 0o755);
+
+const RAF_OLC = 'new Promise((coz) => { let n = 0; const t0 = performance.now(); let bitti = false;'
+  + ' const bitir = () => { if (!bitti) { bitti = true; coz(n); } };'
+  + ' const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else bitir(); };'
+  + ' requestAnimationFrame(f); setTimeout(bitir, 1200); })';
+
+if (process.platform === 'linux') {
+  const e = await electronAc({ proje: R, env: { MDK_CLAUDE: SAHTE_CLAUDE, MDK_E2E_GORUNUR: '' } });
+  try {
+    await e.bekle(`document.readyState === 'complete' && location.href.includes('index.html')`, 'ekran yüklensin');
+    for (let i = 0; i < 50 && !/MDK_GIZLI /.test(e.cikti()); i++) await uyu(100);
+    const satir = (e.cikti().match(/MDK_GIZLI [^\n]*/) || [''])[0];
+    assert.match(satir, /offscreen=true/, `Linux'ta gizli pencere ekran dışı çizilmeli (${satir || 'satır yok'})`);
+    assert.match(satir, /gorunur=false/, `Linux'ta gizli pencere gösterilmemeli (${satir})`);
+    assert.equal(await e.degerlendir('document.visibilityState'), 'visible', 'gizli pencerede visibilityState visible olmalı');
+    const raf = await e.degerlendir(RAF_OLC);
+    assert.ok(Number(raf) >= 5, `gizli pencerede rAF 1 sn içinde en az 5 kez çalışmalı (ölçülen ${raf})`);
+  } finally {
+    await e.kapat();
+  }
+  console.log('uygulama-gizli-pencere ok');
+  process.exit(0);
+}
 
 // lsappinfo: pid → ASN, ASN → uygulama türü (Foreground/UIElement), öndeki uygulama ASN'i.
 const lsappinfo = (...a) => spawnSync('lsappinfo', a, { encoding: 'utf8' }).stdout || '';
@@ -123,12 +147,7 @@ async function vaka({ gizli }) {
     await bekle(`document.visibilityState === 'visible'`, 'görünür sayfa');
 
     // Sayfa çizilmeye devam ediyor mu: 1 saniyedeki requestAnimationFrame sayısı.
-    const raf = await cdp.degerlendir(
-      'new Promise((coz) => { let n = 0; const t0 = performance.now(); let bitti = false;'
-      + ' const bitir = () => { if (!bitti) { bitti = true; coz(n); } };'
-      + ' const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else bitir(); };'
-      + ' requestAnimationFrame(f); setTimeout(bitir, 1200); })',
-    );
+    const raf = await cdp.degerlendir(RAF_OLC);
     const simdi = onUygulama();
     const turSimdi = tur(asn);
     const odak = await cdp.degerlendir('document.hasFocus()');

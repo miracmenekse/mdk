@@ -21,6 +21,8 @@ const ayarDosyasi = () => join(app.getPath('userData'), 'ayar.json');
 
 // Test kipi (PLAN adım 293): pencere görünmez ve odak çalmaz; değişken yoksa davranış aynı kalır.
 const gizli = process.env.MDK_TEST_GIZLI === '1';
+// Linux'ta setOpacity etkisiz, focusable:false pencereyi her şeyin üstüne sabitler: ekran dışı çizim (offscreen) kullanılır.
+const gizliLinux = gizli && process.platform === 'linux';
 if (gizli) {
   app.setActivationPolicy?.('accessory');
   app.dock?.hide();
@@ -64,21 +66,26 @@ app.whenReady().then(async () => {
     width: 1440,
     height: 900,
     backgroundColor: '#14161a',
-    ...(gizli ? { show: false, focusable: false, skipTaskbar: true } : {}),
+    ...(gizli ? { show: false, skipTaskbar: true, ...(gizliLinux ? {} : { focusable: false }) } : {}),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
       preload: join(burada, 'preload.cjs'),
-      ...(gizli ? { backgroundThrottling: false } : {}),
+      ...(gizli ? { backgroundThrottling: false, ...(gizliLinux ? { offscreen: true } : {}) } : {}),
     },
   });
 
   // görünmez pencere: sıfır saydamlıkla, odak çalmadan gösterilir; sayfa çizilmeye devam eder.
-  if (gizli) {
+  if (gizli && !gizliLinux) {
     pencere.once('ready-to-show', () => {
       pencere.setOpacity(0);
       pencere.setIgnoreMouseEvents(true);
       pencere.showInactive();
+    });
+  }
+  if (gizli) {
+    pencere.webContents.once('did-finish-load', () => {
+      console.log(`MDK_GIZLI offscreen=${pencere.webContents.isOffscreen()} gorunur=${pencere.isVisible()}`);
     });
   }
 

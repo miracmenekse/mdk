@@ -1091,7 +1091,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/uygulama-gizli-pencere.test.mjs` (Electron'u `MDK_TEST_GIZLI=1` ile açar. `lsappinfo front` önce ve sonra aynı olmalı. CDP ile `document.visibilityState==='visible'` olmalı ve rAF 1 sn içinde ≥ 5 kez çağrılmalı. macOS dışında ya da Electron ikilisi yoksa atlanır.)
   - Yürütücü: opencode
 
-- [ ] 294. Ortak `electronAc()` yardımcısı, Linux gizli kipi ve ilk 7 e2e testinin taşınması
+- [x] 294. Ortak `electronAc()` yardımcısı, Linux gizli kipi ve ilk 7 e2e testinin taşınması
   - Kabul: Verilen e2e testi `electronAc()` ile açılıyor, olunca test macOS'ta ya da Linux'ta (WSLg) koşuyor, beklenen pencere ekranda hiç görünmez, odak çalınmaz, sayfa odak benzetimiyle "odakta" sayılır ve test eskisi gibi yeşil geçer. Verilen Linux'ta `MDK_TEST_GIZLI=1`, olunca uygulama açılıyor, beklenen pencere ekran dışı çizimle (offscreen) açılır, `isVisible()` false olur, sayfada `visibilityState==='visible'` olur ve rAF çalışır. Verilen `MDK_E2E_GORUNUR=1`, olunca aynı test koşuyor, beklenen görünür pencere.
   - Kabul onayı: evet
   - Ne: `uygulama/ana.mjs:22-27` ve pencerenin kurulduğu `BrowserWindow` bloğu. Linux'ta gizli kip `show:false`, `skipTaskbar:true` ve `webPreferences.offscreen:true` kullanır. `setOpacity`, `focusable:false` ve `showInactive` yalnız `darwin`/`win32`'de uygulanır, çünkü `focusable:false` Linux'ta pencereyi her şeyin üstüne sabitler. Gizli kipte ana süreç stdout'a bir kez `MDK_GIZLI offscreen=<bool> gorunur=<bool>` basar. `test/yardim.mjs:89-91` arasına `electronAc({ proje, env, kullanici })` eklenir:

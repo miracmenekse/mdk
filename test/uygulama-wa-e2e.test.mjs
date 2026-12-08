@@ -1,14 +1,12 @@
 // Kapı: story 274 — Web Awesome altyapısı ve açık/koyu tema (gerçek Electron + CDP)
-// Electron ikilisi yoksa ya da macOS dışındaysa atlanır (çıkış 0, "atlandı" basar). Bu Mac'te gerçek koşar.
+// Electron ikilisi yoksa atlanır (çıkış 0, "atlandı" basar). Pencere electronAc() ile görünmez açılır.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KOK, depo, commit, uyu } from './yardim.mjs';
+import { ELECTRON, electronAc, KOK, depo, commit, uyu } from './yardim.mjs';
 
-const ELECTRON = join(KOK, 'uygulama', 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
-if (process.platform !== 'darwin' || !existsSync(ELECTRON)) {
-  console.log('uygulama-wa-e2e atlandı (Electron ikilisi yok ya da macOS değil)');
+if (!ELECTRON) {
+  console.log('uygulama-wa-e2e atlandı (Electron ikilisi yok)');
   process.exit(0);
 }
 
@@ -30,44 +28,25 @@ const kullanici = join(R, '.electron-veri');
 const IZINLI = /^(file:|data:|blob:|devtools:|chrome-extension:|http:\/\/127\.0\.0\.1[:/])/;
 
 async function ac() {
-  const PORT = 9400 + Math.floor(Math.random() * 400);
-  const c = spawn(ELECTRON, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici}`], {
-    cwd: join(KOK, 'uygulama'),
-    env: { ...process.env, MDK_CLAUDE: SAHTE_CLAUDE, MDK_PROJE: R, MDK_OTURUM_SAHTE: SAHTE },
-    stdio: 'ignore',
-  });
-  let sayfa = null;
-  for (let i = 0; i < 80 && !sayfa; i++) {
-    try { sayfa = (await (await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(2000) })).json()).find((x) => x.type === 'page') ?? null; } catch {}
-    if (!sayfa) await uyu(250);
-  }
-  console.error('· pencere ' + (sayfa ? 'bulundu' : 'yok'));
-  if (!sayfa) { c.kill(); throw new Error('pencere açılmadı'); }
-  const ws = new WebSocket(sayfa.webSocketDebuggerUrl);
-  let id = 0; const bek = new Map(); const hatalar = []; const istekler = [];
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && bek.has(m.id)) { bek.get(m.id)(m); bek.delete(m.id); }
-    if (m.method === 'Runtime.exceptionThrown') hatalar.push(m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text);
-    if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') hatalar.push(m.params.entry.text);
+  const e = await electronAc({ proje: R, kullanici, env: { MDK_CLAUDE: SAHTE_CLAUDE, MDK_OTURUM_SAHTE: SAHTE } });
+  console.error('· pencere bulundu');
+  const { c, gonder, degerlendir, hatalar } = e;
+  const istekler = [];
+  e.olayDinle((m) => {
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') hatalar.push(m.params.args?.map((a) => a.value ?? a.description).join(' '));
     if (m.method === 'Network.requestWillBeSent') istekler.push(m.params.request.url);
-  };
-  await new Promise((coz, red) => { ws.onopen = coz; ws.onerror = () => red(new Error('CDP bağlantısı açılmadı')); setTimeout(() => red(new Error('CDP bağlantısı zaman aşımı')), 10000); });
-  const gonder = (method, params = {}) => new Promise((coz) => { const i = ++id; bek.set(i, coz); ws.send(JSON.stringify({ id: i, method, params })); setTimeout(() => { if (bek.delete(i)) coz({}); }, 5000); });
-  ws.onclose = () => { for (const [i, coz] of bek) { bek.delete(i); coz({}); } };
-  await gonder('Runtime.enable'); await gonder('Log.enable'); await gonder('Network.enable'); await gonder('Page.enable');
+  });
+  await gonder('Network.enable'); await gonder('Page.enable');
   // Not: Page.reload sonrası Electron sayfası CDP'ye yanıt vermiyor; bu yüzden yeniden yüklenmez.
   // Bağlanmadan önceki dış adres denemeleri CSP tarafından engellenir ve konsol hatası olarak yakalanır.
   console.error('· CDP açık');
-  const degerlendir = async (ifade) => (await gonder('Runtime.evaluate', { expression: ifade, awaitPromise: true, returnByValue: true })).result?.result?.value;
   const bekle = async (ifade, ad) => { for (let i = 0; i < 60; i++) { if (await degerlendir(ifade)) { console.error('· ' + ad); return; } await uyu(250); } throw new Error('beklenen olmadı: ' + ad + ' · hatalar: ' + JSON.stringify(hatalar)); };
   const kapat = async () => {
     // Zarif kapanış: localStorage diske yazılsın diye pencere kapatılır, uygulama kendisi çıkar
     try { await degerlendir('window.close()'); } catch {}
     for (let i = 0; i < 20 && c.exitCode === null; i++) await uyu(250);
-    try { ws.close(); } catch {}
-    if (c.exitCode === null) { await uyu(1500); c.kill(); await uyu(300); }
+    if (c.exitCode === null) await uyu(1500);
+    await e.kapat();
   };
   return { c, degerlendir, bekle, hatalar, istekler, kapat };
 }
