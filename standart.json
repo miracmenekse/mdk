@@ -1,0 +1,8 @@
+{
+  "tavan": 800,
+  "izinliPaketler": ["electron", "node-pty"],
+  "katmanlar": [
+    { "kaynak": "panel/", "yasak": ["uygulama/"] },
+    { "kaynak": "test/", "yasak": [] }
+  ]
+}

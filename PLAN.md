@@ -719,7 +719,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/uygulama-otonom.test.mjs`
   - Bağlı: 333, 341
 
-- [ ] 344. Kod standardı bekçisi: kurallar kodla denetlenir
+- [x] 344. Kod standardı bekçisi: kurallar kodla denetlenir
   - Kabul: Verilen bir koşu dış paket import eden dosya ekledi, olunca kapı sonrası denetim çalışır, beklenen deneme başarısız olur ve ihlal yürütücüye ipucu olarak gider; Verilen yeni döngüsel import, olunca denetlenir, beklenen döngüdeki dosyalar sırayla söylenir; Verilen bir dosya `standart.json`'daki satır tavanını ilk kez aştı, olunca denetlenir, beklenen ihlal olur, ama taban çizgisinde zaten aşkın olan dosya yalnız büyüdüyse uyarı olur; Verilen katman kuralı (ör. `panel/` → `uygulama/` yasak), olunca ihlal eden import eklenir, beklenen ihlal olur; Verilen makinede `sg` (ast-grep) kurulu ve `kurallar/*.yml` var, olunca denetlenir, beklenen bulguları da eklenir, kurulu değilse sessizce atlanır
   - Kabul onayı: evet
   - Ne: Yeni `mdk-standart.mjs:1-200`, yeni `standart.json:1-30`, `mdk-adim.mjs:320-332`.

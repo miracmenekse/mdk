@@ -23,7 +23,7 @@ function anaKopyaYonlendir(no, ekEnv = {}) {
 if (process.argv.length === 3) { const k = anaKopyaYonlendir(process.argv[2]); if (k !== null) process.exit(k); }
 const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs',
   // motor ve bekçi (olay günlüğü) ile bağımlılıkları
-  'mdk-motor.mjs', 'mdk-bekci.mjs', 'mdk-olay.mjs', 'mdk-fsm.mjs', 'mdk-izdusum.mjs', 'mdk-arsiv.mjs', 'panel/plan.mjs'];
+  'mdk-motor.mjs', 'mdk-bekci.mjs', 'mdk-standart.mjs', 'mdk-olay.mjs', 'mdk-fsm.mjs', 'mdk-izdusum.mjs', 'mdk-arsiv.mjs', 'panel/plan.mjs'];
 // donmuş kopya: bir adım koşturucuyu değiştirse ya da git geri alsa da çalışan koşturucu etkilenmez
 if (!process.env.MDK_DONMUS) {
   const asil = process.env.MDK_SELF_DIR || BURASI, d = join('.mdk-log', 'donmus');
@@ -369,6 +369,15 @@ while (aday.length) {
             const s = regresyon(); writeFileSync(kapiLog, s.metin);
             if (!s.ok) neden = 'regresyon';
           }
+          // kod standardı (344): kapı ve regresyondan sonra; standart.json yoksa atlanır
+          if (!neden && existsSync('standart.json')) {
+            try {
+              const { standartDenetle } = await import(new URL('./mdk-standart.mjs', import.meta.url));
+              const st = standartDenetle({ kok: process.cwd() });
+              for (const u of st.uyarilar) yaz(`UYARI: standart: ${u}`);
+              if (st.ihlaller.length) { neden = 'standart'; writeFileSync(kapiLog, st.ihlaller.join('\n') + '\n'); }
+            } catch (h) { yaz(`UYARI: standart denetimi koşulamadı: ${h?.message || h}`); }
+          }
         }
       }
       if (wt) {
@@ -459,6 +468,7 @@ while (aday.length) {
           ipucu += `\nÖnceki denemede bir komut izin listesinde olmadığı için reddedildi: ${ilk}`;
         }
       }
+      else if (neden === 'standart') ipucu = `Önceki deneme kapıyı ve regresyonu geçti ama kod standardını bozdu (standart.json). Davranışı koruyarak şunları düzelt:\n${sonBayt(kapiLog, 1500)}`;
       else if (neden === 'regresyon') {
         const basarisiz = oku(kapiLog).split('\n').filter((l) => l.includes('BAŞARISIZ')).slice(0, 5).join('\n');
         ipucu = `Önceki deneme adım kapısını geçti ama regresyonu bozdu (başka bir test kırıldı). O davranışı koruyarak adımı yeniden yap; kırılan testi değiştirme. Çıktının sonu:\n${basarisiz}\n${sonBayt(kapiLog, 1200)}`;

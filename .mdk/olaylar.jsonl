@@ -1060,3 +1060,7 @@
 {"seq":1060,"ts":1796762050294,"tur":"story_gecti","varlik":"story","veri":{"no":341},"aktor":"goc","anahtar":"goc:story-gecti:341"}
 {"seq":1061,"ts":1796762050333,"tur":"story_basladi","varlik":"story","veri":{"no":343},"aktor":"kod","anahtar":"story_basladi:343:25b898a9-85ca-4037-9995-ff7288d1ee93"}
 {"seq":1062,"ts":1796762050356,"tur":"story_gecti","varlik":"story","veri":{"no":343},"aktor":"kod","anahtar":"story_gecti:343:fc5e4d50-e909-4973-a6b5-cb5453f763ca"}
+{"seq":1063,"ts":1796762460289,"tur":"story_basladi","varlik":"story","veri":{"no":343},"aktor":"goc","anahtar":"goc:story-basladi:343"}
+{"seq":1064,"ts":1796762460291,"tur":"story_gecti","varlik":"story","veri":{"no":343},"aktor":"goc","anahtar":"goc:story-gecti:343"}
+{"seq":1065,"ts":1796762460327,"tur":"story_basladi","varlik":"story","veri":{"no":344},"aktor":"kod","anahtar":"story_basladi:344:a58bbff8-ab79-4895-9507-fdb9935c521b"}
+{"seq":1066,"ts":1796762460349,"tur":"story_gecti","varlik":"story","veri":{"no":344},"aktor":"kod","anahtar":"story_gecti:344:49cf61d2-a24b-4c62-a5a4-79df96b4eb66"}

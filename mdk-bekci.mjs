@@ -1,6 +1,7 @@
 // Bekçi: izdüşüm kayması, değişmez ihlali, sahipsiz koşu ve YZ payı tek komutta.
 // Kullanım: node mdk-bekci.mjs [--duzelt] [--json]
 // Çıkış 0 temiz, 1 bulgu. --duzelt izdüşüm motorunu uygular ve tek commit atar.
+import { standartDenetle } from './mdk-standart.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -164,13 +165,18 @@ function incelemeBekleyenler(durum) {
     .map((e) => `epic ${e.no}: inceleme bekliyor (uyum ${e.inceleme?.uyum ?? '?'} < 80; story ${e.inceleme?.story ?? '?'} diff'ini oku: node mdk-incele.mjs ${e.inceleme?.story ?? ''})`.trim());
 }
 
+// Kod standardı (344): standart.json varsa tüm kaynak taranır; satır tavanı burada yalnız uyarıdır (ihlale girmez)
+function standartIhlalleri(kok) {
+  try { return standartDenetle({ kok, taban: null }).ihlaller.map((x) => `standart: ${x}`); } catch { return []; }
+}
+
 // Tüm denetimleri tek geçişte yapar; hiçbir dosyayı değiştirmez.
 export function denetle(kok = process.cwd()) {
   const { olaylar } = olaylariOku(kok);
   const durum = indirge(olaylar);
 
   const farklar = [...panoFarklari(kok, durum), ...planKirli(kok)];
-  const ihlaller = [...storysuzEpicler(kok), ...cakismalar(kok), ...incelemeBekleyenler(durum)];
+  const ihlaller = [...storysuzEpicler(kok), ...cakismalar(kok), ...incelemeBekleyenler(durum), ...standartIhlalleri(kok)];
   const sahipsiz = sahipsizler(kok);
   const { aktorler, yzPayi } = aktorOzet(olaylar);
 
