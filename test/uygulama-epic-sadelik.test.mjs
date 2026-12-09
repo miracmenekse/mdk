@@ -42,7 +42,9 @@ const rozet = (h) => (h.match(/<wa-badge[^>]*variant="([a-z]+)"/) || [])[1];
   const sag = epicSagHtml(AYRINTI, false, null, null, '', IS_ONGORU);
   const iS = sag.indexOf('class="sadelik"');
   assert.ok(iS > sag.indexOf('class="asamalar"'), 'Senaryo 1: aşamaların altında');
-  assert.ok(iS < sag.indexOf('class="oturum-satir"'), 'Senaryo 1: oturum düğmelerinden önce');
+  // Epic 76 (350): sadelik satırı belgenin "Çözüm" bölümünde
+  const iC = sag.indexOf('data-bolum="cozum"');
+  assert.ok(iC >= 0 && iS > iC, 'Senaryo 1: Çözüm bölümünün içinde');
   const kotu = sadelikSatiriHtml('## Sadelik öngörüsü\nSadelik öngörüsü: düşük · <img src=x onerror=alert(1)>\n');
   assert.ok(!kotu.includes('<img'), 'Senaryo 1: metin kaçırılır');
   assert.equal(rozet(kotu), 'success', 'Senaryo 1: düşük seviye başarı rozeti');
