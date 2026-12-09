@@ -749,7 +749,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `epicVerisi(...).senaryo` değeri doğru.
   - İncele: evet
 
-- [ ] 351. Gönderilen plan belgede görünür ve "Planı onayla" ile onaylanır
+- [x] 351. Gönderilen plan belgede görünür ve "Planı onayla" ile onaylanır
   - Bağlı: 350
   - Kabul: Verilen `epic/<no>/plan-gonderilen.md`, olunca `GET /api/epic?no=` çağrılır, beklenen yanıtta `planYapisi` ile kurulmuş `gonderilen: { yapi }` gelir. Dosya yoksa alan `null` olur.
   - Kabul: Verilen `gonderilen.yapi` var ve onaylı plan yok, olunca Epic belgesi çizilir, beklenen `cozum` bölümünde "Gönderilen plan" kartları ve `data-plan-onay` düğmesi görünür. Onaylı plan varsa gönderilen plan çizilmez.
