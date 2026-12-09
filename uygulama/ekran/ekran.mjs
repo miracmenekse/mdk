@@ -391,6 +391,18 @@ export async function ekraniKur({ belge, mdk }) {
         .then(() => { bildir('success', 'Kabul onaylandı'); return gorunumYenile(); })
         .catch((e) => bildir('danger', e?.message ?? String(e)))
         .finally(() => yukleniyor(hedef, false));
+    } else if (hedef.hasAttribute('data-plan-onay')) {
+      yukleniyor(hedef, true);
+      api('/api/plan-onay', { epic: Number(epicNo) })
+        .then((s) => {
+          if (s?.tamam) {
+            bildir('success', 'Plan onaylandı');
+            return gorunumYenile();
+          }
+          bildir('danger', s?.hata ?? 'Plan onaylanamadı');
+        })
+        .catch((e) => bildir('danger', e?.message ?? String(e)))
+        .finally(() => yukleniyor(hedef, false));
     } else if (hedef.dataset.kostur) {
       yukleniyor(hedef, true);
       mdk.kosu.baslat({ nolar: [Number(hedef.dataset.kostur)] })

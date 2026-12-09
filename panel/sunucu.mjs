@@ -150,7 +150,7 @@ export async function baslat(dir, port, { calistir } = {}) {
     try {
       mkdirSync(join(kok, 'epic'), { recursive: true });
       epicIzleyici = watch(join(kok, 'epic'), { recursive: true }, (olay, dosya) => {
-        if (!dosya || /(^|[\\/])plan-taslak\.md$/.test(String(dosya))) planla();
+        if (!dosya || /(^|[\\/])(plan-taslak|plan-gonderilen)\.md$/.test(String(dosya))) planla();
       });
     } catch {
       // epic/ izlenemiyorsa plan taslağı yine Epic ekranının yenilenmesinde okunur
@@ -1035,6 +1035,66 @@ export async function baslat(dir, port, { calistir } = {}) {
     cocuk.on('close', (kod) => { clearTimeout(saat); cozum({ kod: kod ?? 1, cikti }); });
   });
 
+  // POST /api/plan-onay: gönderilmiş planı `node mdk-epic.mjs plan-onay <no>` ile onaylar.
+  const planOnayAl = (istek, yanit) => {
+    const izin = yazmaIzni(istek.headers, uzakAyar(kok));
+    if (!izin.izin) {
+      hata(yanit, 403, izin.neden);
+      return;
+    }
+    const tip = String(istek.headers['content-type'] || '');
+    if (!tip.startsWith('application/json')) {
+      hata(yanit, 415, 'içerik türü application/json olmalı');
+      return;
+    }
+
+    const parcalar = [];
+    let boy = 0;
+    let kesildi = false;
+    istek.on('data', (parca) => {
+      if (kesildi) return;
+      boy += parca.length;
+      if (boy > 2048) {
+        kesildi = true;
+        yanit.writeHead(413).end();
+        istek.resume();
+        return;
+      }
+      parcalar.push(parca);
+    });
+
+    istek.on('end', async () => {
+      if (kesildi) return;
+      let girdi;
+      try {
+        girdi = JSON.parse(Buffer.concat(parcalar).toString('utf8'));
+      } catch {
+        hata(yanit, 400, 'gövde geçerli JSON değil');
+        return;
+      }
+      const no = String(girdi?.epic ?? '').trim();
+      if (!/^\d+$/.test(no)) {
+        hata(yanit, 400, 'epic no geçersiz');
+        return;
+      }
+
+      const betik = process.env.MDK_EPIC_BETIK || join(fileURLToPath(new URL('..', import.meta.url)), 'mdk-epic.mjs');
+      const sonuc = await altSurec(betik, ['plan-onay', no], 60000);
+      const govde = sonuc.kod === 0
+        ? { tamam: true }
+        : { tamam: false, hata: String(sonuc.cikti || '').split(/\r?\n/).map((s) => s.trim()).find(Boolean) || 'plan onaylanamadı' };
+      yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      yanit.end(JSON.stringify(govde));
+      if (sonuc.kod === 0) planla();
+    });
+
+    istek.on('error', () => {
+      if (kesildi) return;
+      kesildi = true;
+      hata(yanit, 400, 'istek okunamadı');
+    });
+  };
+
   // Kısa önbellek: durum çubuğu sık istenir, alt süreci her seferinde koşturmaz.
   const onbellek = new Map();
   const onbellekli = async (anahtar, tutmaMs, uret) => {
@@ -1084,6 +1144,11 @@ export async function baslat(dir, port, { calistir } = {}) {
 
     if (istek.method === 'POST' && pathname === '/api/karar') {
       kararAl(istek, yanit);
+      return;
+    }
+
+    if (istek.method === 'POST' && pathname === '/api/plan-onay') {
+      planOnayAl(istek, yanit);
       return;
     }
 
@@ -1337,6 +1402,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       let planMetni = null;
       let isMetni = null;
       let taslakMetni = null;
+      let gonderilenMetni = null;
       if (no && /^\d+$/.test(no)) {
         try {
           const kokGercek = realpathSync(kok);
@@ -1352,13 +1418,15 @@ export async function baslat(dir, port, { calistir } = {}) {
           planMetni = guvenliOku('plan.md');
           isMetni = guvenliOku('is.md');
           taslakMetni = guvenliOku('plan-taslak.md');
+          gonderilenMetni = guvenliOku('plan-gonderilen.md');
         } catch {}
       }
-      // yapılandırılmış plan: taslak (PreToolUse) ve onaylı (plan.md) aynı biçimde sunulur
+      // yapılandırılmış plan: taslak (PreToolUse), gönderilen ve onaylı (plan.md) aynı biçimde sunulur
       const taslak = taslakMetni !== null ? { yapi: planYapisi(taslakMetni) } : null;
       const onayli = planMetni !== null ? { yapi: planYapisi(planMetni) } : null;
+      const gonderilen = gonderilenMetni !== null ? { yapi: planYapisi(gonderilenMetni) } : null;
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-      yanit.end(JSON.stringify({ no, tartisma, plan: planMetni, is: isMetni, taslak, onayli, deterministik: deterministikOzet(kok, no) }));
+      yanit.end(JSON.stringify({ no, tartisma, plan: planMetni, is: isMetni, taslak, onayli, gonderilen, deterministik: deterministikOzet(kok, no) }));
       return;
     }
 

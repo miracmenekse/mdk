@@ -258,11 +258,17 @@ export function deterministikSatiriHtml(ozet = null) {
   return `<p class="deterministik">kod %${yuzde(ozet.kod)} · insan %${yuzde(ozet.insan)} · YZ %${yuzde(ozet.yz)}${rozet}</p>`;
 }
 
-// Plan bölümü: onaylı plan varsa katlanır "Onaylanan plan"; yoksa taslak kartları ve terminal onay çağrısı.
-function planBolumuHtml(plan) {
+// Plan bölümü: onaylı plan varsa katlanır "Onaylanan plan"; yoksa gönderilen plan ve onay düğmesi,
+// ardından taslak kartları ve terminal onay çağrısı.
+export function planBolumuHtml(plan) {
   const onayli = plan?.onayli?.yapi ?? null;
   const taslak = plan?.taslak?.yapi ?? null;
+  const gonderilen = plan?.gonderilen?.yapi ?? null;
   if (onayli) return `<wa-details summary="Onaylanan plan">${planKartlariHtml(onayli)}</wa-details>`;
+  if (gonderilen) {
+    return `<wa-details summary="Gönderilen plan" open>${planKartlariHtml(gonderilen)}</wa-details>` +
+      `<div class="epic-baglar"><wa-button data-plan-onay>Planı onayla</wa-button></div>`;
+  }
   if (taslak) return `${planKartlariHtml(taslak)}<p class="bos">Plan hazır: terminalde onayla ya da geri bildirim yaz.</p>`;
   return '';
 }
