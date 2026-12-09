@@ -276,10 +276,11 @@ export async function ekraniKur({ belge, mdk }) {
       // Terminal yalnız terminal köprüsü olan pencerede kurulur
       if (mdk.terminal) sohbetBirak = terminalBagla({ kap: orta.querySelector('#terminal-kap'), mdk, epic: ayrinti.no });
     }
-    const kararKutusu = epicKararHtml(epicVerisi(d, ayrinti.no, epicDetay), epicDetay?.tartisma ?? null);
+    const epik = { ...epicVerisi(d, ayrinti.no, epicDetay), taban: typeof mdk.taban === 'string' ? mdk.taban : '' };
+    const kararKutusu = epicKararHtml(epik, epicDetay?.tartisma ?? null);
     const acik = acikBolumler(sag);
     const plan = { taslak: epicDetay?.taslak ?? null, onayli: epicDetay?.onayli ?? null, tartisma: epicDetay?.tartisma ?? null };
-    yaz(sag, epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu, isMetni, plan, epicDetay?.deterministik ?? null));
+    yaz(sag, epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu, isMetni, plan, epicDetay?.deterministik ?? null, epik));
     bolumleriGeriAc(sag, acik);
     if (sonSag && String(sonSag.epic) !== String(ayrinti.no)) sonSag = null;
     sagBildirim(sonSag);

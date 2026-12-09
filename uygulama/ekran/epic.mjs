@@ -1,7 +1,7 @@
 // Epic ekranı: Epic listesi, Epic ayrıntısı (durum adımları, story'ler, senaryolar, Kabul onayı), kararlar.
 // Saf işlevler DOM gerektirmez; modül içe aktarılınca DOM'a dokunmaz.
 
-import { asamaSeridiHtml, planKartlariHtml, tartismaHtml } from './plan-gorunum.mjs';
+import { asamaSeridiHtml, planKartlariHtml, senaryoKartiHtml, tartismaHtml } from './plan-gorunum.mjs';
 
 const kac = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -65,12 +65,13 @@ export function epicVerisi(durum = {}, no, detay = null) {
     onay: Boolean(ep?.onay ?? kat?.onay ?? pl?.onay),
     etki: doluMetin(ep?.etki, kat?.etki, pl?.etki),
     figma: doluMetin(ep?.figma, kat?.figma, pl?.figma),
+    senaryo: doluMetin(ep?.senaryo, kat?.senaryo, pl?.senaryo),
     karar: ep?.karar ?? kat?.karar ?? pl?.karar ?? null,
   };
 }
 
 function cozumAyristir(tartisma) {
-  if (!tartisma || typeof tartisma !== 'object') return { ozetler: [], storyler: [], turlar: [] };
+  if (!tartisma || typeof tartisma !== 'object') return { ozetler: [], storyler: [] };
   const ham = typeof tartisma.cozum === 'string' ? tartisma.cozum : String(tartisma.cozum?.metin ?? tartisma.ozet ?? '');
   const ozetler = [];
   const storyler = Array.isArray(tartisma.storyler) ? tartisma.storyler.map((s) => String(s ?? '').trim()).filter(Boolean) : [];
@@ -95,20 +96,23 @@ function cozumAyristir(tartisma) {
       }
     }
   }
-  return { ozetler, storyler, turlar };
+  return { ozetler, storyler };
+}
+
+// Tartışma çözüm özeti (belgede cozum bölümü ve karar kutusu kullanır); özet yoksa ''.
+export function tartismaOzetHtml(tartisma = null) {
+  const { ozetler } = cozumAyristir(tartisma);
+  return ozetler.length
+    ? `<div class="tartisma-ozet"><h3>Tartışma özeti</h3>${ozetler.map((p) => `<p>${kac(p)}</p>`).join('')}</div>`
+    : '';
 }
 
 // Sağ bölmedeki Epic karar kutusu: tartışma özeti, tahmini story'ler, etki krokisi, Figma ve onay/ret kontrolleri.
 export function epicKararHtml(epik = null, tartisma = null) {
-  const { ozetler, storyler, turlar } = cozumAyristir(tartisma);
-  const ozetHtml = ozetler.length
-    ? `<div class="tartisma-ozet"><h3>Tartışma özeti</h3>${ozetler.map((p) => `<p>${kac(p)}</p>`).join('')}</div>`
-    : '';
+  const { storyler } = cozumAyristir(tartisma);
+  const ozetHtml = tartismaOzetHtml(tartisma);
   const storyListeHtml = storyler.length
     ? `<div class="tahmini-storyler"><h3>Tahmini story listesi</h3><ul class="senaryolar">${storyler.map((s) => `<li>${kac(s)}</li>`).join('')}</ul></div>`
-    : '';
-  const turHtml = turlar.length
-    ? `<wa-details class="tartisma-turlar" data-katla="tartisma" summary="Tartışma (${turlar.length} tur)">${turlar.map((tur) => `<div class="tartisma-tur"><strong>${kac(tur?.ad ?? `Tur ${tur?.tur ?? ''}`)}</strong>${(Array.isArray(tur?.mesajlar) ? tur.mesajlar : []).map((m) => `<p><b>${kac(m?.persona ?? '')}:</b> ${kac(m?.metin ?? '')}</p>`).join('')}</div>`).join('')}</wa-details>`
     : '';
   const etki = typeof epik?.etki === 'string' ? epik.etki.trim() : '';
   const figma = typeof epik?.figma === 'string' && !/^\s*javascript:/i.test(epik.figma) ? epik.figma.trim() : '';
@@ -121,8 +125,8 @@ export function epicKararHtml(epik = null, tartisma = null) {
   const aksiyonlar = /^(analiz|tasar)/i.test(asama)
     ? `<div class="epic-karar-dugmeler"><wa-button class="epic-onay" variant="brand" data-epic-karar="onay">Onayla</wa-button><wa-button class="epic-figma" data-epic-karar="figma">Figma'da çiz</wa-button></div><form class="epic-red" data-epic="${kac(epik?.no ?? '')}"><wa-textarea name="metin" placeholder="Ret notu yaz…"></wa-textarea><wa-button class="epic-reddet" data-epic-karar="red">Reddet (not)</wa-button></form>`
     : '';
-  if (!ozetHtml && !storyListeHtml && !turHtml && !bagHtml && !aksiyonlar) return '';
-  return `<div class="epic-karar-kutu">${ozetHtml}${storyListeHtml}${turHtml}${bagHtml}${aksiyonlar}<p class="bos epic-karar-durum"></p></div>`;
+  if (!ozetHtml && !storyListeHtml && !bagHtml && !aksiyonlar) return '';
+  return `<div class="epic-karar-kutu">${ozetHtml}${storyListeHtml}${bagHtml}${aksiyonlar}<p class="bos epic-karar-durum"></p></div>`;
 }
 
 // Sol bölmenin Epic listesi (ekran.mjs de kullanır).
@@ -263,12 +267,38 @@ function planBolumuHtml(plan) {
   return '';
 }
 
-// Sağ bölme: Epic ayrıntısı (durum adımları, story'ler, senaryolar, Kabul onayı, karar formu). Seçim yoksa ipucu.
+// Belge bölümünün iş dosyası özeti: ilk paragraf (başlıklar atlanır); yoksa ''.
+function ozetHtml(is) {
+  const ilk = String(is ?? '').split(/\r?\n\s*\r?\n/).map((p) => p.trim()).find((p) => p && !/^#/.test(p));
+  return ilk ? `<p class="belge-ozet">${kac(ilk.replace(/\s*\r?\n\s*/g, ' '))}</p>` : '';
+}
+
+// Belge bölümünün satır içi krokisi: önce/sonra iframe'leri, "Büyüt" düğmesi ve Figma bağlantısı.
+function etkiBolumHtml(epik) {
+  const etki = typeof epik?.etki === 'string' ? epik.etki.trim() : '';
+  if (!etki) return '';
+  const figma = typeof epik?.figma === 'string' && !/^\s*javascript:/i.test(epik.figma) ? epik.figma.trim() : '';
+  const taban = typeof epik?.taban === 'string' ? epik.taban : '';
+  const kaynak = (ek) => `${taban}/dosya?yol=${encodeURIComponent(etki)}&goster=${ek}`;
+  const kroki = `<div class="belge-kroki"><figure><figcaption>Önce</figcaption><iframe title="Önce" src="${kac(kaynak('once'))}"></iframe></figure><figure><figcaption>Sonra</figcaption><iframe title="Sonra" src="${kac(kaynak('sonra'))}"></iframe></figure></div>`;
+  const baglar = `<div class="epic-baglar"><wa-button class="etki-buyut" data-etki="${kac(etki)}">Büyüt</wa-button>${figma ? `<a class="figma-bag" href="${kac(figma)}" target="_blank" rel="noopener noreferrer">Figma'da aç</a>` : ''}</div>`;
+  return `${kroki}${baglar}`;
+}
+
+const BOLUM_BASLIKLARI = { ozet: 'Özet', cozum: 'Çözüm', senaryo: 'Senaryo', etki: 'UX etkisi', storyler: "Story'ler", tartisma: 'Tartışma', karar: 'Karar' };
+
+// Belge bölümü; içeriği yoksa çizilmez.
+const bolumHtml = (ad, icerik) => (icerik
+  ? `<section class="belge-bolum" data-bolum="${ad}" id="belge-${ad}"><h3 class="belge-baslik">${BOLUM_BASLIKLARI[ad]}</h3>${icerik}</section>`
+  : '');
+
+// Sağ bölme: Epic belgesi. Başlığın altında yapışkan bölüm göstergesi; sıra: ozet, cozum, senaryo, etki, storyler, tartisma, karar.
 // oturum: Epic'in kayıtlı Claude oturumu var mı. kosu: 261 durum() anlık görüntüsü, maliyet: /api/maliyet yanıtı.
-// is: Epic'in iş dosyası metni (sadelik satırı için); yoksa satır çizilmez.
-// plan (isteğe bağlı): { taslak, onayli, tartisma } — /api/epic yanıtının alanları; yoksa plan görünümü çizilmez.
-// deterministik (isteğe bağlı): /api/epic `deterministik` özeti; sadelik satırının altına çizilir.
-export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '', is = null, plan = null, deterministik = null) {
+// kararKutusu: epicKararHtml çıktısı (karar bölümünde). is: iş dosyası (özet ve sadelik satırı için).
+// plan (isteğe bağlı): { taslak, onayli, tartisma } — /api/epic yanıtının alanları.
+// deterministik (isteğe bağlı): /api/epic `deterministik` özeti; cozum bölümünde sadelik satırının altına çizilir.
+// epik (isteğe bağlı): epicVerisi çıktısı; etki, figma ve senaryo buradan okunur.
+export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '', is = null, plan = null, deterministik = null, epik = null) {
   if (!ayrinti) return '<section class="epic-sag"><p class="bos">Bir Epic seç</p></section>';
   const aktif = asamaDizini(ayrinti.durum);
   const asamalar = `<ol class="asamalar">${ASAMALAR.map(([ad], i) => `<li class="${i === aktif ? 'aktif' : i < aktif ? 'tamam' : ''}"><wa-badge variant="${i === aktif ? 'brand' : i < aktif ? 'success' : 'neutral'}">${kac(ad)}</wa-badge></li>`).join('')}</ol>`;
@@ -281,7 +311,6 @@ export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null
       { ...(yapi ?? {}), tartisma: Array.isArray(tartisma?.turlar) && tartisma.turlar.length > 0 },
     )
     : '';
-  const planHtml = plan ? `${planSerit}${planBolumuHtml(plan)}${tartismaHtml(tartisma)}` : '';
   const sadelik = sadelikSatiriHtml(is) + deterministikSatiriHtml(deterministik);
   const oturumDugme = oturum
     ? '<wa-button data-oturum-devam="1">Devam et</wa-button>'
@@ -290,11 +319,23 @@ export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null
   const epicKostur = kosulabilir.length
     ? `<wa-button class="epic-kostur" variant="brand" data-epic-kostur="1">Epic'i koştur</wa-button>`
     : '';
-  const storyler = ayrinti.adimlar.length
-    ? ayrinti.adimlar.map((s) => storyHtml(s, kosu, maliyet)).join('')
-    : '<p class="bos">Story yok</p>';
+  const storyler = ayrinti.adimlar.length ? ayrinti.adimlar.map((s) => storyHtml(s, kosu, maliyet)).join('') : '';
   const karar = `<form class="karar" data-epic="${kac(ayrinti.no)}"><wa-textarea name="metin" placeholder="Yorum yaz…"></wa-textarea><wa-button type="submit" data-tur="yorum">Yorum</wa-button></form><p class="bos karar-durum"></p>`;
-  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2><div class="sag-bildirim"></div>${asamalar}${sadelik}${planHtml}<div class="oturum-satir">${oturumDugme}${epicKostur}</div>${kararKutusu}${storyler}${karar}</section>`;
+  const cozum = `${planSerit}${sadelik}${plan ? planBolumuHtml(plan) : ''}${tartismaOzetHtml(tartisma)}`;
+  const bolumler = [
+    ['ozet', ozetHtml(is)],
+    ['cozum', cozum],
+    ['senaryo', senaryoKartiHtml(epik?.senaryo)],
+    ['etki', etkiBolumHtml(epik)],
+    ['storyler', storyler],
+    ['tartisma', tartismaHtml(tartisma)],
+    ['karar', `${kararKutusu}${karar}`],
+  ];
+  const dolu = bolumler.filter(([, icerik]) => icerik);
+  const gosterge = dolu.length
+    ? `<nav class="belge-gosterge" aria-label="Epic bölümleri">${dolu.map(([ad]) => `<a class="belge-git" href="#belge-${ad}">${BOLUM_BASLIKLARI[ad]}</a>`).join('')}</nav>`
+    : '';
+  return `<section class="epic-sag"><h2>${kac(ayrinti.ad)}</h2><div class="sag-bildirim"></div>${gosterge}${asamalar}<div class="oturum-satir">${oturumDugme}${epicKostur}</div>${dolu.map(([ad, icerik]) => bolumHtml(ad, icerik)).join('')}</section>`;
 }
 
 export function epicHtml(epicler, ayrinti, is = null) {

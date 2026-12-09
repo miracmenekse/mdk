@@ -172,6 +172,17 @@ wa-card.story { display: block; margin: 0 0 10px; --padding: 10px 12px; }
 .sag-bildirim wa-callout { margin: 8px 0; }
 .epic-sag wa-details.tartisma-turlar { margin: 8px 0; }
 .epic-karar-durum { font-size: 12px; min-height: 1em; color: var(--yesil); }
+/* Epic belgesi: yapışkan bölüm göstergesi, bölüm başlıkları, satır içi önce/sonra krokisi */
+.belge-gosterge { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; margin-bottom: 8px; background: var(--bolme); border-bottom: 1px solid var(--kenar); }
+.belge-git { font-size: 12px; padding: 3px 8px; border: 1px solid var(--kenar); border-radius: 999px; color: var(--soluk); text-decoration: none; }
+.belge-bolum { margin: 12px 0; scroll-margin-top: 44px; }
+.belge-baslik { margin: 0 0 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--soluk); }
+.belge-ozet { margin: 0; font-size: 14px; line-height: 1.5; }
+.belge-kroki { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.belge-kroki figure { margin: 0; border: 1px solid var(--kenar); border-radius: 6px; overflow: hidden; background: var(--bolme); }
+.belge-kroki figcaption { padding: 4px 8px; font-size: 12px; font-weight: 600; color: var(--soluk); border-bottom: 1px solid var(--kenar); }
+.belge-kroki iframe { display: block; width: 100%; height: 320px; border: 0; background: #fff; }
+@media (max-width: 720px) { .belge-kroki { grid-template-columns: 1fr; } }
 
 #orta:has(.etki-onizleme) { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 .etki-onizleme { display: flex; flex-direction: column; flex: 1; min-height: 0; }

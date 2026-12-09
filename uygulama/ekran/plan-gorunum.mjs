@@ -42,6 +42,19 @@ export function asamaSeridiHtml(epik, yapi) {
   return `<ol class="pg-serit" aria-label="Epic aşamaları">${liler}</ol>`;
 }
 
+// Epic senaryo kartı: "Aktör: X | Adımlar: Y | Beklenen: Z" biçimi üç alana ayrılır; biçime uymayan metin düz çizilir.
+export function senaryoKartiHtml(metin) {
+  const s = String(metin ?? '').trim();
+  if (!s) return '';
+  const m = /^Aktör:\s*(.+?)\s*\|\s*Adımlar:\s*(.+?)\s*\|\s*Beklenen:\s*(.+)$/i.exec(s);
+  if (!m) return `<wa-card class="pg-senaryo"><p class="pg-metin">${esc(s)}</p></wa-card>`;
+  return `<wa-card class="pg-senaryo">` +
+    `<p class="pg-satir"><span class="pg-etiket">Aktör</span> ${esc(m[1].trim())}</p>` +
+    `<p class="pg-satir"><span class="pg-etiket">Adımlar</span> ${esc(m[2].trim())}</p>` +
+    `<p class="pg-satir"><span class="pg-etiket">Beklenen Sonuç</span> ${esc(m[3].trim())}</p>` +
+    `</wa-card>`;
+}
+
 // Taslağın bağlam, senaryo ve story kartları; uyarılar en üstte (story kartlarının üstünde).
 export function planKartlariHtml(yapi) {
   const y = yapi ?? {};
