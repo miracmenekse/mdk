@@ -108,6 +108,21 @@ flowchart TD
 5. The story runs on one of three paths (below). If the gate is green, the change is merged to main.
 6. A metrics record is written. When all of an Epic's stories are done, the Epic flips to "Tamamlandı" (done) on its own.
 
+### The whole workflow: deterministic or AI?
+
+Since Epic 74 an engine drives the flow: every change is written to an event log (`.mdk/olaylar.jsonl`), and `PLAN.md` and the board are generated from it. AI works in only three places: proposing the plan, writing the gate test and writing the code. Each box's tag in the diagram marks how deterministic it is:
+
+| Tag | Meaning | Boxes |
+|---|---|---|
+| **deterministic** | Code or a code check: same input, same result | 9 |
+| **rules first · AI fallback** | A rule table or scenario matching first, a model only if the rules give no answer | 2 |
+| **AI** | A model call. Its output always passes a deterministic check | 3 |
+| **human** | Your decision | 3 |
+
+![MDK workflow: which steps are deterministic, which are AI](docs/diyagram/is-akisi.en.svg)
+
+A red gate goes to "Failure decision" and returns to "Write the code" with a new attempt. A green gate merges to main. The watchdog that measures drift between events and files and the AI share (`node mdk-bekci.mjs`) is deterministic too. Interactive version linked to the code: `docs/diyagram/is-akisi.en.html`.
+
 ### From chat to delivery: the end-to-end flow (Orca path)
 
 Everything that happens in the system from the moment you type a request in chat until you get the finished work. Dashed arrows are replies or results. `alt` blocks show the possible outcomes.
@@ -353,3 +368,4 @@ Contribution rules are in `CLAUDE.md` (Turkish). In short: a story is a vertical
 | — | 2026-12-05 | Cost ledger (Epic 60): `node mdk-maliyet.mjs` reports tokens, API-equivalent cost and subscription share per day, Epic, story and executor |
 | — | 2026-12-05 | Architecture, end-to-end flow and story states shown as Archify diagrams (SVG); sources in `docs/diyagram/` |
 | — | 2026-12-05 | Desktop app (Epic 61, `uygulama/`) and a new README landing: overview diagram, status table and contents at the top |
+| — | 2026-12-09 | Deterministic engine (Epic 74) and a whole-workflow diagram: every box is tagged deterministic, rules first or AI (`docs/diyagram/is-akisi.*`) |

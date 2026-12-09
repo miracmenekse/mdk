@@ -1,0 +1,592 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "MDK iş akışı: hangi adım deterministik, hangisi YZ",
+    "output": "docs/diyagram/is-akisi.tr.html",
+    "quality_profile": "showcase",
+    "locale": "tr",
+    "translations": {
+      "legend.title": "Açıklama"
+    },
+    "repository": {
+      "url": "https://github.com/miracmenekse/mdk.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "9b5edac2ed21ea61f539c1451458bcc0deb25514"
+    },
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "deterministik kod"
+        },
+        "security": {
+          "label": "deterministik denetim"
+        },
+        "database": {
+          "label": "durum (olaydan türetilir)"
+        },
+        "messagebus": {
+          "label": "önce kural, YZ yalnız yedekte"
+        },
+        "cloud": {
+          "label": "YZ çağrısı"
+        },
+        "external": {
+          "label": "insan kararı"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "insan",
+      "label": "Sen"
+    },
+    {
+      "id": "planlayici",
+      "label": "Planlayıcı oturumu"
+    },
+    {
+      "id": "motor",
+      "label": "Motor"
+    },
+    {
+      "id": "durum",
+      "label": "Durum"
+    },
+    {
+      "id": "denetim",
+      "label": "Denetim"
+    },
+    {
+      "id": "yurutucu",
+      "label": "Yürütücü (worktree)"
+    }
+  ],
+  "phases": [
+    {
+      "id": "plan",
+      "label": "Plan",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "onay",
+      "label": "Onay",
+      "fromCol": 2,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "kosu",
+      "label": "Koşu",
+      "fromCol": 3,
+      "toCol": 4
+    },
+    {
+      "id": "teslim",
+      "label": "Teslim",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "istek",
+    "planla",
+    "plangonder",
+    "planonay",
+    "isci",
+    "onkontrol",
+    "kapiyaz",
+    "kodyaz",
+    "kapi",
+    "birlestir",
+    "hakem",
+    "teslim"
+  ],
+  "nodes": [
+    {
+      "id": "istek",
+      "lane": "insan",
+      "col": 0,
+      "type": "external",
+      "label": "İşi anlatırsın",
+      "sublabel": "Epic açılır",
+      "tag": "insan",
+      "sources": [
+        {
+          "path": "uygulama/ekran/ekran.mjs",
+          "line": 47,
+          "label": "Epic için planlayıcı istemi"
+        }
+      ]
+    },
+    {
+      "id": "onay",
+      "lane": "insan",
+      "col": 2,
+      "type": "external",
+      "label": "Planı onayla",
+      "sublabel": "tek onay",
+      "tag": "insan",
+      "sources": [
+        {
+          "path": "mdk-plan-kanca.mjs",
+          "line": 1,
+          "end_line": 5,
+          "label": "onaylanan plan → plan-onay"
+        }
+      ]
+    },
+    {
+      "id": "teslim",
+      "lane": "insan",
+      "col": 5,
+      "type": "external",
+      "label": "Teslim alırsın",
+      "sublabel": "diff: uyum < 80",
+      "tag": "insan",
+      "sources": [
+        {
+          "path": "mdk-bekci.mjs",
+          "line": 172,
+          "end_line": 176,
+          "label": "inceleme bekliyor uyarısı"
+        }
+      ]
+    },
+    {
+      "id": "koruma",
+      "lane": "planlayici",
+      "col": 0,
+      "type": "security",
+      "label": "Koruma kancası",
+      "sublabel": "PLAN'a YZ yazamaz",
+      "tag": "deterministik",
+      "explanation": "Planlayıcı (Claude) PLAN.md'ye, panoya ve olay günlüğüne doğrudan yazamaz; gelistir, karar, plan-onay komutlarını da çalıştıramaz. Durum yalnız motordan değişir.",
+      "sources": [
+        {
+          "path": "mdk-koruma.mjs",
+          "line": 1,
+          "end_line": 28,
+          "label": "yasak yazma ve komut kalıpları"
+        }
+      ]
+    },
+    {
+      "id": "planla",
+      "lane": "planlayici",
+      "col": 1,
+      "type": "cloud",
+      "label": "Görevi anla, plan öner",
+      "sublabel": "Claude",
+      "tag": "YZ",
+      "sources": [
+        {
+          "path": "mdk-mcp.mjs",
+          "line": 74,
+          "end_line": 80,
+          "label": "MCP aracı mdk_plan_gonder"
+        }
+      ]
+    },
+    {
+      "id": "hakem",
+      "lane": "planlayici",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Hakem ve inceleme",
+      "sublabel": "senaryo tamsa YZ yok",
+      "tag": "kural önce · YZ yedek",
+      "explanation": "Kapı her 'Senaryo N' etiketini içeriyorsa hakem modeli çağrılmaz. Epic sonunda son story'nin incelemesi arka planda koşar ve uyum puanı olay olarak yazılır.",
+      "sources": [
+        {
+          "path": "mdk-adim.mjs",
+          "line": 402,
+          "end_line": 414,
+          "label": "önce senaryo eşleme"
+        },
+        {
+          "path": "mdk-motor.mjs",
+          "line": 252,
+          "end_line": 268,
+          "label": "Epic sonu incelemesi"
+        }
+      ]
+    },
+    {
+      "id": "plangonder",
+      "lane": "motor",
+      "col": 1,
+      "type": "backend",
+      "label": "Planı doğrula",
+      "sublabel": "şema denetimi",
+      "tag": "deterministik",
+      "sources": [
+        {
+          "path": "mdk-epic.mjs",
+          "line": 299,
+          "end_line": 312,
+          "label": "plan-gonder / plan-onay"
+        }
+      ]
+    },
+    {
+      "id": "planonay",
+      "lane": "motor",
+      "col": 2,
+      "type": "backend",
+      "label": "Story'leri yaz",
+      "sublabel": "çakışan no kayar",
+      "tag": "deterministik",
+      "sources": [
+        {
+          "path": "mdk-plan-onay.mjs",
+          "line": 47,
+          "end_line": 69,
+          "label": "numaraKaydir"
+        },
+        {
+          "path": "mdk-plan-onay.mjs",
+          "line": 95,
+          "end_line": 112,
+          "label": "planiUygula"
+        }
+      ]
+    },
+    {
+      "id": "isci",
+      "lane": "motor",
+      "col": 3,
+      "type": "backend",
+      "label": "Sıraya al, worktree aç",
+      "sublabel": "bağımsızlar paralel",
+      "tag": "deterministik",
+      "sources": [
+        {
+          "path": "uygulama/kosu.mjs",
+          "line": 395,
+          "end_line": 404,
+          "label": "otomatik koşu"
+        },
+        {
+          "path": "mdk-bagimsiz.mjs",
+          "line": 89,
+          "end_line": 92,
+          "label": "baslatilabilir"
+        }
+      ]
+    },
+    {
+      "id": "birlestir",
+      "lane": "motor",
+      "col": 5,
+      "type": "backend",
+      "label": "Ana dala birleştir",
+      "sublabel": "story [x], tek commit",
+      "tag": "deterministik",
+      "sources": [
+        {
+          "path": "mdk-adim.mjs",
+          "line": 392,
+          "end_line": 400,
+          "label": "story_gecti + commit"
+        },
+        {
+          "path": "mdk-isci.mjs",
+          "line": 112,
+          "end_line": 116,
+          "label": "birleştirme kilidi"
+        }
+      ]
+    },
+    {
+      "id": "olaylar",
+      "lane": "durum",
+      "col": 2,
+      "type": "database",
+      "label": "Olay günlüğü",
+      "sublabel": "tek kaynak",
+      "tag": "deterministik",
+      "explanation": "Her değişiklik sıralı, tekrar güvenli bir olaydır. Durum makinesi izin verilmeyen geçişi reddeder; PLAN.md ve pano bu günlükten üretilir.",
+      "sources": [
+        {
+          "path": "mdk-olay.mjs",
+          "line": 59,
+          "end_line": 62,
+          "label": "olayEkle"
+        },
+        {
+          "path": "mdk-fsm.mjs",
+          "line": 237,
+          "end_line": 294,
+          "label": "gecisDenetle"
+        }
+      ]
+    },
+    {
+      "id": "izdusum",
+      "lane": "durum",
+      "col": 5,
+      "type": "database",
+      "label": "İzdüşüm ve Epic sonu",
+      "sublabel": "PLAN, pano, arşiv",
+      "tag": "deterministik",
+      "sources": [
+        {
+          "path": "mdk-motor.mjs",
+          "line": 184,
+          "end_line": 214,
+          "label": "uygula: olay → izdüşüm → commit"
+        },
+        {
+          "path": "mdk-motor.mjs",
+          "line": 216,
+          "end_line": 237,
+          "label": "Epic sonu: sadelik raporu"
+        }
+      ]
+    },
+    {
+      "id": "onkontrol",
+      "lane": "denetim",
+      "col": 3,
+      "type": "security",
+      "label": "Bekçi ve ön regresyon",
+      "sublabel": "sorun varsa çıkış 4",
+      "tag": "deterministik",
+      "sources": [
+        {
+          "path": "mdk-adim.mjs",
+          "line": 165,
+          "end_line": 195,
+          "label": "ön kontrol"
+        }
+      ]
+    },
+    {
+      "id": "kapi",
+      "lane": "denetim",
+      "col": 4,
+      "type": "security",
+      "label": "Kapı, regresyon, standart",
+      "sublabel": "kurcalama da denetlenir",
+      "tag": "deterministik",
+      "sources": [
+        {
+          "path": "mdk-adim.mjs",
+          "line": 358,
+          "end_line": 384,
+          "label": "kapı + regresyon + standart"
+        }
+      ]
+    },
+    {
+      "id": "karar",
+      "lane": "denetim",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Başarısızlık kararı",
+      "sublabel": "model değiş / eskale",
+      "tag": "kural önce · YZ yedek",
+      "explanation": "Nedeni önce kural tablosu bulur; eşleşmezse ucuz bir model şemalı sözleşmeyle sınıflar. Modeller ve Görev eskale tükenirse çıkış 2.",
+      "sources": [
+        {
+          "path": "mdk-adim.mjs",
+          "line": 476,
+          "end_line": 499,
+          "label": "yeniden deneme ve eskale"
+        },
+        {
+          "path": "mdk-karar.mjs",
+          "line": 84,
+          "end_line": 87,
+          "label": "önce kural tablosu"
+        }
+      ]
+    },
+    {
+      "id": "kapiyaz",
+      "lane": "yurutucu",
+      "col": 3,
+      "type": "cloud",
+      "label": "Kapı testini yaz",
+      "sublabel": "yalnız eksikse",
+      "tag": "YZ",
+      "sources": [
+        {
+          "path": "mdk-adim.mjs",
+          "line": 298,
+          "end_line": 302,
+          "label": "eksik kapı üretimi"
+        }
+      ]
+    },
+    {
+      "id": "kodyaz",
+      "lane": "yurutucu",
+      "col": 4,
+      "type": "cloud",
+      "label": "Kodu yaz",
+      "sublabel": "ucuz modeller",
+      "tag": "YZ",
+      "sources": [
+        {
+          "path": "mdk-adim.mjs",
+          "line": 317,
+          "end_line": 330,
+          "label": "model döngüsü"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-istek",
+      "from": "istek",
+      "to": "planla",
+      "label": "iş tarifi"
+    },
+    {
+      "id": "e-koruma",
+      "from": "koruma",
+      "to": "planla",
+      "label": "yazma reddi",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "e-gonder",
+      "from": "planla",
+      "to": "plangonder",
+      "label": "plan gönder",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-bekler",
+      "from": "plangonder",
+      "to": "planonay",
+      "label": "onay bekler"
+    },
+    {
+      "id": "e-onay",
+      "from": "onay",
+      "to": "planonay",
+      "label": "onaylandı",
+      "variant": "security"
+    },
+    {
+      "id": "e-olay",
+      "from": "planonay",
+      "to": "olaylar",
+      "label": "olay",
+      "variant": "dashed",
+      "role": "async"
+    },
+    {
+      "id": "e-kostur",
+      "from": "planonay",
+      "to": "isci",
+      "label": "koştur",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-fark",
+      "from": "olaylar",
+      "to": "onkontrol",
+      "label": "fark",
+      "variant": "dashed",
+      "role": "async"
+    },
+    {
+      "id": "e-adim",
+      "from": "isci",
+      "to": "onkontrol",
+      "label": "mdk-adim"
+    },
+    {
+      "id": "e-kapiyok",
+      "from": "onkontrol",
+      "to": "kapiyaz",
+      "label": "temiz"
+    },
+    {
+      "id": "e-kirmizi",
+      "from": "kapiyaz",
+      "to": "kodyaz",
+      "label": "kırmızı kapı"
+    },
+    {
+      "id": "e-kod",
+      "from": "kodyaz",
+      "to": "kapi",
+      "label": "değişiklik"
+    },
+    {
+      "id": "e-hata",
+      "from": "kapi",
+      "to": "karar",
+      "label": "kırmızı",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "e-tekrar",
+      "from": "karar",
+      "to": "kodyaz",
+      "label": "ipucu, yeni deneme",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "e-yesil",
+      "from": "kapi",
+      "to": "birlestir",
+      "label": "yeşil",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-izdusum",
+      "from": "birlestir",
+      "to": "izdusum",
+      "label": "olay",
+      "variant": "dashed",
+      "role": "async"
+    },
+    {
+      "id": "e-hakem",
+      "from": "birlestir",
+      "to": "hakem",
+      "label": "story geçti"
+    },
+    {
+      "id": "e-teslim",
+      "from": "hakem",
+      "to": "teslim",
+      "label": "sonuç",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Deterministiklik belirteci",
+      "items": [
+        "17 kutunun 9'u deterministik kod, 2'si önce kural",
+        "YZ yalnız 3 kutuda: plan, kapı testi, kod",
+        "Her YZ çıktısı deterministik bir denetimden geçer"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Çizimde olmayanlar",
+      "items": [
+        "Uzlaştırıcı yarıda kalan koşuyu toparlar",
+        "Modeller tükenirse çıkış 2: kodcu devralır",
+        "Persona tartışması yalnız istenirse"
+      ]
+    }
+  ]
+}

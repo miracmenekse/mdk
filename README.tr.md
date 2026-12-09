@@ -106,6 +106,21 @@ flowchart TD
 5. Story üç yoldan biriyle koşar (aşağıda), kapı yeşilse ana dala alınır.
 6. Ölçüm kaydı düşer. Epic'in bütün story'leri bitince Epic kendiliğinden "Tamamlandı" olur.
 
+### Bütün iş akışı: deterministik mi, YZ mi?
+
+Epic 74'ten beri akışı bir motor yürütür: her değişiklik olay günlüğüne (`.mdk/olaylar.jsonl`) yazılır, `PLAN.md` ve pano oradan üretilir. YZ yalnız üç yerde çalışır: planı önermek, kapı testini yazmak ve kodu yazmak. Diyagramda her kutunun etiketi deterministikliği gösterir:
+
+| Etiket | Anlamı | Kutu |
+|---|---|---|
+| **deterministik** | Kod ya da kod denetimi: aynı girdi, aynı sonuç | 9 |
+| **kural önce · YZ yedek** | Önce kural tablosu ya da senaryo eşleme, model yalnız kural sonuç vermezse | 2 |
+| **YZ** | Model çağrısı. Çıktısı her zaman deterministik bir denetimden geçer | 3 |
+| **insan** | Senin kararın | 3 |
+
+![MDK iş akışı: hangi adım deterministik, hangisi YZ](docs/diyagram/is-akisi.tr.svg)
+
+Kırmızı kapı "Başarısızlık kararı"na gider ve oradan yeni bir denemeyle "Kodu yaz"a döner. Yeşil kapı ana dala birleşir. Koşu sırasında bekçinin olaylarla dosyalar arasındaki farkı ve YZ payını (`node mdk-bekci.mjs`) ölçmesi de deterministiktir. Koda bağlantılı etkileşimli sürüm: `docs/diyagram/is-akisi.tr.html`.
+
 ### Sohbetten teslime: uçtan uca akış (Orca yolu)
 
 Sohbette işi yazdığın andan işi teslim aldığın ana kadar sistemde olan her şey. Kesik çizgili oklar yanıt ya da sonuçtur. `alt` blokları farklı sonuçları gösterir.
@@ -351,3 +366,4 @@ Katkı kuralları `CLAUDE.md`'de. Kısaca: story bir dikey dilimdir (1-3 dosya, 
 | — | 2026-12-05 | Maliyet defteri (Epic 60): `node mdk-maliyet.mjs` gün, Epic, story ve yürütücü bazında token, API eşdeğeri maliyet ve abonelik payını raporlar |
 | — | 2026-12-05 | Mimari, uçtan uca akış ve story durumları Archify diyagramlarıyla (SVG) gösteriliyor; kaynaklar `docs/diyagram/` |
 | — | 2026-12-05 | Masaüstü uygulaması (Epic 61, `uygulama/`) ve yeni README girişi: başta genel bakış diyagramı, durum tablosu ve içindekiler |
+| — | 2026-12-09 | Deterministik motor (Epic 74) ve bütün iş akışı diyagramı: her kutu deterministik, kural önce ya da YZ diye etiketli (`docs/diyagram/is-akisi.*`) |
