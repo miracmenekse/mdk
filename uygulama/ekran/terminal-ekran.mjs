@@ -47,6 +47,10 @@ export function terminalBagla({ kap, mdk, epic }) {
     const gozcu = new ResizeObserver(() => uydur());
     gozcu.observe(kap);
     temizlik.push(() => gozcu.disconnect());
+    const pencere = globalThis.window;
+    const pencereYeniden = () => uydur();
+    pencere?.addEventListener?.('resize', pencereYeniden);
+    temizlik.push(() => pencere?.removeEventListener?.('resize', pencereYeniden));
     uydur();
     term.focus();
   })().catch((e) => {

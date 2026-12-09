@@ -16,6 +16,16 @@ const kac = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // Tek bir kaynağın hatası ekranın geri kalanını düşürmez: boş değer döner.
 const dene = (is) => Promise.resolve().then(() => is).catch(() => null);
 
+// Çekmece genişliği 320px ile pencerenin %60'ı arasına kırpılır. localStorage hata atsa da ekran çökmez.
+const CEKMECE_ANAHTAR = 'mdk.cekmece';
+const CEKMECE_EN_AZ = 320;
+const cekmeceSinir = (genislik) => {
+  const ust = Math.max(CEKMECE_EN_AZ, Number(globalThis.innerWidth || 0) * 0.6);
+  return Math.min(Math.max(genislik, CEKMECE_EN_AZ), ust);
+};
+const cekmeceOku = () => { try { return globalThis.localStorage?.getItem(CEKMECE_ANAHTAR) ?? null; } catch { return null; } };
+const cekmeceYaz = (kapali) => { try { globalThis.localStorage?.setItem(CEKMECE_ANAHTAR, kapali ? '1' : '0'); } catch { /* depo yoksa durum yalnız bu oturumda kalır */ } };
+
 // Yerel saatle bu ay: YYYY-AA
 const buAy = () => {
   const t = new Date();
@@ -50,7 +60,7 @@ export function ilkIstem(no, baslik) {
 // Orta bölmede iş dosyası, katlanabilir; altında Claude Code terminali (#terminal-kap) bölmeyi doldurur.
 // Oturumu olan Epic'te iş dosyası kapalı açılır.
 const isIcerik = (is) => (is ? `<pre class="is">${kac(is)}</pre>` : '<p class="bos">İş dosyası yok</p>');
-const epicOrtasi = (is, oturum) => `<section class="epic-orta"><wa-details class="is-katla" data-katla="is" summary="İş dosyası"${oturum ? '' : ' open'}><div id="is-kutu">${isIcerik(is)}</div></wa-details><div id="terminal-kap"></div></section>`;
+const epicOrtasi = (is, oturum) => `<section class="epic-orta"><header class="cekmece-baslik"><span>Claude terminali</span><button type="button" class="cekmece-daralt" data-cekmece="daralt" aria-label="Çekmeceyi daralt">Daralt</button></header><div class="cekmece-tutamak" role="separator" aria-orientation="vertical" aria-label="Çekmeceyi yeniden boyutlandır"></div><wa-details class="is-katla" data-katla="is" summary="İş dosyası"${oturum ? '' : ' open'}><div id="is-kutu">${isIcerik(is)}</div></wa-details><div id="terminal-kap"></div></section>`;
 const etkiUrl = (yol, ek, taban = '') => `${taban}/dosya?yol=${encodeURIComponent(yol)}&goster=${ek}`;
 const etkiOrtasi = (yol, taban = '') => `<section class="etki-onizleme"><div class="etki-ust"><button type="button" class="etki-kapat" data-etki-kapat="1">← İş dosyasına dön</button><strong>${kac(yol)}</strong></div><div class="etki-izgara"><figure class="etki-cerceve"><figcaption>Önce</figcaption><iframe title="Önce" src="${kac(etkiUrl(yol, 'once', taban))}"></iframe></figure><figure class="etki-cerceve"><figcaption>Sonra</figcaption><iframe title="Sonra" src="${kac(etkiUrl(yol, 'sonra', taban))}"></iframe></figure></div></section>`;
 
@@ -79,6 +89,7 @@ export async function ekraniKur({ belge, mdk }) {
   const orta = belge.getElementById('orta');
   const sag = belge.getElementById('sag');
   const durum = belge.getElementById('durum');
+  const izgara = belge.querySelector?.('.izgara') ?? null;
   const api = (yol, govde) => mdk.api(yol, govde);
   const kosuDurum = () => (mdk.kosu?.durum ? dene(mdk.kosu.durum()) : Promise.resolve(null));
   let gorunum = { tur: 'pano' }; // ya da { tur: 'epic', no }
@@ -93,8 +104,34 @@ export async function ekraniKur({ belge, mdk }) {
   let bekleyenEk = 0;
   let sohbetBirak = null; // açık Epic'in terminal bağı; orta bölme yeniden çizilince bırakılır
   let cizimSirasi = 0; // yalnız en son başlayan çizim ekrana yazar (canlı olayla gelen eski Pano çizimi Epic'i ezmesin)
+  let cekmeceGenislik = 440; // sürüklemeyle güncellenen çekmece genişliği (px)
+  let cekmeceSuruk = null; // süren tutamak sürüklemesi: { x, genislik, id }
 
   const sohbetKapat = () => { sohbetBirak?.(); sohbetBirak = null; };
+
+  const cekmeceAyarla = (genislik) => {
+    cekmeceGenislik = cekmeceSinir(genislik);
+    izgara?.style?.setProperty?.('--cekmece', `${cekmeceGenislik}px`);
+  };
+
+  // Epic kipinde belge ana alanda, terminal sağ çekmecede: sınıflar ızgaraya uygulanır.
+  // Çekmecenin kapalı durumu açılışta localStorage'dan okunur.
+  const cekmeceSinifUygula = (epic) => {
+    if (!izgara) return;
+    izgara.classList?.toggle?.('epic-kip', !!epic);
+    if (!epic) izgara.classList?.remove?.('cekmece-kapali');
+    else izgara.classList?.toggle?.('cekmece-kapali', cekmeceOku() === '1');
+  };
+
+  const cekmeceDaralt = () => {
+    if (!izgara) return;
+    const kapali = !izgara.classList?.contains?.('cekmece-kapali');
+    izgara.classList?.toggle?.('cekmece-kapali', kapali);
+    if (kapali) izgara.style?.removeProperty?.('--cekmece'); // kapalıyken CSS'teki 40px geçerli
+    else cekmeceAyarla(cekmeceGenislik);
+    cekmeceYaz(kapali);
+  };
+
   const hata = (el, neden) => { yaz(el, `<p class="bos">Veri alınamadı: ${kac(neden?.message ?? neden)}</p>`); };
   const guvenli = (el, is) => is.catch((e) => hata(el, e));
   const cizEkler = () => yaz(orta.querySelector?.('#istek-ekler'), ekCipleriHtml(istekEkleri));
@@ -180,6 +217,7 @@ export async function ekraniKur({ belge, mdk }) {
     const [d, maliyet] = await Promise.all([api('/api/durum'), dene(api(`/api/maliyet?ay=${buAy()}`))]);
     if (sira !== cizimSirasi) return;
     gorunum = { tur: 'pano' };
+    cekmeceSinifUygula(false);
     acikAyrinti = null;
     acikEtki = null;
     sonSag = null;
@@ -223,6 +261,7 @@ export async function ekraniKur({ belge, mdk }) {
     const isMetni = bilgi.is ?? epicDetay?.is ?? null;
     if (sira !== cizimSirasi) return;
     gorunum = { tur: 'epic', no: ayrinti.no };
+    cekmeceSinifUygula(true);
     acikAyrinti = ayrinti;
     solYaz(d, ayrinti, 'pano');
     if (acikEtki) {
@@ -262,6 +301,7 @@ export async function ekraniKur({ belge, mdk }) {
     sohbetKapat();
     const d = (await dene(api('/api/durum'))) ?? {};
     if (sira !== cizimSirasi) return;
+    cekmeceSinifUygula(false);
     solYaz(d, null, tur);
     sonYazilan.delete(orta);
     sonYazilan.delete(sag);
@@ -403,6 +443,33 @@ export async function ekraniKur({ belge, mdk }) {
     if (gorunum.tur === 'epic') gecis(belge, () => guvenli(orta, epicGoster(gorunum.no)));
     else gecis(belge, () => guvenli(orta, panoGoster()));
   });
+
+  // Çekmeceyi daralt/aç; durum localStorage'a yazılır.
+  orta.addEventListener?.('click', (olay) => {
+    if (!olay.target?.closest?.('[data-cekmece="daralt"]')) return;
+    cekmeceDaralt();
+  });
+
+  // Tutamak: pointer ile çekmece genişliği 320px ile innerWidth*0.6 arasına kırpılır.
+  orta.addEventListener?.('pointerdown', (olay) => {
+    if (!olay.target?.closest?.('.cekmece-tutamak')) return;
+    cekmeceSuruk = { x: Number(olay.clientX) || 0, genislik: cekmeceGenislik, id: olay.pointerId };
+    olay.preventDefault?.();
+    try { olay.target.setPointerCapture?.(olay.pointerId); } catch {}
+  });
+
+  orta.addEventListener?.('pointermove', (olay) => {
+    if (!cekmeceSuruk) return;
+    if (cekmeceSuruk.id != null && olay.pointerId != null && cekmeceSuruk.id !== olay.pointerId) return;
+    const x = Number(olay.clientX);
+    if (!Number.isFinite(x)) return;
+    cekmeceAyarla(cekmeceSuruk.genislik + (cekmeceSuruk.x - x));
+    olay.preventDefault?.();
+  });
+
+  const surukBitir = () => { cekmeceSuruk = null; };
+  orta.addEventListener?.('pointerup', surukBitir);
+  orta.addEventListener?.('pointercancel', surukBitir);
 
   const hedefOge = (olay) => (olay?.target?.closest ? olay.target : olay?.target?.parentElement);
 

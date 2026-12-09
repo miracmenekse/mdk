@@ -56,6 +56,12 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--met
 
 /* Pencere ızgarası: sol Epic listesi, orta Pano/iş dosyası, sağ Epic ayrıntısı, alt durum çubuğu */
 .izgara { display: grid; grid-template-columns: 260px 1fr 340px; grid-template-rows: 1fr auto; height: 100vh; }
+/* Epic kipi: belge ana alanda (2. sütun), Claude terminali sağ çekmecede (3. sütun) */
+.izgara.epic-kip { grid-template-columns: 260px 1fr var(--cekmece, 440px); }
+.epic-kip #sag { grid-column: 2; grid-row: 1; }
+.epic-kip #orta { grid-column: 3; grid-row: 1; }
+.cekmece-kapali { --cekmece: 40px; }
+.epic-kip .epic-sag { max-width: 920px; margin: 0 auto; }
 .bolme { border-right: 1px solid var(--kenar); background: var(--zemin); overflow: auto; padding: 12px; box-sizing: border-box; }
 #sag { border-right: 0; background: var(--bolme); }
 /* Ekran geçişi: yalnız orta ve sağ bölme adlanır, sol menü sabit kalır */
@@ -100,7 +106,10 @@ wa-card.story { display: block; margin: 0 0 10px; --padding: 10px 12px; }
 
 /* Epic orta bölmesi: iş dosyası katlanır, Claude Code terminali kalan alanı doldurur */
 #orta:has(.epic-orta) { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
-.epic-orta { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.epic-orta { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+.epic-orta .cekmece-baslik { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--kenar); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soluk); }
+.cekmece-daralt { background: none; border: 1px solid var(--kenar); border-radius: 6px; color: var(--metin); font: inherit; font-size: 12px; padding: 2px 8px; cursor: pointer; }
+.cekmece-tutamak { flex: 0 0 auto; height: 6px; background: var(--kenar); cursor: ew-resize; }
 .epic-orta .is-katla { flex: 0 0 auto; padding: 8px 12px; border-bottom: 1px solid var(--kenar); }
 .epic-orta .is-katla[open] #is-kutu { max-height: 40vh; overflow: auto; }
 #terminal-kap { flex: 1; min-height: 0; padding: 6px 0 0 8px; background: #1e1e1e; }
