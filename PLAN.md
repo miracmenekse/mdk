@@ -443,46 +443,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 71 — gerçek performans testi yaacağız. kodu bir yerde 2. branch yapacağız. bütük bir özelliği MDK'da yapacağız, bir başka yerde tüm özellikiği tek chat'e story'siz vereceğiz.
 - Durum: analiz
 
-## Epic 73 — UI'ın değiştirilmesi. bu konuyu derinlemesine araştıracağız. Eski panelde kurduğumuz yapıp artık kullanımıyoruz. bunu güncel ile değiştirmemiz lazım.
-- Durum: gelistirme
-
-- [x] 346. Plan taslağı yakalanır ve yapılandırılmış olarak sunulur
-  - Kabul: Verilen Claude plan modunda `ExitPlanMode` çağırır, olunca PreToolUse kancası çalışır, beklenen plan metni `epic/<no>/plan-taslak.md`'ye yazılır ve PLAN.md değişmez; Verilen `plan-taslak.md` var, olunca `/api/epic?no=` istenir, beklenen yanıtta `taslak.yapi` içinde bağlam, hazır çözüm, senaryolar ve story'ler (her story'de no, başlık, Verilen/olunca/beklenen'e ayrılmış kabul, ne, kapı) gelir; Verilen story'de Kapı eksik, olunca yapı çıkarılır, beklenen `uyarilar` içinde "story N: Kapı eksik" bulunur; Verilen plan onaylanmış ve `plan.md` var, olunca `/api/epic` istenir, beklenen aynı biçimde `onayli.yapi` gelir
-  - Kabul onayı: evet
-  - Ne: `panel/plan-yapi.mjs` (yeni), `mdk-plan-kanca.mjs`, `uygulama/terminal.mjs:55-66`, `panel/sunucu.mjs:1254-1316`.
-    - `planYapisi(metin)` saf olmalı. `mdk-plan-onay.mjs` `planStoryleri`/`hazirCozumBolumu` ve `mdk-senaryo.mjs` `senaryolar` yeniden kullanılır; Verilen/olunca/beklenen ayrımı ek yapılır.
-    - `mdk-plan-kanca.mjs --taslak <epic>` kipi plan-onay çağırmaz, yalnız dosya yazar.
-    - `kancaAyarYaz` PreToolUse girdisi ekler.
-    - `.gitignore`'a `epic/*/plan-taslak.md` eklenir.
-    - Önce gerçek bir oturumla PreToolUse girdisinde planın nerede geldiği ölçülür (`tool_input.plan` / `planFilePath` / transkript).
-  - Kapı: `node test/plan-yapi.test.mjs`
-
-- [x] 347. Epic ekranında aşama şeridi ve plan kartları
-  - Kabul: Verilen taslak yapısı var ve onay yok, olunca Epic açılır, beklenen sağ bölmenin üstünde dokuz aşamalı şerit görünür ve "Onay" aşaması "bekliyor" işaretlidir; Verilen taslakta 3 senaryo var, olunca bakılır, beklenen her biri "Verilen / olunca / beklenen" satırlı ayrı kart olarak görünür; Verilen story'nin Kapı'sı var, olunca story kartındaki "teknik ayrıntı" açılır, beklenen kapı komutu ve Ne yolları görünür; Verilen yapıda uyarı var, olunca bakılır, beklenen uyarı kutusu story'lerin üstünde görünür; Verilen tartışma ve etki yok, olunca bakılır, beklenen o aşamalar "atlandı" diye soluk görünür; Verilen açık ya da koyu tema, olunca bakılır, beklenen iki temada da okunur
-  - Kabul onayı: evet
-  - Ne: `uygulama/ekran/plan-gorunum.mjs` (yeni), `uygulama/ekran/stil.css`.
-    - Saf `asamaSeridiHtml(epik, yapi)` ve `planKartlariHtml(yapi)`.
-    - Balon görünümü `panel/ciz.mjs:665` `epicBalon` kalıbından taşınır: `tartismaHtml(tartisma)`.
-    - Yalnız var olan jetonlar ve `wa-*` bileşenleri kullanılır.
-  - Kapı: `node test/uygulama-plan-gorunum.test.mjs`
-
-- [x] 348. Plan görünümü Epic ekranına bağlanır, canlı yenilenir; epikler hatası düzelir
-  - Kabul: Verilen Claude terminalde plan yazıp ExitPlanMode çağırdı, olunca `plan-taslak.md` oluşur, beklenen sağ bölme sayfa yenilenmeden plan kartlarını ve "Plan hazır: terminalde onayla" çağrısını gösterir; Verilen plan onaylandı, olunca story'ler PLAN.md'ye yazılır, beklenen şeritte Onay tamam, Koşu etkin olur ve onaylanan plan kartları "Onaylanan plan" başlığıyla açılır-kapanır kalır; Verilen Epic'in kararı alındı, olunca Epic açılır, beklenen karar durumu görünür (`epikler` okunur); Verilen Epic'te tartışma var, olunca açılır, beklenen balonlar Tartışma aşamasında görünür; Verilen yeni Epic başlatılır, olunca planlayıcı istemi gönderilir, beklenen istem planda sabit başlıklar ister (`## Bağlam`, `## Senaryolar`, `## Story'ler`, `## Hazır çözüm`, `## Sadelik öngörüsü`)
-  - Kabul onayı: evet
-  - Ne: `uygulama/ekran/epic.mjs:49-68` ve `:246-262`, `uygulama/ekran/ekran.mjs:44-48` ve `:238-243`, `panel/sunucu.mjs:28` ve `:105-125`.
-    - `epicVerisi` `durum.epikler` okur (eski `epicler` yedek kalabilir).
-    - `epicSagHtml`'e isteğe bağlı yeni parametre `plan = { taslak, onayli, tartisma }` eklenir; mevcut çağrılar bozulmaz.
-      - Şerit: `plan-gorunum.mjs` `asamaSeridiHtml(epik, yapi)`. `epik.onay` onaylı yapı varsa true; `yapi.tartisma` tartışmada tur varsa true.
-      - Onaylı yapı yoksa taslak kartları (`planKartlariHtml`) ve "Plan hazır: terminalde onayla ya da geri bildirim yaz." satırı.
-      - Onaylı yapı varsa kartlar `<wa-details summary="Onaylanan plan">` içinde; "terminalde onayla" yazılmaz.
-      - Tartışma varsa `tartismaHtml(tartisma)`.
-    - `ekran.mjs` `epicGoster` `/api/epic` yanıtından `taslak?.yapi`, `onayli?.yapi`, `tartisma`'yı `epicSagHtml`'e geçirir.
-    - `ilkIstem` planda sabit başlıkları ister: `## Bağlam`, `## Senaryolar`, `## Story'ler`, `## Hazır çözüm`, `## Sadelik öngörüsü`.
-    - `storyHtml` değişmez: Kabul cümleleri ham kalır (`test/uygulama-ekran.test.mjs` cümleyi bütün arar).
-    - Sunucu `epic/` dizinini de izler (`etkiIzle` kalıbı, `recursive: true`): `epic/<no>/plan-taslak.md` değişince `planla()` çağrılır, SSE olayı gider.
-  - Kapı: `node test/uygulama-epic-plan-bagla.test.mjs`
-  - İncele: evet
-
 ## Epic 74 — sistemi determinisitik bir siteme geçirmek. ve bunuda ayrıca sistemin…
 - Durum: gelistirme
 
@@ -743,7 +703,66 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: analiz
 
 ## Epic 76 — eski paneli hatırlayalım. Ben yeni bir epic başlatıyorum. önce terminal…
-- Durum: analiz
+- Durum: gelistirme
+
+- [ ] 349. Epic kipi düzeni: belge ana alanda, Claude terminali sağ çekmecede
+  - Kabul: Verilen Epic seçili, olunca ekran çizilir, beklenen `.izgara` `epic-kip` sınıfını alır. Pano'ya ya da başka bir menü ekranına dönülünce sınıf kalkar.
+  - Kabul: Verilen epic kipi, olunca çekmece başlığındaki `data-cekmece="daralt"` düğmesine basılır, beklenen `.izgara` `cekmece-kapali` sınıfını alır. İkinci basışta sınıf kalkar. Durum `localStorage` `mdk.cekmece` anahtarına try/catch ile yazılır ve açılışta okunur; `localStorage` hata atarsa ekran çökmez.
+  - Kabul: Verilen epic kipi, olunca `.cekmece-tutamak` sürüklenir (pointerdown/move/up), beklenen `.izgara` üzerindeki `--cekmece` değeri 320px ile `innerWidth*0.6` arasına kırpılarak güncellenir.
+  - Kabul onayı: evet
+  - Ne: `uygulama/ekran/ekran.mjs:50-56,84-90,180-251`. `epicGoster` / `panoGoster` / `ekranGoster` `epic-kip` sınıfını açıp kapatır. `epicOrtasi`'nın başına çekmece başlığı (Daralt düğmesi) ve tutamak eklenir. İş dosyası katlanırı (`.is-katla`, `#is-kutu`) olduğu gibi çekmecede kalır. `uygulama/ekran/stil.css:58-107`: `.izgara.epic-kip { grid-template-columns: 260px 1fr var(--cekmece, 440px) }`, `.epic-kip #sag { grid-column: 2; grid-row: 1 }`, `.epic-kip #orta { grid-column: 3; grid-row: 1 }`, `.cekmece-kapali { --cekmece: 40px }`, `.epic-kip .epic-sag { max-width: 920px; margin: 0 auto }`. `uygulama/ekran/terminal-ekran.mjs:28-77`: genişlik değişince xterm fit. `#orta` / `#sag` kimlikleri ile `epicSagHtml` imzası değişmez.
+  - Kapı: `node test/uygulama-cekmece.test.mjs`. `test/uygulama-ekran.test.mjs` içindeki `sahte()` kalıbıyla `ekraniKur` kurulur (classList, style.setProperty ve localStorage taklitli sahte belge). Şunlar denetlenir:
+    - Epic seçilince izgara `epic-kip` sınıfını alır, Pano'ya dönünce sınıf kalkar.
+    - `data-cekmece` tıklamasıyla `cekmece-kapali` açılıp kapanır ve `localStorage` `mdk.cekmece` yazılır.
+    - Hata atan `localStorage`'da ekran çökmez.
+    - Tutamak sürüklenince `--cekmece` 320'nin altında 320'ye, `innerWidth*0.6`'nın üstünde o değere kırpılır.
+  - İncele: evet
+
+- [ ] 350. Epic belgesi: eski panel sırasıyla bölümler, satır içi kroki ve senaryo, tek tartışma
+  - Bağlı: 349
+  - Kabul: Verilen Epic ayrıntısı, olunca `epicSagHtml` çizilir, beklenen başlığın altında bölüm atlama bağlantılarıyla `nav.belge-gosterge` ve sırasıyla şu `section[data-bolum]`'lar gelir:
+    - `ozet`: iş dosyasının ilk paragrafı
+    - `cozum`: plan kartları, sadelik ve deterministiklik satırı, tartışma çözüm özeti
+    - `senaryo`
+    - `etki`
+    - `storyler`
+    - `tartisma`
+    - `karar`
+
+    İçeriği olmayan bölüm çizilmez.
+  - Kabul: Verilen `etki: 'etki/x.html'`, olunca belge çizilir, beklenen `etki` bölümünde `goster=once` ve `goster=sonra` iframe'leri satır içinde yer alır. Mevcut `data-etki` düğmesi "Büyüt" olarak kalır. `figma` varsa "Figma'da aç" bağlantısı görünür.
+  - Kabul: Verilen `senaryo: 'Aktör: X | Adımlar: Y | Beklenen: Z'`, olunca belge çizilir, beklenen Aktör / Adımlar / Beklenen Sonuç kartı görünür. `epicVerisi` artık `senaryo` alanını taşır.
+  - Kabul: Verilen 2 turlu tartışma, olunca belge çizilir, beklenen her tur başlığı belgede tam bir kez geçer. `epicKararHtml` artık turları çizmez; özet, tahmini story'ler, etki/Figma düğmeleri ve aksiyonlar kalır.
+  - Kabul onayı: evet
+  - Ne: `uygulama/ekran/epic.mjs:51-126,255-298`:
+    - `epicVerisi`'ne `senaryo` eklenir.
+    - `epicKararHtml`'den `turHtml` çıkar.
+    - `epicSagHtml` bölümlü belge olarak yeniden düzenlenir. Mevcut parçalar yeniden kullanılır: `sadelikSatiriHtml`, `deterministikSatiriHtml`, `planBolumuHtml`, `storyHtml`, `tartismaHtml`.
+
+    `uygulama/ekran/plan-gorunum.mjs` içine `senaryoKartiHtml` gelir; `panel/ciz.mjs:678-692` `senaryoHtml` mantığından uyarlanır, panel/'den import edilmez. `uygulama/ekran/stil.css` içine şunlar girer: bölüm başlıkları, satır içi kroki (2 sütun, dar ekranda 1), yapışkan `nav.belge-gosterge`.
+  - Kapı: `node test/uygulama-epic-belge.test.mjs`. Saf HTML dizesi testi. Şunlar denetlenir:
+    - `data-bolum` sırası `ozet,cozum,senaryo,etki,storyler,tartisma,karar`.
+    - Etki verilince satır içi `iframe` sayısı 2.
+    - Senaryo kartında üç alan var.
+    - Tur başlığı belgede tek kez geçiyor.
+    - Etki, senaryo ve tartışma yokken o bölümler çizilmiyor.
+    - `epicVerisi(...).senaryo` değeri doğru.
+  - İncele: evet
+
+- [ ] 351. Gönderilen plan belgede görünür ve "Planı onayla" ile onaylanır
+  - Bağlı: 350
+  - Kabul: Verilen `epic/<no>/plan-gonderilen.md`, olunca `GET /api/epic?no=` çağrılır, beklenen yanıtta `planYapisi` ile kurulmuş `gonderilen: { yapi }` gelir. Dosya yoksa alan `null` olur.
+  - Kabul: Verilen `gonderilen.yapi` var ve onaylı plan yok, olunca Epic belgesi çizilir, beklenen `cozum` bölümünde "Gönderilen plan" kartları ve `data-plan-onay` düğmesi görünür. Onaylı plan varsa gönderilen plan çizilmez.
+  - Kabul: Verilen `POST /api/plan-onay {epic}`, olunca istek işlenir, beklenen sunucu `node mdk-epic.mjs plan-onay <no>` çalıştırır. Çıkış 0 ise `{tamam:true}`, değilse `{tamam:false, hata:<stderr ilk satırı>}` döner. Düğme yükleniyor durumuna geçer, sonuç `sagBildirim` ile gösterilir. SSE izleyicisi `plan-gonderilen.md` değişikliğini de yayar.
+  - Kabul onayı: evet
+  - Ne:
+    - `panel/sunucu.mjs:146-153,1297-1362`: izleyiciye `plan-gonderilen.md` eklenir. `/api/epic`'e `gonderilen` alanı eklenir. Yeni `POST /api/plan-onay`, var olan karar uç noktasının alt süreç kalıbıyla yazılır.
+    - `uygulama/ekran/epic.mjs:257-264`: `planBolumuHtml` gönderilen planı ve onay düğmesini çizer.
+    - `uygulama/ekran/ekran.mjs:360-400`: `data-plan-onay` tıklaması `api('/api/plan-onay', {epic})` çağırır.
+  - Kapı: `node test/uygulama-plan-gonderilen.test.mjs`. Geçici bir git deposunda `panel/sunucu.mjs` `baslat` kurulur. Şunlar denetlenir:
+    - `epic/<no>/plan-gonderilen.md` yazılınca `/api/epic` yanıtında `gonderilen.yapi.storyler.length > 0` olur.
+    - `planBolumuHtml({gonderilen})` çıktısında `data-plan-onay` bulunur; onaylı plan da verilirse bulunmaz.
+    - Geçici depoda gönderilmiş geçerli bir planla `/api/plan-onay` çağrılınca `tamam:true` döner ve `epic/<no>/plan.md` oluşur. Bozuk planda `tamam:false` döner.
 
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.
