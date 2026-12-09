@@ -52,7 +52,8 @@ const AYRINTI = {
   assert.match(k, /<wa-button\b[^>]*\bdata-etki=["']etki\/x\.html["']/, 'Senaryo 1: Etki krokisi wa-button');
   assert.match(k, /<form[^>]*class=["']epic-red["'][\s\S]*<wa-textarea\b[^>]*name=["']metin["']/, 'Senaryo 4: ret notu wa-textarea');
   assert.match(k, /<wa-button\b[^>]*\bdata-epic-karar=["']red["']/, 'Senaryo 4: Reddet wa-button');
-  assert.match(k, /<wa-details\b[^>]*class=["'][^"']*tartisma-turlar/, 'Senaryo 5: tartışma turları wa-details');
+  // Epic 76 (350): tartışma turları karar kutusunda değil, belgenin "Tartışma" bölümünde tek kez çizilir
+  assert.doesNotMatch(k, /tartisma-turlar/, 'Senaryo 5: karar kutusu tartışma turlarını çizmez');
   yerelYok(k, 'Senaryo 1 epicKararHtml');
 }
 
@@ -153,16 +154,15 @@ try {
   await bekle(`(document.querySelector('#sag form.karar wa-textarea')?.value ?? 'x') === ''`, 'Senaryo 3: yorum kutusu boşaldı');
   await bekle(`[...document.querySelectorAll('#sag wa-callout')].some((e) => /kaydedildi/i.test(e.textContent))`, 'Senaryo 3: kaydedildi bildirimi');
 
-  // Senaryo 5: tartışma bölümü açık → canlı güncelleme → açık kalır
+  // Senaryo 5: tartışma belgede kendi bölümünde → canlı güncelleme → bölüm kalır, iş dosyası açık kalır
+  // (Epic 76 / 350: turlar karar kutusundaki wa-details'ten belgenin "Tartışma" bölümüne taşındı)
   await degerlendir(`document.querySelector('#sol [data-epic="21"]').click()`);
-  await bekle(`!!document.querySelector('#sag wa-details.tartisma-turlar')`, 'tartışma bölümü');
-  await degerlendir(`document.querySelector('#sag wa-details.tartisma-turlar').open = true; true`);
-  await bekle(`document.querySelector('#sag wa-details.tartisma-turlar').open === true`, 'tartışma açıldı');
+  await bekle(`!!document.querySelector('#sag section[data-bolum="tartisma"]')`, 'tartışma bölümü');
   appendFileSync(join(R, 'PLAN.md'), '\n<!-- yeni -->\n');
   writeFileSync(join(R, 'PLAN.md'), readFileSync(join(R, 'PLAN.md'), 'utf8').replace('## Epic 23 — Ret Denemesi', '- [ ] 9. Canlı eklenen story\n  - Kabul: Verilen q, olunca w, beklenen e\n  - Kapı: `node -e 0`\n\n## Epic 23 — Ret Denemesi'));
   await bekle(`(document.getElementById('sag')?.innerText || '').includes('Canlı eklenen story')`, 'canlı güncelleme geldi');
   await uyu(300);
-  assert.equal(await degerlendir(`document.querySelector('#sag wa-details.tartisma-turlar')?.open`), true, 'Senaryo 5: tartışma bölümü açık kaldı');
+  assert.equal(await degerlendir(`!!document.querySelector('#sag section[data-bolum="tartisma"]')`), true, 'Senaryo 5: tartışma bölümü canlı güncellemeden sonra duruyor');
   assert.equal(await degerlendir(`document.querySelector('#orta .is-katla')?.open`), true, 'Senaryo 5: iş dosyası açık kaldı');
 
   // Senaryo 4: analizdeki Epic'te ret notu → karar kaydı (bugünkü davranış), alan wa-textarea
