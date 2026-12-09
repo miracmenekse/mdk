@@ -1170,3 +1170,4 @@
 {"seq":1170,"ts":1796827455611,"tur":"epic_acildi","varlik":"epic","veri":{"no":77,"storyler":[],"pano":null},"aktor":"goc","anahtar":"goc:epic:77"}
 {"seq":1171,"ts":1796827455707,"tur":"plan_gonderildi","varlik":"epic","veri":{"no":77,"ozet":"482de9c9e1ff7801eddf06dbb95d12ea2b7373bbae70374a3990ee58959a8493"},"aktor":"yz","anahtar":"plan_gonderildi:77:5dcb9f3c-d6e0-4fa4-8a9e-6b226184423e"}
 {"seq":1172,"ts":1796827455721,"tur":"plan_bolumu","varlik":"plan","veri":{"kimlik":"epic:77","metin":"## Epic 77 — Epic 76 düzeltmeleri: çekmece, belge ve süreç açıkları\n- Durum: tasarim\n\n"},"aktor":"yz","anahtar":"plan_bolumu:epic:77:df47994f-9619-4d3e-b5dd-e5b17243a9d6"}
+{"seq":1173,"ts":1796827790649,"tur":"inceleme_sonuclandi","varlik":"epic","veri":{"no":76,"story":351,"uyum":null},"aktor":"yz","anahtar":"inceleme_sonuclandi:76:07b42d35-936a-4642-9f36-8603fc5b8be7"}
