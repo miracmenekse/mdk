@@ -108,9 +108,9 @@ export function tartismaOzetHtml(tartisma = null) {
 }
 
 // Sağ bölmedeki Epic karar kutusu: tartışma özeti, tahmini story'ler, etki krokisi, Figma ve onay/ret kontrolleri.
-export function epicKararHtml(epik = null, tartisma = null) {
+export function epicKararHtml(epik = null, tartisma = null, { ozet = true } = {}) {
   const { storyler } = cozumAyristir(tartisma);
-  const ozetHtml = tartismaOzetHtml(tartisma);
+  const ozetHtml = ozet ? tartismaOzetHtml(tartisma) : '';
   const storyListeHtml = storyler.length
     ? `<div class="tahmini-storyler"><h3>Tahmini story listesi</h3><ul class="senaryolar">${storyler.map((s) => `<li>${kac(s)}</li>`).join('')}</ul></div>`
     : '';

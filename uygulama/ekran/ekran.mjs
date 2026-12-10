@@ -60,7 +60,7 @@ export function ilkIstem(no, baslik) {
 // Orta bölmede iş dosyası, katlanabilir; altında Claude Code terminali (#terminal-kap) bölmeyi doldurur.
 // Oturumu olan Epic'te iş dosyası kapalı açılır.
 const isIcerik = (is) => (is ? `<pre class="is">${kac(is)}</pre>` : '<p class="bos">İş dosyası yok</p>');
-const epicOrtasi = (is, oturum) => `<section class="epic-orta"><header class="cekmece-baslik"><span>Claude terminali</span><button type="button" class="cekmece-daralt" data-cekmece="daralt" aria-label="Çekmeceyi daralt">Daralt</button></header><div class="cekmece-tutamak" role="separator" aria-orientation="vertical" aria-label="Çekmeceyi yeniden boyutlandır"></div><wa-details class="is-katla" data-katla="is" summary="İş dosyası"${oturum ? '' : ' open'}><div id="is-kutu">${isIcerik(is)}</div></wa-details><div id="terminal-kap"></div></section>`;
+const epicOrtasi = (is, oturum, kapali = false) => `<section class="epic-orta"><header class="cekmece-baslik"><span>Claude terminali</span><button type="button" class="cekmece-daralt" data-cekmece="daralt" aria-label="Çekmeceyi daralt" aria-expanded="${kapali ? 'false' : 'true'}">${kapali ? 'Aç' : 'Daralt'}</button></header><div class="cekmece-tutamak" role="separator" aria-orientation="vertical" aria-label="Çekmeceyi yeniden boyutlandır"></div><wa-details class="is-katla" data-katla="is" summary="İş dosyası"${oturum ? '' : ' open'}><div id="is-kutu">${isIcerik(is)}</div></wa-details><div id="terminal-kap"></div></section>`;
 const etkiUrl = (yol, ek, taban = '') => `${taban}/dosya?yol=${encodeURIComponent(yol)}&goster=${ek}`;
 const etkiOrtasi = (yol, taban = '') => `<section class="etki-onizleme"><div class="etki-ust"><button type="button" class="etki-kapat" data-etki-kapat="1">← İş dosyasına dön</button><strong>${kac(yol)}</strong></div><div class="etki-izgara"><figure class="etki-cerceve"><figcaption>Önce</figcaption><iframe title="Önce" src="${kac(etkiUrl(yol, 'once', taban))}"></iframe></figure><figure class="etki-cerceve"><figcaption>Sonra</figcaption><iframe title="Sonra" src="${kac(etkiUrl(yol, 'sonra', taban))}"></iframe></figure></div></section>`;
 
@@ -116,11 +116,19 @@ export async function ekraniKur({ belge, mdk }) {
 
   // Epic kipinde belge ana alanda, terminal sağ çekmecede: sınıflar ızgaraya uygulanır.
   // Çekmecenin kapalı durumu açılışta localStorage'dan okunur.
+  // Daralt düğmesinin metni ve aria-expanded değeri çekmecenin durumunu gösterir.
+  const cekmeceEtiketYaz = (kapali) => {
+    const dugme = orta.querySelector?.('[data-cekmece="daralt"]');
+    if (!dugme) return;
+    dugme.textContent = kapali ? 'Aç' : 'Daralt';
+    dugme.setAttribute?.('aria-expanded', kapali ? 'false' : 'true');
+  };
   const cekmeceSinifUygula = (epic) => {
     if (!izgara) return;
     izgara.classList?.toggle?.('epic-kip', !!epic);
     if (!epic) izgara.classList?.remove?.('cekmece-kapali');
     else izgara.classList?.toggle?.('cekmece-kapali', cekmeceOku() === '1');
+    cekmeceEtiketYaz(!!epic && izgara.classList?.contains?.('cekmece-kapali'));
   };
 
   const cekmeceDaralt = () => {
@@ -129,6 +137,7 @@ export async function ekraniKur({ belge, mdk }) {
     izgara.classList?.toggle?.('cekmece-kapali', kapali);
     if (kapali) izgara.style?.removeProperty?.('--cekmece'); // kapalıyken CSS'teki 40px geçerli
     else cekmeceAyarla(cekmeceGenislik);
+    cekmeceEtiketYaz(kapali);
     cekmeceYaz(kapali);
   };
 
@@ -272,14 +281,14 @@ export async function ekraniKur({ belge, mdk }) {
     } else {
       sohbetKapat();
       sonYazilan.delete(orta);
-      orta.innerHTML = epicOrtasi(isMetni, bilgi.oturum);
+      orta.innerHTML = epicOrtasi(isMetni, bilgi.oturum, !!izgara?.classList?.contains?.('cekmece-kapali'));
       // Terminal yalnız terminal köprüsü olan pencerede kurulur
       if (mdk.terminal) sohbetBirak = terminalBagla({ kap: orta.querySelector('#terminal-kap'), mdk, epic: ayrinti.no });
     }
     const epik = { ...epicVerisi(d, ayrinti.no, epicDetay), taban: typeof mdk.taban === 'string' ? mdk.taban : '' };
-    const kararKutusu = epicKararHtml(epik, epicDetay?.tartisma ?? null);
+    const kararKutusu = epicKararHtml(epik, epicDetay?.tartisma ?? null, { ozet: false });
     const acik = acikBolumler(sag);
-    const plan = { taslak: epicDetay?.taslak ?? null, onayli: epicDetay?.onayli ?? null, tartisma: epicDetay?.tartisma ?? null };
+    const plan = { taslak: epicDetay?.taslak ?? null, onayli: epicDetay?.onayli ?? null, tartisma: epicDetay?.tartisma ?? null, gonderilen: epicDetay?.gonderilen ?? null };
     yaz(sag, epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu, isMetni, plan, epicDetay?.deterministik ?? null, epik));
     bolumleriGeriAc(sag, acik);
     if (sonSag && String(sonSag.epic) !== String(ayrinti.no)) sonSag = null;
@@ -419,6 +428,10 @@ export async function ekraniKur({ belge, mdk }) {
         .finally(() => yukleniyor(hedef, false));
     } else if (hedef.hasAttribute('data-oturum-devam') || hedef.hasAttribute('data-oturum-ac')) {
       if (gorunum.tur === 'epic') oturumBaslat(gorunum.no, hedef.hasAttribute('data-oturum-devam'));
+    } else if (hedef.dataset.etki && hedef.closest?.('section[data-bolum="etki"]')) {
+      // Belge içi Büyüt: krokiyi yerinde büyütür/küçültür; #orta değişmez.
+      const kroki = hedef.closest('section[data-bolum="etki"]').querySelector?.('.belge-kroki');
+      kroki?.classList?.toggle?.('buyuk');
     } else if (hedef.dataset.etki) {
       acikEtki = hedef.dataset.etki;
       gecis(belge, () => {

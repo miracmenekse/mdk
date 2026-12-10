@@ -109,7 +109,9 @@ wa-card.story { display: block; margin: 0 0 10px; --padding: 10px 12px; }
 .epic-orta { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
 .epic-orta .cekmece-baslik { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--kenar); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soluk); }
 .cekmece-daralt { background: none; border: 1px solid var(--kenar); border-radius: 6px; color: var(--metin); font: inherit; font-size: 12px; padding: 2px 8px; cursor: pointer; }
-.cekmece-tutamak { flex: 0 0 auto; height: 6px; background: var(--kenar); cursor: ew-resize; }
+.cekmece-tutamak { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; height: auto; background: var(--kenar); cursor: ew-resize; z-index: 3; }
+.cekmece-kapali #orta .is-katla, .cekmece-kapali #terminal-kap, .cekmece-kapali .cekmece-tutamak { display: none; }
+.cekmece-kapali .cekmece-baslik { writing-mode: vertical-rl; flex-direction: column; padding: 8px 4px; border-bottom: 0; }
 .epic-orta .is-katla { flex: 0 0 auto; padding: 8px 12px; border-bottom: 1px solid var(--kenar); }
 .epic-orta .is-katla[open] #is-kutu { max-height: 40vh; overflow: auto; }
 #terminal-kap { flex: 1; min-height: 0; padding: 6px 0 0 8px; background: #1e1e1e; }
@@ -182,6 +184,8 @@ wa-card.story { display: block; margin: 0 0 10px; --padding: 10px 12px; }
 .belge-kroki figure { margin: 0; border: 1px solid var(--kenar); border-radius: 6px; overflow: hidden; background: var(--bolme); }
 .belge-kroki figcaption { padding: 4px 8px; font-size: 12px; font-weight: 600; color: var(--soluk); border-bottom: 1px solid var(--kenar); }
 .belge-kroki iframe { display: block; width: 100%; height: 320px; border: 0; background: #fff; }
+.belge-kroki.buyuk { grid-template-columns: 1fr; }
+.belge-kroki.buyuk iframe { height: 70vh; }
 @media (max-width: 720px) { .belge-kroki { grid-template-columns: 1fr; } }
 
 #orta:has(.etki-onizleme) { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
