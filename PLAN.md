@@ -537,7 +537,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `epicKararHtml(epik, tartisma)` özeti içeriyor, `epicKararHtml(epik, tartisma, {ozet:false})` içermiyor.
   - İncele: evet
 
-- [ ] 353. Motor komutu: `mdk-epic.mjs etki <no> <yol>` Epic'e etki krokisini bağlar
+- [x] 353. Motor komutu: `mdk-epic.mjs etki <no> <yol>` Epic'e etki krokisini bağlar
   - Kabul: Verilen PLAN.md'de Epic 5 ve diskte `etki/k.html` var, olunca `node mdk-epic.mjs etki 5 etki/k.html` çalışır, beklenen çıkış 0 olur, Epic 5 bloğunda `- Etki: etki/k.html` satırı bulunur ve `.mdk/olaylar.jsonl`'a `etki_eklendi` olayı eklenir.
   - Kabul: Verilen yol `etki/` altında `.html` değil (ör. `../x.html`, `etki/k.txt`) ya da dosya yok, olunca komut çalışır, beklenen çıkış 0'dan farklı olur ve PLAN.md değişmez.
   - Kabul onayı: evet
