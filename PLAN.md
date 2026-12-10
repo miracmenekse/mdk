@@ -512,7 +512,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 77 — Epic 76 düzeltmeleri: çekmece, belge ve süreç açıkları
 - Durum: gelistirme
 
-- [ ] 352. Epic ekranı düzeltmeleri: plan onay düğmesi bağlanır, çekmece tutamağı ve daraltma, tek tartışma özeti, belge içi Büyüt
+- [x] 352. Epic ekranı düzeltmeleri: plan onay düğmesi bağlanır, çekmece tutamağı ve daraltma, tek tartışma özeti, belge içi Büyüt
   - Kabul: Verilen `/api/epic` yanıtında `gonderilen.yapi` var, olunca `ekraniKur` ile Epic açılır, beklenen `#sag` içinde `data-plan-onay` düğmesi olur.
   - Kabul: Verilen epic kipi, olunca `data-cekmece="daralt"` tıklanır, beklenen düğme metni "Aç" ve `aria-expanded="false"` olur. İkinci tıklamada "Daralt" ve `aria-expanded="true"` olur.
   - Kabul: Verilen tartışmalı Epic, olunca ekran çizilir, beklenen `#sag` içinde "Tartışma özeti" metni tam bir kez geçer. `epicKararHtml(epik, tartisma)` varsayılan çağrıda özeti yine çizer. Bu, uygulama-epic-karar testinin uyumluluğu için korunur.
