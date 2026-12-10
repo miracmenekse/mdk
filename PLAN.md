@@ -448,6 +448,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 
 ## Epic 76 — eski paneli hatırlayalım. Ben yeni bir epic başlatıyorum. önce terminal…
 - Durum: gelistirme
+- Etki: etki/epic-76-cekmece.html
 
 - [x] 349. Epic kipi düzeni: belge ana alanda, Claude terminali sağ çekmecede
   - Kabul: Verilen Epic seçili, olunca ekran çizilir, beklenen `.izgara` `epic-kip` sınıfını alır. Pano'ya ya da başka bir menü ekranına dönülünce sınıf kalkar.
