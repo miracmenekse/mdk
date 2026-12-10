@@ -231,8 +231,8 @@ if (!ELECTRON) {
     await bekle(`!!document.querySelector('#orta #terminal-kap .xterm')`, 'ilk açılışta terminal bağlı');
 
     // Senaryo 2: "Etki krokisi"ne basılır → kroki orta bölmede önce/sonra iframe ile açılır; geri dönüşte terminal yeniden bağlanır
-    await bekle(`!!document.querySelector('#sag [data-etki]')`, 'Etki krokisi düğmesi');
-    await degerlendir(`document.querySelector('#sag [data-etki]').click()`);
+    await bekle(`!!document.querySelector('#sag .epic-karar-kutu [data-etki]')`, 'Etki krokisi düğmesi');
+    await degerlendir(`document.querySelector('#sag .epic-karar-kutu [data-etki]').click()`);
     await bekle(
       `(() => {
         const orta = document.getElementById('orta');
