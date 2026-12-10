@@ -514,7 +514,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - [ ] 352. Epic ekranı düzeltmeleri: plan onay düğmesi bağlanır, çekmece tutamağı ve daraltma, tek tartışma özeti, belge içi Büyüt
   - Kabul: Verilen `/api/epic` yanıtında `gonderilen.yapi` var, olunca `ekraniKur` ile Epic açılır, beklenen `#sag` içinde `data-plan-onay` düğmesi olur.
   - Kabul: Verilen epic kipi, olunca `data-cekmece="daralt"` tıklanır, beklenen düğme metni "Aç" ve `aria-expanded="false"` olur. İkinci tıklamada "Daralt" ve `aria-expanded="true"` olur.
-  - Kabul: Verilen tartışmalı Epic, olunca ekran çizilir, beklenen `#sag` içinde "Tartışma özeti" metni tam bir kez geçer. `epicKararHtml(epik, tartisma)` varsayılan çağrıda özeti yine çizer; bu, `uygulama-epic-karar.test.mjs` uyumluluğu için korunur.
+  - Kabul: Verilen tartışmalı Epic, olunca ekran çizilir, beklenen `#sag` içinde "Tartışma özeti" metni tam bir kez geçer. `epicKararHtml(epik, tartisma)` varsayılan çağrıda özeti yine çizer. Bu, uygulama-epic-karar testinin uyumluluğu için korunur.
   - Kabul: Verilen belgede `section[data-bolum="etki"]` içindeki `data-etki` düğmesi, olunca tıklanır, beklenen `.belge-kroki` `buyuk` sınıfını alır ve `#orta` içeriği değişmez. Karar kutusundaki `data-etki` düğmesi bugünkü gibi davranmaya devam eder.
   - Kabul onayı: evet
   - Ne:
@@ -526,10 +526,10 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `uygulama/ekran/epic.mjs:110-130`: `epicKararHtml(epik, tartisma, { ozet = true } = {})`; `ozet` false ise özet çizilmez.
     - `uygulama/ekran/stil.css:106-115`:
       - `.cekmece-tutamak { position:absolute; left:0; top:0; bottom:0; width:6px; height:auto; cursor:ew-resize; z-index:3 }`
-      - `.cekmece-kapali #orta .is-katla, .cekmece-kapali #terminal-kap, .cekmece-kapali .cekmece-baslik span { display:none }`
-      - `.cekmece-kapali .cekmece-baslik { writing-mode: vertical-rl }`
+      - `.cekmece-kapali #orta .is-katla, .cekmece-kapali #terminal-kap, .cekmece-kapali .cekmece-tutamak { display:none }`
+      - `.cekmece-kapali .cekmece-baslik { writing-mode: vertical-rl; flex-direction: column; padding: 8px 4px; border-bottom: 0 }` (başlık metni görünür kalır)
       - `.belge-kroki.buyuk { grid-template-columns: 1fr } .belge-kroki.buyuk iframe { height: 70vh }`
-  - Kapı: `node test/uygulama-epic-duzelt.test.mjs`. `test/uygulama-ekran.test.mjs` `sahte()` kalıbıyla `ekraniKur` kurulur ve sahte `api` `/api/epic` için `gonderilen.yapi` (1 story) ve 1 turlu `tartisma.cozum` döndürür. Şunlar denetlenir:
+  - Kapı: `node test/uygulama-epic-duzelt.test.mjs`. uygulama-ekran testindeki `sahte()` kalıbıyla `ekraniKur` kurulur ve sahte `api` `/api/epic` için `gonderilen.yapi` (1 story) ve 1 turlu `tartisma.cozum` döndürür. Şunlar denetlenir:
     - `#sag.innerHTML` içinde `data-plan-onay` var.
     - "Tartışma özeti" tam bir kez geçiyor.
     - Daralt tıklamasıyla düğme metni ve `aria-expanded` Aç/false ↔ Daralt/true arasında geçiyor.
