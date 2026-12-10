@@ -7,6 +7,7 @@
 //   node mdk-epic.mjs plan-gonder <no> <plan-dosyası>   (339: doğrular, Epic onay bekler; story yazmaz)
 //   node mdk-epic.mjs plan-onay <no> [plan-dosyası]     (dosya yoksa gönderilmiş planı onaylar)
 //   node mdk-epic.mjs figma <no> <url>
+//   node mdk-epic.mjs etki <no> <yol>
 //   node mdk-epic.mjs ana <no> <ad>
 //   node mdk-epic.mjs durum [no]
 
@@ -419,6 +420,28 @@ if (komut === 'ac') {
     hata(e.message);
   }
   await olayYaz(no, 'figma', olay, yeni);
+  process.exit(0);
+} else if (komut === 'etki') {
+  if (argv.length !== 3) kullanim('kullanım: mdk-epic.mjs etki <no> <yol>');
+  const no = argv[1];
+  const yol = argv[2];
+  if (!/^etki\/[^/]+\.html$/.test(yol)) hata('geçersiz etki yolu');
+  if (!existsSync(yol)) hata('etki dosyası yok');
+  let plan;
+  try { plan = readFileSync('PLAN.md', 'utf8'); } catch (e) { hata('PLAN.md okunamadı'); }
+  const parsed = parse(plan);
+  const kat = parsed.kategoriler.find((k) => k.no === no);
+  if (!kat) hata('Epic yok');
+
+  const olay = { tur: 'etki_eklendi', varlik: 'epic', veri: { no: Number(no), yol }, aktor: 'kod', anahtar: olayKimligi('etki_eklendi', no) };
+  await motorHazir(olay);
+  let yeni;
+  try {
+    yeni = setField(plan, no, 'Etki', yol);
+  } catch (e) {
+    hata(e.message);
+  }
+  await olayYaz(no, 'etki', olay, yeni);
   process.exit(0);
 } else if (komut === 'ana') {
   if (argv.length !== 3) kullanim('kullanım: mdk-epic.mjs ana <no> <ad>');

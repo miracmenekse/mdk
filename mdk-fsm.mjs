@@ -33,6 +33,7 @@ const HEDEF = {
   plan_onaylandi: 'gelistirme',
   gelistirmeye_gecildi: 'gelistirme',
   figma_eklendi: null,
+  etki_eklendi: null,
   inceleme_sonuclandi: null, // uyum < 80 → tamamlandi'dan inceleme_bekliyor'a (indirgeyicide)
   story_basladi: 'kosuyor',
   story_gecti: 'gecti',
