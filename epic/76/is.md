@@ -28,3 +28,8 @@ Sadelik öngörüsü: orta · kullanıcıya yeni 4 · kod ~500 satır, +0 dosya,
 - Kullanıcıya yeni: ekran 0, düğme/karar 2, terim 1, durum 1 (adlar: Daralt, Planı onayla; çekmece; daraltılmış çekmece)
 - Kod: dosya 6, satır ~500, yeni dosya 0, yeni bağımlılık 0
 - Sadeleştirme: Yeni ekran yok, aynı Epic ekranı yeniden yerleşiyor. Tartışmanın çift çizimi kalkıyor. Kroki ve Büyüt aynı veriyi kullanıyor. Izgara değişimi JS yerine yalnız CSS sınıfıyla yapılıyor, DOM ve seçiciler korunuyor.
+
+## Sadelik raporu
+Sadelik raporu: öngörü orta → gerçek kod düşük · dosya 6→4, satır ~500→108, yeni dosya 0→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 2, terim 1, durum 1 (adlar: Daralt, Planı onayla; çekmece; daraltılmış çekmece)
+- Büyüyen dosya: .mdk/olaylar.jsonl, panel/sunucu.mjs, uygulama/ekran/ekran.mjs
