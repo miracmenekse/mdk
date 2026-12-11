@@ -22,3 +22,10 @@ Bu dosyalar git dışında; diğer makinede panel ölçümleri boş başlar, tas
 - `oturum.json` diğer makinede ne yapmalı: yok sayılsın mı, "Devam et" yerine taslaktan yeni oturum mu başlasın?
 - Kişisel/şirket verisi içeriyor mu (persona turları, günlükler)? Depo kişisel GitHub'da.
 - Alternatif: git yerine ayrı bir eşitleme (ör. `mdk-esitle` ile dışa/içe aktarma) daha mı uygun?
+
+## Notlar (2026-12-11, Epic açıldıktan sonra)
+- **Asıl dosyaları git'e almak bugünkü koşturucuyu bozar:** `mdk-ortak.mjs` `temizGeriAl()` (≈satır 388) başarısız denemede `git reset --hard <hedef>` + `git clean -e .mdk-log -e durum.json -e metrikler.jsonl -e hakem.jsonl` yapıyor; yalıtım kopyalama döngüsü de (≈satır 327-350) `.mdk-log`, `durum.json`, `metrikler.jsonl`'u özellikle atlıyor. Bu dosyalar izlenirse her başarısız denemede son commit'e geri sarılır, aradaki ölçümler kaybolur. Çözüm bu korumayı izlenen dosyalara uyarlamalı (ör. reset öncesi yedekle/geri koy) ya da veriyi git dışı bir yolla eşitlemeli.
+- **Geçici çözüm uygulandı (commit f23a51b):** Windows PC'deki kayıt/ölçüm dosyalarının anlık kopyası `kayit/windows-pc/` altına alındı ve push edildi: `metrikler.jsonl`, `hakem.jsonl`, `kararmodel.jsonl`, `durum.json`, `etki/kararlar.jsonl`, `persona-tur/`, `.mdk-log/`, Epic 76–79 `plan-taslak.md`. Diğer makinede `cp -rn kayit/windows-pc/. .` ile yerine konur (var olanı ezmez). Kök `.gitignore` kuralları bu klasörü de kapsadığından tazelemek için `git add -f kayit` gerekir.
+- **Kullanıcı kararı:** Kayıt ve ölçümler MDK geliştirmesine özel bilgi; GitHub'da tutulmaları isteniyor. Açık soru artık "taşınsın mı" değil, "nasıl taşınsın".
+- **Push öncesi tarama:** Anahtar/token/şifre bulunmadı; şirket verisi araması yalnız "dbeaver-mm" proje adının geçtiği bir kod satırını buldu.
+- **Kopyanın sınırları:** Anlık kopya, otomatik tazelenmez. `.mdk-log` (≈20 MB ham günlük) her tazelemede depoyu büyütür: tutulsun mu, budansın mı, sıkıştırılsın mı kararı gerekiyor. `oturum.json` bilerek kopyalanmadı (Claude oturumları makineye özel).
