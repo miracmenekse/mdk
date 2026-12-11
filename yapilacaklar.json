@@ -254,5 +254,13 @@
     "durum": "bekliyor",
     "epic": 81,
     "ts": "2026-12-11T16:18:52.078Z"
+  },
+  {
+    "id": 36,
+    "baslik": "epic'in üst kısmında gözüken tamamlandı gibi statülerde bir sıkıntı var. iş…",
+    "not": "epic'in üst kısmında gözüken tamamlandı gibi statülerde bir sıkıntı var. iş bittiğindede diğerleri yeşil, tmamalandı turuncu kalıyor. bu şekilde kullanıcı acaba geliştirme bitmedimi diye düşünüyor olabilir. burayı konşacağız.",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-11T16:19:59.008Z"
   }
 ]
