@@ -16,7 +16,7 @@ Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~200 satır, +0 do
 - Sadeleştirme: Yeni ekran ya da kavram yok. Her düzeltme mevcut bir parçayı yeniden kullanıyor: `figma` komut kalıbı, `epicKararHtml`'in tek bayrağı, CSS sınıfı. Kapıyı elle `main`'e alma ihtiyacı ortadan kalkıyor.
 
 ## Karar notları
-- 2026-12-11 yorum: bu ekrandaki tüm alanlar çalışsın? red çalışıyor mu? veya epic'i iptal etmek istediğimde nasıl oluyor? ayrıca persona tartışmalarını deneyimlemedim. → Yanıt: red/yorum yalnız izleyen Claude oturumuna metin olarak düşüyor; Epic iptali yok. Bunlar Epic 79a,
+- 2026-12-11 yorum: bu ekrandaki tüm alanlar çalışsın? red çalışıyor mu? veya epic'i iptal etmek istediğimde nasıl oluyor? ayrıca persona tartışmalarını deneyimlemedim. → Yanıt: red/yorum yalnız izleyen Claude oturumuna metin olarak düşüyor; Epic iptali yok. Bunlar Epic 79'a, persona tartışması Epic 80'e alındı.
 
 ## Sadelik raporu
 Sadelik raporu: öngörü düşük → gerçek kod düşük · dosya 6→2, satır ~200→33, yeni dosya 0→0, bağımlılık 0→0
