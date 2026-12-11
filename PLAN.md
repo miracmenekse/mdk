@@ -545,7 +545,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `mdk-epic.mjs:402-422` içindeki `figma` dalının kopyası olarak `etki` dalı yazılır. Doğrulama: `^etki/[^/]+\.html$` ve `existsSync`. Ardından `setField(plan, no, 'Etki', yol)` ve `olayYaz(no, 'etki', olay, yeni)` çağrılır. Kullanım metnine eklenir. `mdk-fsm.mjs:35` yanına `etki_eklendi: null` eklenir.
   - Kapı: `node test/mdk-epic-etki.test.mjs`. `test/yardim.mjs` kalıbıyla geçici bir git deposu kurulur (PLAN.md'de `## Epic 5 — X` / `- Durum: analiz`, `etki/k.html`, `motor ilklendir`). Komut alt süreçle koşulur ve şunlar denetlenir: geçerli yolda PLAN.md'deki satır ve olay türü; `../x.html`, `etki/k.txt` ve olmayan dosyada çıkış ≠ 0 ve PLAN.md'nin değişmemesi.
 
-- [ ] 354. İşçi worktree'si dalın kapı commit'ini korur: kodcu devri kapıyı bulur
+- [x] 354. İşçi worktree'si dalın kapı commit'ini korur: kodcu devri kapıyı bulur
   - Bağlı: 352, 353
   - Kabul: Verilen `mdk/<no>` dalında `HEAD`'den sonra "adım <no> kapısı:" ile başlayan bir commit var ve ana kopyada kapı dosyası yok, olunca `mdk-isci` aynı story için worktree açar, beklenen kapı dosyası yeni worktree'de bulunur. Ana kopyada dosya zaten varsa hiçbir şey taşınmaz.
   - Kabul onayı: evet
