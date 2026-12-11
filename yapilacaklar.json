@@ -270,5 +270,13 @@
     "durum": "bekliyor",
     "epic": 83,
     "ts": "2026-12-11T16:21:10.854Z"
+  },
+  {
+    "id": 38,
+    "baslik": "bir epic açıldı, ancak işlem yapılmadı sonradan girdim. termianl kapalı…",
+    "not": "bir epic açıldı, ancak işlem yapılmadı sonradan girdim. termianl kapalı durumda, epic'leri veya story'i koştur diyorum hiç bir şey olmuyor. bunu çözeceğiz. yada oluyor ancak ben anlamıyorum. gerekli bir şey ise burayı düzeltmeliyiz",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-11T19:52:00.633Z"
   }
 ]
