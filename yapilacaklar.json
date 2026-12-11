@@ -238,5 +238,13 @@
     "durum": "bekliyor",
     "epic": 76,
     "ts": "2026-12-09T11:57:38.437Z"
+  },
+  {
+    "id": 34,
+    "baslik": "pano ekranına MDK amblemi koy",
+    "not": "",
+    "durum": "bekliyor",
+    "epic": null,
+    "ts": "2026-12-11T12:41:22.309Z"
   }
 ]
