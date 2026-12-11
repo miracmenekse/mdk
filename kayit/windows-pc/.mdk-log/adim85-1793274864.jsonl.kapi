@@ -1,0 +1,17 @@
+BAŞARISIZ [ayri]: [ "$KOD" = 0 ]  (çıktı: /tmp/tmp.BYuWyE5nl1/cikti.txt)
+cat: a.txt: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [ayri]: [ "$(git branch --show-current)" = main ] && [ "$(cat a.txt)" = A ] && [ "$(cat b.txt)" = B ]  (çıktı: /tmp/tmp.BYuWyE5nl1/cikti.txt)
+BAŞARISIZ [ayri]: grep -q "^- \[x\] 1\." PLAN.md && grep -q "^- \[x\] 2\." PLAN.md  (çıktı: /tmp/tmp.BYuWyE5nl1/cikti.txt)
+BAŞARISIZ [ayri]: git rev-parse -q --verify mdk/1 >/dev/null && git rev-parse -q --verify mdk/2 >/dev/null  (çıktı: /tmp/tmp.BYuWyE5nl1/cikti.txt)
+grep: metrikler.jsonl: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [ayri]: [ "$(grep -c "\"gecti\":true" metrikler.jsonl)" = 2 ]  (çıktı: /tmp/tmp.BYuWyE5nl1/cikti.txt)
+BAŞARISIZ [ayri]: grep -qE "^\|? *1\b.*m/" $T/cikti.txt && grep -qE "^\|? *2\b.*m/" $T/cikti.txt  (çıktı: /tmp/tmp.BYuWyE5nl1/cikti.txt)
+BAŞARISIZ [cakisma]: [ "$KOD" = 9 ]  (çıktı: /tmp/tmp.To02CqCLZc/cikti.txt)
+cat: ortak.txt: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [cakisma]: [ "$(cat ortak.txt)" = A ] && grep -q "^- \[x\] 1\." PLAN.md && grep -q "^- \[ \] 2\." PLAN.md  (çıktı: /tmp/tmp.To02CqCLZc/cikti.txt)
+BAŞARISIZ [cakisma]: grep -q "mdk/2" $T/cikti.txt  (çıktı: /tmp/tmp.To02CqCLZc/cikti.txt)
+BAŞARISIZ [kalan]: [ "$KOD" = 2 ]  (çıktı: /tmp/tmp.K6rMeIhydL/cikti.txt)
+cat: a.txt: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [kalan]: [ "$(cat a.txt)" = A ] && grep -q "^- \[x\] 1\." PLAN.md && grep -q "^- \[ \] 2\." PLAN.md  (çıktı: /tmp/tmp.K6rMeIhydL/cikti.txt)
+BAŞARISIZ [kullanim]: [ "$KOD" = 4 ] && [ ! -f $T/modeller.log ]  (çıktı: /tmp/tmp.IobjX50QXO/cikti.txt)
+mdk-paralel.test BAŞARISIZ

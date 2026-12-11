@@ -1,0 +1,28 @@
+Son kapı çıktısı:
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: görünüm seçici düğmeleri olmalı
+    at file:///home/miracmeneksewsl/mdk/test/matris-gorunum-ui.test.mjs:37:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.2
+
+SORUN.md:
+(yok)
+
+Adım:
+- [ ] 213. Model × matris arayüzünde Epic/Adım görünüm seçici ve toplam satırı
+  - Kabul: Model × matris kartı başlığında "Adım Görünümü" ve "Epic Görünümü" arasında tek tıkla geçiş sağlayan bir toggle/seçici bulunur; Adım görünümünde her adım için tüm görevlerin toplamını gösteren bir toplam satırı yer alır; Epic görünümünde sütunlar doğrudan Epic'ler olur ve modellerin o epic altındaki toplam tüketimi görünür; hücrelerin ve toplamların üzerine gelindiğinde (tooltip) tam token sayısı ve görev dökümü okunur; açık/koyu temada kontrast korunur
+  - Ne: (a) `panel/ciz.mjs:1188-1240`: `matrisHtml(m, secilenGorunum)` içinde `gorunum` seçici butonları (`.matris-gorunum-toggle`), adım görünümünde alt toplam satırı (`tr.matris-toplam`) ve `m.epikler` üzerinden oluşturulan alternatif `epic` matris görünümü üretilir; hücre başlıklarına (title) zengin döküm eklenir. (b) `panel/index.html:595-600`: matris stili ve görünüm toggle'ı dinleyicisi; `localStorage`'da seçili görünümün saklanması.
+  - Kapı: `node test/matris-gorunum-ui.test.mjs`

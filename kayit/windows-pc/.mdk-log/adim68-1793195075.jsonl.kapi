@@ -1,0 +1,224 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: submit dinleyicisi etkiEl üzerinde olmalı
+    at file:///home/miracmeneksewsl/opencode-akis/panel/karar-ui.test.mjs:10:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '<script type="module">\n' +
+    "import { suAnHtml, planHtml, modellerHtml, etkiHtml, arastirmaHtml, telemetriHtml, matrisHtml, kpiHtml, claudeHtml, depoSeritHtml, depoHtml, dengeHtml } from '/ciz.mjs';\n" +
+    '\n' +
+    "const baglantiEl = document.getElementById('baglanti');\n" +
+    "const simdiEl = document.getElementById('simdi');\n" +
+    "const kategorilerEl = document.getElementById('kategoriler');\n" +
+    "const modellerEl = document.getElementById('modeller');\n" +
+    "const etkiEl = document.getElementById('etki');\n" +
+    "const telemetriEl = document.getElementById('telemetri');\n" +
+    "const matrisEl = document.getElementById('matris');\n" +
+    "const claudeEl = document.getElementById('claude');\n" +
+    "const dengeEl = document.getElementById('denge');\n" +
+    "const kpiEl = document.getElementById('kpi');\n" +
+    "const depoSeritEl = document.getElementById('depo-serit');\n" +
+    "const depoEl = document.getElementById('depo');\n" +
+    `const depoDugme = document.querySelector('[data-sekme="depo"]');\n` +
+    '\n' +
+    '// sekmeler: seçili sekme adreste (location.hash) saklanır; geçersizse açılış sekmesi\n' +
+    '// açılış sekmesi ilk veri gelince bir kez seçilir: git deposu varsa Depo, yoksa Akış\n' +
+    "const SEKMELER = ['depo', 'akis', 'modeller', 'etki', 'arastirma'];\n" +
+    'let acilisSekmesi = null;\n' +
+    'function sekmeSec() {\n' +
+    '  const ad = location.hash.slice(1);\n' +
+    "  const secili = SEKMELER.includes(ad) ? ad : acilisSekmesi || 'akis';\n" +
+    `  document.querySelectorAll('[role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sekme === secili)));\n` +
+    "  for (const k of SEKMELER) document.getElementById('sekme-' + k).hidden = k !== secili;\n" +
+    '}\n' +
+    `document.querySelector('[role="tablist"]').addEventListener('click', (e) => {\n` +
+    `  const b = e.target.closest('[role="tab"]');\n` +
+    '  if (b) location.hash = b.dataset.sekme;\n' +
+    '});\n' +
+    "window.addEventListener('hashchange', sekmeSec);\n" +
+    'sekmeSec();\n' +
+    '\n' +
+    'let sonSimdi = null;\n' +
+    'let sonPlan = null;\n' +
+    'let zamanlayici = null;\n' +
+    '// süzgeç durumu: yeni veri gelince kutu ve satırlar bu değerden yeniden kurulur\n' +
+    'let sadeceSorunlu = false;\n' +
+    "// kullanıcının açıp kapattığı ayrıntılar: { [adımNo] | ['kat:' + ad]: true|false }, her çizimde planHtml'e verilir\n" +
+    'const acikTercih = {};\n' +
+    "// etki sekmesinde biten adımların taslakları açık mı; her çizimde etkiHtml'e verilir\n" +
+    'let gecmisAcik = false;\n' +
+    '\n' +
+    'function filtreUygula() {\n' +
+    "  const kutu = kategorilerEl.querySelector('#sadece-sorunlu');\n" +
+    '  if (kutu) kutu.checked = sadeceSorunlu;\n' +
+    "  kategorilerEl.querySelectorAll('li').forEach((li) => {\n" +
+    "    li.hidden = sadeceSorunlu && li.dataset.sorunsuz === '1';\n" +
+    '  });\n' +
+    '}\n' +
+    '\n' +
+    "kategorilerEl.addEventListener('change', (e) => {\n" +
+    "  if (e.target && e.target.id === 'sadece-sorunlu') {\n" +
+    '    sadeceSorunlu = e.target.checked;\n' +
+    '    planCiz();\n' +
+    '  }\n' +
+    '});\n' +
+    '\n' +
+    '// toggle kabarcıklanmaz; yakalama aşamasında dinlenir\n' +
+    "kategorilerEl.addEventListener('toggle', (e) => {\n" +
+    "  if (e.target && e.target.matches && e.target.matches('details[data-kat]')) {\n" +
+    '    // varsayılan açıklıkla aynıysa tercih sayılmaz\n' +
+    "    const varsayilan = e.target.dataset.varsayilan === '1';\n" +
+    "    const anahtar = 'kat:' + e.target.dataset.kat;\n" +
+    '    if (e.target.open === varsayilan) delete acikTercih[anahtar];\n' +
+    '    else acikTercih[anahtar] = e.target.open;\n' +
+    "  } else if (e.target && e.target.matches && e.target.matches('details[data-no]')) {\n" +
+    '    // varsayılanla (sorunlu = açık) aynıysa tercih sayılmaz: innerHTML ile gelen açık öğe de toggle üretebiliyor\n' +
+    "    const varsayilan = e.target.closest('li')?.dataset.sorunlu === '1';\n" +
+    '    if (e.target.open === varsayilan) delete acikTercih[e.target.dataset.no];\n' +
+    '    else acikTercih[e.target.dataset.no] = e.target.open;\n' +
+    '  }\n' +
+    '}, true);\n' +
+    '\n' +
+    '// etki geçmişi katlaması da kabarcıklanmaz: yakalama aşamasında dinlenir\n' +
+    "etkiEl.addEventListener('toggle', (e) => {\n" +
+    "  if (e.target && e.target.matches && e.target.matches('details.etki-gecmis')) {\n" +
+    '    gecmisAcik = e.target.open;\n' +
+    '  }\n' +
+    '}, true);\n' +
+    '\n' +
+    "// kroki büyütme: saydam düğme kendi iframe'inin adresini büyük pencerede açar\n" +
+    "const buyukEl = document.getElementById('buyuk');\n" +
+    "const buyukIframe = buyukEl.querySelector('iframe');\n" +
+    "etkiEl.addEventListener('click', (e) => {\n" +
+    "  const b = e.target.closest('.buyut');\n" +
+    '  if (!b) return;\n' +
+    '  buyukIframe.src = b.dataset.src;\n' +
+    '  buyukEl.showModal();\n' +
+    '});\n' +
+    "document.getElementById('buyuk-kapat').addEventListener('click', () => buyukEl.close());\n" +
+    "buyukEl.addEventListener('click', (e) => {\n" +
+    '  if (e.target === buyukEl) buyukEl.close();\n' +
+    '});\n' +
+    "buyukEl.addEventListener('close', () => {\n" +
+    "  buyukIframe.src = '';\n" +
+    '});\n' +
+    '\n' +
+    "// sayaç yalnızca durum 'calisiyor' iken akar\n" +
+    'function suAnCiz() {\n' +
+    '  clearInterval(zamanlayici);\n' +
+    '  zamanlayici = null;\n' +
+    '  simdiEl.innerHTML = suAnHtml(sonSimdi, Date.now());\n' +
+    "  if (sonSimdi && (sonSimdi.durum || 'calisiyor') === 'calisiyor') {\n" +
+    '    zamanlayici = setInterval(() => {\n' +
+    '      simdiEl.innerHTML = suAnHtml(sonSimdi, Date.now());\n' +
+    '    }, 1000);\n' +
+    '  }\n' +
+    '}\n' +
+    '\n' +
+    'function planCiz() {\n' +
+    '  if (!sonPlan) return;\n' +
+    '  kategorilerEl.innerHTML = planHtml(sonPlan.plan, sonSimdi, sonPlan.gecmis, sonPlan.incelemeler, acikTercih, { sadeceSorunlu });\n' +
+    '  filtreUygula();\n' +
+    '}\n' +
+    '\n' +
+    'function ciz(d) {\n' +
+    "  if (d.ad) { document.querySelector('h1').textContent = d.ad; document.title = d.ad + ' paneli'; }\n" +
+    '  depoSeritEl.innerHTML = depoSeritHtml(d.depo);\n' +
+    '  depoEl.innerHTML = depoHtml(d.depo);\n' +
+    '  depoDugme.hidden = !d.depo?.var;\n' +
+    '  if (acilisSekmesi === null) {\n' +
+    "    acilisSekmesi = d.depo?.var ? 'depo' : 'akis';\n" +
+    '    sekmeSec();\n' +
+    '  }\n' +
+    '  kpiEl.innerHTML = kpiHtml(d);\n' +
+    '  sonSimdi = d.simdi || null;\n' +
+    '  suAnCiz();\n' +
+    '  sonPlan = { plan: d.plan, gecmis: d.gecmis, incelemeler: d.incelemeler };\n' +
+    '  planCiz();\n' +
+    '  modellerEl.innerHTML = modellerHtml(d.modeller);\n' +
+    '  dengeEl.innerHTML = dengeHtml(d.telemetri, d.claude);\n' +
+    '  telemetriEl.innerHTML = telemetriHtml(d.telemetri);\n' +
+    '  matrisEl.innerHTML = matrisHtml(d.matris);\n' +
+    '  claudeEl.innerHTML = claudeHtml(d.claude);\n' +
+    '  etkiEl.innerHTML = etkiHtml(d.etki, { gecmisAcik });\n' +
+    '}\n' +
+    '\n' +
+    'function baglantiYok() {\n' +
+    "  baglantiEl.textContent = 'bağlantı yok';\n" +
+    "  baglantiEl.classList.add('yok');\n" +
+    '}\n' +
+    '\n' +
+    'function baglantiVar() {\n' +
+    "  baglantiEl.textContent = 'canlı';\n" +
+    "  baglantiEl.classList.remove('yok');\n" +
+    '}\n' +
+    '\n' +
+    'function dinle() {\n' +
+    "  const es = new EventSource('/olay');\n" +
+    '  es.onmessage = (e) => {\n' +
+    '    try {\n' +
+    '      ciz(JSON.parse(e.data));\n' +
+    '      baglantiVar();\n' +
+    '    } catch {\n' +
+    '      baglantiYok();\n' +
+    '    }\n' +
+    '  };\n' +
+    '  es.onerror = () => {\n' +
+    '    baglantiYok();\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'dinle();\n' +
+    '\n' +
+    '// araştırma verisi canlı değil: açılışta bir kez çekilir, süzgeç yerelde çizer\n' +
+    "const arastirmaEl = document.getElementById('arastirma');\n" +
+    "const suzgecEl = document.getElementById('ara-suzgec');\n" +
+    'let araVeri = null;\n' +
+    "let araKategori = '';\n" +
+    '\n' +
+    'function arastirmaCiz() {\n' +
+    '  arastirmaEl.innerHTML = arastirmaHtml(araVeri, araKategori ? { kategori: araKategori } : {});\n' +
+    "  suzgecEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === araKategori)));\n" +
+    '}\n' +
+    '\n' +
+    "suzgecEl.addEventListener('click', (e) => {\n" +
+    "  const b = e.target.closest('button');\n" +
+    '  if (!b) return;\n' +
+    '  araKategori = b.dataset.k;\n' +
+    '  arastirmaCiz();\n' +
+    '});\n' +
+    '\n' +
+    "fetch('/api/arastirma')\n" +
+    '  .then((r) => r.json())\n' +
+    '  .then((v) => {\n' +
+    '    araVeri = v;\n' +
+    '    const kategoriler = [...new Set((v.adaylar || []).map((a) => a.kategori).filter(Boolean))];\n' +
+    '    if (kategoriler.length) {\n' +
+    '      // textContent ile: kategori adları kaçışlanmış olur\n' +
+    "      for (const k of ['', ...kategoriler]) {\n" +
+    "        const b = document.createElement('button');\n" +
+    "        b.type = 'button';\n" +
+    '        b.dataset.k = k;\n' +
+    "        b.textContent = k || 'Tümü';\n" +
+    '        suzgecEl.append(b);\n' +
+    '      }\n' +
+    '    }\n' +
+    '    arastirmaCiz();\n' +
+    '  })\n' +
+    '  .catch(() => {\n' +
+    '    arastirmaEl.innerHTML = arastirmaHtml(null);\n' +
+    '  });\n' +
+    '</script>\n' +
+    '</body>\n' +
+    '</html>\n',
+  expected: /etkiEl\.addEventListener\('submit'/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

@@ -1,0 +1,17 @@
+atlandı (bekleyen adımın kapısı): test/epic-canli-yenile.test.mjs
+atlandı (hızlı): test/epic-onay.test.mjs
+atlandı (hızlı): test/mdk-adim.test.mjs
+atlandı (hızlı): test/mdk-hiz.test.mjs
+atlandı (hızlı): test/mdk-incele.test.mjs
+atlandı (hızlı): test/mdk-paralel.test.mjs
+atlandı (hızlı): test/persona-gorev.test.mjs
+atlandı (hızlı): test/persona-tur.test.mjs
+BAŞARISIZ: panel/epic-drawer.test.mjs
+  code: 'ERR_ASSERTION',
+  actual: `<div class="drawer-ic"><div class="drawer-bas"><div><span class="etiket">EPIC</span> <b>22</b></div><button type="button" id="drawer-kapat" aria-label="kapat">×</button></div><h2 class="drawer-baslik">Epic 22 — M &lt;x&gt;</h2><div class="drawer-durum"><span class="rozet epic-analiz">Analiz</span></div><h3 class="drawer-bolum" data-bolum="tartisma">TARTIŞMA</h3><p class="bos">bu Epic için persona tartışması yok</p><h3 class="drawer-bolum" data-bolum="cozum">ÇÖZÜM</h3><p class="bos">henüz çözüm yok</p><h3 class="drawer-bolum" data-bolum="kroki">UI/UX ETKİSİ</h3><p class="bos">taslak yok</p><form class="epic-karar" data-epic="22" data-bolum="kroki"><button type="submit" name="tur" value="figma">Figma'da çiz</button><p class="karar-durum"></p></form><h3 class="drawer-bolum" data-bolum="karar">KARAR</h3><p class="bos">karar için önce tartışma bitmeli</p></div>`,
+  expected: /<h3 class="drawer-bolum">TARTIŞMA<\/h3>/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.22.2

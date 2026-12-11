@@ -1,0 +1,14 @@
+· 1 komutHazirla Windows/non-Windows davranışları
+BAŞARISIZ [1 komutHazirla Windows/non-Windows davranışları]: win32 uzantısız komut 3 öğe dönmeli
+["claude",["--version"]]
+BAŞARISIZ [1 komutHazirla Windows/non-Windows davranışları]: win32 uzantısız komutta shell true olmalı
+BAŞARISIZ [1 komutHazirla Windows/non-Windows davranışları]: win32 shell seçeneği {shell:true} olmalı
+BAŞARISIZ [1 komutHazirla Windows/non-Windows davranışları]: win32 .cmd komutta shell true olmalı
+· 2 panel /api/doktor önbelleği ve yenile sorgusu
+BAŞARISIZ [2 panel /api/doktor önbelleği ve yenile sorgusu]: iki normal istekte sahte git bir kez çağrılmalı
+satir: 2
+BAŞARISIZ [2 panel /api/doktor önbelleği ve yenile sorgusu]: yenile=1 taze denetim yapmalı
+satir: 3
+· 3 panel/index.html yenile sorgusu içerir
+BAŞARISIZ [3 panel/index.html yenile sorgusu içerir]: panel/index.html /api/doktor?yenile=1 içermeli
+doktor-win.test BAŞARISIZ

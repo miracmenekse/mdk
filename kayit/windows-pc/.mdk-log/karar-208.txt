@@ -1,0 +1,11 @@
+Son kapı çıktısı:
+
+
+SORUN.md:
+(yok)
+
+Adım:
+- [ ] 208. Kroki ve karar değişiminde açık Epic detayının otomatik yenilenmesi ve güncellendi işareti
+  - Kabul: Kroki dosyası, çözüm metni ya da tartışma değiştiğinde açık tam sayfa Epic detayı kapatıp açmaya gerek kalmadan kendiliğinden yenilenir; kroki iframe'i güncel görseli önbelleğe takılmadan gösterir; sayfa yenilendiğinde kullanıcının kaydırma konumu (scroll) korunur; güncellenen bölüm başlığında kısa süreli bir "güncellendi" rozeti belirir
+  - Ne: (a) `panel/durum.mjs`: `sonuc.epikler` doldurulurken `e.etki` varsa dosyanın `statSync` ile `etkiMtime` (mtimeMs) değeri nesneye eklenir. (b) `panel/ciz.mjs`: `epicImza(epik, tartisma)` dizisine `e.etkiMtime` eklenir; `epicDrawerHtml` içinde kroki iframe `src` adreslerine `&t=${e.etkiMtime || ''}` eklenir; güncellenen bölümlere `rozet-yeni` desteği verilir. (c) `panel/index.html` (`ciz(d)` içi epic çekmecesi yenilemesi): `drawerEl.innerHTML` güncellenmeden önce `const scrollY = drawerEl.scrollTop` saklanır ve render sonrası `drawerEl.scrollTop = scrollY` ile geri yüklenir; değişen bölüm başlığına geçici vurgu sınıfı verilir.
+  - Kapı: `node test/epic-canli-yenile.test.mjs`

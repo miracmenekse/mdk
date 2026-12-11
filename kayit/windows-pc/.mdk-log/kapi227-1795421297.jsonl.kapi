@@ -1,0 +1,23 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: geçerli personalar kaydedilmeli
++ actual - expected
+
++ undefined
+- {
+-   'Bilişsel Yük Bekçisi': 'agir',
+-   'UI/UX Uzmanı': 'hayir'
+- }
+
+    at file:///home/miracmeneksewsl/mdk/test/yapilacak-persona-ayar.test.mjs:23:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: { 'Bilişsel Yük Bekçisi': 'agir', 'UI/UX Uzmanı': 'hayir' },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.2

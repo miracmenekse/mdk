@@ -1,0 +1,54 @@
+· deney
+BAŞARISIZ [deney]: [ "$(metrik "r[0].istek")" = 2 ]  (çıktı: /tmp/tmp.iEerFlmfr0/cikti.txt)
+BAŞARISIZ [deney]: [ "$(metrik "r[0].deney")" = null ]  (çıktı: /tmp/tmp.iEerFlmfr0/cikti.txt)
+BAŞARISIZ [deney]: [ ! -e metrikler.jsonl ] && [ ! -e durum.json ]  (çıktı: /tmp/tmp.3kjXbmGaOz/cikti.txt)
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/tmp/tmp.3kjXbmGaOz/dis.jsonl'
+    at Object.readFileSync (node:fs:483:20)
+    at [eval]:1:34
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/tmp.3kjXbmGaOz/dis.jsonl'
+}
+
+Node.js v24.21.0
+BAŞARISIZ [deney]: node -e "const r=JSON.parse(require(\"fs\").readFileSync(\"$T/dis.jsonl\",\"utf8\").trim());process.exit(r.deney===\"L1\"&&r.istek===1&&r.gecti?0:1)"  (çıktı: /tmp/tmp.3kjXbmGaOz/cikti.txt)
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/tmp/tmp.3kjXbmGaOz/dis-durum.json'
+    at Object.readFileSync (node:fs:483:20)
+    at [eval]:1:34
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/tmp.3kjXbmGaOz/dis-durum.json'
+}
+
+Node.js v24.21.0
+BAŞARISIZ [deney]: node -e "const d=JSON.parse(require(\"fs\").readFileSync(\"$T/dis-durum.json\",\"utf8\"));process.exit(d.deney===\"L1\"&&d.durum===\"gecti\"?0:1)"  (çıktı: /tmp/tmp.3kjXbmGaOz/cikti.txt)
+· gecer
+· ikinci
+· eskale
+· donmus
+· kurcalama
+mdk-adim.test BAŞARISIZ

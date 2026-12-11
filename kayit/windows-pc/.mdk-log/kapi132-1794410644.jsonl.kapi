@@ -1,0 +1,56 @@
+BAŞARISIZ: [ "$K1" = 3 ]
+BAŞARISIZ: grep -q "çalışmıyor" "$T/durum1"
+BAŞARISIZ: [ "$K2" = 0 ]
+BAŞARISIZ: grep -q "başlatıldı" "$T/start1"
+BAŞARISIZ: [ -f "$PIDF" ]
+BAŞARISIZ: kill -0 "$PID" 2>/dev/null
+BAŞARISIZ: grep -q "pid=$PID" "$T/start1"
+BAŞARISIZ: grep -q "port=3055" "$T/start1"
+BAŞARISIZ: [ "$K3" = 0 ]
+BAŞARISIZ: grep -q "zaten çalışıyor" "$T/start2"
+cat: /tmp/tmp.pzoOOL4AoC/figma.pid: No such file or directory
+BAŞARISIZ: [ "$K4" = 0 ]
+BAŞARISIZ: grep -q "çalışıyor" "$T/durum2"
+BAŞARISIZ: grep -q "pid=$PID" "$T/durum2"
+BAŞARISIZ: [ "$K5" = 0 ]
+BAŞARISIZ: grep -q "durduruldu" "$T/stop1"
+BAŞARISIZ: grep -q "pid=$PID" "$T/stop1"
+BAŞARISIZ: [ "$K6" = 0 ]
+BAŞARISIZ: grep -q "çalışmıyor" "$T/stop2"
+BAŞARISIZ: [ "$K7" = 1 ]
+BAŞARISIZ: [ "$K8" = 0 ]
+BAŞARISIZ: [ -f "/tmp/tmp.pzoOOL4AoC/eklenti/code.js" ]
+BAŞARISIZ: [ -f "/tmp/tmp.pzoOOL4AoC/eklenti/ui.html" ]
+BAŞARISIZ: [ -f "/tmp/tmp.pzoOOL4AoC/eklenti/setcharacters.js" ]
+BAŞARISIZ: [ -f "/tmp/tmp.pzoOOL4AoC/eklenti/manifest.json" ]
+BAŞARISIZ: cmp -s "/tmp/tmp.pzoOOL4AoC/ttf/src/cursor_mcp_plugin/code.js" "/tmp/tmp.pzoOOL4AoC/eklenti/code.js"
+BAŞARISIZ: cmp -s "/tmp/tmp.pzoOOL4AoC/ttf/src/cursor_mcp_plugin/ui.html" "/tmp/tmp.pzoOOL4AoC/eklenti/ui.html"
+BAŞARISIZ: cmp -s "/tmp/tmp.pzoOOL4AoC/ttf/src/cursor_mcp_plugin/setcharacters.js" "/tmp/tmp.pzoOOL4AoC/eklenti/setcharacters.js"
+BAŞARISIZ: cmp -s "/home/miracmeneksewsl/mdk/figma/eklenti-manifest.json" "/tmp/tmp.pzoOOL4AoC/eklenti/manifest.json"
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/tmp/tmp.pzoOOL4AoC/eklenti/manifest.json'
+    at Object.readFileSync (node:fs:483:20)
+    at [eval]:1:46
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/tmp.pzoOOL4AoC/eklenti/manifest.json'
+}
+
+Node.js v24.22.2
+BAŞARISIZ: node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));if(!Array.isArray(j.networkAccess&&j.networkAccess.allowedDomains)||!j.networkAccess.allowedDomains.includes("ws://localhost:3055"))process.exit(1);' "/tmp/tmp.pzoOOL4AoC/eklenti/manifest.json"
+grep: /tmp/tmp.pzoOOL4AoC/eklenti/manifest.json: No such file or directory
+BAŞARISIZ: grep -Fq "$EXPECTED" "$T/eklenti_out"
+BAŞARISIZ: [ "$K9" = 2 ]
+BAŞARISIZ: grep -qi "kullanım" "$T/xyz"
+mdk-figma.test BAŞARISIZ

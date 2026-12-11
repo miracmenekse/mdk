@@ -1,0 +1,24 @@
+atlandı (hızlı): test/epic-onay.test.mjs
+atlandı (bekleyen adımın kapısı): test/hepsi-yollar.test.mjs
+atlandı (hızlı): test/mdk-adim.test.mjs
+atlandı (hızlı): test/mdk-hiz.test.mjs
+atlandı (hızlı): test/mdk-incele.test.mjs
+atlandı (hızlı): test/mdk-paralel.test.mjs
+atlandı (hızlı): test/persona-gorev.test.mjs
+atlandı (hızlı): test/persona-tur.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-ekran-e2e.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-epic-karar.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-epic-wa-e2e.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-etki-iframe.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-gecis-e2e.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-istek-e2e.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-kosu-ekran.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-modeller.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-oturum-e2e.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-pano-ek-e2e.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-pano-wa.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-persona-stil.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-persona.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-terminal-e2e.test.mjs
+atlandı (e2e, ilgisiz): test/uygulama-wa-e2e.test.mjs
+hepsi ok

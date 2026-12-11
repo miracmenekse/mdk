@@ -1,0 +1,15 @@
+· v2
+BAŞARISIZ [v2]: [ "$(metrik "r[0].istek")" = 3 ]  (çıktı: /tmp/tmp.9tVXgd8vHY/cikti.txt)
+· v1_token
+· v2_kota
+BAŞARISIZ [v2_kota]: [ "$KOD" = 6 ]  (çıktı: /tmp/tmp.KjfQr9EADP/cikti.txt)
+BAŞARISIZ [v2_kota]: [ "$SN" -lt 15 ]  (çıktı: /tmp/tmp.KjfQr9EADP/cikti.txt)
+BAŞARISIZ [v2_kota]: [ "$(neden_listesi)" = kota,kota ]  (çıktı: /tmp/tmp.KjfQr9EADP/cikti.txt)
+· gecer
+· ikinci
+· eskale
+· donmus
+· kurcalama
+· kota
+· deney
+mdk-adim.test BAŞARISIZ

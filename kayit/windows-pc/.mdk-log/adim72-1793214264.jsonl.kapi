@@ -1,0 +1,86 @@
+· v2
+BAŞARISIZ [v2]: [ "$KOD" = 0 ]  (çıktı: /tmp/tmp.KLudVjOiIN/cikti.txt)
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'metrikler.jsonl'
+    at Object.readFileSync (node:fs:483:20)
+    at [eval]:1:23
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'metrikler.jsonl'
+}
+
+Node.js v24.21.0
+BAŞARISIZ [v2]: [ "$(metrik "r[0].token")" = 2239 ]  (çıktı: /tmp/tmp.KLudVjOiIN/cikti.txt)
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'metrikler.jsonl'
+    at Object.readFileSync (node:fs:483:20)
+    at [eval]:1:23
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'metrikler.jsonl'
+}
+
+Node.js v24.21.0
+BAŞARISIZ [v2]: [ "$(metrik "r[0].etkin")" = 139 ]  (çıktı: /tmp/tmp.KLudVjOiIN/cikti.txt)
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'metrikler.jsonl'
+    at Object.readFileSync (node:fs:483:20)
+    at [eval]:1:23
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'metrikler.jsonl'
+}
+
+Node.js v24.21.0
+BAŞARISIZ [v2]: [ "$(metrik "r[0].istek")" = 3 ]  (çıktı: /tmp/tmp.KLudVjOiIN/cikti.txt)
+BAŞARISIZ [v2]: grep -qx -- --standalone "$T/argv"  (çıktı: /tmp/tmp.KLudVjOiIN/cikti.txt)
+BAŞARISIZ [v2]: ! grep -q -- --log-level "$T/argv"  (çıktı: /tmp/tmp.KLudVjOiIN/cikti.txt)
+BAŞARISIZ [v2]: grep -qix error "$T/loglevel"  (çıktı: /tmp/tmp.KLudVjOiIN/cikti.txt)
+BAŞARISIZ [v2]: grep -q "\"external_directory\":\"deny\"" "$T/config"  (çıktı: /tmp/tmp.KLudVjOiIN/cikti.txt)
+BAŞARISIZ [v2]: grep -q "\"shell\":{" "$T/config"  (çıktı: /tmp/tmp.KLudVjOiIN/cikti.txt)
+· v1_token
+· v2_kota
+BAŞARISIZ [v2_kota]: [ "$KOD" = 6 ]  (çıktı: /tmp/tmp.1EnIjLrmTB/cikti.txt)
+BAŞARISIZ [v2_kota]: [ "$SN" -lt 15 ]  (çıktı: /tmp/tmp.1EnIjLrmTB/cikti.txt)
+BAŞARISIZ [v2_kota]: [ "$(neden_listesi)" = kota,kota ]  (çıktı: /tmp/tmp.1EnIjLrmTB/cikti.txt)
+· gecer
+· ikinci
+· eskale
+· donmus
+· kurcalama
+· kota
+· deney
+mdk-adim.test BAŞARISIZ

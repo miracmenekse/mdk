@@ -1,0 +1,8 @@
+adım 58: opencode/deepseek-v4.1-flash-free deneme 1 başarısız (yanit_yok)
+adım 58: opencode/glm-5.3-flash-free deneme 1 başarısız (yanit_yok)
+adım 58: opencode/beam-free deneme 1 başarısız (butce)
+adım 58: opencode/nemotron-3-ultra-free deneme 1 başarısız (kapi)
+adım 58: opencode/nemotron-3-ultra-free deneme 2 başarısız (kapi)
+adım 58: opencode/flint-40b-free deneme 1 başarısız (kapi)
+adım 58: opencode/flint-40b-free deneme 2 başarısız (kapi)
+adım 58 eskale: modeller tükendi, en az biri token bütçesini (300000/model) aştı

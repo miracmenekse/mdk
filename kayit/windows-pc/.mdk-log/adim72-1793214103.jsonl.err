@@ -1,0 +1,1 @@
+timestamp=2026-10-28T19:01:46.762Z level=ERROR run=55d2ce1d message="stream error" providerID=opencode modelID=beam-free session.id=ses_e7c1c3988ffeWbJLTchcXrOqD5 small=false agent=build mode=primary error.error="AI_APICallError: Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go"

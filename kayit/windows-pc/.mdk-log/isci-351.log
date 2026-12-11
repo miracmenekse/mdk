@@ -1,0 +1,4 @@
+UYARI: standart: satır tavanı: panel/sunucu.mjs zaten aşkındı, büyüdü 1477 → 1545
+hakem: geçti (senaryo eşleme: 3 senaryo kapıda; model çağrılmadı)
+UYARI: bağlam bütçesi: Bağlam bütçesi aşıldı: 5 dosya / 883 satır okundu (sınır 5 dosya / 800 satır).
+adım 351 geçti (opencode/deepseek-v4.1-flash-free, deneme 1)

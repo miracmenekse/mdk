@@ -1,0 +1,6 @@
+BAŞARISIZ: panel/sunucu.test.mjs
+  syscall: 'mkdir',
+  path: '/tmp/sunucu-aToZQ1/etki'
+}
+
+Node.js v24.21.0

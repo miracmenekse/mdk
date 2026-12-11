@@ -1,0 +1,9 @@
+· gecer
+· ikinci
+· eskale
+· donmus
+BAŞARISIZ [donmus]: [ -f .op-log/op-adim.run.sh ]  (çıktı: /tmp/tmp.Tc35Z6DqFx/cikti.txt)
+· kurcalama
+· coklu
+BAŞARISIZ [coklu]: [ "$(gecti_listesi)" = false,true ]  (çıktı: /tmp/tmp.Vutl1wPj4T/cikti.txt)
+op-adim.test BAŞARISIZ

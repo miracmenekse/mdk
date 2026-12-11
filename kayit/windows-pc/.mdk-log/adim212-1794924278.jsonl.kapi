@@ -1,0 +1,35 @@
+atlandı (hızlı): test/epic-onay.test.mjs
+atlandı (bekleyen adımın kapısı): test/matris-epik-token.test.mjs
+atlandı (hızlı): test/mdk-adim.test.mjs
+atlandı (hızlı): test/mdk-hiz.test.mjs
+atlandı (hızlı): test/mdk-incele.test.mjs
+atlandı (hızlı): test/mdk-paralel.test.mjs
+atlandı (hızlı): test/persona-gorev.test.mjs
+atlandı (hızlı): test/persona-tur.test.mjs
+BAŞARISIZ: panel/matris.test.mjs
+  code: 'ERR_ASSERTION',
+  actual: { adimlar: [], modeller: [], adimToplam: {}, epikler: [] },
+  expected: { adimlar: [], modeller: [] },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.2
+BAŞARISIZ: test/agy-uyum.test.mjs
+· A.2 olaylariTopla opencode step_finish geriye uyumluluk
+· B.1 sahte agy 14290 token basar, 429 sayısı kota sayılmaz, çıkış 0, metrik token 14290
+· B.2 sahte agy stderr RESOURCE_EXHAUSTED basıp çıkarsa çıkış 6
+· B.3 adım kapısı diskte yok ve PLAN Görev kapi yok: kapiUret antigravity ile kırmızı kapı üretip commit eder, çıkış 0
+· C.4 mdk-kur.mjs agy mcp add ile kaydeder, MDK_AGY_MCP dosyası oluşturmaz
+· C.5 sahte agy mcp add başarısız (çıkış 1) olursa kurulum çıkış 4 verir
+· C.6 MDK_AGY çalıştırılamayan yolsa eski davranış sürer: MDK_AGY_MCP dosyası yazılır
+agy-uyum.test BAŞARISIZ
+BAŞARISIZ: test/tartis-bagimsiz.test.mjs
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 4,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.2

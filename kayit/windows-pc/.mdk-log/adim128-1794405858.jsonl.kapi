@@ -1,0 +1,21 @@
+atlandı (bekleyen adımın kapısı): panel/figma-onay.test.mjs
+BAŞARISIZ: panel/etki.test.mjs
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.2
+BAŞARISIZ: panel/karar-ciz.test.mjs
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.22.2
+BAŞARISIZ: panel/plan.test.mjs
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.2
+atlandı (hızlı): test/mdk-adim.test.sh
+atlandı (hızlı): test/mdk-hiz.test.sh

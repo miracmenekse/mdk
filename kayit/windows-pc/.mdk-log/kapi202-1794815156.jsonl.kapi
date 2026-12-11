@@ -1,0 +1,109 @@
+· 1 kapı ve kod commitleri geri alınır
+BAŞARISIZ [1 kapı ve kod commitleri geri alınır]: t1.test.mjs silinmiş olmalı
+BAŞARISIZ [1 kapı ve kod commitleri geri alınır]: son commit konusu "adım 1 geri alındı" olmalı
+Revert "adım 1: A (m, deneme 1)"
+· 2 sonraki adım engeli
+BAŞARISIZ [2 sonraki adım engeli]: sonraki adım varken çıkış 4 olmalı
+BAŞARISIZ [2 sonraki adım engeli]: stderr "sonraki adımlar var: 2" içermeli
+· 3a düzeltme commiti de geri alınır
+BAŞARISIZ [3a düzeltme commiti de geri alınır]: t1.test.mjs silinmiş olmalı
+BAŞARISIZ [3a düzeltme commiti de geri alınır]: d.txt silinmiş olmalı
+· 3b adım 10 eşleşmesi yapılmaz
+· 4 kirli ağaç ve kök kontrolü
+BAŞARISIZ [4 kirli ağaç ve kök kontrolü]: proje kökünde iletisi olmalı
+çalışma ağacı kirli
+
+· 5 çakışma durur
+BAŞARISIZ [5 çakışma durur]: çakışma iletisi olmalı
+· 6 panel onay ve hata iletisi
+BAŞARISIZ [6 panel onay ve hata iletisi]: 600 karakterlik pencerede confirm( olmalı
+geriAlDugme = e.target.closest('#adim-geri-al');
+  if (geriAlDugme) {
+    const adim = Number(geriAlDugme.dataset.adim);
+    geriAlDugme.disabled = true;
+    fetch('/api/adim-geri-al', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ adim }),
+    }).catch(() => { geriAlDugme.disabled = false; });
+  }
+});
+drawerOverlayEl.addEventListener('click', drawerKapat);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !drawerEl.hidden) drawerKapat();
+});
+
+// kroki büyütme: saydam düğme kendi iframe'inin adresini büyük pen
+BAŞARISIZ [6 panel onay ve hata iletisi]: onay iletisi confirm(...) içinde olmalı
+geriAlDugme = e.target.closest('#adim-geri-al');
+  if (geriAlDugme) {
+    const adim = Number(geriAlDugme.dataset.adim);
+    geriAlDugme.disabled = true;
+    fetch('/api/adim-geri-al', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ adim }),
+    }).catch(() => { geriAlDugme.disabled = false; });
+  }
+});
+drawerOverlayEl.addEventListener('click', drawerKapat);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !drawerEl.hidden) drawerKapat();
+});
+
+// kroki büyütme: saydam düğme kendi iframe'inin adresini büyük pen
+BAŞARISIZ [6 panel onay ve hata iletisi]: 600 karakterlik pencerede adim-geri-al-hata olmalı
+geriAlDugme = e.target.closest('#adim-geri-al');
+  if (geriAlDugme) {
+    const adim = Number(geriAlDugme.dataset.adim);
+    geriAlDugme.disabled = true;
+    fetch('/api/adim-geri-al', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ adim }),
+    }).catch(() => { geriAlDugme.disabled = false; });
+  }
+});
+drawerOverlayEl.addEventListener('click', drawerKapat);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !drawerEl.hidden) drawerKapat();
+});
+
+// kroki büyütme: saydam düğme kendi iframe'inin adresini büyük pen
+BAŞARISIZ [6 panel onay ve hata iletisi]: hata paragrafı <p id="adim-geri-al-hata" class="soluk"> olarak yazılmalı
+geriAlDugme = e.target.closest('#adim-geri-al');
+  if (geriAlDugme) {
+    const adim = Number(geriAlDugme.dataset.adim);
+    geriAlDugme.disabled = true;
+    fetch('/api/adim-geri-al', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ adim }),
+    }).catch(() => { geriAlDugme.disabled = false; });
+  }
+});
+drawerOverlayEl.addEventListener('click', drawerKapat);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !drawerEl.hidden) drawerKapat();
+});
+
+// kroki büyütme: saydam düğme kendi iframe'inin adresini büyük pen
+BAŞARISIZ [6 panel onay ve hata iletisi]: yedek hata iletisi geri alma başarısız olmalı
+geriAlDugme = e.target.closest('#adim-geri-al');
+  if (geriAlDugme) {
+    const adim = Number(geriAlDugme.dataset.adim);
+    geriAlDugme.disabled = true;
+    fetch('/api/adim-geri-al', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ adim }),
+    }).catch(() => { geriAlDugme.disabled = false; });
+  }
+});
+drawerOverlayEl.addEventListener('click', drawerKapat);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !drawerEl.hidden) drawerKapat();
+});
+
+// kroki büyütme: saydam düğme kendi iframe'inin adresini büyük pen
+geri-al-guvenli.test BAŞARISIZ

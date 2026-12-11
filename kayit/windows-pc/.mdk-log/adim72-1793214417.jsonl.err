@@ -1,0 +1,1 @@
+timestamp=2026-10-28T19:07:01.866Z level=ERROR run=47bea079 message="stream error" providerID=opencode modelID=flint-40b-free session.id=ses_e7c176dfeffeG08zrgSBGS9Io9 small=false agent=build mode=primary error.error="AI_APICallError: Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go"

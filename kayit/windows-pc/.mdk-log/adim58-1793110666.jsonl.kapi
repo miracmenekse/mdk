@@ -1,0 +1,81 @@
+BAŞARISIZ [gecerli]: [ $KOD = 0 ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gecerli]: [ -n "$D" ] && [ -f "$D/ozet.md" ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+realpath: 'bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok': Böyle bir dosya ya da dizin yok
+realpath: '': Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gecerli]: [ -f "$D/1-kart-bir.md" ] && ls "$D" | grep -q "^2-kart-.*-ek\.md$" && ls "$D" | grep -q "^3-kart-.*\.md$"
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+ls: '' ögesine erişilemedi: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gecerli]: ls "$D" | grep -q "^1-kart-bir.jsonl$"
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+grep: /1-kart-bir.md: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gecerli]: grep -q "^Model: m/bir$" "$D/1-kart-bir.md" && grep -q "^Token: 250$" "$D/1-kart-bir.md" && grep -q "^Durum: gecerli$" "$D/1-kart-bir.md"
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+grep: /1-kart-bir.md: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gecerli]: grep -q "Seçenek A — x: tamam." "$D/1-kart-bir.md"
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+sort: okunamıyor: /tmp/tmp.WcL2Yley9L/cagri.log: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gecerli]: sort "$T/cagri.log" | tr "\n" " " | grep -q "^m/bir|plan m/iki|plan m/uc|plan $"
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gecerli]: [[ "$I1" == *SORU-BIR* && "$I1" == *BICIM-KURALI* && "$I1" == *AYIRT-KURALI* && "$I1" == *PROBLEM-METNI* ]]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+grep: /ozet.md: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gecerli]: grep -q "Kart Bir · m/bir · gecerli · 250 token" "$D/ozet.md" && grep -q "PROBLEM-METNI" "$D/ozet.md"
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [paralel]: [ $KOD = 0 ] && [ $sn -lt 8 ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gecersiz_sonraki_model]: [ $KOD = 0 ] && grep -q "^Model: m/iki$" "$D/1-kart-bir.md" && grep -q "^Durum: gecerli$" "$D/1-kart-bir.md"
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+grep: /tmp/tmp.EjGZmANqz5/cagri.log: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gecersiz_sonraki_model]: [ "$(grep -c "^m/bir|" $T/cagri.log)" = 1 ] && [ "$(wc -l <$T/cagri.log)" = 3 ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [ezilen_model]: [ $KOD = 0 ] && [ "$(sort $T/cagri.log | tr "\n" " ")" = "x/a|plan x/a|plan x/b|plan " ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [yetersiz]: [ $KOD = 1 ] && grep -q "gecersiz" "$D/ozet.md"
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [tek_gecerli_yetmez]: [ $KOD = 1 ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [tek_gecerli_yetmez]: [ $KOD = 0 ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+ls: 'persona-tur/*/' ögesine erişilemedi: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [tek_gecerli_yetmez]: [ "$(ls -d persona-tur/*/ | wc -l)" = 2 ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [sure]: [ $KOD = 1 ] && [ $sn -lt 15 ] && grep -q "^Durum: sure$" "$D/1-kart-bir.md"
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [hatali_kullanim]: [ $KOD = 2 ] && [ ! -e persona-tur ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [hatali_kullanim]: [ $KOD = 2 ] && [ ! -e persona-tur ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [hatali_kullanim]: [ $KOD = 2 ] && [ ! -e persona-tur ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [hatali_kullanim]: [ $KOD = 2 ] && [ ! -e persona-tur ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [hatali_kullanim]: [ $KOD = 2 ] && [ ! -e persona-tur ]
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok
+BAŞARISIZ [gitignore]: grep -qx "persona-tur/" "$(dirname "$RUNNER")/.gitignore"
+--- çıktı:
+bash: /home/miracmeneksewsl/opencode-akis/persona-tur.sh: Böyle bir dosya ya da dizin yok

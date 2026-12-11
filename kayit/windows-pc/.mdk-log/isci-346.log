@@ -1,0 +1,23 @@
+adım 346 başlamadı: test/hepsi.mjs HEAD'de kırmızı (kapıyı düzelt):
+BAŞARISIZ: test/tasima-persona.test.mjs
+BAŞARISIZ: test/uygulama-ekran-e2e.test.mjs
+BAŞARISIZ: test/uygulama-epic-karar.test.mjs
+BAŞARISIZ: test/uygulama-epic-wa-e2e.test.mjs
+BAŞARISIZ: test/uygulama-etki-iframe.test.mjs
+BAŞARISIZ: test/uygulama-gecis-e2e.test.mjs
+BAŞARISIZ: test/uygulama-istek-e2e.test.mjs
+BAŞARISIZ: test/uygulama-kosu-ekran.test.mjs
+BAŞARISIZ: test/uygulama-modeller.test.mjs
+BAŞARISIZ: test/uygulama-oturum-e2e.test.mjs
+BAŞARISIZ: test/uygulama-pano-ek-e2e.test.mjs
+BAŞARISIZ: test/uygulama-pano-wa.test.mjs
+BAŞARISIZ: test/uygulama-persona-stil.test.mjs
+BAŞARISIZ: test/uygulama-persona.test.mjs
+BAŞARISIZ: test/uygulama-temizlik.test.mjs
+BAŞARISIZ: test/uygulama-terminal-e2e.test.mjs
+BAŞARISIZ: test/uygulama-wa-e2e.test.mjs
+    at electronAc (file:///home/miracmeneksewsl/mdk/.mdk-log/wt/isci-346/test/yardim.mjs:122:38)
+    at async ac (file:///home/miracmeneksewsl/mdk/.mdk-log/wt/isci-346/test/uygulama-wa-e2e.test.mjs:31:13)
+    at async file:///home/miracmeneksewsl/mdk/.mdk-log/wt/isci-346/test/uygulama-wa-e2e.test.mjs:63:9
+
+Node.js v24.23.0

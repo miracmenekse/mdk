@@ -1,0 +1,15 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: persona seçici düğmeleri (.yap-persona) bulunmalı
+    at file:///home/miracmeneksewsl/mdk/test/yapilacak-persona-ui.test.mjs:21:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.2

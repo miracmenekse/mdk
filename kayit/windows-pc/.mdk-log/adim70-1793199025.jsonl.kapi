@@ -1,0 +1,15 @@
+BAŞARISIZ: panel/matris-token.test.mjs
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
+BAŞARISIZ: test/mdk-adim.test.sh
+· butce_model
+BAŞARISIZ [butce_model]: [ "$(neden_listesi)" = butce,- ]  (çıktı: /tmp/tmp.9KBKaTIvQh/cikti.txt)
+BAŞARISIZ [butce_model]: [ "$(neden_listesi)" = butce,butce ]  (çıktı: /tmp/tmp.mJzW1vo1od/cikti.txt)
+· butce_ok
+· sorun
+· once
+· deney
+mdk-adim.test BAŞARISIZ
