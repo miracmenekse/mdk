@@ -1,0 +1,24 @@
+# Makineler arası taşıma: git dışındaki Epic ve ölçüm dosyaları
+
+## Sorun
+MDK birden fazla bilgisayardan kullanılıyor (iş PC'si, Mac); iş GitHub üzerinden eşitleniyor. Ama `.gitignore`'daki bazı dosyalar uygulamada kullanıldığı halde diğer makineye geçmiyor:
+- `epic/<no>/plan-taslak.md`: onaylanmamış plan/analiz taslağı (Epic 78'in yalnız taslağı var; diğer makinede analiz baştan yapılır).
+- `metrikler.jsonl`: Modeller sekmesi, maliyet, kota, güven göstergeleri.
+- `hakem.jsonl`: panel hakem sonuçları.
+- `persona-tur/`: story persona tartışmaları (daha önce Mac'te görünmediği görüldü).
+- `epic/<no>/oturum.json`: Epic'e bağlı Claude oturum kimliği ("Devam et"); oturumlar makineye özel `~/.claude` altında.
+- `durum.json`, `.mdk-log/` (≈20 MB), `kararmodel.jsonl`, `etki/kararlar.jsonl`: anlık durum ve ham günlük.
+
+## Bugünkü davranış
+Bu dosyalar git dışında; diğer makinede panel ölçümleri boş başlar, taslak ve persona turları görünmez, "Devam et" yerine yeni oturum açılır.
+
+## Ön öneri (karar değil)
+`plan-taslak.md`, `persona-tur/`, `metrikler.jsonl`, `hakem.jsonl` git'e alınsın; `.jsonl` için `.gitattributes` `merge=union` ile iki makinenin eklediği satırlar otomatik birleşsin. `oturum.json`, `durum.json`, `.mdk-log/` dışarıda kalsın.
+
+## Karara kalan sorular
+- Kazanç gerçekten maliyete değer mi? Hangi dosyanın eksikliği gerçek iş kaybına yol açıyor (taslak) ve hangisi yalnız görsel eksiklik (ölçümler)?
+- İki makine aynı anda çalışırsa jsonl çakışması / yinelenen satır riski ne; `merge=union` yeterli mi?
+- Ölçümler commit gürültüsü yaratır mı (her adım sonrası değişen dosya), bunlar ayrı mı commit edilmeli?
+- `oturum.json` diğer makinede ne yapmalı: yok sayılsın mı, "Devam et" yerine taslaktan yeni oturum mu başlasın?
+- Kişisel/şirket verisi içeriyor mu (persona turları, günlükler)? Depo kişisel GitHub'da.
+- Alternatif: git yerine ayrı bir eşitleme (ör. `mdk-esitle` ile dışa/içe aktarma) daha mı uygun?
