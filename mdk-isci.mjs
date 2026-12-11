@@ -178,14 +178,41 @@ if (arg === 'birlestir') {
   process.exit(sonKod);
 }
 
+// Kapı commit'i (354): kodcu devri, dalda üretilen kapıyı ana kopyada bulamazsa worktree'ye taşınır.
+function kapiCommitiBul(dal, no) {
+  if (git(ANA, 'rev-parse', '-q', '--verify', dal).status !== 0) return null;
+  const c = git(ANA, 'log', `HEAD..${dal}`, '--format=%H', '--grep', `^adım ${no} kapısı:`);
+  return c.status === 0 ? (c.stdout.split('\n').filter(Boolean)[0] || null) : null;
+}
+
+function kapiDosyasi(sha) {
+  const c = git(ANA, 'log', '-1', '--format=%s', sha);
+  if (c.status !== 0) return '';
+  const m = c.stdout.trim().match(/^adım \d+ kapısı:\s*(.+)$/);
+  return m ? m[1].trim() : '';
+}
+
+function kapiyiTasi(wt, sha) {
+  const dosya = kapiDosyasi(sha);
+  if (dosya && existsSync(join(ANA, dosya))) return;
+  const c = git(wt, 'cherry-pick', sha);
+  if (c.status !== 0) {
+    git(wt, 'cherry-pick', '--abort');
+    yaz(`UYARI: kapı commit'i uygulanamadı (${sha.slice(0, 8)}); koşu kapıyı yeniden üretir`);
+  }
+}
+
 dislaHazirla();
 mkdirSync(WTD, { recursive: true });
 mkdirSync(join(LOGD, 'durum'), { recursive: true });
 const wt = join(WTD, `isci-${arg}`), dal = `mdk/${arg}`;
+const kapiSha = kapiCommitiBul(dal, arg);
 wtSil(wt);
 const ac = git(ANA, 'worktree', 'add', '-q', '-B', dal, wt, 'HEAD');
 if (ac.status !== 0) hata(`worktree açılamadı: ${(ac.stderr || '').trim()}`, 4);
+if (kapiSha) kapiyiTasi(wt, kapiSha);
 baglariKur(wt);
+if (process.env.MDK_ISCI_YALNIZ_HAZIRLA === '1') process.exit(0);
 
 // koşu kaydı (333): aşama, pid, worktree, dal, nabız; bitince silinir (ölen sürecinkini mdk-uzlas toparlar)
 kosuKaydiYaz(ANA, arg, { asama: 'kosu', pid: process.pid, worktree: wt, dal, baslangic: Date.now() });
