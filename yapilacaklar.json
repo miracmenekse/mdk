@@ -268,7 +268,7 @@
     "baslik": "uygulama sol menüyü dğeiştireceğiz. Bunun için önerilere ihtiyacım var.…",
     "not": "uygulama sol menüyü dğeiştireceğiz. Bunun için önerilere ihtiyacım var. persona tartıştıracağız ancak personaların araştırma yapaiblmesi lazım. bu özellliğide ekleyebiliriz belki bir bakacağız. çünkü burada direkt olarak personaların bana vereceği öneriler ile ilerlemek istiyorum.",
     "durum": "bekliyor",
-    "epic": null,
+    "epic": 83,
     "ts": "2026-12-11T16:21:10.854Z"
   }
 ]
