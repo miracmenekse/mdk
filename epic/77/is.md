@@ -17,3 +17,8 @@ Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~200 satır, +0 do
 
 ## Karar notları
 - 2026-12-11 yorum: bu ekrandaki tüm alanlar çalışsın? red çalışıyor mu? veya epic'i iptal etmek istediğimde nasıl oluyor? ayrıca persona tartışmalarını deneyimlemedim. → Yanıt: red/yorum yalnız izleyen Claude oturumuna metin olarak düşüyor; Epic iptali yok. Bunlar Epic 79a,
+
+## Sadelik raporu
+Sadelik raporu: öngörü düşük → gerçek kod düşük · dosya 6→2, satır ~200→33, yeni dosya 0→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 0, durum 0 (adlar: yok; Daralt düğmesi yalnız Aç/Daralt etiketi alır)
+- Büyüyen dosya: .mdk/olaylar.jsonl
