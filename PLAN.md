@@ -446,69 +446,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 75 — Ana yürütücü Antigravity olamasnda sağlayacağız
 - Durum: analiz
 
-## Epic 76 — eski paneli hatırlayalım. Ben yeni bir epic başlatıyorum. önce terminal…
-- Durum: gelistirme
-- Etki: etki/epic-76-cekmece.html
-
-- [x] 349. Epic kipi düzeni: belge ana alanda, Claude terminali sağ çekmecede
-  - Kabul: Verilen Epic seçili, olunca ekran çizilir, beklenen `.izgara` `epic-kip` sınıfını alır. Pano'ya ya da başka bir menü ekranına dönülünce sınıf kalkar.
-  - Kabul: Verilen epic kipi, olunca çekmece başlığındaki `data-cekmece="daralt"` düğmesine basılır, beklenen `.izgara` `cekmece-kapali` sınıfını alır. İkinci basışta sınıf kalkar. Durum `localStorage` `mdk.cekmece` anahtarına try/catch ile yazılır ve açılışta okunur; `localStorage` hata atarsa ekran çökmez.
-  - Kabul: Verilen epic kipi, olunca `.cekmece-tutamak` sürüklenir (pointerdown/move/up), beklenen `.izgara` üzerindeki `--cekmece` değeri 320px ile `innerWidth*0.6` arasına kırpılarak güncellenir.
-  - Kabul onayı: evet
-  - Ne: `uygulama/ekran/ekran.mjs:50-56,84-90,180-251`. `epicGoster` / `panoGoster` / `ekranGoster` `epic-kip` sınıfını açıp kapatır. `epicOrtasi`'nın başına çekmece başlığı (Daralt düğmesi) ve tutamak eklenir. İş dosyası katlanırı (`.is-katla`, `#is-kutu`) olduğu gibi çekmecede kalır. `uygulama/ekran/stil.css:58-107`: `.izgara.epic-kip { grid-template-columns: 260px 1fr var(--cekmece, 440px) }`, `.epic-kip #sag { grid-column: 2; grid-row: 1 }`, `.epic-kip #orta { grid-column: 3; grid-row: 1 }`, `.cekmece-kapali { --cekmece: 40px }`, `.epic-kip .epic-sag { max-width: 920px; margin: 0 auto }`. `uygulama/ekran/terminal-ekran.mjs:28-77`: genişlik değişince xterm fit. `#orta` / `#sag` kimlikleri ile `epicSagHtml` imzası değişmez.
-  - Kapı: `node test/uygulama-cekmece.test.mjs`. `test/uygulama-ekran.test.mjs` içindeki `sahte()` kalıbıyla `ekraniKur` kurulur (classList, style.setProperty ve localStorage taklitli sahte belge). Şunlar denetlenir:
-    - Epic seçilince izgara `epic-kip` sınıfını alır, Pano'ya dönünce sınıf kalkar.
-    - `data-cekmece` tıklamasıyla `cekmece-kapali` açılıp kapanır ve `localStorage` `mdk.cekmece` yazılır.
-    - Hata atan `localStorage`'da ekran çökmez.
-    - Tutamak sürüklenince `--cekmece` 320'nin altında 320'ye, `innerWidth*0.6`'nın üstünde o değere kırpılır.
-  - İncele: evet
-
-- [x] 350. Epic belgesi: eski panel sırasıyla bölümler, satır içi kroki ve senaryo, tek tartışma
-  - Bağlı: 349
-  - Kabul: Verilen Epic ayrıntısı, olunca `epicSagHtml` çizilir, beklenen başlığın altında bölüm atlama bağlantılarıyla `nav.belge-gosterge` ve sırasıyla şu `section[data-bolum]`'lar gelir:
-    - `ozet`: iş dosyasının ilk paragrafı
-    - `cozum`: plan kartları, sadelik ve deterministiklik satırı, tartışma çözüm özeti
-    - `senaryo`
-    - `etki`
-    - `storyler`
-    - `tartisma`
-    - `karar`
-
-    İçeriği olmayan bölüm çizilmez.
-  - Kabul: Verilen `etki: 'etki/x.html'`, olunca belge çizilir, beklenen `etki` bölümünde `goster=once` ve `goster=sonra` iframe'leri satır içinde yer alır. Mevcut `data-etki` düğmesi "Büyüt" olarak kalır. `figma` varsa "Figma'da aç" bağlantısı görünür.
-  - Kabul: Verilen `senaryo: 'Aktör: X | Adımlar: Y | Beklenen: Z'`, olunca belge çizilir, beklenen Aktör / Adımlar / Beklenen Sonuç kartı görünür. `epicVerisi` artık `senaryo` alanını taşır.
-  - Kabul: Verilen 2 turlu tartışma, olunca belge çizilir, beklenen her tur başlığı belgede tam bir kez geçer. `epicKararHtml` artık turları çizmez; özet, tahmini story'ler, etki/Figma düğmeleri ve aksiyonlar kalır.
-  - Kabul onayı: evet
-  - Ne: `uygulama/ekran/epic.mjs:51-126,255-298`:
-    - `epicVerisi`'ne `senaryo` eklenir.
-    - `epicKararHtml`'den `turHtml` çıkar.
-    - `epicSagHtml` bölümlü belge olarak yeniden düzenlenir. Mevcut parçalar yeniden kullanılır: `sadelikSatiriHtml`, `deterministikSatiriHtml`, `planBolumuHtml`, `storyHtml`, `tartismaHtml`.
-
-    `uygulama/ekran/plan-gorunum.mjs` içine `senaryoKartiHtml` gelir; `panel/ciz.mjs:678-692` `senaryoHtml` mantığından uyarlanır, panel/'den import edilmez. `uygulama/ekran/stil.css` içine şunlar girer: bölüm başlıkları, satır içi kroki (2 sütun, dar ekranda 1), yapışkan `nav.belge-gosterge`.
-  - Kapı: `node test/uygulama-epic-belge.test.mjs`. Saf HTML dizesi testi. Şunlar denetlenir:
-    - `data-bolum` sırası `ozet,cozum,senaryo,etki,storyler,tartisma,karar`.
-    - Etki verilince satır içi `iframe` sayısı 2.
-    - Senaryo kartında üç alan var.
-    - Tur başlığı belgede tek kez geçiyor.
-    - Etki, senaryo ve tartışma yokken o bölümler çizilmiyor.
-    - `epicVerisi(...).senaryo` değeri doğru.
-  - İncele: evet
-
-- [x] 351. Gönderilen plan belgede görünür ve "Planı onayla" ile onaylanır
-  - Bağlı: 350
-  - Kabul: Verilen `epic/<no>/plan-gonderilen.md`, olunca `GET /api/epic?no=` çağrılır, beklenen yanıtta `planYapisi` ile kurulmuş `gonderilen: { yapi }` gelir. Dosya yoksa alan `null` olur.
-  - Kabul: Verilen `gonderilen.yapi` var ve onaylı plan yok, olunca Epic belgesi çizilir, beklenen `cozum` bölümünde "Gönderilen plan" kartları ve `data-plan-onay` düğmesi görünür. Onaylı plan varsa gönderilen plan çizilmez.
-  - Kabul: Verilen `POST /api/plan-onay {epic}`, olunca istek işlenir, beklenen sunucu `node mdk-epic.mjs plan-onay <no>` çalıştırır. Çıkış 0 ise `{tamam:true}`, değilse `{tamam:false, hata:<stderr ilk satırı>}` döner. Düğme yükleniyor durumuna geçer, sonuç `sagBildirim` ile gösterilir. SSE izleyicisi `plan-gonderilen.md` değişikliğini de yayar.
-  - Kabul onayı: evet
-  - Ne:
-    - `panel/sunucu.mjs:146-153,1297-1362`: izleyiciye `plan-gonderilen.md` eklenir. `/api/epic`'e `gonderilen` alanı eklenir. Yeni `POST /api/plan-onay`, var olan karar uç noktasının alt süreç kalıbıyla yazılır.
-    - `uygulama/ekran/epic.mjs:257-264`: `planBolumuHtml` gönderilen planı ve onay düğmesini çizer.
-    - `uygulama/ekran/ekran.mjs:360-400`: `data-plan-onay` tıklaması `api('/api/plan-onay', {epic})` çağırır.
-  - Kapı: `node test/uygulama-plan-gonderilen.test.mjs`. Geçici bir git deposunda `panel/sunucu.mjs` `baslat` kurulur. Şunlar denetlenir:
-    - `epic/<no>/plan-gonderilen.md` yazılınca `/api/epic` yanıtında `gonderilen.yapi.storyler.length > 0` olur.
-    - `planBolumuHtml({gonderilen})` çıktısında `data-plan-onay` bulunur; onaylı plan da verilirse bulunmaz.
-    - Geçici depoda gönderilmiş geçerli bir planla `/api/plan-onay` çağrılınca `tamam:true` döner ve `epic/<no>/plan.md` oluşur. Bozuk planda `tamam:false` döner.
-
 ## Epic 77 — Epic 76 düzeltmeleri: çekmece, belge ve süreç açıkları
 - Durum: gelistirme
 
@@ -556,7 +493,126 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: analiz
 
 ## Epic 79 — Epic ekranı kararları uçtan uca ve Epic iptali
-- Durum: analiz
+- Durum: gelistirme
+
+- [ ] 355. Motor: Epic kararı, iletim ve iptal olayları
+  - Kabul: Verilen olay günlüğü, olunca `indirge` koşar, beklenen sonuç senaryo 9, 14 ve 17'deki durumdur: `epicler[n].kararlar` dizisi `[{ts,tur,metin,iletildi}]`; `iptal` Epic'e `story_gecti` gelince Epic `iptal` kalır; `iptal → iptal` geçişi reddedilir. Ayrıca `panel/plan.mjs epicDurum`, `- Durum: iptal` ve bütün adımları bitmiş bir kategori için `iptal` döner.
+  - Kabul onayı: evet
+  - Ne: `mdk-fsm.mjs:5-90`:
+    - `EPIC_GECIS`'e `iptal` eklenir. `EPIC_IZIN`'de `arsiv` dışındaki terminal olmayan her durumdan (`tamamlandi` hariç) `iptal`'e geçilebilir; `iptal: new Set()`.
+    - `PLAN_DURUM.iptal = 'iptal'`.
+    - `HEDEF`'e şunlar eklenir: `epic_karar_alindi: null`, `karar_iletildi: null`, `epic_iptal_edildi: 'iptal'`, `story_iptal_edildi: 'iptal'`.
+  - `mdk-fsm.mjs:105-230` indirgeyici:
+    - `epic_karar_alindi` olayı `epic.kararlar`'a `{ts,tur,metin,iletildi:false}` ekler.
+    - `karar_iletildi {no,ts}` olayı eşleşen kaydı `iletildi:true` yapar.
+    - `epic_iptal_edildi` olayı Epic'i `iptal` yapar.
+    - `story_iptal_edildi` olayı yalnız terminal olmayan story'yi iptal eder.
+    - `epicTamam`, `iptal` olan Epic'e dokunmaz.
+    - `mdk-fsm.mjs:233-290` `gecisDenetle`: iki kayıt olayı yalnız Epic varken geçer.
+  - `panel/plan.mjs:163-170`: `epicDurum` önce `kat.durum === 'iptal'`'e bakar.
+  - Kapı: `node test/epic-iptal-fsm.test.mjs`. Senaryo 9, 14 ve 17 elle kurulan olay dizileriyle denetlenir; ayrıca `epicDurum({durum:'iptal', adimlar:[{bitti:true}]}) === 'iptal'` denetlenir.
+
+- [ ] 356. Sunucu: karar olayı ve is.md kaydı, iletim kaydı, çift iletim önlemi
+  - Bağlı: 355
+  - Kabul: Senaryo 1-5'in sunucu yanı ile 8 ve 10. Verilen geçici bir depo ve Epic, olunca `/api/karar`'a `{epic, tur:'yorum', metin}` gönderilir, beklenen:
+  - Kabul onayı: evet
+    - Tek yeni commit'te `.mdk/olaylar.jsonl`'a `epic_karar_alindi` yazılır ve `epic/<no>/is.md` sonunda `## Kararlar` altında bir satır olur. Bölüm yoksa açılır.
+    - `/api/karar-iletildi {epic, ts}` `karar_iletildi` yazar.
+    - `/api/epic?no=` `kararlar` döner.
+    - İptal Epic'e karar 404 alır.
+    - `karar-bekle --bir-kez` `iletildi` olan kaydı basmaz.
+  - Ne:
+    - `panel/karar.mjs:1-60`: saf `isMdKararSatiri(metin, karar)` yardımcısı eklenir. Satır biçimi `- YYYY-AA-GG SS:DD · tur[: metin]` olur, yeni satırlar boşluğa düzleşir.
+    - `panel/sunucu.mjs:178-265` `kararAl`:
+      - `tamamlandi` gibi `iptal` de reddedilir.
+      - `kararEkle` sonrası `yazVeUygula(kok, {tur:'epic_karar_alindi', varlik:'epic', veri:{no, tur, metin, ts}}, {ekYollar:['epic/<no>/is.md'], yaz})` çağrılır; `yaz`, is.md'ye satırı ekler.
+      - Adım (`no`) kararları bugünkü gibi kalır.
+    - `panel/sunucu.mjs:1140-1150`: `POST /api/karar-iletildi` yolu eklenir; aynı yazma izni ve JSON denetimi uygulanır.
+    - `panel/sunucu.mjs:1362-...`: `/api/epic` yanıtına `kararlar` (olay durumundan) eklenir.
+    - `karar-bekle.mjs:24-40` `tara`: `indirge(olaylariOku(kok).olaylar)` ile `iletildi` olan `(epic, ts)` çiftleri atlanır; işaret yine ilerler.
+  - Kapı: `node test/epic-karar-olay.test.mjs`. Geçici depoda sunucu başlatılır. Dört karar türü için olay, commit sayısı ve is.md satırı, iletildi yolu, `/api/epic` alanı, iptal Epic'e 404 ve `karar-bekle --bir-kez` çıktısı denetlenir.
+
+- [ ] 357. Ekran: karar geçmişi ve terminale iletim
+  - Bağlı: 356
+  - Kabul: Senaryo 1-7'nin ekran yanı.
+  - Kabul onayı: evet
+    - Verilen terminal açık, olunca karar gönderilir, beklenen:
+      - `mdk.terminal.yaz({epic, veri:'epic <no> <tur>[: metin]\r'})` çağrılır.
+      - Ardından `/api/karar-iletildi` çağrılır.
+      - Geçmişte "İletildi" görünür.
+    - Terminal kapalıyken yazma olmaz ve geçmişte "Bekliyor" görünür.
+    - Yeni oturum açılışında bekleyen kararlar istemin sonuna eklenir.
+    - `devam` açılışında kararlar `terminal.veri` ile gelen ilk parçadan sonra yazılır.
+    - Liste öğesinde bekleyen karar varsa "Karar bekliyor" rozeti çıkar.
+  - Ne:
+    - `uygulama/ekran/epic.mjs:110-130`, 133-136 ve 294-345: saf `kararGecmisiHtml(kararlar)` eklenir: zaman · tür · metin · rozet; boşsa "Karar yok". Bu HTML karar bölümüne konur.
+    - `epicListesi`'ne `kararBekliyor` eklenir; rozeti `epicListeHtml` çizer.
+    - Saf `kararSatiri(epic, karar)` eklenir; çıktısı `karar-bekle` ile aynı biçimdedir.
+    - `uygulama/ekran/ekran.mjs:340-360`, 436-460 ve 602-625:
+      - Karar başarıyla kaydedilince `mdk.terminal.tampon({epic}).acik` ise terminale yazılır ve iletildi işaretlenir.
+      - `oturumBaslat` yeni açılışta bekleyenleri isteme ekler. `devam` açılışında bekleyenler ilk veri parçasında bir kez yazılır.
+  - Kapı: `node test/epic-karar-iletim.test.mjs`. Sahte `mdk` köprüsü (api, terminal.yaz, tampon, veri, ac kaydı) ve sahte DOM ile ekran modülü koşulur. Senaryo 1, 5, 6 ve 7 denetlenir; `kararGecmisiHtml` çıktısındaki rozetler de denetlenir.
+
+- [ ] 358. İptal çekirdeği: `mdk-iptal.mjs`, CLI, arşiv, koruma
+  - Bağlı: 355
+  - Kabul: Senaryo 11 (motor yanı), 14, 15, 16 ve 17.
+  - Kabul onayı: evet
+    - Verilen geçici bir depo ve story'leri `birlesti` ile `bekliyor` olan bir Epic var. `epicIptal(kok, no)` çağrılınca beklenen:
+      - Tek commit oluşur.
+      - Olaylar `story_iptal_edildi` × bekleyenler ve `epic_iptal_edildi` olur.
+      - PLAN'da yalnız biten story kalır ve `- Durum: iptal` yazılır.
+      - `epic/<no>/iptal/storyler.md` silinen blokları içerir.
+    - Koşan (`kosuyor`) story varken red verilir: "önce koşuyu durdur".
+    - `arsivle`, `- Durum: iptal` olan story'siz Epic'i taşır.
+    - `mdk-koruma` `mdk-epic.mjs iptal 3`'ü reddeder.
+  - Ne:
+    - Yeni `mdk-iptal.mjs` (~90 satır) `export async function epicIptal(kok, no)` sağlar:
+      - İndirgenmiş durum denetlenir.
+      - Bitmemiş story blokları `adimBlogu` (`mdk-ortak.mjs`) ile toplanır.
+      - `yazVeUygula` (`mdk-motor.mjs`) ile `yaz` içinde kayıt dosyası yazılır ve PLAN'dan bloklar silinir.
+      - `ekYollar:['epic/<no>/iptal']` verilir.
+      - Story olayları önce, Epic olayı sonra gelir.
+    - `mdk-epic.mjs:400-470`: `iptal <no>` komutu `epicIptal`'i çağırır.
+    - `mdk-arsiv.mjs:28-52`: bölümde `- Durum: iptal` varsa `bitmis` sayılır; adımsız olsa da taşınır.
+    - `mdk-koruma.mjs:24`: kalıba `iptal` eklenir.
+  - Kapı: `node test/epic-iptal.test.mjs`. Geçici git deposunda göç + PLAN + olaylar kurulur. Senaryo 11, 14, 15, 16 ve 17 denetlenir; kayıt dosyasının içeriği de denetlenir.
+
+- [ ] 359. Koşu: tek story durdurma, kodu yama olarak saklama, iptal yolu
+  - Bağlı: 358
+  - Kabul: Senaryo 12'nin koşu yanı. Verilen sahte `mdk-isci` ile iki story (355, 360) koşuyor, olunca `kosu.durdurNo([355])` çağrılır, beklenen:
+  - Kabul onayı: evet
+    - Yalnız 355'in süreci öldürülür; 360 `calisanlar`'da kalır.
+    - `mdk/355` dalının `git diff <ana>...mdk/355` çıktısı `epic/<epic>/iptal/355.patch`'e yazılır.
+    - Worktree ve dal silinir; `uzlastir` story'yi `bekliyor`'a döndürür.
+    - `/api/epic-iptal {epic}` `epicIptal`'i çağırır ve sonucu döner.
+    - Koşan story varken çağrılırsa 409 döner.
+  - Ne:
+    - `uygulama/kosu.mjs:340-410`:
+      - `durdurNo(nolar)` eklenir: yalnız seçilen `calisanlar` öldürülür, `sira`'dan çıkarılır.
+      - Kapanış beklendikten sonra her story için koşu kaydından (`kosuKayitlari`, `mdk-uzlas.mjs`) `dal`/`worktree` okunur.
+      - Yama `epic/<epic>/iptal/<no>.patch`'e yazılır.
+      - `uzlastir(kok)` çağrılır; ardından `git branch -D mdk/<no>` yapılır.
+      - Koşu kaydı yoksa (`MDK_ANA_KOPYA=1` ile ana kopyada koşu) durdurulur, yama alınmaz ve uyarı döner. Yürütücü önce `mdk-adim.mjs`'in sinyalde çalışma kopyasını nasıl bıraktığını okur ve bunu kodda yorum olarak belirtir.
+    - `uygulama/ana.mjs:128-131` ve `uygulama/preload.cjs:38-42`: `kosu:durdurNo` IPC'si eklenir.
+    - `panel/sunucu.mjs`: `POST /api/epic-iptal` yolu eklenir.
+  - Kapı: `node test/kosu-durdur-no.test.mjs`. Geçici depo + gerçek `git worktree` + sahte işçi (uyuyan süreç ve koşu kaydı) kurulur. Seçici durdurma, yama dosyası, dal ve worktree silinmesi, 360'ın sürmesi ve `/api/epic-iptal` 409/200 denetlenir.
+
+- [ ] 360. Ekran: "Epic'i iptal et" düğmesi, onay penceresi, soluk liste
+  - Bağlı: 357, 359
+  - Kabul: Senaryo 11-13'ün ekran yanı.
+  - Kabul onayı: evet
+    - Verilen Epic'in story 355'i `mdk.kosu.durum().calisanlar` içinde, olunca iptal düğmesine basılır, beklenen: pencere metninde "Story 355 koşuyor" yazar.
+    - Kabulde sıra şöyledir: `kosu.durdurNo([355])`, sonra `/api/epic-iptal`.
+    - Vazgeçte hiçbir API çağrılmaz.
+    - Koşu yokken pencere yine açılır ve yalnız `/api/epic-iptal` çağrılır.
+    - Listede `durum:'iptal'` Epic `iptal` sınıfıyla soluk görünür, "İptal" rozeti taşır ve sıralamada en sondadır.
+    - İptal Epic'te karar kutusu ve iptal düğmesi çizilmez.
+  - Ne:
+    - `uygulama/ekran/epic.mjs:20-27` ve 110-136: `epicAsamasi` `iptal`'i `tamamlandi`'dan önce döner. `epicListesi` iptalleri sona sıralar. `epicListeHtml` sınıf ve rozeti çizer. Saf `iptalOnayMetni(calisanNolar)` eklenir. `epicKararHtml`'e `data-epic-iptal` düğmesi (variant danger) eklenir.
+    - `uygulama/ekran/ekran.mjs:436-460`: `wa-dialog` (onay/vazgeç) açılır ve yukarıdaki sıra uygulanır.
+    - `uygulama/ekran/stil.css`: `.epic-sec.iptal { opacity:.5 }` eklenir.
+  - Kapı: `node test/epic-iptal-ui.test.mjs`. Sahte köprü (`kosu.durum`, `kosu.durdurNo`, `api` çağrı sırası) ve sahte DOM ile pencere metni, kabul/vazgeç sırası, liste sınıfı, rozet ve sıralama denetlenir.
+  - İncele: evet
 
 ## Epic 80 — Persona tartışmasını uygulamada deneyimlemek
 - Durum: analiz
