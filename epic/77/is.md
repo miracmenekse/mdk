@@ -14,3 +14,6 @@ Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~200 satır, +0 do
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0 (adlar: yok; Daralt düğmesi yalnız Aç/Daralt etiketi alır)
 - Kod: dosya 6, satır ~200, yeni dosya 0, yeni bağımlılık 0
 - Sadeleştirme: Yeni ekran ya da kavram yok. Her düzeltme mevcut bir parçayı yeniden kullanıyor: `figma` komut kalıbı, `epicKararHtml`'in tek bayrağı, CSS sınıfı. Kapıyı elle `main`'e alma ihtiyacı ortadan kalkıyor.
+
+## Karar notları
+- 2026-12-11 yorum: bu ekrandaki tüm alanlar çalışsın? red çalışıyor mu? veya epic'i iptal etmek istediğimde nasıl oluyor? ayrıca persona tartışmalarını deneyimlemedim. → Yanıt: red/yorum yalnız izleyen Claude oturumuna metin olarak düşüyor; Epic iptali yok. Bunlar Epic 79a,
