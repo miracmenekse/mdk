@@ -12,7 +12,7 @@ Görev kapi: opencode/deepseek-v4.1-flash-free
 Görev inceleme: opencode/deepseek-v4.1-flash-free
 Görev eskale: opencode/deepseek-v4.1-flash-free
 Görev mekanik: opencode/deepseek-v4.1-flash-free
-Görev arastirma: opencode-go/deepseek-v4.1-flash
+Görev arastirma: opencode/deepseek-v4.1-flash-free
 Görev hakem: opencode-go/deepseek-v4.1-flash
 Görev karar: opencode-go/deepseek-v4.1-flash
 
