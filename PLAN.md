@@ -538,7 +538,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 95 — ayarOku paralelTavan düz nesne (374 hilesinin temizliği)
 - Durum: gelistirme
 
-- [ ] 376. ayarOku düz nesne döner: paralelTavan görünür alan
+- [x] 376. ayarOku düz nesne döner: paralelTavan görünür alan
   - Kabul: Verilen ayar dosyasında paralel tavan 3, olunca ayar okunup JSON'a çevrilir, beklenen çıktıda paralel tavan 3 görünür; Verilen ayar dosyası yok, olunca okunan ayar yayılarak kopyalanır, beklenen kopyada paralel tavan 5, proje boş ve otomatik koşu kapalı.
   - Kabul onayı: evet
   - Ne: `uygulama/ayar.mjs:7-32`: `ayarSonuc` yardımcısı ve yorumu silinir; `ayarOku` iki dalda da düz nesne `{ proje, otomatikKosu, paralelTavan }` döner (`tavanDeger` kalır). `ayarYaz` değişmez. Var olan `test/paralel-tavan-ayar.test.mjs` ve `test/uygulama-otonom.test.mjs` yeşil kalmalı.
