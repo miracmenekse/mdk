@@ -495,7 +495,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 79 — Epic ekranı kararları uçtan uca ve Epic iptali
 - Durum: gelistirme
 
-- [ ] 355. Motor: Epic kararı, iletim ve iptal olayları
+- [x] 355. Motor: Epic kararı, iletim ve iptal olayları
   - Kabul: Verilen olay günlüğü, olunca `indirge` koşar, beklenen sonuç senaryo 9, 14 ve 17'deki durumdur: `epicler[n].kararlar` dizisi `[{ts,tur,metin,iletildi}]`; `iptal` Epic'e `story_gecti` gelince Epic `iptal` kalır; `iptal → iptal` geçişi reddedilir. Ayrıca `panel/plan.mjs epicDurum`, `- Durum: iptal` ve bütün adımları bitmiş bir kategori için `iptal` döner.
   - Kabul onayı: evet
   - Ne: `mdk-fsm.mjs:5-90`:
