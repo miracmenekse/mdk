@@ -484,7 +484,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `karar-bekle.mjs:24-40` `tara`: `indirge(olaylariOku(kok).olaylar)` ile `iletildi` olan `(epic, ts)` çiftleri atlanır; işaret yine ilerler.
   - Kapı: `node test/epic-karar-olay.test.mjs`. Geçici depoda sunucu başlatılır. Dört karar türü için olay, commit sayısı ve is.md satırı, iletildi yolu, `/api/epic` alanı, iptal Epic'e 404 ve `karar-bekle --bir-kez` çıktısı denetlenir.
 
-- [ ] 357. Ekran: karar geçmişi ve terminale iletim
+- [x] 357. Ekran: karar geçmişi ve terminale iletim
   - Bağlı: 356
   - Kabul: Verilen terminali açık bir Epic (`mdk.terminal.tampon({epic}).acik === true`), olunca karar kutusundan yorum gönderilir ve kayıt başarılı döner, beklenen `mdk.terminal.yaz({epic, veri:'epic <no> yorum: <metin>\r'})` çağrılır, ardından `/api/karar-iletildi` çağrılır ve karar geçmişinde "İletildi" görünür; Verilen terminali kapalı bir Epic, olunca karar gönderilir, beklenen `terminal.yaz` çağrılmaz ve karar geçmişinde "Bekliyor" görünür; Verilen 2 bekleyen karar, olunca yeni oturum açılır (`oturumBaslat`, devam değil), beklenen açılış isteminin sonunda `Bekleyen kararlar:` satırları vardır ve ikisi için de `/api/karar-iletildi` çağrılır; Verilen 1 bekleyen karar, olunca oturum `devam` ile açılır, beklenen karar açılıştan hemen sonra değil `terminal.veri` ile gelen ilk parçadan sonra bir kez yazılır, ardından `/api/karar-iletildi` çağrılır; Verilen biri bekleyen kararlı iki Epic, olunca Epic listesi çizilir, beklenen yalnız kararı bekleyen öğede "Karar bekliyor" rozeti vardır
   - Kabul onayı: evet
