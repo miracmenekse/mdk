@@ -540,7 +540,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
       - `oturumBaslat` yeni açılışta bekleyenleri isteme ekler. `devam` açılışında bekleyenler ilk veri parçasında bir kez yazılır.
   - Kapı: `node test/epic-karar-iletim.test.mjs`. Sahte `mdk` köprüsü (api, terminal.yaz, tampon, veri, ac kaydı) ve sahte DOM ile ekran modülü koşulur. Kabul senaryolarının hepsi denetlenir; `kararGecmisiHtml` çıktısındaki rozetler de denetlenir.
 
-- [ ] 358. İptal çekirdeği: `mdk-iptal.mjs`, CLI, arşiv, koruma
+- [x] 358. İptal çekirdeği: `mdk-iptal.mjs`, CLI, arşiv, koruma
   - Bağlı: 355
   - Kabul: Verilen geçici depoda story'leri `birlesti` ve `bekliyor` olan bir Epic, olunca `epicIptal(kok, no)` çağrılır, beklenen tek commit oluşur, olaylar önce bekleyen her story için `story_iptal_edildi` sonra `epic_iptal_edildi` olur, PLAN'da yalnız biten story kalır, bölümde `- Durum: iptal` yazar ve `epic/<no>/iptal/storyler.md` silinen blokları içerir; Verilen story'si `kosuyor` olan bir Epic, olunca `epicIptal` çağrılır, beklenen "önce koşuyu durdur" hatasıyla reddedilir ve hiçbir dosya değişmez; Verilen zaten iptal ya da tamamlanmış bir Epic, olunca `epicIptal` çağrılır, beklenen reddedilir ve hiçbir dosya ya da olay değişmez; Verilen `- Durum: iptal` olan story'siz bir Epic bölümü, olunca `arsivle` koşar, beklenen bölüm `PLAN-gecmis.md`'ye taşınır; Verilen planlayıcı komutu `node mdk-epic.mjs iptal 3`, olunca `mdk-koruma` denetler, beklenen komut reddedilir
   - Kabul onayı: evet
