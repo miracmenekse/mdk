@@ -513,7 +513,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `mdk-koruma.mjs:24`: kalıba `iptal` eklenir.
   - Kapı: `node test/epic-iptal.test.mjs`. Geçici git deposunda göç + PLAN + olaylar kurulur. Kabul senaryolarının hepsi denetlenir; kayıt dosyasının içeriği de denetlenir.
 
-- [ ] 359. Koşu: tek story durdurma, kodu yama olarak saklama, iptal yolu
+- [x] 359. Koşu: tek story durdurma, kodu yama olarak saklama, iptal yolu
   - Bağlı: 358
   - Kabul: Verilen sahte işçiyle iki story (355, 360) koşuyor, olunca `kosu.durdurNo([355])` çağrılır, beklenen yalnız 355'in süreci öldürülür ve 360 `calisanlar`'da kalır; Verilen worktree'sinde commit'li değişiklik olan `mdk/355` dalı, olunca `durdurNo([355])` biter, beklenen `git diff <ana>...mdk/355` çıktısı `epic/<epic>/iptal/355.patch`'e yazılır, worktree ve `mdk/355` dalı silinir; Verilen koşan story'si olmayan bir Epic, olunca `POST /api/epic-iptal {epic}` çağrılır, beklenen 200 döner ve Epic `iptal` olur; Verilen koşan story'si olan bir Epic, olunca `POST /api/epic-iptal {epic}` çağrılır, beklenen 409 döner ve Epic değişmez
   - Kabul onayı: evet
