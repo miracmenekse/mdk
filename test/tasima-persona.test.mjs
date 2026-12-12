@@ -27,7 +27,7 @@ function proje() {
   writeFileSync(join(P, 'soru.md'), 'Problem metni\n');
   return P;
 }
-const kos = (P, args, ek = {}) => spawnSync(process.execPath, [TUR, ...args], { cwd: P, encoding: 'utf8', timeout: 60000, env: { HOME: T, PATH: BIN, MDK_OPENCODE: 'opencode', OPENCODE_DB: join(T, 'yok.db'), PERSONA_SURE: '20', ...ek } });
+const kos = (P, args, ek = {}) => spawnSync(process.execPath, [TUR, ...args], { cwd: P, encoding: 'utf8', timeout: 60000, env: { HOME: T, PATH: BIN, MDK_OPENCODE: 'opencode', OPENCODE_DB: join(T, 'yok.db'), PERSONA_SURE: '20', ...(process.env.ELECTRON_RUN_AS_NODE ? { ELECTRON_RUN_AS_NODE: process.env.ELECTRON_RUN_AS_NODE } : {}), ...ek } });
 const dizin = (P) => join(P, 'persona-tur', readdirSync(join(P, 'persona-tur'))[0]);
 
 try {

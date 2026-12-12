@@ -103,6 +103,8 @@ export async function electronAc({ proje, env = {}, kullanici, cwd = join(KOK, '
   const args = ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici || join(proje || gecici(), '.electron-veri')}`];
   if (process.platform === 'linux') args.push('--no-sandbox');
   const ortam = { ...process.env, ...(proje ? { MDK_PROJE: proje } : {}), ...env };
+  // uygulama içinden (Electron Node kipinde) koşarken bu değişken miras kalır; pencere açılsın diye kaldırılır
+  delete ortam.ELECTRON_RUN_AS_NODE;
   if (ortam.MDK_E2E_GORUNUR === '1') delete ortam.MDK_TEST_GIZLI; else ortam.MDK_TEST_GIZLI = '1';
   const c = spawn(ELECTRON, args, { cwd, env: ortam, stdio: ['ignore', 'pipe', 'pipe'] });
   let cikti = '';
