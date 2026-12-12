@@ -60,7 +60,34 @@ export function senaryoIstemi(blok) {
     'Kabul senaryoları (her biri numaralı):',
     ...satirlar,
     'Her test vakasının üstüne `// Senaryo N` yorumu koy; her senaryo en az bir vaka; listede olmayan numara kullanma; vaka yalnız o senaryonun beklenenini sınar.',
+    'Vakaları senaryo numarası sırasıyla yaz (1, 2, 3 …); numaralar geriye dönmez.',
+    'Her assert ya da throw mesajı `Senaryo N:` ile başlasın.',
   ].join('\n');
+}
+
+// assert/throw çağrılarındaki dize mesajları (basit tek satır biçimleri)
+function mesajDizeleri(metin) {
+  const sonuc = [];
+  for (const m of metin.matchAll(/assert\.[A-Za-z]+\(([^\n]*)\)/g)) {
+    const dm = m[1].match(/,\s*(['"`])(.*?)\1\s*$/);
+    if (dm) sonuc.push(dm[2]);
+  }
+  for (const m of metin.matchAll(/throw\s+(?:new\s+[A-Za-z_$][\w$]*\(\s*)?(['"`])(.*?)\1/g)) sonuc.push(m[2]);
+  return sonuc;
+}
+
+// `// Senaryo N` yorumlarının sırası artan mı ve her senaryonun mesajı `Senaryo N:` ile başlıyor mu
+export function siraDenetle(metin) {
+  const yorumlar = [...metin.matchAll(/\/\/\s*Senaryo\s+(\d+)/g)].map((m) => Number(m[1]));
+  for (let i = 1; i < yorumlar.length; i++)
+    if (yorumlar[i] < yorumlar[i - 1])
+      return { sorun: `Senaryo yorumları sıralı değil: ${yorumlar[i - 1]} → ${yorumlar[i]}` };
+  const mesajlar = mesajDizeleri(metin);
+  if (mesajlar.length)
+    for (const n of new Set(yorumlar))
+      if (!mesajlar.some((t) => t.startsWith(`Senaryo ${n}:`)))
+        return { sorun: `Senaryo ${n} için assert/throw mesajı "Senaryo ${n}:" ile başlamıyor` };
+  return null;
 }
 
 // "olunca" ya da "beklenen" içermeyen senaryoların numaraları (Türkçe küçük harf)
