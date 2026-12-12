@@ -16,8 +16,11 @@ const onayBekliyor = (s) => !s.bitti && s.kabulOnay !== true && (s.kabul?.length
 // Story'si olan ve hepsi biten Epic "Tamamlandı" (plan.mjs epicDurum kuralının aynısı; içe aktarılmaz).
 const hepsiBitti = (e) => Array.isArray(e?.adimlar) && e.adimlar.length > 0 && e.adimlar.every((a) => a?.bitti === true);
 
-// Epic'in aşaması: hepsi bittiyse 'tamamlandi'; yoksa durum alanı; o da yoksa story varsa 'gelistirme', yoksa null.
-const epicAsamasi = (e) => (hepsiBitti(e) ? 'tamamlandi' : e.durum ?? (Array.isArray(e.adimlar) && e.adimlar.length > 0 ? 'gelistirme' : null));
+// Epic'in aşaması: iptal her zaman önce gelir; hepsi bittiyse 'tamamlandi'; yoksa durum alanı; o da yoksa story varsa 'gelistirme', yoksa null.
+const epicAsamasi = (e) => {
+  if (String(e?.durum ?? '').trim().toLocaleLowerCase('tr') === 'iptal') return 'iptal';
+  return hepsiBitti(e) ? 'tamamlandi' : e.durum ?? (Array.isArray(e.adimlar) && e.adimlar.length > 0 ? 'gelistirme' : null);
+};
 
 export function epicListesi(durum = {}) {
   const epikler = Array.isArray(durum?.epikler) ? durum.epikler : Array.isArray(durum?.epicler) ? durum.epicler : [];
@@ -37,7 +40,21 @@ export function epicListesi(durum = {}) {
         kararBekliyor,
       };
     })
-    .sort((a, b) => Number(b.no) - Number(a.no));
+    .sort((a, b) => {
+      const ai = a.durum === 'iptal' ? 1 : 0;
+      const bi = b.durum === 'iptal' ? 1 : 0;
+      return ai - bi || Number(b.no) - Number(a.no);
+    });
+}
+
+// İptal onay penceresinin metni: koşan story'ler varsa onları adıyla yazar.
+export function iptalOnayMetni(calisanNolar = []) {
+  const sayilar = (Array.isArray(calisanNolar) ? calisanNolar : [calisanNolar])
+    .map(Number)
+    .filter(Number.isFinite);
+  return sayilar.length
+    ? `Story ${sayilar.join(', ')} koşuyor. Epic'i yine de iptal etmek istiyor musun?`
+    : "Bu Epic iptal edilsin mi?";
 }
 
 export function epicAyrinti(durum = {}, no) {
@@ -159,17 +176,22 @@ export function epicKararHtml(epik = null, tartisma = null, { ozet = true } = {}
   ].filter(Boolean).join('');
   const bagHtml = baglar ? `<div class="epic-baglar">${baglar}</div>` : '';
   const asama = String(epik?.durum ?? epik?.statu ?? '').trim();
+  if (/^iptal$/i.test(asama)) return '';
   const aksiyonlar = /^(analiz|tasar)/i.test(asama)
     ? `<div class="epic-karar-dugmeler"><wa-button class="epic-onay" variant="brand" data-epic-karar="onay">Onayla</wa-button><wa-button class="epic-figma" data-epic-karar="figma">Figma'da çiz</wa-button></div><form class="epic-red" data-epic="${kac(epik?.no ?? '')}"><wa-textarea name="metin" placeholder="Ret notu yaz…"></wa-textarea><wa-button class="epic-reddet" data-epic-karar="red">Reddet (not)</wa-button></form>`
     : '';
-  if (!ozetHtml && !storyListeHtml && !bagHtml && !aksiyonlar) return '';
-  return `<div class="epic-karar-kutu">${ozetHtml}${storyListeHtml}${bagHtml}${aksiyonlar}<p class="bos epic-karar-durum"></p></div>`;
+  const iptalDugme = `<wa-button class="epic-iptal" variant="danger" data-epic-iptal="1">Epic'i iptal et</wa-button>`;
+  if (!ozetHtml && !storyListeHtml && !bagHtml && !aksiyonlar && !iptalDugme) return '';
+  return `<div class="epic-karar-kutu">${ozetHtml}${storyListeHtml}${bagHtml}${aksiyonlar}${iptalDugme}<p class="bos epic-karar-durum"></p></div>`;
 }
 
 // Sol bölmenin Epic listesi (ekran.mjs de kullanır).
 export const epicListeHtml = (epicler, ayrinti) => {
   if (!epicler.length) return '<p class="bos">Numaralı Epic yok</p>';
-  return `<ul class="liste">${epicler.map((e) => `<li><button type="button" class="epic-sec${ayrinti && String(ayrinti.no) === String(e.no) ? ' secili' : ''}" data-epic="${kac(e.no)}"><strong>${kac(e.ad)}</strong></button>${e.onayBekliyor ? '<span class="rozet">Onay bekliyor</span>' : ''}${e.kararBekliyor ? '<span class="rozet karar-bekliyor">Karar bekliyor</span>' : ''}</li>`).join('')}</ul>`;
+  return `<ul class="liste">${epicler.map((e) => {
+    const iptal = e.durum === 'iptal';
+    return `<li><button type="button" class="epic-sec${ayrinti && String(ayrinti.no) === String(e.no) ? ' secili' : ''}${iptal ? ' iptal' : ''}" data-epic="${kac(e.no)}"><strong>${kac(e.ad)}</strong></button>${iptal ? '<span class="rozet iptal">İptal</span>' : ''}${e.onayBekliyor ? '<span class="rozet">Onay bekliyor</span>' : ''}${e.kararBekliyor ? '<span class="rozet karar-bekliyor">Karar bekliyor</span>' : ''}</li>`;
+  }).join('')}</ul>`;
 };
 
 const saat = (iso) => {

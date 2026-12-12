@@ -2,7 +2,7 @@
 // Veri yalnız window.mdk köprüsünden (yerel panel sunucusu) gelir. İçe aktarılınca DOM'a dokunmaz.
 
 import { panoVerisi, panoHtml, panoKartlarHtml, istekGonder, gonderilsinMi, ekCipleriHtml, dosyaOku } from './pano.mjs';
-import { epicListesi, epicAyrinti, epicVerisi, epicKararHtml, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder, kararSatiri } from './epic.mjs';
+import { epicListesi, epicAyrinti, epicVerisi, epicKararHtml, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder, kararSatiri, iptalOnayMetni } from './epic.mjs';
 import { cubukVerisi } from './durum-cubugu.mjs';
 import { terminalBagla } from './terminal-ekran.mjs';
 import { menuHtml } from './menu.mjs';
@@ -106,6 +106,7 @@ export async function ekraniKur({ belge, mdk }) {
   let cizimSirasi = 0; // yalnız en son başlayan çizim ekrana yazar (canlı olayla gelen eski Pano çizimi Epic'i ezmesin)
   let cekmeceGenislik = 440; // sürüklemeyle güncellenen çekmece genişliği (px)
   let cekmeceSuruk = null; // süren tutamak sürüklemesi: { x, genislik, id }
+  let bekleyenIptal = null; // onayı beklenen Epic iptali: { epic, nolar }
 
   const sohbetKapat = () => { sohbetBirak?.(); sohbetBirak = null; };
 
@@ -428,6 +429,18 @@ export async function ekraniKur({ belge, mdk }) {
   // Açık ekran ve durum çubuğu birlikte yenilenir; biri hata verse öteki çizilir.
   const yenileTumu = () => Promise.all([gorunumYenile().catch((e) => hata(orta, e)), cubukYenile()]);
 
+  // Açık Epic'in iptal onay penceresini sağ bölmeye ekler; koşan story'ler metne yazılır.
+  const iptalPenceresiAc = async (epicNo) => {
+    const kosu = await kosuDurum();
+    const adimlar = (acikAyrinti?.adimlar ?? []).map((s) => String(s.no));
+    const nolar = (Array.isArray(kosu?.calisanlar) ? kosu.calisanlar : [])
+      .map(Number)
+      .filter((n) => Number.isFinite(n) && adimlar.includes(String(n)));
+    bekleyenIptal = { epic: String(epicNo), nolar };
+    const html = `<wa-dialog class="epic-iptal-pencere" open aria-label="Epic'i iptal et"><p>${kac(iptalOnayMetni(nolar))}</p><div class="epic-iptal-dugmeler"><wa-button variant="danger" data-epic-iptal-onay="1">İptal et</wa-button><wa-button data-epic-iptal-vazgec="1">Vazgeç</wa-button></div></wa-dialog>`;
+    sag.insertAdjacentHTML?.('beforeend', html);
+  };
+
   sol.addEventListener('click', (olay) => {
     const hedef = olay.target.closest?.('button, wa-button');
     if (!hedef) return;
@@ -445,7 +458,30 @@ export async function ekraniKur({ belge, mdk }) {
     if (!hedef) return;
     const epicNo = String(acikAyrinti?.no ?? gorunum.no ?? '');
     const bildir = (tur, metin) => sagBildirim({ epic: epicNo, tur, metin });
-    if (hedef.matches('.kabul-onay')) {
+    if (hedef.hasAttribute('data-epic-iptal')) {
+      if (hedef.closest?.('wa-dialog')) return;
+      iptalPenceresiAc(epicNo).catch((e) => bildir('danger', e?.message ?? String(e)));
+    } else if (hedef.hasAttribute('data-epic-iptal-onay')) {
+      const iptal = bekleyenIptal;
+      bekleyenIptal = null;
+      hedef.closest?.('wa-dialog')?.close?.();
+      if (!iptal) return;
+      yukleniyor(hedef, true);
+      const durdur = iptal.nolar.length ? mdk.kosu.durdurNo(iptal.nolar) : Promise.resolve();
+      durdur
+        .then(() => api('/api/epic-iptal', { epic: Number(iptal.epic) }))
+        .then((s) => {
+          if (s?.tamam === false) return bildir('danger', s?.hata ?? 'Epic iptal edilemedi');
+          bildir('success', 'Epic iptal edildi');
+          sonYazilan.delete(sag);
+          return gorunumYenile();
+        })
+        .catch((e) => bildir('danger', e?.message ?? String(e)))
+        .finally(() => yukleniyor(hedef, false));
+    } else if (hedef.hasAttribute('data-epic-iptal-vazgec')) {
+      bekleyenIptal = null;
+      hedef.closest?.('wa-dialog')?.close?.();
+    } else if (hedef.matches('.kabul-onay')) {
       yukleniyor(hedef, true);
       kabulOnayla(Number(hedef.dataset.adim), api)
         .then(() => { bildir('success', 'Kabul onaylandı'); return gorunumYenile(); })
