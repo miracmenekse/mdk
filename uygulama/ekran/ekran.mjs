@@ -2,7 +2,7 @@
 // Veri yalnız window.mdk köprüsünden (yerel panel sunucusu) gelir. İçe aktarılınca DOM'a dokunmaz.
 
 import { panoVerisi, panoHtml, panoKartlarHtml, istekGonder, gonderilsinMi, ekCipleriHtml, dosyaOku } from './pano.mjs';
-import { epicListesi, epicAyrinti, epicVerisi, epicKararHtml, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder } from './epic.mjs';
+import { epicListesi, epicAyrinti, epicVerisi, epicKararHtml, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder, kararSatiri } from './epic.mjs';
 import { cubukVerisi } from './durum-cubugu.mjs';
 import { terminalBagla } from './terminal-ekran.mjs';
 import { menuHtml } from './menu.mjs';
@@ -289,7 +289,7 @@ export async function ekraniKur({ belge, mdk }) {
     const kararKutusu = epicKararHtml(epik, epicDetay?.tartisma ?? null, { ozet: false });
     const acik = acikBolumler(sag);
     const plan = { taslak: epicDetay?.taslak ?? null, onayli: epicDetay?.onayli ?? null, tartisma: epicDetay?.tartisma ?? null, gonderilen: epicDetay?.gonderilen ?? null };
-    yaz(sag, epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu, isMetni, plan, epicDetay?.deterministik ?? null, epik));
+    yaz(sag, epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu, isMetni, plan, epicDetay?.deterministik ?? null, epik, Array.isArray(epicDetay?.kararlar) ? epicDetay.kararlar : []));
     bolumleriGeriAc(sag, acik);
     if (sonSag && String(sonSag.epic) !== String(ayrinti.no)) sonSag = null;
     sagBildirim(sonSag);
@@ -337,22 +337,73 @@ export async function ekraniKur({ belge, mdk }) {
     }
   }
 
+  // Kararı açık terminale yazar ve iletilmiş işaretler; terminal kapalıysa yalnız bekler.
+  async function kararIlet(epic, karar) {
+    const kayit = karar?.karar ?? karar;
+    if (!kayit) return;
+    const no = String(epic);
+    let acik = false;
+    try {
+      const tampon = await mdk.terminal?.tampon?.({ epic: no });
+      acik = tampon?.acik === true;
+    } catch {
+      acik = false;
+    }
+    if (!acik) return;
+    try {
+      await mdk.terminal?.yaz?.({ epic: no, veri: `${kararSatiri(no, kayit)}\r` });
+      await api('/api/karar-iletildi', { epic: no, ts: kayit.ts });
+    } catch {
+      // yazılamazsa karar bekleyen olarak kalır
+    }
+  }
+
+  const kararlariIlet = (no, kararlar) => Promise.all(
+    (kararlar ?? []).map((k) => api('/api/karar-iletildi', { epic: String(no), ts: k?.ts }).catch(() => null)),
+  );
+
   // Claude oturumunu açar ya da sürdürür (devam). Hata olursa sağ bölmede yazar; Epic oluşumunu etkilemez.
   async function oturumBaslat(no, devam) {
     const d = await dene(api('/api/durum'));
     const ayrinti = epicAyrinti(d ?? {}, no);
     const bilgi = (metin) => { const el = sag.querySelector?.('.karar-durum'); if (el) el.textContent = metin; };
+    const detay = await dene(api('/api/epic?no=' + encodeURIComponent(no)));
+    const bekleyen = (Array.isArray(detay?.kararlar) ? detay.kararlar : []).filter((k) => k && k.iletildi !== true);
+    const satirlar = bekleyen.map((k) => kararSatiri(no, k));
+    let bekleyenBirak = null;
     try {
-      const sonuc = await mdk.terminal.ac({ epic: String(no), istem: ilkIstem(no, ayrinti?.ad ?? ''), devam, cols: 100, rows: 30 });
-      // Terminal Epic gösterilirken bağlandıysa canlı veri zaten akar; değilse (başka Epic açıksa) dokunulmaz
-      if (sonuc?.tamam === false) bilgi(sonuc.hata ?? 'Oturum açılamadı');
-      // Oturum başladı: o Epic açıksa iş dosyası katlanır, terminale yer kalır
-      else if (gorunum.tur === 'epic' && String(gorunum.no) === String(no)) {
-        orta.querySelector?.('wa-details.is-katla')?.removeAttribute('open');
-        // sağ bölme "Oturumu aç" yerine "Devam et" göstersin (terminal yeniden kurulmaz: aynı Epic)
-        await epicGoster(String(no));
+      if (devam && satirlar.length) {
+        // Devam oturumunda kararlar açılış istemine değil, terminalin ilk çıktısından sonra bir kez yazılır.
+        let yazildi = false;
+        bekleyenBirak = mdk.terminal?.veri?.((olay) => {
+          if (yazildi || String(olay?.epic) !== String(no)) return;
+          yazildi = true;
+          mdk.terminal?.yaz?.({ epic: String(no), veri: `${satirlar.join('\r')}\r` }).catch(() => {});
+          kararlariIlet(no, bekleyen);
+          bekleyenBirak?.();
+          bekleyenBirak = null;
+        }) ?? null;
+      }
+      const taban = ilkIstem(no, ayrinti?.ad ?? '');
+      const istem = !devam && satirlar.length ? `${taban}\n\nBekleyen kararlar:\n${satirlar.join('\n')}` : taban;
+      const sonuc = await mdk.terminal.ac({ epic: String(no), istem, devam, cols: 100, rows: 30 });
+      if (sonuc?.tamam === false) {
+        bekleyenBirak?.();
+        bekleyenBirak = null;
+        bilgi(sonuc.hata ?? 'Oturum açılamadı');
+      } else {
+        // Yeni oturumda bekleyenler açılış istemine eklendi: iletilmiş sayılır.
+        if (!devam && satirlar.length) await kararlariIlet(no, bekleyen);
+        // Oturum başladı: o Epic açıksa iş dosyası katlanır, terminale yer kalır
+        if (gorunum.tur === 'epic' && String(gorunum.no) === String(no)) {
+          orta.querySelector?.('wa-details.is-katla')?.removeAttribute('open');
+          // sağ bölme "Oturumu aç" yerine "Devam et" göstersin (terminal yeniden kurulmaz: aynı Epic)
+          await epicGoster(String(no));
+        }
       }
     } catch (e) {
+      bekleyenBirak?.();
+      bekleyenBirak = null;
       bilgi(e?.message ?? String(e));
     }
   }
@@ -446,7 +497,7 @@ export async function ekraniKur({ belge, mdk }) {
       const durumEl = () => sag.querySelector?.('.epic-karar-durum') ?? sag.querySelector?.('.karar-durum');
       yukleniyor(hedef, true);
       kararGonder({ epic: epicNo, tur, metin: kutu?.value ?? '' }, api)
-        .then((sonuc) => {
+        .then(async (sonuc) => {
           const el = durumEl();
           if (!sonuc.tamam) {
             if (el) el.textContent = sonuc.hata;
@@ -456,6 +507,7 @@ export async function ekraniKur({ belge, mdk }) {
           if (kutu) kutu.value = '';
           if (el) el.textContent = 'Karar gönderildi';
           bildir('success', 'Karar gönderildi');
+          await kararIlet(epicNo, sonuc.karar);
         })
         .catch((e) => { const el = durumEl(); if (el) el.textContent = e.message; bildir('danger', e.message); })
         .finally(() => yukleniyor(hedef, false));
@@ -614,10 +666,11 @@ export async function ekraniKur({ belge, mdk }) {
     const epicNo = String(form.dataset.epic ?? '');
     yukleniyor(dugme, true);
     kararGonder({ epic: epicNo, tur: 'yorum', metin: metinAlani?.value ?? '' }, api)
-      .then((sonuc) => {
+      .then(async (sonuc) => {
         bilgi.textContent = sonuc.tamam ? 'Yorum kaydedildi' : sonuc.hata;
         if (sonuc.tamam && metinAlani) metinAlani.value = '';
         sagBildirim({ epic: epicNo, tur: sonuc.tamam ? 'success' : 'danger', metin: sonuc.tamam ? 'Yorum kaydedildi' : sonuc.hata });
+        if (sonuc.tamam) await kararIlet(epicNo, sonuc.karar);
       })
       .catch((e) => { bilgi.textContent = e.message; sagBildirim({ epic: epicNo, tur: 'danger', metin: e.message }); })
       .finally(() => yukleniyor(dugme, false));

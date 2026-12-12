@@ -20,9 +20,23 @@ const hepsiBitti = (e) => Array.isArray(e?.adimlar) && e.adimlar.length > 0 && e
 const epicAsamasi = (e) => (hepsiBitti(e) ? 'tamamlandi' : e.durum ?? (Array.isArray(e.adimlar) && e.adimlar.length > 0 ? 'gelistirme' : null));
 
 export function epicListesi(durum = {}) {
+  const epikler = Array.isArray(durum?.epikler) ? durum.epikler : Array.isArray(durum?.epicler) ? durum.epicler : [];
   return (durum.plan?.kategoriler ?? [])
     .filter(numarali)
-    .map((e) => ({ no: e.no, ad: e.ad, durum: epicAsamasi(e), onayBekliyor: (e.adimlar ?? []).some(onayBekliyor) }))
+    .map((e) => {
+      const ep = epikler.find((x) => String(x?.no) === String(e.no));
+      const kararlar = Array.isArray(ep?.kararlar) ? ep.kararlar : [];
+      const kararBekliyor = kararlar.length
+        ? kararlar.some((k) => k && k.iletildi !== true)
+        : Boolean(ep?.karar) && ep?.alindi !== true;
+      return {
+        no: e.no,
+        ad: e.ad,
+        durum: epicAsamasi(e),
+        onayBekliyor: (e.adimlar ?? []).some(onayBekliyor),
+        kararBekliyor,
+      };
+    })
     .sort((a, b) => Number(b.no) - Number(a.no));
 }
 
@@ -107,6 +121,29 @@ export function tartismaOzetHtml(tartisma = null) {
     : '';
 }
 
+// Karar geçmişi: zaman · tür · metin · iletilme rozeti; kayıt yoksa "Karar yok".
+export function kararGecmisiHtml(kararlar = []) {
+  const liste = Array.isArray(kararlar) ? kararlar.filter(Boolean) : [];
+  if (!liste.length) return '<div class="karar-gecmisi"><p class="bos">Karar yok</p></div>';
+  const satirlar = liste.map((k) => {
+    const zaman = saat(k?.ts);
+    const tur = typeof k?.tur === 'string' ? k.tur : '';
+    const metin = typeof k?.metin === 'string' ? k.metin : '';
+    const rozet = k?.iletildi === true
+      ? '<span class="rozet iletilen">İletildi</span>'
+      : '<span class="rozet bekleyen">Bekliyor</span>';
+    return `<li>${zaman ? `<span class="karar-zaman">${kac(zaman)}</span>` : ''}${tur ? `<span class="karar-tur">${kac(tur)}</span>` : ''}<span class="karar-metin">${kac(metin)}</span>${rozet}</li>`;
+  }).join('');
+  return `<div class="karar-gecmisi"><h3>Karar geçmişi</h3><ul>${satirlar}</ul></div>`;
+}
+
+// Karar tek satırı: karar-bekle çıktısıyla aynı biçim (epic <no> <tür>: <metin>).
+export function kararSatiri(epic, karar) {
+  const metin = typeof karar?.metin === 'string' ? karar.metin.replace(/\r?\n/g, ' ') : '';
+  const bas = `epic ${epic} ${karar?.tur ?? ''}`.replace(/\s+$/, '');
+  return metin === '' ? bas : `${bas}: ${metin}`;
+}
+
 // Sağ bölmedeki Epic karar kutusu: tartışma özeti, tahmini story'ler, etki krokisi, Figma ve onay/ret kontrolleri.
 export function epicKararHtml(epik = null, tartisma = null, { ozet = true } = {}) {
   const { storyler } = cozumAyristir(tartisma);
@@ -132,7 +169,7 @@ export function epicKararHtml(epik = null, tartisma = null, { ozet = true } = {}
 // Sol bölmenin Epic listesi (ekran.mjs de kullanır).
 export const epicListeHtml = (epicler, ayrinti) => {
   if (!epicler.length) return '<p class="bos">Numaralı Epic yok</p>';
-  return `<ul class="liste">${epicler.map((e) => `<li><button type="button" class="epic-sec${ayrinti && String(ayrinti.no) === String(e.no) ? ' secili' : ''}" data-epic="${kac(e.no)}"><strong>${kac(e.ad)}</strong></button>${e.onayBekliyor ? '<span class="rozet">Onay bekliyor</span>' : ''}</li>`).join('')}</ul>`;
+  return `<ul class="liste">${epicler.map((e) => `<li><button type="button" class="epic-sec${ayrinti && String(ayrinti.no) === String(e.no) ? ' secili' : ''}" data-epic="${kac(e.no)}"><strong>${kac(e.ad)}</strong></button>${e.onayBekliyor ? '<span class="rozet">Onay bekliyor</span>' : ''}${e.kararBekliyor ? '<span class="rozet karar-bekliyor">Karar bekliyor</span>' : ''}</li>`).join('')}</ul>`;
 };
 
 const saat = (iso) => {
@@ -304,7 +341,7 @@ const bolumHtml = (ad, icerik) => (icerik
 // plan (isteğe bağlı): { taslak, onayli, tartisma } — /api/epic yanıtının alanları.
 // deterministik (isteğe bağlı): /api/epic `deterministik` özeti; cozum bölümünde sadelik satırının altına çizilir.
 // epik (isteğe bağlı): epicVerisi çıktısı; etki, figma ve senaryo buradan okunur.
-export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '', is = null, plan = null, deterministik = null, epik = null) {
+export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null, kararKutusu = '', is = null, plan = null, deterministik = null, epik = null, kararlar = []) {
   if (!ayrinti) return '<section class="epic-sag"><p class="bos">Bir Epic seç</p></section>';
   const aktif = asamaDizini(ayrinti.durum);
   const asamalar = `<ol class="asamalar">${ASAMALAR.map(([ad], i) => `<li class="${i === aktif ? 'aktif' : i < aktif ? 'tamam' : ''}"><wa-badge variant="${i === aktif ? 'brand' : i < aktif ? 'success' : 'neutral'}">${kac(ad)}</wa-badge></li>`).join('')}</ol>`;
@@ -335,7 +372,7 @@ export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null
     ['etki', etkiBolumHtml(epik)],
     ['storyler', storyler],
     ['tartisma', tartismaHtml(tartisma)],
-    ['karar', `${kararKutusu}${karar}`],
+    ['karar', `${kararKutusu}${kararGecmisiHtml(kararlar)}${karar}`],
   ];
   const dolu = bolumler.filter(([, icerik]) => icerik);
   const gosterge = dolu.length
