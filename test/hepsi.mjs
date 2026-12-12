@@ -34,7 +34,8 @@ const DISARIDA = ['test/hepsi-hizli.test.mjs', // hepsi.mjs'i kendisi koşar (so
   'test/uygulama-gizli-pencere.test.mjs']; // OS odağı ister (masaüstü durumuna bağlı); yalnız kendi adımının (293) kapısında koşar
 
 // E2E: gerçek Electron penceresi açan test (Epic 70)
-const E2E_IZ = new RegExp(['electron' + 'Ac\\(', 'spawn\\(' + 'ELECTRON'].join('|'));
+// e2e testini alt süreç olarak koşan test de (ör. uygulama-temizlik) pencere açar, e2e sayılır
+const E2E_IZ = new RegExp(['electron' + 'Ac\\(', 'spawn\\(' + 'ELECTRON', '-e2e' + '\\.test\\.mjs'].join('|'));
 const e2eMi = (t) => E2E_IZ.test(readFileSync(t, 'utf8'));
 const YOLLAR = (process.env.HEPSI_YOLLAR || '').split(',').map((y) => y.trim().replace(/^\.\//, '')).filter(Boolean);
 const E2E_KOS = process.env.HEPSI_HIZLI !== '1' || YOLLAR.some((y) => y.startsWith('uygulama/'));

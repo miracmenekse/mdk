@@ -1,6 +1,6 @@
 // Node testlerinin ortak yardımcıları: geçici git deposu, sahte opencode/cursor (.mjs), koşturma, metrik, yetim süreç.
 // Sahte betikler .mjs: koşturucular komut .mjs ise node ile başlatır (Windows'ta da çalışır).
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -97,8 +97,32 @@ export const ELECTRON = (() => {
     : process.platform === 'win32' ? join(d, 'electron.exe') : join(d, 'electron');
   return existsSync(y) ? y : null;
 })();
+// Aynı anda iki Electron penceresi birbirini bozar ("Bağlanıyor…"da kalır). hepsi.mjs tek koşu içinde sıraya dizer;
+// paralel story'lerin ayrı regresyonları arasında da tek pencere olsun diye makine çapında kilit. Süreç çıkınca bırakılır.
+const E2E_KILIT = process.env.MDK_E2E_KILIT || join(tmpdir(), 'mdk-e2e-pencere.kilit');
+let e2eKilitte = false;
+async function e2eKilitAl() {
+  if (e2eKilitte) return;
+  for (let i = 0; i < 2400; i++) { // en çok ~10 dk bekler
+    try {
+      writeFileSync(E2E_KILIT, String(process.pid), { flag: 'wx' });
+      e2eKilitte = true;
+      process.on('exit', () => { try { if (readFileSync(E2E_KILIT, 'utf8') === String(process.pid)) unlinkSync(E2E_KILIT); } catch {} });
+      return;
+    } catch {
+      let sahip = 0;
+      try { sahip = Number(readFileSync(E2E_KILIT, 'utf8')); } catch { continue; }
+      let canli = false;
+      try { if (sahip > 0) { process.kill(sahip, 0); canli = true; } } catch (e) { canli = e.code === 'EPERM'; }
+      if (!canli) { try { unlinkSync(E2E_KILIT); } catch {} continue; } // bayat kilit
+      await uyu(250);
+    }
+  }
+  throw new Error('e2e pencere kilidi alınamadı: ' + E2E_KILIT);
+}
 export async function electronAc({ proje, env = {}, kullanici, cwd = join(KOK, 'uygulama'), port, tanimli = true, log = true } = {}) {
   if (!ELECTRON) return null;
+  await e2eKilitAl();
   const PORT = port ?? 9400 + Math.floor(Math.random() * 500);
   const args = ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${kullanici || join(proje || gecici(), '.electron-veri')}`];
   if (process.platform === 'linux') args.push('--no-sandbox');
