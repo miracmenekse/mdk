@@ -303,7 +303,7 @@
     "baslik": "paralel koşularını sınırı model seçimi ile ilgil olmamalı eğer paralel…",
     "not": "paralel koşularını sınırı model seçimi ile ilgil olmamalı eğer paralel yapılabiliyorsa paralel yapacak, eğer pararlel yapamıyorsa yok. modellerde seçtiğim şey 1.model fail alırsa hangi modele geçeceği. bunu düzeltiyoruz şimdi",
     "durum": "bekliyor",
-    "epic": null,
+    "epic": 94,
     "ts": "2026-12-12T20:13:06.596Z"
   }
 ]
