@@ -21,7 +21,7 @@ const YAZMA_KALIPLARI = [
   /writeFileSync\([^)]*(?:PLAN\.md|yapilacaklar\.json|olaylar\.jsonl)/,
 ];
 const KOMUT_YASAK = [
-  { re: /mdk-epic(?:\.mjs)?\s+(?:gelistir|karar|plan-onay)\b/, neden: 'Epic akışı komutları (gelistir, karar, plan-onay) motorundur: planı mdk_plan_gonder ile gönder, onayı kullanıcı verir.' },
+  { re: /mdk-epic(?:\.mjs)?\s+(?:gelistir|karar|plan-onay|iptal)\b/, neden: 'Epic akışı komutları (gelistir, karar, plan-onay, iptal) motorundur: planı mdk_plan_gonder ile gönder, onayı kullanıcı verir.' },
   { re: /\bgit\s+(?:-C\s+\S+\s+)?cherry-pick\b/, neden: 'git cherry-pick yasak: birleştirmeyi mdk-isci yapar.' },
   { re: /\bgit\s+(?:-C\s+\S+\s+)?reset\b[^|;&]*--hard\b/, neden: 'git reset --hard yasak: commit edilmemiş işi siler; geri almayı mdk-geri-al yapar.' },
 ];

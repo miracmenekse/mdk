@@ -22,6 +22,7 @@ import { planStoryleri, hazirCozumBolumu, planiUygula, numaraKaydir } from './md
 import { ongoruOku, seviye, ongoruSatiri, bolumMetni, ORNEK_BOLUM } from './mdk-sadelik.mjs';
 import { denetle } from './mdk-bekci.mjs';
 import { ilklendir, uygula } from './mdk-motor.mjs';
+import { epicIptal } from './mdk-iptal.mjs';
 import { indirge, gecisDenetle } from './mdk-fsm.mjs';
 import { olaylariOku } from './mdk-olay.mjs';
 import { createHash, randomUUID } from 'node:crypto';
@@ -461,6 +462,12 @@ if (komut === 'ac') {
     hata(e.message);
   }
   commitEt(no, 'ana');
+  process.exit(0);
+} else if (komut === 'iptal') {
+  if (argv.length !== 2) kullanim('kullanım: mdk-epic.mjs iptal <no>');
+  const sonuc = await epicIptal(process.cwd(), argv[1]);
+  if (!sonuc || sonuc.ok === false) hata(sonuc?.neden || 'Epic iptal edilemedi');
+  process.stdout.write(`Epic ${argv[1]} iptal edildi\n`);
   process.exit(0);
 } else if (komut === 'durum') {
   if (argv.length > 2) kullanim('kullanım: mdk-epic.mjs durum [no]');

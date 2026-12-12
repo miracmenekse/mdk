@@ -33,7 +33,8 @@ function bolumle(metin) {
       metin: govde,
       epic: b.baslik !== null && EPIC_BASLIK.test(b.baslik),
       adimli: BITMIS_ADIM.test(govde) || ACIK_ADIM.test(govde),
-      bitmis: BITMIS_ADIM.test(govde) && !ACIK_ADIM.test(govde),
+      // İptal edilmiş Epic adımsız olsa da bitmiş sayılır ve arşive taşınır.
+      bitmis: /^\s*-\s+Durum:\s*iptal\s*$/m.test(govde) || (BITMIS_ADIM.test(govde) && !ACIK_ADIM.test(govde)),
       satirlar: b.satirlar,
     };
   });
