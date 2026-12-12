@@ -11,6 +11,7 @@ export const EPIC_GECIS = [
   'inceleme_bekliyor',
   'tamamlandi',
   'arsiv',
+  'iptal',
 ];
 
 export const STORY_GECIS = [
@@ -50,18 +51,24 @@ const HEDEF = {
   // PLAN.md blokları (342): ham metin ve sıra
   plan_bolumu: null,
   plan_sirasi: null,
+  // Epic kararları ve iptal (355)
+  epic_karar_alindi: null,
+  karar_iletildi: null,
+  epic_iptal_edildi: 'iptal',
+  story_iptal_edildi: 'iptal',
 };
 
 // Epic geçiş izinleri: mevcut durum → izinli hedefler.
 const EPIC_IZIN = {
-  analiz: new Set(['tartisma', 'tasarim', 'onay_bekliyor', 'gelistirme']),
-  tartisma: new Set(['tasarim', 'onay_bekliyor', 'gelistirme']),
-  tasarim: new Set(['onay_bekliyor', 'gelistirme']),
-  onay_bekliyor: new Set(['onay_bekliyor', 'gelistirme']), // yeniden gönderim ya da onay
-  gelistirme: new Set(['inceleme_bekliyor', 'tamamlandi']),
-  inceleme_bekliyor: new Set(['tamamlandi', 'gelistirme']),
+  analiz: new Set(['tartisma', 'tasarim', 'onay_bekliyor', 'gelistirme', 'iptal']),
+  tartisma: new Set(['tasarim', 'onay_bekliyor', 'gelistirme', 'iptal']),
+  tasarim: new Set(['onay_bekliyor', 'gelistirme', 'iptal']),
+  onay_bekliyor: new Set(['onay_bekliyor', 'gelistirme', 'iptal']), // yeniden gönderim ya da onay
+  gelistirme: new Set(['inceleme_bekliyor', 'tamamlandi', 'iptal']),
+  inceleme_bekliyor: new Set(['tamamlandi', 'gelistirme', 'iptal']),
   tamamlandi: new Set(['arsiv', 'inceleme_bekliyor']),
   arsiv: new Set(),
+  iptal: new Set(),
 };
 
 // Story geçiş izinleri: mevcut durum → izinli hedefler. Terminal durumlar boştur.
@@ -86,6 +93,7 @@ const PLAN_DURUM = {
   inceleme_bekliyor: 'gelistirme',
   tamamlandi: 'gelistirme',
   arsiv: 'gelistirme',
+  iptal: 'iptal',
 };
 
 export function planDurumu(ic) {
@@ -102,7 +110,7 @@ const sayi = (x) => {
 
 function epicTamam(durum, epicNo) {
   const epic = kayit(durum.epicler, epicNo);
-  if (!epic) return;
+  if (!epic || epic.durum === 'iptal') return;
   const storyler = (epic.storyler || []).map((n) => kayit(durum.storyler, n)).filter(Boolean);
   const bitti = storyler.length > 0 && storyler.every((s) => s.durum === 'gecti' || s.durum === 'birlesti');
   if (!bitti) return;
@@ -136,6 +144,38 @@ function uygula(durum, olay) {
     epic.inceleme = { story: sayi(veri.story), uyum };
     if (uyum !== null && uyum < 80 && epic.durum === 'tamamlandi') epic.durum = 'inceleme_bekliyor';
     else if (uyum !== null && uyum >= 80 && epic.durum === 'inceleme_bekliyor') epic.durum = 'tamamlandi';
+    return;
+  }
+
+  // Epic kararları ve iptal (355)
+  if (tur === 'epic_karar_alindi') {
+    const epic = kayit(durum.epicler, no);
+    if (!epic) return;
+    if (!Array.isArray(epic.kararlar)) epic.kararlar = [];
+    epic.kararlar.push({ ts: veri.ts ?? olay.ts ?? null, tur: veri.tur ?? null, metin: veri.metin ?? null, iletildi: false });
+    return;
+  }
+
+  if (tur === 'karar_iletildi') {
+    const epic = kayit(durum.epicler, no);
+    if (!epic || !Array.isArray(epic.kararlar)) return;
+    const ts = veri.ts ?? null;
+    const k = epic.kararlar.find((x) => x.ts === ts);
+    if (k) k.iletildi = true;
+    return;
+  }
+
+  if (tur === 'epic_iptal_edildi') {
+    const epic = kayit(durum.epicler, no);
+    if (!epic || !EPIC_IZIN[epic.durum]?.has('iptal')) return;
+    epic.durum = 'iptal';
+    return;
+  }
+
+  if (tur === 'story_iptal_edildi') {
+    const story = kayit(durum.storyler, no);
+    if (!story || !STORY_IZIN[story.durum]?.has('iptal')) return;
+    story.durum = 'iptal';
     return;
   }
 

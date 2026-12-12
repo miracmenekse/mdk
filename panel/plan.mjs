@@ -163,6 +163,7 @@ export function parse(text) {
 export function epicDurum(kat) {
   if (!kat || typeof kat !== 'object') return 'analiz';
   const adimlar = Array.isArray(kat.adimlar) ? kat.adimlar : [];
+  if (kat.durum === 'iptal') return 'iptal';
   if (adimlar.length > 0 && adimlar.every((a) => a && a.bitti)) return 'tamamlandi';
   if (kat.durum) return kat.durum;
   if (adimlar.length > 0) return 'gelistirme';
