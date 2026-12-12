@@ -536,7 +536,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `uygulama/ayar.mjs:8-27`: `ayarOku` `paralelTavan` döner (pozitif tam sayı değilse 5; dosya yok/bozuksa da 5), `ayarYaz` verilmeyen `paralelTavan`'ı eski değeriyle korur (otomatikKosu kalıbı). `uygulama/ana.mjs:122-127`: `kosuYoneticisi({... tavan: () => ayarOku(ayarDosyasi()).paralelTavan })`.
   - Kapı: `node test/paralel-tavan-ayar.test.mjs`
 
-- [ ] 375. koşu yöneticisi: paralellik model sayısına değil verilen tavana bağlı (varsayılan 5)
+- [x] 375. koşu yöneticisi: paralellik model sayısına değil verilen tavana bağlı (varsayılan 5)
   - Kabul: Verilen tek modelli planda dosyaları çakışmayan 3 story ve tavan 3, olunca koştur denir, beklenen üçü aynı anda başlar; Verilen tavan 2 ve çakışmayan 3 story, olunca koştur denir, beklenen 2'si başlar, üçüncüsü biri bitince başlar; Verilen tavan verilmemiş ve tek modelli planda çakışmayan 6 story, olunca koştur denir, beklenen 5'i başlar, altıncısı sırada bekler.
   - Kabul onayı: evet
   - Ne: `uygulama/kosu.mjs:33`: `paralelTavan` içe aktarımı ve yedeği silinir. `uygulama/kosu.mjs:82-96`: `kosuYoneticisi` parametresine `tavan = () => 5` eklenir. `uygulama/kosu.mjs:305-316`: `baslatilabilir(plan, sira, [...calisanlar.keys()], Number(tavan()) || 5)`. `mdk-bagimsiz.mjs:1-3,77-89`: `paralelTavan` silinir, `baslatilabilir` varsayılan tavanı `Infinity`, kullanılmayan `modelListesi`/`planSatiri` içe aktarımı ve başlık yorumundaki "model tavanı" kalkar. Kapı `test/uygulama-kosu-paralel.test.mjs`'teki sahte `isciBetigi`/`adimBetigi` kalıbını (`.basladi-<no>`, `.sal-<no>`) kullanır.
