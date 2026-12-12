@@ -14,6 +14,8 @@ export const SERBEST_MODELLER = [
   'opencode/deepseek-v4.1-flash-free',
   'opencode/nemotron-3.5-lightning-free',
   'opencode/big-pickle',
+  // OpenCode Go (ücretli abonelik): ücretsiz kota dolunca kullanılır
+  'opencode-go/deepseek-v4.1-flash',
 ];
 
 const GOREV = /^Görev\s+([^:]+):\s*(.*)$/;

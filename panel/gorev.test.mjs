@@ -53,8 +53,9 @@ const serbest = [
   'opencode/deepseek-v4.1-flash-free',
   'opencode/nemotron-3.5-lightning-free',
   'opencode/big-pickle',
+  'opencode-go/deepseek-v4.1-flash',
 ];
-assert.equal(SERBEST_MODELLER.length, 12, 'serbest listede 12 model olmalı');
+assert.equal(SERBEST_MODELLER.length, 13, 'serbest listede 13 model olmalı');
 assert.ok(SERBEST_MODELLER.includes('opencode/big-pickle'), 'big-pickle listede olmalı');
 assert.deepEqual(SERBEST_MODELLER, serbest, 'serbest liste verilen sırayla olmalı');
 
