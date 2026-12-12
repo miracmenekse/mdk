@@ -447,7 +447,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: analiz
 
 ## Epic 78 — pano ekranına MDK amblemi koy
-- Durum: analiz
+- Durum: iptal
 
 ## Epic 79 — Epic ekranı kararları uçtan uca ve Epic iptali
 - Durum: gelistirme

@@ -1418,3 +1418,5 @@
 {"seq":1418,"ts":1797084714925,"tur":"plan_bolumu","varlik":"plan","veri":{"kimlik":"epic:91","metin":"## Epic 91 — Epic iptal penceresi kapanmıyor\n- Durum: tasarim\n\n"},"aktor":"yz","anahtar":"plan_bolumu:epic:91:edc078b8-0fae-4cdd-8ae6-4f0f7ef33ed5"}
 {"seq":1419,"ts":1797087080521,"tur":"karar_verildi","varlik":"epic","veri":{"no":91},"aktor":"goc","anahtar":"goc:karar:91"}
 {"seq":1420,"ts":1797087080594,"tur":"plan_gonderildi","varlik":"epic","veri":{"no":91,"ozet":"d0433a84bb15065a91a31d325b3125e2058f533c8f81277d2eb4df84a83aaa17"},"aktor":"yz","anahtar":"plan_gonderildi:91:7e01d99b-117d-4142-8c96-fcc56c66f781"}
+{"seq":1421,"ts":1797100909795,"tur":"epic_iptal_edildi","varlik":"epic","veri":{"no":78},"aktor":"kod","anahtar":"epic_iptal_edildi:78:4c80d736-1dc9-4410-a892-05a50f1c5498"}
+{"seq":1422,"ts":1797100909803,"tur":"plan_bolumu","varlik":"plan","veri":{"kimlik":"epic:78","metin":"## Epic 78 — pano ekranına MDK amblemi koy\n- Durum: iptal\n\n"},"aktor":"kod","anahtar":"plan_bolumu:epic:78:23b75d44-03d8-4f41-a066-f965318992c8"}
