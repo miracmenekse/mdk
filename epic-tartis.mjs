@@ -1,7 +1,7 @@
 // Epic (<no>) için personaların üç turlu tartışması: Değerlendirme → Tartışma → Uzlaşı.
 // Her persona kendi opencode oturumunda görüşür; çıktı epic/<no>/tartisma.json'a yazılır
 // ve her yanıttan sonra güncellenir. Kullanım:
-//   node epic-tartis.mjs <no> [--persona "Ad1,Ad2"] [--neden "<metin>"]
+//   node epic-tartis.mjs <no> [--agirlik "Ad=N,..."] [--persona "Ad1,Ad2"] [--odak "Ad"] [--neden "<metin>"]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
@@ -13,10 +13,12 @@ const no = arglar[0];
 let personaFiltre = null;
 let neden = '';
 let odakArg = null;
+let agirlikArg = null;
 for (let i = 1; i < arglar.length; i++) {
   if (arglar[i] === '--persona') personaFiltre = (arglar[++i] || '').split(',').map((s) => s.trim()).filter(Boolean);
   else if (arglar[i] === '--neden') neden = arglar[++i] || '';
   else if (arglar[i] === '--odak') odakArg = arglar[++i] || '';
+  else if (arglar[i] === '--agirlik') agirlikArg = arglar[++i] || '';
 }
 
 const OC = ocSec();
@@ -76,7 +78,7 @@ async function cagir(istem, sira) {
 }
 
 async function ana() {
-  if (!no) return cik2('kullanım: node epic-tartis.mjs <no> [--persona "Ad1,Ad2"] [--neden "<metin>"]');
+  if (!no) return cik2('kullanım: node epic-tartis.mjs <no> [--agirlik "Ad=N,..."] [--persona "Ad1,Ad2"] [--odak "Ad"] [--neden "<metin>"]');
   const isYolu = join('epic', no, 'is.md');
   if (!existsSync(isYolu)) return cik2(`epic/${no}/is.md yok`);
   const is = readFileSync(isYolu, 'utf8').trim();
@@ -104,15 +106,47 @@ async function ana() {
   } catch {}
   if (!modeller.length) return cik2("PLAN.md'de 'Görev persona:' ya da 'Modeller:' satırı yok");
 
-  let seciliOdak = null;
-  if (odak) {
-    const bulunan = personalar.find((p) => p.ad.toLowerCase() === odak.toLowerCase());
-    if (bulunan) {
-      seciliOdak = { ad: bulunan.ad, carpan: 3 };
-    } else {
-      console.warn(`UYARI: '${odak}' adında persona bulunamadı, varsayılan eşit ağırlık uygulanacak.`);
+  // Ağırlıklar: --agirlik doğrudan; yoksa --persona (listede olmayan ×0) ve --odak (×3) ile geriye uyumlu.
+  const agirliklar = new Map();
+  if (agirlikArg) {
+    for (const parca of agirlikArg.split(',')) {
+      const [ad, deger] = parca.split('=').map((s) => s.trim());
+      if (!ad) continue;
+      const n = Number(deger);
+      agirliklar.set(ad, Number.isFinite(n) ? n : 1);
+    }
+  } else {
+    for (const p of personalar) agirliklar.set(p.ad, 1);
+    if (odak) {
+      const bulunan = personalar.find((p) => p.ad.toLowerCase() === odak.toLowerCase());
+      if (bulunan) agirliklar.set(bulunan.ad, 3);
+      else console.warn(`UYARI: '${odak}' adında persona bulunamadı, varsayılan eşit ağırlık uygulanacak.`);
     }
   }
+  for (const p of personalar) if (!agirliklar.has(p.ad)) agirliklar.set(p.ad, 1);
+
+  let seciliOdak = null;
+  if (!agirlikArg && odak) {
+    const bulunan = personalar.find((p) => p.ad.toLowerCase() === odak.toLowerCase() && (agirliklar.get(p.ad) ?? 1) > 0);
+    if (bulunan) seciliOdak = { ad: bulunan.ad, carpan: 3 };
+  }
+
+  // ×0 olanlar elenir; en az 2 persona kalmalı.
+  const aktif = personalar.filter((p) => (agirliklar.get(p.ad) ?? 1) > 0);
+  if (aktif.length < 2) {
+    return cik2(`en az 2 persona gerekli (×0 olmayan); seçili: ${aktif.map((p) => p.ad).join(', ') || 'yok'}`);
+  }
+
+  // Yüzdeler: en büyük kalan yöntemiyle toplam tam 100'e yuvarlanır.
+  const toplamCarpan = aktif.reduce((t, p) => t + agirliklar.get(p.ad), 0);
+  const ham = aktif.map((p) => (agirliklar.get(p.ad) / toplamCarpan) * 100);
+  const yuzdeler = ham.map((x) => Math.floor(x));
+  const kalanPuan = 100 - yuzdeler.reduce((a, b) => a + b, 0);
+  const kesirli = ham
+    .map((x, i) => ({ i, kesir: x - Math.floor(x) }))
+    .sort((a, b) => b.kesir - a.kesir);
+  for (let k = 0; k < kalanPuan; k++) yuzdeler[kesirli[k % kesirli.length].i]++;
+  const personalarAgirlikli = aktif.map((p, i) => ({ ad: p.ad, carpan: agirliklar.get(p.ad), yuzde: yuzdeler[i] }));
 
   // Çıktı dosyası: her yanıttan sonra yeniden yazılır; durum başta 'suruyor'.
   ciktiYolu = join('epic', no, 'tartisma.json');
@@ -123,7 +157,7 @@ async function ana() {
     neden,
     odak: seciliOdak,
     durum: 'suruyor',
-    personalar: personalar.map((p) => ({ ad: p.ad })),
+    personalar: personalarAgirlikli,
     turlar: [],
     cozum: null,
     ts: '',
@@ -134,8 +168,8 @@ async function ana() {
   // Tur 1: Değerlendirme — bağımsız ilk görüş; işi YALNIZ kendi merceğiyle değerlendirir.
   const tur1Istem = (p) => `Sen "${p.ad}" personasısın. Optimize ettiğin: ${p.optimize}. Körlüğün (bilerek göz ardı et): ${p.korluk}. Sorduğun mercek sorusu: ${p.soru}\n\n` +
     `Bağımsız ilk görüş: diğer personaların kim olduğunu ya da ne diyeceğini varsayma; yalnız kendi merceğinle yaz.\n\n` +
-    `Aşağıdaki işi YALNIZ kendi merceğinle değerlendir: etki, gereksinim, endişe. En çok 120 kelime. Kod ya da dosya değiştirme, yalnız değerlendirmeni yaz.\n\nİş:\n${is}`;
-  const tur1 = await Promise.all(personalar.map((p, i) => cagir(tur1Istem(p), i).then((r) => ({ p, i, ...r }))));
+    `Aşağıdaki işi YALNIZ kendi merceğinle değerlendir: etki, gereksinim, endişe. En çok 60 kelime. Kod ya da dosya değiştirme, yalnız değerlendirmeni yaz.\n\nİş:\n${is}`;
+  const tur1 = await Promise.all(aktif.map((p, i) => cagir(tur1Istem(p), i).then((r) => ({ p, i, ...r }))));
   const gecerli = tur1.filter((r) => r.metin);
   sonuc.turlar.push({ tur: 1, ad: 'Değerlendirme', mesajlar: gecerli.map((r) => ({ persona: r.p.ad, model: r.model, metin: r.metin })) });
   yaz();
@@ -148,7 +182,7 @@ async function ana() {
     if (oncekiler.length > 0) {
       istem += `\n\nTur 2 (Tartışma — senden önceki yanıtlar):\n\n${oncekiler.map((m) => `${m.persona}: ${m.metin}`).join('\n\n')}`;
     }
-    istem += `\n\nkatıldığın, itiraz ettiğin ve fikrini değiştirdiğin noktayı yaz. En çok 120 kelime. Kod ya da dosya değiştirme, yalnız metnini yaz.`;
+    istem += `\n\nkatıldığın, itiraz ettiğin ve fikrini değiştirdiğin noktayı yaz. En çok 60 kelime. Kod ya da dosya değiştirme, yalnız metnini yaz.`;
     return istem;
   };
   const tur2Mesajlar = [];
@@ -164,17 +198,21 @@ async function ana() {
   }
 
   // Tur 3: Uzlaşı — tek çağrı; tarafsız moderatör yanıtı belli başlıklarla verir.
-  let odakMetni = '';
-  if (seciliOdak) {
-    odakMetni = `\n\nÖNEMLİ (AĞIRLIKLI KARAR MOTORU): Bu iş için stratejik odak persona "${seciliOdak.ad}" olarak belirlenmiştir (çarpan: 3 kat / ×3 ağırlık).\n` +
-      `Nihai "## Çözüm" ve "## Tahmini story listesi" çıktısında "${seciliOdak.ad}" personasının öneri ve önceliklerine 3 kat ağırlık vererek kazanan öneriyi belirle.\n` +
-      `MUTLAK EMNİYET KURALI: Kırmızı kapı (red gate), model/kota yetersizliği ve bloklayıcı teknik riskler hiçbir ağırlıkla bastırılamaz! Bir emniyet riski varsa, odak persona ağırlığı ne olursa olsun "## Çözüm"ün en başında belirgin bir emniyet uyarısı olarak yer almalıdır.`;
-  }
+  const agirlikTablosu = personalarAgirlikli.map((p) => `${p.ad}: %${p.yuzde} (×${p.carpan})`).join('\n');
+  const odakNotu = seciliOdak
+    ? `\n\nOdak persona: ${seciliOdak.ad} (×${seciliOdak.carpan}); öneri ve öncelikleri bu çarpanla ağırlıklandırılır.`
+    : '';
   const turBloklari = sonuc.turlar.map((t) => `## Tur ${t.tur} (${t.ad})\n\n${t.mesajlar.map((m) => `${m.persona}: ${m.metin}`).join('\n\n')}`).join('\n\n');
-  const tur3Istem = `Tarafsız moderatörsün; iş ve iki turun tüm metinleri aşağıda. Ortak uzlaşı metni yaz; yanıtın TAM ŞU başlıkları bu sırayla içersin:\n` +
-    `## Çözüm\n## UI/UX etkisi\n## Entegrasyon\n## Anlaşmazlıklar ve açık sorular\n## Tahmini story listesi\n\n` +
-    `Görüş ayrılıklarını ve kimlerin hangi noktada ayrıştığını persona adlarıyla (${gecerli.map((r) => r.p.ad).join(', ')}) açıkça an.\n\nİş:\n${is}\n\n${turBloklari}${odakMetni}`;
-  const tur3 = await cagir(tur3Istem, personalar.length);
+  const tur3Istem = `Tarafsız moderatörsün; iş ve iki turun tüm metinleri aşağıda.\n\n` +
+    `AĞIRLIK TABLOSU (persona: yüzde (çarpan)):\n${agirlikTablosu}\n\n` +
+    `Karar kuralı: çatışmada yüksek ağırlık kazanır; emniyet riskleri (kırmızı kapı, kota, bloklayıcı teknik risk) hiçbir ağırlıkla bastırılamaz.\n\n` +
+    `Ortak uzlaşı metni yaz; yanıtın TAM ŞU başlıkları bu sırayla içersin:\n` +
+    `## Sentez\n(en çok 5 madde)\n` +
+    `## Kritik cümleler\nHer persona için \`Ad: "alıntı"\` biçiminde, sonucu etkileyen tek cümle.\n` +
+    `## Tahmini story listesi\n` +
+    `## Açık sorular\n(en çok 2)\n\n` +
+    `Görüş ayrılıklarını ve kimlerin hangi noktada ayrıştığını persona adlarıyla (${gecerli.map((r) => r.p.ad).join(', ')}) açıkça an.\n\nİş:\n${is}\n\n${turBloklari}${odakNotu}`;
+  const tur3 = await cagir(tur3Istem, aktif.length);
   if (!tur3.metin) { sonuc.durum = 'yetersiz'; yaz(); console.log(ciktiYolu); return 1; }
   sonuc.cozum = { model: tur3.model, metin: tur3.metin };
   sonuc.durum = 'bitti';
