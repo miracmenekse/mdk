@@ -469,7 +469,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - `panel/plan.mjs:163-170`: `epicDurum` önce `kat.durum === 'iptal'`'e bakar.
   - Kapı: `node test/epic-iptal-fsm.test.mjs`. Senaryo 9, 14 ve 17 elle kurulan olay dizileriyle denetlenir; ayrıca `epicDurum({durum:'iptal', adimlar:[{bitti:true}]}) === 'iptal'` denetlenir.
 
-- [ ] 356. Sunucu: karar olayı ve is.md kaydı, iletim kaydı, çift iletim önlemi
+- [x] 356. Sunucu: karar olayı ve is.md kaydı, iletim kaydı, çift iletim önlemi
   - Bağlı: 355
   - Kabul: Verilen geçici bir depo ve analizdeki bir Epic, olunca `/api/karar`'a `{epic, tur:'yorum', metin}` gönderilir, beklenen tek yeni commit'te `.mdk/olaylar.jsonl`'a `epic_karar_alindi` yazılır ve `epic/<no>/is.md` sonundaki `## Kararlar` bölümüne (yoksa açılır) `- YYYY-AA-GG SS:DD · yorum: <metin>` satırı eklenir; Verilen aynı Epic, olunca sırayla notlu `red`, `onay` ve `figma` kararları gönderilir, beklenen her biri için olay ve is.md satırı yazılır ve Epic durumu değişmez; Verilen kaydedilmiş bir karar, olunca `/api/karar-iletildi {epic, ts}` çağrılır, beklenen `karar_iletildi` olayı yazılır ve `/api/epic?no=` yanıtındaki `kararlar` kaydı `iletildi:true` olur; Verilen iptal edilmiş bir Epic, olunca `/api/karar` ile karar gönderilir, beklenen 404 döner, iletide `iptal` geçer ve olay yazılmaz; Verilen terminale iletilmiş (`iletildi`) bir karar, olunca `karar-bekle --bir-kez` koşar, beklenen o karar basılmaz
   - Kabul onayı: evet
