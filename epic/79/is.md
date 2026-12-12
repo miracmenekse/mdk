@@ -29,3 +29,8 @@ Sadelik öngörüsü: orta · kullanıcıya yeni 3 · kod ~500 satır, +1 dosya,
 - Kullanıcıya yeni: ekran 0, düğme/karar 1, terim 1, durum 1 (adlar: "Epic'i iptal et" düğmesi + onay penceresi; terim "İptal"; Epic durumu `iptal`; Karar geçmişi satırlarında "İletildi"/"Bekliyor" rozeti ve listede "Karar bekliyor" rozeti mevcut karar kutusunun parçası)
 - Kod: dosya 14, satır ~500, yeni dosya 1 (`mdk-iptal.mjs`), yeni bağımlılık 0
 - Sadeleştirme: iptal mantığı tek işlevde (`epicIptal`), CLI ve sunucu onu çağırır; karar iletimi mevcut `terminal.yaz` + `yazVeUygula` ile, yeni kanal yok; olay günlüğü doğruluk kaynağı, `etki/kararlar.jsonl` yalnız geriye uyum için kalır ve tüm oturumlar uygulama terminaline geçince kaldırılabilir (ayrı iş). Doğrulama: her story kapısı, Epic sonunda tam `node test/hepsi.mjs`, gerçek uygulamada yorum iletimi ve deneme Epic iptali ekran görüntüsüyle.
+
+## Sadelik raporu
+Sadelik raporu: öngörü orta → gerçek kod düşük · dosya 14→4, satır ~500→95, yeni dosya 1→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 1, terim 1, durum 1 (adlar: "Epic'i iptal et" düğmesi + onay penceresi; terim "İptal"; Epic durumu `iptal`; Karar geçmişi satırlarında "İletildi"/"Bekliyor" rozeti ve listede "Karar bekliyor" rozeti mevcut karar kutusunun parçası)
+- Büyüyen dosya: .mdk/olaylar.jsonl, uygulama/ekran/ekran.mjs
