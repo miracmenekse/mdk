@@ -1549,3 +1549,5 @@
 {"seq":1549,"ts":1797106397287,"tur":"pano_epic_baglandi","varlik":"pano","veri":{"id":41,"epic":94},"aktor":"insan","anahtar":"pano_epic_baglandi:c3288705-57bf-4ba4-acd0-e3f1f4231510"}
 {"seq":1550,"ts":1797107373731,"tur":"epic_karar_alindi","varlik":"epic","veri":{"no":"94","tur":"onay","metin":"","ts":1797107371118},"aktor":"insan","anahtar":"epic_karar_alindi:94:1797107371118"}
 {"seq":1551,"ts":1797107376407,"tur":"karar_iletildi","varlik":"epic","veri":{"no":"94","ts":1797107371118},"aktor":"insan","anahtar":"karar_iletildi:94:1797107371118"}
+{"seq":1552,"ts":1797107406870,"tur":"plan_gonderildi","varlik":"epic","veri":{"no":94,"ozet":"f0b95ccf5bac19f61b6c3f83ce45148236f5fcfab9bd13b9494eeaffdd2bdb64"},"aktor":"yz","anahtar":"plan_gonderildi:94:732a9198-a0a1-4751-8f01-52fa9b52b8c7"}
+{"seq":1553,"ts":1797107406879,"tur":"plan_bolumu","varlik":"plan","veri":{"kimlik":"epic:94","metin":"## Epic 94 — paralel koşularını sınırı model seçimi ile ilgil olmamalı eğer paralel…\n- Durum: tasarim\n\n"},"aktor":"yz","anahtar":"plan_bolumu:epic:94:7a93ef79-80ef-44ad-bf58-092d45a13b63"}
