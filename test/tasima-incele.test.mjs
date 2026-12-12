@@ -34,7 +34,7 @@ function depo(y1, y2) {
   writeFileSync(join(R, 'x.txt'), 'x\n'); g('add', '-A'); g('commit', '-qm', 'adım 1: Bir (m/a, deneme 1)');
   return R;
 }
-const kos = (R, n) => spawnSync(process.execPath, [INCELE, String(n)], { cwd: R, encoding: 'utf8', env: { HOME: T, PATH: BIN, STUB_DIR: T, MDK_OPENCODE: 'opencode', POLL: '1' } });
+const kos = (R, n) => spawnSync(process.execPath, [INCELE, String(n)], { cwd: R, encoding: 'utf8', env: { HOME: T, PATH: BIN, STUB_DIR: T, MDK_OPENCODE: 'opencode', POLL: '1', ...(process.env.ELECTRON_RUN_AS_NODE ? { ELECTRON_RUN_AS_NODE: process.env.ELECTRON_RUN_AS_NODE } : {}) } });
 const kayit = (R) => (existsSync(join(R, 'metrikler.jsonl')) ? readFileSync(join(R, 'metrikler.jsonl'), 'utf8') : '');
 
 try {
