@@ -123,6 +123,37 @@ Since Epic 74 an engine drives the flow: every change is written to an event log
 
 A red gate goes to "Failure decision" and returns to "Write the code" with a new attempt. A green gate merges to main. The watchdog that measures drift between events and files and the AI share (`node mdk-bekci.mjs`) is deterministic too. Interactive version linked to the code: `docs/diyagram/is-akisi.en.html`.
 
+**Step by step.** The AI's share comes down to three places: it writes the plan, writes the gate test when one is missing, and writes the code. Everything else is deterministic, and no AI output reaches the next step without passing a code check. (The table splits the diagram's boxes more finely; "If red" is tagged "rules first · AI fallback" in the diagram, and the model's share is in the advisory list below.)
+
+| # | Step | Who |
+|---:|---|---|
+| 1 | Board record | Deterministic |
+| 2 | Epic opened | Deterministic |
+| 3 | Plan | AI |
+| 4 | Plan approval | Human |
+| 5 | Plan validation and story writing | Deterministic |
+| 6 | Ordering | Deterministic |
+| 7 | Worktree | Deterministic |
+| 8 | Preconditions | Deterministic |
+| 9 | Gate test | AI, accepted by code |
+| 10 | Code | AI |
+| 11 | Verification | Deterministic |
+| 12 | If red | Deterministic |
+| 13 | Merge | Deterministic |
+| 14 | Epic end | Deterministic |
+
+- **Single source of state:** `.mdk/olaylar.jsonl`. The `[x]` and `- Durum:` lines in `PLAN.md`, the board state and the archive are all generated from these events (`mdk-fsm.mjs`, `mdk-izdusum.mjs`).
+- **Single approval:** approving the plan is also the acceptance approval for every story. The planner cannot write this approval itself; `plan-onay` is closed to it (`mdk-koruma.mjs`).
+
+Story 355's commits prove it (2026-12-12): only two commits belong to the AI, `08863e2` (story 355 gate) and `dd26628` (story 355, attempt 1). The commit that follows them, `f14c231` (story 355: `[x]` marked, parallel), was written by code and touched only `.mdk/olaylar.jsonl` and `PLAN.md`.
+
+**Where the AI only advises.** None of these stop the run or change the exit code:
+
+- **Judge:** if the gate file tags every scenario, the model is never called. This happened on story 355; the run log says "hakem: geçti (senaryo eşleme: 3 senaryo kapıda; model çağrılmadı)" (`mdk-adim.mjs`, `.mdk-log/isci-355.log`).
+- **Decision model:** when every model has failed, a rule table classifies the cause first, and the model is asked only if no rule matches (`mdk-sinif.mjs`).
+- **Persona discussion:** runs only when the user asks for it.
+- **Epic-end review:** if `Görev inceleme:` is defined, the model reads the last story's diff; code parses the 0–100 score, and below 80 the Epic becomes "inceleme bekliyor" (review pending) (`mdk-fsm.mjs`, `mdk-incele.mjs`).
+
 ### From chat to delivery: the end-to-end flow (Orca path)
 
 Everything that happens in the system from the moment you type a request in chat until you get the finished work. Dashed arrows are replies or results. `alt` blocks show the possible outcomes.
@@ -369,3 +400,4 @@ Contribution rules are in `CLAUDE.md` (Turkish). In short: a story is a vertical
 | — | 2026-12-05 | Architecture, end-to-end flow and story states shown as Archify diagrams (SVG); sources in `docs/diyagram/` |
 | — | 2026-12-05 | Desktop app (Epic 61, `uygulama/`) and a new README landing: overview diagram, status table and contents at the top |
 | — | 2026-12-09 | Deterministic engine (Epic 74) and a whole-workflow diagram: every box is tagged deterministic, rules first or AI (`docs/diyagram/is-akisi.*`) |
+| — | 2026-12-12 | Step-by-step workflow: a who-does-what table for the 14 steps, the single source of state and the single approval; the three places AI produces content, plus advisory-only AI places, documented with story 355's commits |

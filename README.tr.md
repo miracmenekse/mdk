@@ -121,6 +121,37 @@ Epic 74'ten beri akışı bir motor yürütür: her değişiklik olay günlüğ�
 
 Kırmızı kapı "Başarısızlık kararı"na gider ve oradan yeni bir denemeyle "Kodu yaz"a döner. Yeşil kapı ana dala birleşir. Koşu sırasında bekçinin olaylarla dosyalar arasındaki farkı ve YZ payını (`node mdk-bekci.mjs`) ölçmesi de deterministiktir. Koda bağlantılı etkileşimli sürüm: `docs/diyagram/is-akisi.tr.html`.
 
+**Serüven adım adım.** YZ payı üç yerde toplanır: planı yazar, eksikse kapı testini yazar ve kodu yazar. Geri kalan her şey deterministiktir ve her YZ çıktısı bir kod denetiminden geçmeden sonraki adıma giremez. (Tablo diyagramdaki kutuları daha ince gruplar; "Kırmızıysa" adımı diyagramda "kural önce · YZ yedek" etiketlidir ve modelin payı aşağıdaki danışmanlık listesindedir.)
+
+| # | Adım | Kim |
+|---:|---|---|
+| 1 | Pano kaydı | Deterministik |
+| 2 | Epic açılışı | Deterministik |
+| 3 | Plan | YZ |
+| 4 | Plan onayı | İnsan |
+| 5 | Plan doğrulama ve story yazımı | Deterministik |
+| 6 | Sıralama | Deterministik |
+| 7 | Worktree | Deterministik |
+| 8 | Ön koşullar | Deterministik |
+| 9 | Kapı testi | YZ, kodla kabul |
+| 10 | Kod | YZ |
+| 11 | Doğrulama | Deterministik |
+| 12 | Kırmızıysa | Deterministik |
+| 13 | Birleştirme | Deterministik |
+| 14 | Epic sonu | Deterministik |
+
+- **Durumun tek kaynağı:** `.mdk/olaylar.jsonl` dosyasıdır. `PLAN.md`'deki `[x]` ve `- Durum:` satırları, pano durumu ve arşiv bu olaylardan üretilir (`mdk-fsm.mjs`, `mdk-izdusum.mjs`).
+- **Tek onay:** Plan onayı aynı zamanda bütün story'lerin kabul onayıdır. Planlayıcı bu onayı kendi yazamaz; `plan-onay` komutu ona kapalıdır (`mdk-koruma.mjs`).
+
+Bunun bugünkü kanıtı story 355'in commit geçmişi (2026-12-12): YZ'ye ait yalnız iki commit var, `08863e2` (adım 355 kapısı) ve `dd26628` (adım 355, deneme 1). Onları izleyen `f14c231` (adım 355: `[x]` işaretlendi, paralel) kodun yazdıdır ve yalnız `.mdk/olaylar.jsonl` ile `PLAN.md` değişmiştir.
+
+**YZ'nin danışmanlık yaptığı yerler.** Bunlar koşuyu durdurmaz ve çıkış kodunu değiştirmez:
+
+- **Hakem:** Kapı dosyası her senaryoyu etiketliyorsa model hiç çağrılmaz. Story 355'te bu durum oluştu; koşu günlüğü "hakem: geçti (senaryo eşleme: 3 senaryo kapıda; model çağrılmadı)" diyor (`mdk-adim.mjs`, `.mdk-log/isci-355.log`).
+- **Karar modeli:** Tüm modeller başarısız olunca nedeni önce kural tablosu sınıflandırır, eşleşmezse modele sorulur (`mdk-sinif.mjs`).
+- **Persona tartışması:** Yalnız kullanıcı istediğinde çalışır.
+- **Epic sonu incelemesi:** `Görev inceleme:` tanımlıysa model son story'nin diff'ini okur; 0–100 puanı kodu ayrıştırır ve 80'in altındaysa Epic "inceleme bekliyor" olur (`mdk-fsm.mjs`, `mdk-incele.mjs`).
+
 ### Sohbetten teslime: uçtan uca akış (Orca yolu)
 
 Sohbette işi yazdığın andan işi teslim aldığın ana kadar sistemde olan her şey. Kesik çizgili oklar yanıt ya da sonuçtur. `alt` blokları farklı sonuçları gösterir.
@@ -367,3 +398,4 @@ Katkı kuralları `CLAUDE.md`'de. Kısaca: story bir dikey dilimdir (1-3 dosya, 
 | — | 2026-12-05 | Mimari, uçtan uca akış ve story durumları Archify diyagramlarıyla (SVG) gösteriliyor; kaynaklar `docs/diyagram/` |
 | — | 2026-12-05 | Masaüstü uygulaması (Epic 61, `uygulama/`) ve yeni README girişi: başta genel bakış diyagramı, durum tablosu ve içindekiler |
 | — | 2026-12-09 | Deterministik motor (Epic 74) ve bütün iş akışı diyagramı: her kutu deterministik, kural önce ya da YZ diye etiketli (`docs/diyagram/is-akisi.*`) |
+| — | 2026-12-12 | İş akışı adım adım: 14 adımın kim-yapar tablosu, durumun tek kaynağı ve tek onay; YZ'nin yalnız üç yerde içerik ürettiği ve danışmanlık yerlerinin koşuyu durdurmadığı story 355 commit'leriyle belgelendi |
