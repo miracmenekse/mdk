@@ -230,10 +230,12 @@ for (const o of [{type:'system',subtype:'init',model:'Auto'},{type:'assistant',m
     k(SON.kod === 5, 'çıkış 5'); k(!existsSync(join(T, 'onk.txt')), 'ön regresyon koşmadı'); k(!p('durum.json').includes('regresyon'), 'durum takılı değil');
   },
   regresyon_sonra() { // adım kapısı geçse de regresyon kırıldıysa deneme başarısız; çıktı sonraki denemeye ipucu
-    setup(plan('m/a', KAPI), YAZ + " if (n === 1) yaz('bozuk.txt', 'x');");
+    // 363: kapıyı geçip regresyonu bozan deneme en iyi noktadır; ikinci deneme onun üzerinden başlar ve bozanı ipucuyla düzeltir
+    setup(plan('m/a', KAPI), YAZ + " if (n === 1) yaz('bozuk.txt', 'x'); else { if (!fs.existsSync('bozuk.txt')) yaz('devam-yok.txt', 'x'); fs.rmSync('bozuk.txt', { force: true }); }");
     yazHepsi("if (fs.existsSync('bozuk.txt')) { console.log('BAŞARISIZ: panel/denge.test.mjs'); process.exit(1); }"); commit0(); kosu({ DENEME: '2' });
     k(SON.kod === 0, 'çıkış 0'); k(gecti() === 'false,true', 'gecti'); k(neden() === 'regresyon,-', 'neden');
     k(oku(join(T, 'istem-2.txt')).includes('panel/denge.test.mjs'), 'ipucu ikinci istemde'); k(!existsSync(join(R, 'bozuk.txt')), 'temiz');
+    k(!existsSync(join(R, 'devam-yok.txt')) && oku(join(T, 'istem-2.txt')).includes('üzerinden devam'), 'ikinci deneme birincinin üzerinden');
     setup(plan('m/a', KAPI), YAZ + " yaz('bozuk.txt', 'x');"); yazHepsi("if (fs.existsSync('bozuk.txt')) process.exit(1);"); commit0(); kosu();
     k(SON.kod === 2, 'tek denemede kalır'); k(/^- \[ \] 1\./m.test(p('PLAN.md')) && temiz(), 'geçmiş sayılmaz, ağaç temiz');
   },
