@@ -113,3 +113,6 @@ Story 287-290 (`mdk-bagimsiz`, `mdk-isci`, `uygulama/kosu.mjs` zamanlayıcı, ek
 - Kapı yazıcısı (opencode deepseek) 288'in kapısını worktree yerine ana kopyaya yazdı: kapı modelinin cwd yalıtımı sızdırıyor.
 - Ana kopyada başarısız `mdk-adim`/`mdk-rol` `reset --hard` ile başka oturumların commit'lerini sildi (Epic 68 oturumunun bulgusu, `epic/72/is.md`); bu Epic sırasında bir kez daha oldu (287 commit'leri, reflog'dan geri alındı). Önerilen düzeltme story 292 olarak kullanıcı onayı bekliyor.
 - `mdk-incele 290`: iki agy modeli de biçimsiz yanıt verdi; planlayıcı `mdk-isci.mjs` birleştirme yolunu elle okudu.
+
+## Epic 94 — story boyutu: senaryo sınırı (2026-12-12)
+372 (4 dosya, 7 senaryo: ayar + koşu tavanı + temizlik) kapısı `Görev kapi` (deepseek-v4.1-flash) ile iki denemede `kapi_senaryo` aldı (11 istek, ~480k token; etiketler eksik/sırasız); kod modeline hiç sıra gelmedi. Aynı koşuda 373 (1 dosya, 3 senaryo) ilk denemede geçti, hakem çağrılmadı. Kullanıcı kuralı: story modelin anlayacağı kadar küçük, verimsizlik doğuracak kadar küçük değil → story başına 2–4 senaryo; 5+ ya da bağımsız 2+ davranış kümesi bölünür, 1 senaryolu / ~30 satır altı parça komşusuna katılır. 372, 374 (ayar) + 375 (koşu tavanı) olarak bölündü.

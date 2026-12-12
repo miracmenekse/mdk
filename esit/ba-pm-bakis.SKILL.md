@@ -25,7 +25,8 @@ Her adımın kapısı çalıştırılabilir olsun (çıkış kodu 0).
 - **Adım Boyutu ("Dikey Özellik Dilimi" Kuralı):**
   - İşleri aşırı küçük mikro-adımlara (1 satır, 20 satır) **BÖLME**; her adım ~90 sn açılış ve ~100k token sabit yük taşır.
   - **1 adım = 1 tam dikey dilim (1–3 dosya, ~60–250 satır değişiklik, 1 kapı).** Aynı dosyaya (`ciz.mjs`, `sunucu.mjs`) dokunan ardışık değişiklikleri tek adımda birleştir.
-  - Bir işi yalnızca **(a)** farklı dosyalara dokunduğu için `mdk-paralel.mjs` ile gerçekten paralel koşabilecekse veya **(b)** 250+ satırı aşıyorsa böl.
+  - Bir işi yalnızca **(a)** farklı dosyalara dokunduğu için `mdk-paralel.mjs` ile gerçekten paralel koşabilecekse, **(b)** 250+ satırı aşıyorsa veya **(c)** senaryo sınırını aşıyorsa böl.
+  - **Senaryo sınırı:** story başına 2–4 senaryo. 5+ senaryo ya da birbirinden bağımsız 2+ davranış kümesi (ör. ayar + zamanlayıcı + temizlik) varsa davranışa göre böl; kapı modeli bundan büyüğünü tutturamıyor. Ters yönde: 1 senaryolu ya da ~30 satırdan küçük parçayı ayrı story yapma, komşusuna kat (sabit yük boşa gider). Aynı davranışın iki katmanda sınanması tek senaryodur.
   - Adımın `Ne:` satırına Claude'un zaten bildiği hedef dosya ve satır aralığını (`panel/sunucu.mjs:190-245` gibi) mutlaka yaz ki model dosya aramakla istek harcamasın.
 - **Yürütücü ve Eskale:**
   - Varsayılan yürütücü her zaman `opencode`'dur. `mdk-adim.mjs` içinde `Görev kod:` modelleri geçemezse betik otomatik olarak PLAN başındaki `Görev eskale:` modellerini dener; `kodcu`ya (Haiku) yalnız çıkış 2 dönerse gidilir.

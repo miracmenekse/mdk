@@ -19,7 +19,7 @@ Bu dosya yalnız **güncel kuralları** tutar ve kısa kalır. Ölçümler, kara
   - `epic <no> onay` gelince: `node mdk-epic.mjs karar <no> onay` → story'leri yaz → `gelistir <no>` → koştur.
     - Masaüstü uygulamasında planlayıcı planı `mdk_plan_gonder` ile gönderir (Epic onay bekler); "Planı onayla" (tek onay) gönderilen planı `plan-onay` ile yazdırır. Uygulama oturumunda koruma kancası PLAN.md/pano/olay günlüğü düzenlemesini ve `gelistir|karar|plan-onay`'ı reddeder. "Otomatik koşu" (`ayar.json` `otomatikKosu`) açıksa onaylanan plan kendiliğinden koşar.
 - **Yalın Kip (varsayılan):** kullanıcının doğrudan tarif ettiği işte ve Faz içi adımlarda persona turu, benchmark, etki krokisi yok. `ba-pm-bakis` yalnız yeni Faz başında 1 kez ya da kullanıcı isteyince.
-- **Adım = dikey dilim:** 1–3 dosya, ~60–250 satır, 1 kapı. `Ne:` satırına hedef `dosya:satır-aralığı` yaz. Yeni adımları son numaradan devam ettir.
+- **Adım = dikey dilim:** 1–3 dosya, ~60–250 satır, 1 kapı, **2–4 senaryo**. Modelin anlayacağı kadar küçük, sabit yükü boşa harcatmayacak kadar büyük: 5+ senaryo ya da bağımsız 2+ davranış kümesi → davranışa göre böl; 1 senaryolu / ~30 satırdan küçük parça → komşusuna kat (gerekçe: `docs/gunluk.md` Epic 94). `Ne:` satırına hedef `dosya:satır-aralığı` yaz. Yeni adımları son numaradan devam ettir.
 - **Çalıştırma:** planı commit et (temiz ağaç şart), `node mdk-adim.mjs <no>`. Sırayla şunları yapar:
   1. Ön regresyon (`HEPSI_HIZLI=1 node test/hepsi.mjs`, ~20 sn; uzun koşturucu testleri atlanır); kırmızıysa çıkış 4.
   2. Kapı dosyası diskte yoksa `Görev kapi:` modeline yazdırır. Kabul şartı: yalnız istenen dosya, sözdizimi temiz, kod yazılmadan kırmızı. `UYARI: zayıf kapı` basarsa `Kapı:` metnini davranışa göre netleştir.
