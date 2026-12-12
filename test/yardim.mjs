@@ -1,6 +1,6 @@
 // Node testlerinin ortak yardımcıları: geçici git deposu, sahte opencode/cursor (.mjs), koşturma, metrik, yetim süreç.
 // Sahte betikler .mjs: koşturucular komut .mjs ise node ile başlatır (Windows'ta da çalışır).
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -112,8 +112,13 @@ async function e2eKilitAl() {
       process.on('exit', () => { try { if (readFileSync(E2E_KILIT, 'utf8') === String(process.pid)) unlinkSync(E2E_KILIT); } catch {} });
       return;
     } catch {
-      let sahip = 0;
-      try { sahip = Number(readFileSync(E2E_KILIT, 'utf8')); } catch { continue; }
+      let sahip = 0, metin = '';
+      try { metin = readFileSync(E2E_KILIT, 'utf8').trim(); sahip = Number(metin); } catch { continue; }
+      // boş kilit: sahibi 'wx' ile açtı ama PID'i henüz yazmadı; bayat sayma (yarış), birkaç sn sonra hâlâ boşsa sil
+      if (!metin) {
+        let yas = 0; try { yas = Date.now() - statSync(E2E_KILIT).mtimeMs; } catch { continue; }
+        if (yas < 5000) { await uyu(100); continue; }
+      }
       let canli = false;
       try { if (sahip > 0) { process.kill(sahip, 0); canli = true; } } catch (e) { canli = e.code === 'EPERM'; }
       if (!canli) { try { unlinkSync(E2E_KILIT); } catch {} continue; } // bayat kilit
