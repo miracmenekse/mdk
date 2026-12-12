@@ -1548,3 +1548,4 @@
 {"seq":1548,"ts":1797106397190,"tur":"epic_acildi","varlik":"epic","veri":{"no":94,"storyler":[],"pano":null},"aktor":"goc","anahtar":"goc:epic:94"}
 {"seq":1549,"ts":1797106397287,"tur":"pano_epic_baglandi","varlik":"pano","veri":{"id":41,"epic":94},"aktor":"insan","anahtar":"pano_epic_baglandi:c3288705-57bf-4ba4-acd0-e3f1f4231510"}
 {"seq":1550,"ts":1797107373731,"tur":"epic_karar_alindi","varlik":"epic","veri":{"no":"94","tur":"onay","metin":"","ts":1797107371118},"aktor":"insan","anahtar":"epic_karar_alindi:94:1797107371118"}
+{"seq":1551,"ts":1797107376407,"tur":"karar_iletildi","varlik":"epic","veri":{"no":"94","ts":1797107371118},"aktor":"insan","anahtar":"karar_iletildi:94:1797107371118"}
