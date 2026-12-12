@@ -1881,3 +1881,45 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
     - `epic/<no>/plan-gonderilen.md` yazılınca `/api/epic` yanıtında `gonderilen.yapi.storyler.length > 0` olur.
     - `planBolumuHtml({gonderilen})` çıktısında `data-plan-onay` bulunur; onaylı plan da verilirse bulunmaz.
     - Geçici depoda gönderilmiş geçerli bir planla `/api/plan-onay` çağrılınca `tamam:true` döner ve `epic/<no>/plan.md` oluşur. Bozuk planda `tamam:false` döner.
+## Epic 77 — Epic 76 düzeltmeleri: çekmece, belge ve süreç açıkları
+- Durum: gelistirme
+
+- [x] 352. Epic ekranı düzeltmeleri: plan onay düğmesi bağlanır, çekmece tutamağı ve daraltma, tek tartışma özeti, belge içi Büyüt
+  - Kabul: Verilen `/api/epic` yanıtında `gonderilen.yapi` var, olunca `ekraniKur` ile Epic açılır, beklenen `#sag` içinde `data-plan-onay` düğmesi olur.
+  - Kabul: Verilen epic kipi, olunca `data-cekmece="daralt"` tıklanır, beklenen düğme metni "Aç" ve `aria-expanded="false"` olur. İkinci tıklamada "Daralt" ve `aria-expanded="true"` olur.
+  - Kabul: Verilen tartışmalı Epic, olunca ekran çizilir, beklenen `#sag` içinde "Tartışma özeti" metni tam bir kez geçer. `epicKararHtml(epik, tartisma)` varsayılan çağrıda özeti yine çizer. Bu, uygulama-epic-karar testinin uyumluluğu için korunur.
+  - Kabul: Verilen belgede `section[data-bolum="etki"]` içindeki `data-etki` düğmesi, olunca tıklanır, beklenen `.belge-kroki` `buyuk` sınıfını alır ve `#orta` içeriği değişmez. Karar kutusundaki `data-etki` düğmesi bugünkü gibi davranmaya devam eder.
+  - Kabul onayı: evet
+  - Ne:
+    - `uygulama/ekran/ekran.mjs:282`: `plan` nesnesine `gonderilen: epicDetay?.gonderilen ?? null` eklenir.
+    - `ekran.mjs:280`: `epicKararHtml` çağrısına `{ ozet: false }` geçilir.
+    - `ekran.mjs:63`: daralt düğmesine `aria-expanded="true"` eklenir.
+    - `ekran.mjs` `cekmeceDaralt` (~125-133): düğme metni ve `aria-expanded` güncellenir; açılışta `cekmeceSinifUygula` da aynı etiketi yazar.
+    - `ekran.mjs:422-428`: `hedef.closest('.belge-bolum')` doluysa en yakın `.belge-kroki` için `buyuk` sınıfı açılıp kapanır, sonra çıkılır.
+    - `uygulama/ekran/epic.mjs:110-130`: `epicKararHtml(epik, tartisma, { ozet = true } = {})`; `ozet` false ise özet çizilmez.
+    - `uygulama/ekran/stil.css:106-115`:
+      - `.cekmece-tutamak { position:absolute; left:0; top:0; bottom:0; width:6px; height:auto; cursor:ew-resize; z-index:3 }`
+      - `.cekmece-kapali #orta .is-katla, .cekmece-kapali #terminal-kap, .cekmece-kapali .cekmece-tutamak { display:none }`
+      - `.cekmece-kapali .cekmece-baslik { writing-mode: vertical-rl; flex-direction: column; padding: 8px 4px; border-bottom: 0 }` (başlık metni görünür kalır)
+      - `.belge-kroki.buyuk { grid-template-columns: 1fr } .belge-kroki.buyuk iframe { height: 70vh }`
+  - Kapı: `node test/uygulama-epic-duzelt.test.mjs`. uygulama-ekran testindeki `sahte()` kalıbıyla `ekraniKur` kurulur ve sahte `api` `/api/epic` için `gonderilen.yapi` (1 story) ve 1 turlu `tartisma.cozum` döndürür. Şunlar denetlenir:
+    - `#sag.innerHTML` içinde `data-plan-onay` var.
+    - "Tartışma özeti" tam bir kez geçiyor.
+    - Daralt tıklamasıyla düğme metni ve `aria-expanded` Aç/false ↔ Daralt/true arasında geçiyor.
+    - Belge içi `data-etki` tıklamasından sonra `#orta.innerHTML` değişmiyor ve `.belge-kroki` `classList`'inde `buyuk` var.
+    - `epicKararHtml(epik, tartisma)` özeti içeriyor, `epicKararHtml(epik, tartisma, {ozet:false})` içermiyor.
+  - İncele: evet
+
+- [x] 353. Motor komutu: `mdk-epic.mjs etki <no> <yol>` Epic'e etki krokisini bağlar
+  - Kabul: Verilen PLAN.md'de Epic 5 ve diskte `etki/k.html` var, olunca `node mdk-epic.mjs etki 5 etki/k.html` çalışır, beklenen çıkış 0 olur, Epic 5 bloğunda `- Etki: etki/k.html` satırı bulunur ve `.mdk/olaylar.jsonl`'a `etki_eklendi` olayı eklenir.
+  - Kabul: Verilen yol `etki/` altında `.html` değil (ör. `../x.html`, `etki/k.txt`) ya da dosya yok, olunca komut çalışır, beklenen çıkış 0'dan farklı olur ve PLAN.md değişmez.
+  - Kabul onayı: evet
+  - Ne: `mdk-epic.mjs:402-422` içindeki `figma` dalının kopyası olarak `etki` dalı yazılır. Doğrulama: `^etki/[^/]+\.html$` ve `existsSync`. Ardından `setField(plan, no, 'Etki', yol)` ve `olayYaz(no, 'etki', olay, yeni)` çağrılır. Kullanım metnine eklenir. `mdk-fsm.mjs:35` yanına `etki_eklendi: null` eklenir.
+  - Kapı: `node test/mdk-epic-etki.test.mjs`. `test/yardim.mjs` kalıbıyla geçici bir git deposu kurulur (PLAN.md'de `## Epic 5 — X` / `- Durum: analiz`, `etki/k.html`, `motor ilklendir`). Komut alt süreçle koşulur ve şunlar denetlenir: geçerli yolda PLAN.md'deki satır ve olay türü; `../x.html`, `etki/k.txt` ve olmayan dosyada çıkış ≠ 0 ve PLAN.md'nin değişmemesi.
+
+- [x] 354. İşçi worktree'si dalın kapı commit'ini korur: kodcu devri kapıyı bulur
+  - Bağlı: 352, 353
+  - Kabul: Verilen `mdk/<no>` dalında `HEAD`'den sonra "adım <no> kapısı:" ile başlayan bir commit var ve ana kopyada kapı dosyası yok, olunca `mdk-isci` aynı story için worktree açar, beklenen kapı dosyası yeni worktree'de bulunur. Ana kopyada dosya zaten varsa hiçbir şey taşınmaz.
+  - Kabul onayı: evet
+  - Ne: `mdk-isci.mjs:183-188`. `worktree add -B`'den önce `git log HEAD..<dal> --format=%H --grep "^adım <no> kapısı:"` ile commit bulunur (dal yoksa atlanır). Worktree açıldıktan sonra `git -C <wt> cherry-pick <sha>` uygulanır. Başarısız olursa uyarı basılır ve worktree temiz bırakılır (`cherry-pick --abort`); koşu kapıyı yeniden üretir.
+  - Kapı: `node test/mdk-isci-kapi-koru.test.mjs`. Geçici bir depoda `mdk/7` dalına "adım 7 kapısı: test/k7.test.mjs" commit'i atılır, ana dal geride kalır. `mdk-isci.mjs`'in dışa aktarılan worktree hazırlama işlevi çağrılır; dışa aktarım yoksa `MDK_ISCI_YALNIZ_HAZIRLA=1` ortam bayrağıyla yalnız hazırlayıp çıkacak şekilde alt süreçle koşulur. Şunlar denetlenir: worktree'de `test/k7.test.mjs` var; ana kopyada dosya varken kopyalama yapılmıyor.
