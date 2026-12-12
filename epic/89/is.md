@@ -37,3 +37,8 @@ Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~350 satır, +1 do
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0 (yalnız koşu günlüğünde "önceki işin üzerinden devam" satırı ve `.mdk-log/deneme/` yamaları)
 - Kod: dosya 4 (`mdk-adim-kapi.mjs`, `mdk-senaryo.mjs`, `mdk-adim.mjs`, yeni `mdk-deneme.mjs`), satır ~350, yeni dosya 1, yeni bağımlılık 0
 - Sadeleştirme: tek ölçü (başarısız vakanın kapıdaki sırası) ve tek kural (en iyiyi aşarsa taşı); yeni ayar ya da ortam değişkeni yok. Etiketi ve yorumu olmayan eski kapılarda ölçü yoktur ve bugünkü davranış (sıfırdan başla) sürer. Doğrulama: story kapıları, Epic sonunda tam `node test/hepsi.mjs`, ardından Epic 79'un kalan story'lerinin gerçek koşusu.
+
+## Sadelik raporu
+Sadelik raporu: öngörü orta → gerçek kod düşük · dosya 4→3, satır ~350→119, yeni dosya 1→1, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 0, durum 0 (yalnız koşu günlüğünde "önceki işin üzerinden devam" satırı ve `.mdk-log/deneme/` yamaları)
+- Büyüyen dosya: .mdk/olaylar.jsonl, mdk-adim.mjs
