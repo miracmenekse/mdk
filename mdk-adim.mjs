@@ -1,6 +1,6 @@
 // Kullanım (proje kökünde): mdk-adim.mjs <adım-no> [plan-dosyası]
 // PLAN.md adımını ücretsiz modellerden başlayarak OpenCode'a yaptırır, "Kapı" komutuyla doğrular.
-// Çıkış: 0 geçti | 2 eskale (modeller tükendi, kodcu/Claude devralsın) | 3 bu adım opencode'un değil | 4 ön koşul | 5 taslak ya da Epic çözüm onayı bekliyor | 6 sağlayıcı yanıt vermiyor | 8 modeller kilitli (tavan doldu)
+// Çıkış: 0 geçti | 2 eskale (modeller tükendi, kodcu/Claude devralsın) | 3 bu adım opencode'un değil | 4 ön koşul | 5 taslak ya da Epic çözüm onayı bekliyor | 6 sağlayıcı yanıt vermiyor
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, writeSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
@@ -33,7 +33,7 @@ if (!process.env.MDK_DONMUS) {
   process.exit(r.status ?? 1);
 }
 
-const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, denemeyiGeriAl, depoHaritasi, epicBlogu, grafDilimi, kilitAl, kilitBirak, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
+const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, denemeyiGeriAl, depoHaritasi, epicBlogu, grafDilimi, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
 const { eksikKapilar, izinYapilandirmasi, kabukKos, kapiUret, temizOrtam } = await import('./mdk-adim-kapi.mjs');
 const { senaryoKapisi, kapsamDenetle, senaryolar: senaryoListesi } = await import('./mdk-senaryo.mjs');
 // mdk-deneme.mjs yoksa (ör. modülleri kopyalanmış eski bir depo) en iyi nokta devre dışı kalır
@@ -346,16 +346,10 @@ let enIyiSenaryo = null;
 
 let sonKapiLog = '';
 let ipucu = '', SAGLAYICI = true, durdu = '', kotaGoruldu = false, sorunIcerik = '', eskaleDenendi = false, saglayiciNeden = '', saglayiciMetin = '';
-// model kilidi: paralel koşularda aynı model aynı anda denenmesin; süreç ölürse bayat kilit sonraki koşuda temizlenir
-const KILIT_DIR = e.MDK_KILIT || join(homedir(), '.cache', 'mdk', 'kilit'); mkdirSync(KILIT_DIR, { recursive: true });
-const KILIT_BEKLE = Number(e.MDK_KILIT_BEKLE || 30), KILIT_TAVAN = Number(e.MDK_KILIT_TAVAN || 600);
-let beklenen = 0, aday = [...MODELLER];
+let aday = [...MODELLER];
 while (aday.length) {
-  const bekleyen = []; let denendi = false;
   for (const m of aday) {
-    const kilit = kilitAl(KILIT_DIR, m);
-    if (!kilit) { bekleyen.push(m); continue; } // kilitli model bu turda atlanır, deneme sayılmaz
-    denendi = true; harcanan = 0; // bütçe model başına
+    harcanan = 0; // bütçe model başına
     let geciciTekrar = 0, d = 1;
     while (d <= DENEME) {
       const ANA_KOK = process.cwd();
@@ -370,7 +364,7 @@ while (aday.length) {
       let boyut = 0; try { boyut = statSync(log).size; } catch {}
       if (!neden && boyut === 0 && /Unknown argument|Positionals:|command not found|No such file/i.test(oku(log + '.err'))) {
         if (wt) { process.chdir(ANA_KOK); wt.kapat(); }
-        kilitBirak(kilit); yazDurum(m, d, 'ortam_hatasi');
+        yazDurum(m, d, 'ortam_hatasi');
         hataYaz(`adım ${N}: çalıştırıcı/ortam hatası (${m}):`); hataYaz(kirp(oku(log + '.err')).split('\n').slice(0, 5).join('\n'));
         sifirla(); process.exit(4);
       }
@@ -435,7 +429,6 @@ while (aday.length) {
         await motoraYaz(['story_basladi', 'story_gecti'], { sahne: true }); // olay + izdüşüm + Epic sonu story commit'inde
         git('add', '-A');
         git('commit', '-qm', `adım ${N}: ${baslik} (${m}, deneme ${d})`); git('tag', '-f', `mdk/adim-${N}`, 'HEAD'); yazDurum(m, d, 'gecti');
-        kilitBirak(kilit);
         // hakem: story geçtikten sonra kendiliğinden çalışır (uyarı, bağlayıcı değil)
         if (planSatiri(plan, 'Görev hakem') !== null && /^\s*-\s*Kabul:/m.test(blok) && e.MDK_HAKEM !== '0' && existsSync(join(SELF, 'mdk-hakem.mjs'))) {
           // 338: önce senaryo eşleme. İncele: evet yoksa ve kapı her "Senaryo N" etiketini içeriyorsa model çağrılmaz;
@@ -545,16 +538,9 @@ while (aday.length) {
       if (neden === 'yanit_yok' || neden === 'kota' || neden === 'kimlik' || neden === 'model_yok') break; // yeniden denemek boşuna
       d++;
     }
-    kilitBirak(kilit);
     if (durdu === 'sorun') break;
   }
-  if (bekleyen.length && durdu !== 'sorun') {
-    aday = bekleyen;
-    if (!denendi) { // tüm kalan modeller kilitli: bekle, tavan dolunca çık (model çağrılmadan)
-      if (beklenen + KILIT_BEKLE > KILIT_TAVAN) { yazDurum('', 0, 'kilit'); yaz(`adım ${N}: modeller ${KILIT_TAVAN} sn kilitli kaldı`); process.exit(8); }
-      await uyu(KILIT_BEKLE * 1000); beklenen += KILIT_BEKLE;
-    }
-  } else if (!eskaleDenendi && !SAGLAYICI && durdu !== 'sorun' && ESKALE.length) {
+  if (!eskaleDenendi && !SAGLAYICI && durdu !== 'sorun' && ESKALE.length) {
     eskaleDenendi = true; DENEME = 1; gorev = 'eskale'; aday = ESKALE;
   } else break;
 }
