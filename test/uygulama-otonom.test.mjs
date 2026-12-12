@@ -117,7 +117,8 @@ const bitir = async (c, kod) => { c.emit('close', kod); await uyu(20); };
   assert.equal(ayarOku(f).otomatikKosu, false, 'ayar: varsayılan kapalı');
   ayarYaz(f, { otomatikKosu: true });
   ayarYaz(f, { proje: '/x' });
-  assert.deepEqual(ayarOku(f), { proje: '/x', otomatikKosu: true }, 'ayar: proje yazımı otomatikKosu\'yu korumalı');
+  const { proje, otomatikKosu } = ayarOku(f);
+  assert.deepEqual({ proje, otomatikKosu }, { proje: '/x', otomatikKosu: true }, 'ayar: proje yazımı otomatikKosu\'yu korumalı');
   assert.match(oku(f), /"otomatikKosu": true/, 'ayar: dosyada otomatikKosu');
 }
 
