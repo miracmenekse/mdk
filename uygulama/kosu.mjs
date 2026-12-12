@@ -30,7 +30,6 @@ const ortakMod = bulunanMdkKok
 
 const baslatilabilir = bagimsizMod?.baslatilabilir
   ?? ((_plan, sira = [], calisanlar = []) => (calisanlar.length === 0 && sira.length > 0 ? [sira[0]] : []));
-const paralelTavan = bagimsizMod?.paralelTavan ?? (() => 1);
 const storyDosyalari = bagimsizMod?.storyDosyalari ?? (() => ({ dosyalar: [], bagli: [], tekil: true }));
 const adimBlogu = ortakMod?.adimBlogu ?? (() => '');
 const agacOldur = ortakMod?.agacOldur ?? ((pid, sinyal = 'SIGTERM') => {
@@ -82,6 +81,7 @@ export function yolGenislet(env = process.env) {
 export function kosuYoneticisi({
   kok,
   mdkKok,
+  tavan = () => 5,
   adimBetigi = join(mdkKok, 'mdk-adim.mjs'),
   isciBetigi = join(mdkKok, 'mdk-isci.mjs'),
   spawn = varsayilanSpawn,
@@ -311,8 +311,7 @@ export function kosuYoneticisi({
       plan = readFileSync(join(kok, 'PLAN.md'), 'utf8');
     } catch {}
 
-    const tavan = paralelTavan(plan);
-    const secilenler = baslatilabilir(plan, sira, [...calisanlar.keys()], tavan);
+    const secilenler = baslatilabilir(plan, sira, [...calisanlar.keys()], Number(tavan()) || 5);
     if (secilenler.length === 0) return;
 
     for (const no of secilenler) {

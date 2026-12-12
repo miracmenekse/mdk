@@ -1,6 +1,6 @@
-// Paralel koşu için story bağımsızlık hesabı: dosya çakışması, bağlı adımlar ve model tavanı.
+// Paralel koşu için story bağımsızlık hesabı: dosya çakışması ve bağlı adımlar.
 // Yan etkisiz: yalnız saf hesaplama ve dışa aktarım.
-import { adimBlogu, modelListesi, planSatiri } from './mdk-ortak.mjs';
+import { adimBlogu } from './mdk-ortak.mjs';
 
 const ORTAK_DOSYALAR = new Set(['PLAN.md', 'test/hepsi.mjs', 'package.json']);
 
@@ -74,19 +74,8 @@ export function storyDosyalari(blok) {
   return { dosyalar, bagli, tekil };
 }
 
-// Görev kod ∪ Görev eskale içindeki farklı model sayısını, yoksa Modeller satırını döner (en az 1).
-export function paralelTavan(plan) {
-  const metin = String(plan || '');
-  const kod = modelListesi(planSatiri(metin, 'Görev kod'));
-  const eskale = modelListesi(planSatiri(metin, 'Görev eskale'));
-  const gorevModelleri = new Set([...kod, ...eskale]);
-  if (gorevModelleri.size > 0) return gorevModelleri.size;
-  const genelModeller = new Set(modelListesi(planSatiri(metin, 'Modeller')));
-  return Math.max(1, genelModeller.size);
-}
-
 // Sıradaki story numaralarından şimdi başlatılabilecek olanları sırayla döner.
-export function baslatilabilir(plan, sira = [], calisanlar = [], tavan = paralelTavan(plan)) {
+export function baslatilabilir(plan, sira = [], calisanlar = [], tavan = Infinity) {
   const metin = String(plan || '');
   const bekleyenler = Array.isArray(sira) ? sira : [];
   const kosanlar = Array.isArray(calisanlar) ? calisanlar : [];
