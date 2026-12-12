@@ -11,3 +11,8 @@ Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~15 satır, +0 dos
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0
 - Kod: dosya 2 (`uygulama/ekran/ekran.mjs`, `uygulama/ekran/epic.mjs`), satır ~17, yeni dosya 0 (kapı hariç), yeni bağımlılık 0
 - Sadeleştirme: iki kapatma yeri tek yardımcıya iner.
+
+## Sadelik raporu
+Sadelik raporu: öngörü düşük → gerçek kod düşük · dosya 2→2, satır ~17→25, yeni dosya 0→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 0, durum 0
+- Büyüyen dosya: uygulama/ekran/ekran.mjs
