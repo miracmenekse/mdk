@@ -129,6 +129,8 @@ if (!AGAC.ok) { yaz(`başka bir koşturucu bu çalışma kopyasında çalışıy
 process.on('exit', () => AGAC.birak());
 if (git('status', '--porcelain').stdout.trim()) { yaz('çalışma ağacı kirli; önce commit et'); process.exit(4); }
 let CP = git('rev-parse', 'HEAD').stdout.trim();
+// başarısız denemenin yaması ana kopyada saklanır: .mdk-log/deneme/<adım>-<deneme>-<model>.patch
+const yamaYolu = (anaKok, n, sira, model) => join(anaKok, '.mdk-log', 'deneme', `${n}-${sira}-${String(model).replaceAll('/', '_')}.patch`);
 const sifirla = () => {
   const geri = denemeyiGeriAl(process.cwd(), CP);
   if (!geri.ok) { yaz('geçmiş beklenmedik biçimde değişti; geri alma yapılmadı'); process.exit(4); }
@@ -351,7 +353,8 @@ while (aday.length) {
       }
       const kapiLog = log + '.kapi'; sonKapiLog = kapiLog;
       let basarisizKapiKomutu = '';
-      if (!neden) {
+      const sureNedeni = neden === 'sure'; // süre doldu: yine de denetimi koş, kapı geçerse akış sürer
+      if (!neden || sureNedeni) {
         // kurcalama: model kapı dosyasını (test/, *.test.*, PLAN.md) değiştirip ya da silip geçmesin
         let kurcalama = git('diff', '--cached', '--name-only', '--no-renames', '--diff-filter=MD', CP).stdout.split('\n').filter((f) => f && /(^|\/)test\/|^kapi\/|\.test\.[a-z]+$|^PLAN\.md$/.test(f));
         if (!kurcalama.length && kapiImzasi && kapiImza() !== kapiImzasi) kurcalama = ['kapi/'];
@@ -359,6 +362,7 @@ while (aday.length) {
           writeFileSync(kapiLog, `kurcalama: kapı dosyaları değiştirilmiş, kapı çalıştırılmadı:\n${kurcalama.join('\n')}\nKapı dosyalarını değiştirme.\n`);
           neden = 'kurcalama';
         } else {
+          neden = ''; // süre dolduysa da kapı geçerse akış regresyon ve standarda devam eder
           for (const k of KAPILAR) { // ilk başarısız kapıda dur; o kapının çıktısı kapiLog'da kalır
             const s = kabukKos(k, { env: temizOrtam() }); writeFileSync(kapiLog, s.metin);
             if (!s.ok) { neden = 'kapi'; basarisizKapiKomutu = k; break; }
@@ -379,6 +383,8 @@ while (aday.length) {
             } catch (h) { yaz(`UYARI: standart denetimi koşulamadı: ${h?.message || h}`); }
           }
         }
+        // süre dolmuştu ama denetim kırmızıysa neden `sure` kalır; ipucu kapı çıktısını da taşır
+        if (sureNedeni && neden) neden = 'sure';
       }
       if (wt) {
         process.chdir(ANA_KOK);
@@ -472,8 +478,19 @@ while (aday.length) {
       else if (neden === 'regresyon') {
         const basarisiz = oku(kapiLog).split('\n').filter((l) => l.includes('BAŞARISIZ')).slice(0, 5).join('\n');
         ipucu = `Önceki deneme adım kapısını geçti ama regresyonu bozdu (başka bir test kırıldı). O davranışı koruyarak adımı yeniden yap; kırılan testi değiştirme. Çıktının sonu:\n${basarisiz}\n${sonBayt(kapiLog, 1200)}`;
-      } else if (neden === 'sure') ipucu = `Önceki deneme ${SURE} sn içinde bitmedi; işi daha küçük tut.`;
+      } else if (neden === 'sure') {
+        ipucu = `Önceki deneme ${SURE} sn içinde bitmedi; işi daha küçük tut.`;
+        const tani = yapilandirilmisTani(oku(kapiLog), { komut: basarisizKapiKomutu, sinir: 1500 });
+        if (tani.geriBildirim) ipucu += `\nSüre dolduktan sonra kapı yine koşuldu ve geçemedi; başarısız iddia:\n${tani.geriBildirim}`;
+      }
       else if (neden === 'sorun') ipucu = `Önceki deneme SORUN.md bıraktı; sorunu gider ve adımı yeniden yap. SORUN.md:\n${sorunIcerik}`;
+      // başarısız denemenin değişikliğini ana kopyada yama olarak sakla (boş yama yazılmaz)
+      const yama = git('diff', '--cached', '--binary', CP).stdout;
+      if (yama.trim()) {
+        const p = yamaYolu(ANA_KOK, N, d, m);
+        mkdirSync(dirname(p), { recursive: true });
+        writeFileSync(p, yama);
+      }
       sifirla(); // temiz başlangıç (ignore'lanan metrik/log dosyaları kalır)
       if (neden === 'kota') kotaGoruldu = true;
       if (SAGLAYICI_TURLER.includes(neden)) { saglayiciNeden = neden; saglayiciMetin = oku(log) + '\n' + oku(log + '.err'); }
