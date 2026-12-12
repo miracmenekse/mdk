@@ -514,13 +514,8 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 
 - [ ] 356. Sunucu: karar olayı ve is.md kaydı, iletim kaydı, çift iletim önlemi
   - Bağlı: 355
-  - Kabul: Senaryo 1-5'in sunucu yanı ile 8 ve 10. Verilen geçici bir depo ve Epic, olunca `/api/karar`'a `{epic, tur:'yorum', metin}` gönderilir, beklenen:
+  - Kabul: Verilen geçici bir depo ve analizdeki bir Epic, olunca `/api/karar`'a `{epic, tur:'yorum', metin}` gönderilir, beklenen tek yeni commit'te `.mdk/olaylar.jsonl`'a `epic_karar_alindi` yazılır ve `epic/<no>/is.md` sonundaki `## Kararlar` bölümüne (yoksa açılır) `- YYYY-AA-GG SS:DD · yorum: <metin>` satırı eklenir; Verilen aynı Epic, olunca sırayla notlu `red`, `onay` ve `figma` kararları gönderilir, beklenen her biri için olay ve is.md satırı yazılır ve Epic durumu değişmez; Verilen kaydedilmiş bir karar, olunca `/api/karar-iletildi {epic, ts}` çağrılır, beklenen `karar_iletildi` olayı yazılır ve `/api/epic?no=` yanıtındaki `kararlar` kaydı `iletildi:true` olur; Verilen iptal edilmiş bir Epic, olunca `/api/karar` ile karar gönderilir, beklenen 404 döner, iletide `iptal` geçer ve olay yazılmaz; Verilen terminale iletilmiş (`iletildi`) bir karar, olunca `karar-bekle --bir-kez` koşar, beklenen o karar basılmaz
   - Kabul onayı: evet
-    - Tek yeni commit'te `.mdk/olaylar.jsonl`'a `epic_karar_alindi` yazılır ve `epic/<no>/is.md` sonunda `## Kararlar` altında bir satır olur. Bölüm yoksa açılır.
-    - `/api/karar-iletildi {epic, ts}` `karar_iletildi` yazar.
-    - `/api/epic?no=` `kararlar` döner.
-    - İptal Epic'e karar 404 alır.
-    - `karar-bekle --bir-kez` `iletildi` olan kaydı basmaz.
   - Ne:
     - `panel/karar.mjs:1-60`: saf `isMdKararSatiri(metin, karar)` yardımcısı eklenir. Satır biçimi `- YYYY-AA-GG SS:DD · tur[: metin]` olur, yeni satırlar boşluğa düzleşir.
     - `panel/sunucu.mjs:178-265` `kararAl`:
@@ -534,16 +529,8 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 
 - [ ] 357. Ekran: karar geçmişi ve terminale iletim
   - Bağlı: 356
-  - Kabul: Senaryo 1-7'nin ekran yanı.
+  - Kabul: Verilen terminali açık bir Epic (`mdk.terminal.tampon({epic}).acik === true`), olunca karar kutusundan yorum gönderilir ve kayıt başarılı döner, beklenen `mdk.terminal.yaz({epic, veri:'epic <no> yorum: <metin>\r'})` çağrılır, ardından `/api/karar-iletildi` çağrılır ve karar geçmişinde "İletildi" görünür; Verilen terminali kapalı bir Epic, olunca karar gönderilir, beklenen `terminal.yaz` çağrılmaz ve karar geçmişinde "Bekliyor" görünür; Verilen 2 bekleyen karar, olunca yeni oturum açılır (`oturumBaslat`, devam değil), beklenen açılış isteminin sonunda `Bekleyen kararlar:` satırları vardır ve ikisi için de `/api/karar-iletildi` çağrılır; Verilen 1 bekleyen karar, olunca oturum `devam` ile açılır, beklenen karar açılıştan hemen sonra değil `terminal.veri` ile gelen ilk parçadan sonra bir kez yazılır, ardından `/api/karar-iletildi` çağrılır; Verilen biri bekleyen kararlı iki Epic, olunca Epic listesi çizilir, beklenen yalnız kararı bekleyen öğede "Karar bekliyor" rozeti vardır
   - Kabul onayı: evet
-    - Verilen terminal açık, olunca karar gönderilir, beklenen:
-      - `mdk.terminal.yaz({epic, veri:'epic <no> <tur>[: metin]\r'})` çağrılır.
-      - Ardından `/api/karar-iletildi` çağrılır.
-      - Geçmişte "İletildi" görünür.
-    - Terminal kapalıyken yazma olmaz ve geçmişte "Bekliyor" görünür.
-    - Yeni oturum açılışında bekleyen kararlar istemin sonuna eklenir.
-    - `devam` açılışında kararlar `terminal.veri` ile gelen ilk parçadan sonra yazılır.
-    - Liste öğesinde bekleyen karar varsa "Karar bekliyor" rozeti çıkar.
   - Ne:
     - `uygulama/ekran/epic.mjs:110-130`, 133-136 ve 294-345: saf `kararGecmisiHtml(kararlar)` eklenir: zaman · tür · metin · rozet; boşsa "Karar yok". Bu HTML karar bölümüne konur.
     - `epicListesi`'ne `kararBekliyor` eklenir; rozeti `epicListeHtml` çizer.
@@ -551,20 +538,12 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `uygulama/ekran/ekran.mjs:340-360`, 436-460 ve 602-625:
       - Karar başarıyla kaydedilince `mdk.terminal.tampon({epic}).acik` ise terminale yazılır ve iletildi işaretlenir.
       - `oturumBaslat` yeni açılışta bekleyenleri isteme ekler. `devam` açılışında bekleyenler ilk veri parçasında bir kez yazılır.
-  - Kapı: `node test/epic-karar-iletim.test.mjs`. Sahte `mdk` köprüsü (api, terminal.yaz, tampon, veri, ac kaydı) ve sahte DOM ile ekran modülü koşulur. Senaryo 1, 5, 6 ve 7 denetlenir; `kararGecmisiHtml` çıktısındaki rozetler de denetlenir.
+  - Kapı: `node test/epic-karar-iletim.test.mjs`. Sahte `mdk` köprüsü (api, terminal.yaz, tampon, veri, ac kaydı) ve sahte DOM ile ekran modülü koşulur. Kabul senaryolarının hepsi denetlenir; `kararGecmisiHtml` çıktısındaki rozetler de denetlenir.
 
 - [ ] 358. İptal çekirdeği: `mdk-iptal.mjs`, CLI, arşiv, koruma
   - Bağlı: 355
-  - Kabul: Senaryo 11 (motor yanı), 14, 15, 16 ve 17.
+  - Kabul: Verilen geçici depoda story'leri `birlesti` ve `bekliyor` olan bir Epic, olunca `epicIptal(kok, no)` çağrılır, beklenen tek commit oluşur, olaylar önce bekleyen her story için `story_iptal_edildi` sonra `epic_iptal_edildi` olur, PLAN'da yalnız biten story kalır, bölümde `- Durum: iptal` yazar ve `epic/<no>/iptal/storyler.md` silinen blokları içerir; Verilen story'si `kosuyor` olan bir Epic, olunca `epicIptal` çağrılır, beklenen "önce koşuyu durdur" hatasıyla reddedilir ve hiçbir dosya değişmez; Verilen zaten iptal ya da tamamlanmış bir Epic, olunca `epicIptal` çağrılır, beklenen reddedilir ve hiçbir dosya ya da olay değişmez; Verilen `- Durum: iptal` olan story'siz bir Epic bölümü, olunca `arsivle` koşar, beklenen bölüm `PLAN-gecmis.md`'ye taşınır; Verilen planlayıcı komutu `node mdk-epic.mjs iptal 3`, olunca `mdk-koruma` denetler, beklenen komut reddedilir
   - Kabul onayı: evet
-    - Verilen geçici bir depo ve story'leri `birlesti` ile `bekliyor` olan bir Epic var. `epicIptal(kok, no)` çağrılınca beklenen:
-      - Tek commit oluşur.
-      - Olaylar `story_iptal_edildi` × bekleyenler ve `epic_iptal_edildi` olur.
-      - PLAN'da yalnız biten story kalır ve `- Durum: iptal` yazılır.
-      - `epic/<no>/iptal/storyler.md` silinen blokları içerir.
-    - Koşan (`kosuyor`) story varken red verilir: "önce koşuyu durdur".
-    - `arsivle`, `- Durum: iptal` olan story'siz Epic'i taşır.
-    - `mdk-koruma` `mdk-epic.mjs iptal 3`'ü reddeder.
   - Ne:
     - Yeni `mdk-iptal.mjs` (~90 satır) `export async function epicIptal(kok, no)` sağlar:
       - İndirgenmiş durum denetlenir.
@@ -575,17 +554,12 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `mdk-epic.mjs:400-470`: `iptal <no>` komutu `epicIptal`'i çağırır.
     - `mdk-arsiv.mjs:28-52`: bölümde `- Durum: iptal` varsa `bitmis` sayılır; adımsız olsa da taşınır.
     - `mdk-koruma.mjs:24`: kalıba `iptal` eklenir.
-  - Kapı: `node test/epic-iptal.test.mjs`. Geçici git deposunda göç + PLAN + olaylar kurulur. Senaryo 11, 14, 15, 16 ve 17 denetlenir; kayıt dosyasının içeriği de denetlenir.
+  - Kapı: `node test/epic-iptal.test.mjs`. Geçici git deposunda göç + PLAN + olaylar kurulur. Kabul senaryolarının hepsi denetlenir; kayıt dosyasının içeriği de denetlenir.
 
 - [ ] 359. Koşu: tek story durdurma, kodu yama olarak saklama, iptal yolu
   - Bağlı: 358
-  - Kabul: Senaryo 12'nin koşu yanı. Verilen sahte `mdk-isci` ile iki story (355, 360) koşuyor, olunca `kosu.durdurNo([355])` çağrılır, beklenen:
+  - Kabul: Verilen sahte işçiyle iki story (355, 360) koşuyor, olunca `kosu.durdurNo([355])` çağrılır, beklenen yalnız 355'in süreci öldürülür ve 360 `calisanlar`'da kalır; Verilen worktree'sinde commit'li değişiklik olan `mdk/355` dalı, olunca `durdurNo([355])` biter, beklenen `git diff <ana>...mdk/355` çıktısı `epic/<epic>/iptal/355.patch`'e yazılır, worktree ve `mdk/355` dalı silinir; Verilen koşan story'si olmayan bir Epic, olunca `POST /api/epic-iptal {epic}` çağrılır, beklenen 200 döner ve Epic `iptal` olur; Verilen koşan story'si olan bir Epic, olunca `POST /api/epic-iptal {epic}` çağrılır, beklenen 409 döner ve Epic değişmez
   - Kabul onayı: evet
-    - Yalnız 355'in süreci öldürülür; 360 `calisanlar`'da kalır.
-    - `mdk/355` dalının `git diff <ana>...mdk/355` çıktısı `epic/<epic>/iptal/355.patch`'e yazılır.
-    - Worktree ve dal silinir; `uzlastir` story'yi `bekliyor`'a döndürür.
-    - `/api/epic-iptal {epic}` `epicIptal`'i çağırır ve sonucu döner.
-    - Koşan story varken çağrılırsa 409 döner.
   - Ne:
     - `uygulama/kosu.mjs:340-410`:
       - `durdurNo(nolar)` eklenir: yalnız seçilen `calisanlar` öldürülür, `sira`'dan çıkarılır.
@@ -599,14 +573,8 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 
 - [ ] 360. Ekran: "Epic'i iptal et" düğmesi, onay penceresi, soluk liste
   - Bağlı: 357, 359
-  - Kabul: Senaryo 11-13'ün ekran yanı.
+  - Kabul: Verilen Epic'in story 355'i `mdk.kosu.durum().calisanlar` içinde, olunca "Epic'i iptal et" düğmesine basılır, beklenen onay penceresi açılır ve metninde "Story 355 koşuyor" yazar; Verilen bu pencere açık, olunca kabul edilir, beklenen önce `kosu.durdurNo([355])` sonra `/api/epic-iptal` çağrılır; Verilen pencere açık, olunca Vazgeç'e basılır, beklenen hiçbir API ve `durdurNo` çağrılmaz; Verilen koşan story'si olmayan bir Epic, olunca iptal düğmesine basılıp kabul edilir, beklenen pencere yine açılır ve yalnız `/api/epic-iptal` çağrılır; Verilen biri `durum:'iptal'` olan Epic listesi, olunca liste çizilir, beklenen iptal Epic `iptal` sınıfı ve "İptal" rozeti taşır ve en sonda durur; Verilen iptal edilmiş bir Epic'in ekranı, olunca çizilir, beklenen karar kutusu ve iptal düğmesi yoktur
   - Kabul onayı: evet
-    - Verilen Epic'in story 355'i `mdk.kosu.durum().calisanlar` içinde, olunca iptal düğmesine basılır, beklenen: pencere metninde "Story 355 koşuyor" yazar.
-    - Kabulde sıra şöyledir: `kosu.durdurNo([355])`, sonra `/api/epic-iptal`.
-    - Vazgeçte hiçbir API çağrılmaz.
-    - Koşu yokken pencere yine açılır ve yalnız `/api/epic-iptal` çağrılır.
-    - Listede `durum:'iptal'` Epic `iptal` sınıfıyla soluk görünür, "İptal" rozeti taşır ve sıralamada en sondadır.
-    - İptal Epic'te karar kutusu ve iptal düğmesi çizilmez.
   - Ne:
     - `uygulama/ekran/epic.mjs:20-27` ve 110-136: `epicAsamasi` `iptal`'i `tamamlandi`'dan önce döner. `epicListesi` iptalleri sona sıralar. `epicListeHtml` sınıf ve rozeti çizer. Saf `iptalOnayMetni(calisanNolar)` eklenir. `epicKararHtml`'e `data-epic-iptal` düğmesi (variant danger) eklenir.
     - `uygulama/ekran/ekran.mjs:436-460`: `wa-dialog` (onay/vazgeç) açılır ve yukarıdaki sıra uygulanır.
