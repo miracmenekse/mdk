@@ -554,7 +554,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 91 — Epic iptal penceresi kapanmıyor
 - Durum: gelistirme
 
-- [ ] 366. İptal penceresi Vazgeç ve İptal et ile kapanır, tek pencere kalır; tamamlanmış Epic'te iptal düğmesi yok
+- [x] 366. İptal penceresi Vazgeç ve İptal et ile kapanır, tek pencere kalır; tamamlanmış Epic'te iptal düğmesi yok
   - Kabul: Verilen gerçek uygulama penceresinde (Electron) bir Epic'in iptal penceresi açık, olunca "Vazgeç"e basılır, beklenen bir saniye içinde sayfada açık `wa-dialog.epic-iptal-pencere` kalmaz ve Epic iptal edilmemiştir; Verilen iptal penceresi iki kez açılıp her seferinde Vazgeç'le kapatılmış, olunca pencere üçüncü kez açılır, beklenen sayfada tek `wa-dialog.epic-iptal-pencere` vardır; Verilen iptal penceresi açık, olunca "İptal et"e basılır, beklenen pencere bir saniye içinde kapanır ve Epic'in durumu iptal olur; Verilen durumu `tamamlandi` olan bir Epic, olunca `epicKararHtml` çizilir, beklenen çıktıda `data-epic-iptal` düğmesi yoktur; Verilen durumu `analiz`, `tasarim` ya da `gelistirme` olan bir Epic, olunca `epicKararHtml` çizilir, beklenen `data-epic-iptal` düğmesi vardır
   - Kabul onayı: evet
   - Ne: `uygulama/ekran/epic.mjs:178-185`: `iptalDugme` yalnız durum `tamamlandi` değilse çizilir.
