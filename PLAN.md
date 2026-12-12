@@ -530,7 +530,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 94 — paralel koşularını sınırı model seçimi ile ilgil olmamalı eğer paralel…
 - Durum: gelistirme
 
-- [ ] 374. paralel tavan ayarı: ayar.json `paralelTavan` okunur, korunur, koşuya iletilir (varsayılan 5)
+- [x] 374. paralel tavan ayarı: ayar.json `paralelTavan` okunur, korunur, koşuya iletilir (varsayılan 5)
   - Kabul: Verilen ayar dosyasında paralel tavan 3, yok, 0 ya da "x", olunca ayar okunur, beklenen sırasıyla 3, 5, 5, 5; Verilen ayar dosyasında paralel tavan 3, olunca yalnız proje yazılır, beklenen paralel tavan 3 olarak korunur.
   - Kabul onayı: evet
   - Ne: `uygulama/ayar.mjs:8-27`: `ayarOku` `paralelTavan` döner (pozitif tam sayı değilse 5; dosya yok/bozuksa da 5), `ayarYaz` verilmeyen `paralelTavan`'ı eski değeriyle korur (otomatikKosu kalıbı). `uygulama/ana.mjs:122-127`: `kosuYoneticisi({... tavan: () => ayarOku(ayarDosyasi()).paralelTavan })`.
