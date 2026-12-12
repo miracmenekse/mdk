@@ -192,7 +192,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
     103: { kod: 4 },
   });
   const olaylar = [];
-  const y = kosuYoneticisi({ kok, mdkKok, spawn, olay: (o) => olaylar.push(o) });
+  const y = kosuYoneticisi({ tavan: () => 1, kok, mdkKok, spawn, olay: (o) => olaylar.push(o) });
 
   y.kostur([101]);
   await bekle(() => y.durum().calisan === null && y.durum().son?.[101], 8000, 'story 101 bitişi');
@@ -269,7 +269,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
 {
   // Hepsi geçince sırayla tamamlanır
   const kokTam = projeKur([11, 12, 13], { 11: { kod: 0 }, 12: { kod: 0 }, 13: { kod: 0 } });
-  const yTam = kosuYoneticisi({ kok: kokTam, mdkKok, adimBetigi, spawn });
+  const yTam = kosuYoneticisi({ tavan: () => 1, kok: kokTam, mdkKok, adimBetigi, spawn });
   yTam.kostur([11, 12, 13]);
   await bekle(() => yTam.durum().calisan === null && yTam.durum().son?.[13], 8000, '11-12-13 sırası');
   assert.deepEqual(kayitlarOku(kokTam).map((k) => k.no), ['11', '12', '13'], 'story\'ler sırayla koşmalı');
@@ -286,7 +286,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
     25: { kod: 0 },
   });
   const olaylar = [];
-  const yDur = kosuYoneticisi({ kok: kokDur, mdkKok, adimBetigi, spawn, olay: (o) => olaylar.push(o) });
+  const yDur = kosuYoneticisi({ tavan: () => 1, kok: kokDur, mdkKok, adimBetigi, spawn, olay: (o) => olaylar.push(o) });
   yDur.kostur([21, 22, 23]);
   await bekle(() => yDur.durum().calisan === null && yDur.durum().son?.[22], 8000, '22\'de durma');
   await new Promise((r) => setTimeout(r, 80));
@@ -316,7 +316,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
     32: { kod: 0 },
   });
   const olaylar = [];
-  const y = kosuYoneticisi({
+  const y = kosuYoneticisi({ tavan: () => 1,
     kok,
     mdkKok,
     adimBetigi,
@@ -375,7 +375,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
       { kod: 0 },
     ],
   });
-  const y = kosuYoneticisi({
+  const y = kosuYoneticisi({ tavan: () => 1,
     kok,
     mdkKok,
     adimBetigi,
@@ -421,7 +421,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
   });
 
   // 1. uygulama oturumu: 51 kota yüzünden beklemeye girer
-  const y1 = kosuYoneticisi({
+  const y1 = kosuYoneticisi({ tavan: () => 1,
     kok,
     mdkKok,
     adimBetigi,
@@ -435,7 +435,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
 
   // Uygulama 15 dakika sonra yeniden açılır: bekleyen dosya okunur, kalan 30 dakika için zamanlayıcı kurulur
   const saat2 = sahteSaat('2026-12-06T16:15:00.000Z');
-  const y2 = kosuYoneticisi({
+  const y2 = kosuYoneticisi({ tavan: () => 1,
     kok,
     mdkKok,
     adimBetigi,
@@ -459,7 +459,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
   writeFileSync(join(kok, '.mdk-bekleyen.json'), JSON.stringify({ nolar: [52], acilis: '2026-12-06T18:00:00.000Z' }));
   const saat3 = sahteSaat('2026-12-06T17:00:00.000Z');
   const durOlaylari = [];
-  const y3 = kosuYoneticisi({ kok, mdkKok, adimBetigi, spawn, simdi: saat3.simdi, zamanlayici: saat3.zamanlayici, olay: (o) => durOlaylari.push(o) });
+  const y3 = kosuYoneticisi({ tavan: () => 1, kok, mdkKok, adimBetigi, spawn, simdi: saat3.simdi, zamanlayici: saat3.zamanlayici, olay: (o) => durOlaylari.push(o) });
   assert.ok(y3.durum().bekleyen);
   await y3.durdur();
   assert.equal(y3.durum().bekleyen, null, 'durdur bekleyeni temizlemeli');
@@ -469,7 +469,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
   const kokBozuk = projeKur([51]);
   mkdirSync(kokBozuk, { recursive: true });
   writeFileSync(join(kokBozuk, '.mdk-bekleyen.json'), '{bozuk-json');
-  assert.doesNotThrow(() => kosuYoneticisi({ kok: kokBozuk, mdkKok, adimBetigi, spawn }));
+  assert.doesNotThrow(() => kosuYoneticisi({ tavan: () => 1, kok: kokBozuk, mdkKok, adimBetigi, spawn }));
 }
 
 // Senaryo 6: bir koşu sürerken ikinci koşu istenirse ikinci story sıraya girer, aynı anda iki koşu olmaz
@@ -493,7 +493,7 @@ const { mdkKok, adimBetigi } = sahteMdkKur();
     63: { kod: 0 },
   }));
 
-  const y = kosuYoneticisi({ kok, mdkKok, adimBetigi, spawn });
+  const y = kosuYoneticisi({ tavan: () => 1, kok, mdkKok, adimBetigi, spawn });
   y.kostur([61]);
   await bekle(() => existsSync(join(kok, '.basladi-61')), 8000, '61 başlaması');
 

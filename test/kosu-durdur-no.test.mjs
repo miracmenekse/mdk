@@ -85,7 +85,7 @@ Modeller: m/a,m/b
 `;
   const R = projeKur(PLAN);
   const { sahteSpawn, cocuklar } = sahteSpawnKur();
-  const y = kosuYoneticisi({ kok: R, mdkKok: KOK, spawn: sahteSpawn });
+  const y = kosuYoneticisi({ tavan: () => 2, kok: R, mdkKok: KOK, spawn: sahteSpawn });
   assert.equal(typeof y.durdurNo, 'function', 'Senaryo 1: kosu.durdurNo eklenmeli');
 
   y.kostur([355, 360]);
@@ -139,7 +139,7 @@ Modeller: m/a,m/b
   assert.ok(beklenen.trim().length > 0, 'Senaryo 2: kurulum: dalda yama olmalı');
 
   const { sahteSpawn, cocuklar } = sahteSpawnKur();
-  const y = kosuYoneticisi({ kok: R, mdkKok: KOK, spawn: sahteSpawn });
+  const y = kosuYoneticisi({ tavan: () => 2, kok: R, mdkKok: KOK, spawn: sahteSpawn });
   assert.equal(typeof y.durdurNo, 'function', 'Senaryo 2: kosu.durdurNo eklenmeli');
   await uyu(40); // başlangıç uzlaştırması boş koşu kayıtlarıyla biter
 

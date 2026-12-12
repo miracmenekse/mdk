@@ -1,6 +1,6 @@
 // mdk-adim.mjs testi: sahte opencode (.mjs) ile, geçici git deposunda, ağsız ve hızlı.
 // Kullanım: node test/mdk-adim.test.mjs [vaka|grup ...]   (boşsa hepsi; grup: temel)
-import { KOK, commit, denetci, depo, existsSync, gecici, git, join, kos, kosArka, metrikler, mkdirSync, oku, readFileSync, stub, uyu, writeFileSync, yetimVar } from './yardim.mjs';
+import { KOK, commit, denetci, depo, existsSync, gecici, git, join, kos, metrikler, mkdirSync, oku, readFileSync, stub, uyu, writeFileSync, yetimVar } from './yardim.mjs';
 import { copyFileSync, readdirSync } from 'node:fs';
 
 const RUNNER = join(KOK, 'mdk-adim.mjs');
@@ -187,23 +187,6 @@ for (const o of [{type:'system',subtype:'init',model:'Auto'},{type:'assistant',m
     setup(gplan(KAPI), "if (M === 'm/kod2') " + YAZ); commit0(); kosu();
     k(SON.kod === 0, 'çıkış 0'); k(modeller() === 'm/kod1,m/kod2', 'model sırası'); k(M().map((x) => x.gorev).join() === 'kod,kod', 'görev kod');
   },
-  async kilit_bekle() { // tek model kilitli: B bekler, A bitince alır; bekleme deneme sayılmaz
-    const { A, B, K } = ikiDepo('m/a', "await uyu(4); " + YAZ, YAZ);
-    const { a, b } = await kosAB(A, B, K);
-    k(a.kod === 0 && b.kod === 0, 'ikisi de geçer'); k(b.sn >= 2, 'B bekledi');
-    k(metrikler(join(B.R, 'metrikler.jsonl')).length === 1, 'bekleme deneme sayılmaz'); k(!oku(join(B.R, 'metrikler.jsonl')).includes('kilitli'), 'kilitli yok');
-    k(readdirSync(K).includes('m_a'), 'kilit işareti m_a');
-  },
-  async kilit_ikinci() { // iki model: B kilitli m/a'yı atlar, beklemeden m/b'yi alır
-    const { A, B, K } = ikiDepo('m/a, m/b', "await uyu(4); " + YAZ, YAZ);
-    const { b } = await kosAB(A, B, K);
-    k(b.kod === 0 && b.sn < 3, 'B beklemeden geçer'); k(oku(join(B.T, 'modeller.log')).trim() === 'm/b', 'B m/b'); k(oku(join(A.T, 'modeller.log')).trim() === 'm/a', 'A m/a');
-  },
-  async kilit_tavan() { // tüm modeller kilitli ve tavan dolar: çıkış 8, model çağrılmaz
-    const { A, B, K } = ikiDepo('m/a', "await uyu(8); " + YAZ, YAZ);
-    const { b } = await kosAB(A, B, K, { MDK_KILIT_TAVAN: '2' });
-    k(b.kod === 8 && b.sn < 6, 'çıkış 8'); k(!existsSync(join(B.T, 'modeller.log')), 'model çağrılmadı');
-  },
   plan_dokunma() {
     setup(plan('m/a', KAPI), YAZ); commit0(); kosu({ MDK_PLAN_DOKUNMA: '1' });
     k(SON.kod === 0, 'çıkış 0'); k(/^- \[ \] 1\./m.test(p('PLAN.md')), '[x] işaretlenmez'); k(/^adım 1:/.test(git(R, 'log', '-1', '--format=%s').stdout), 'commit'); k(temiz(), 'temiz');
@@ -274,21 +257,6 @@ const gplan = (adim) => `Yürütücü: opencode\nModeller: m/genel\nGörev kod: 
 const kplan = (kapi) => `Yürütücü: opencode\nModeller: m/kod\nGörev kod: m/kod\nGörev kapi: ${kapi}\n\nKurallar (tüm adımlar için):\n- Yalnız yerleşik modüller.\n\n## K\n- [ ] 1. İş\n  - Ne: yeni.mjs x=1 dışa aktarır\n  - Kapı: \`node yeni.test.mjs\`\n`;
 const KAPI_IYI = "yaz('yeni.test.mjs', 'import assert from \"node:assert\"; import { x } from \"./yeni.mjs\"; assert.equal(x, 1);\\n');";
 function yazHepsi(govde) { mkdirSync(join(R, 'test'), { recursive: true }); writeFileSync(join(R, 'test/hepsi.mjs'), `import fs from 'node:fs';\n${govde}\n`); }
-function ikiDepo(m, govdeA, govdeB) {
-  const K = gecici('kilit-');
-  setup(plan(m, KAPI), govdeA); commit0(); const A = { T, R, OC };
-  setup(plan(m, KAPI), govdeB); commit0(); const B = { T, R, OC };
-  return { A, B, K };
-}
-async function kosAB(A, B, K, ek = {}) { // A arka planda, A kilidi alınca B
-  const env = (x) => ({ STUB_DIR: x.T, MDK_OPENCODE: x.OC, POLL: '1', DENEME: '1', SURE: '30', MDK_KILIT: K, MDK_KILIT_BEKLE: '1', ...ek });
-  const ap = kosArka(RUNNER, ['1'], { cwd: A.R, env: env(A) });
-  // A kilidi alana kadar bekle (sabit süre değil: Node koşturucusunun açılışı makineye göre değişir)
-  for (let i = 0; i < 100 && !readdirSync(K).some((f) => f.endsWith('.kilit')); i++) await uyu(100);
-  const b = await kosArka(RUNNER, ['1'], { cwd: B.R, env: env(B) });
-  const a = await ap; T = B.T; R = B.R; SON = b;
-  return { a, b };
-}
 
 const TEMEL = ['gecer', 'ikinci', 'eskale', 'donmus', 'kurcalama'];
 let secilen = process.argv.slice(2);

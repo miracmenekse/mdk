@@ -47,7 +47,7 @@ function kur({ otomatik = () => true } = {}) {
   const zamanlayici = (fn, ms) => { zaman.push({ fn, ms }); return zaman.length; };
   let tetik = null;
   const izle = (yol, cb) => { tetik = cb; return () => {}; };
-  return { kok, cocuklar, zaman, tetikle: () => tetik?.(), olusur: (ek = {}) => kosuYoneticisi({ kok, mdkKok: KOK, spawn, zamanlayici, otomatik, izle, uzlas: async () => {}, ...ek }) };
+  return { kok, cocuklar, zaman, tetikle: () => tetik?.(), olusur: (ek = {}) => kosuYoneticisi({ tavan: () => 1, kok, mdkKok: KOK, spawn, zamanlayici, otomatik, izle, uzlas: async () => {}, ...ek }) };
 }
 const baslayanlar = (P) => P.cocuklar.map((c) => c.no);
 const bitir = async (c, kod) => { c.emit('close', kod); await uyu(20); };

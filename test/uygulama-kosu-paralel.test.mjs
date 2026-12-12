@@ -182,7 +182,7 @@ const { mdkKok, isciBetigi, adimBetigi } = sahteBetiklerKur();
 
   const olaylar = [];
   // Varsayılan isciBetigi = join(mdkKok, 'mdk-isci.mjs') parametresiz de çalışmalı; burada açıkça da doğruluyoruz
-  const y = kosuYoneticisi({
+  const y = kosuYoneticisi({ tavan: () => 2,
     kok,
     mdkKok,
     isciBetigi,
@@ -293,7 +293,7 @@ const { mdkKok, isciBetigi, adimBetigi } = sahteBetiklerKur();
 
   const olaylar = [];
   // isciBetigi verilmediğinde varsayılan join(mdkKok, 'mdk-isci.mjs') kullanılmalı
-  const y = kosuYoneticisi({ kok, mdkKok, adimBetigi, spawn: iz.spawn, olay: (o) => olaylar.push(o) });
+  const y = kosuYoneticisi({ tavan: () => 2, kok, mdkKok, adimBetigi, spawn: iz.spawn, olay: (o) => olaylar.push(o) });
 
   try {
     y.kostur([91, 92, 94]);
@@ -379,7 +379,7 @@ const { mdkKok, isciBetigi, adimBetigi } = sahteBetiklerKur();
     93: { kod: 0 },
   });
 
-  const y = kosuYoneticisi({ kok, mdkKok, isciBetigi, adimBetigi, spawn: iz.spawn });
+  const y = kosuYoneticisi({ tavan: () => 2, kok, mdkKok, isciBetigi, adimBetigi, spawn: iz.spawn });
   try {
     // (c) 91 koşarken kostur([93]) (farklı Epic, c.mjs) 93'ü hemen başlatır
     y.kostur([91]);
@@ -423,7 +423,7 @@ const { mdkKok, isciBetigi, adimBetigi } = sahteBetiklerKur();
     92: { kod: 0 },
   });
 
-  const y = kosuYoneticisi({ kok, mdkKok, isciBetigi, adimBetigi, spawn: iz.spawn });
+  const y = kosuYoneticisi({ tavan: () => 2, kok, mdkKok, isciBetigi, adimBetigi, spawn: iz.spawn });
   try {
     // (b) İkisi de a.mjs ise 92, 91 bitene kadar başlamaz
     y.kostur([91, 92]);
@@ -500,7 +500,7 @@ const { mdkKok, isciBetigi, adimBetigi } = sahteBetiklerKur();
   writeFileSync(join(kok, '.mdk-log', 'durum', 'bozuk.json'), '{bozuk');
 
   const olaylar = [];
-  const y = kosuYoneticisi({
+  const y = kosuYoneticisi({ tavan: () => 2,
     kok,
     mdkKok,
     isciBetigi,
@@ -592,7 +592,7 @@ const { mdkKok, isciBetigi, adimBetigi } = sahteBetiklerKur();
   });
 
   const olaylar = [];
-  const y = kosuYoneticisi({ kok, mdkKok, isciBetigi, adimBetigi, spawn: iz.spawn, olay: (o) => olaylar.push(o) });
+  const y = kosuYoneticisi({ tavan: () => 2, kok, mdkKok, isciBetigi, adimBetigi, spawn: iz.spawn, olay: (o) => olaylar.push(o) });
   let altPid91 = 0;
 
   try {
@@ -655,7 +655,7 @@ const { mdkKok, isciBetigi, adimBetigi } = sahteBetiklerKur();
     93: { kod: 0 },
   });
 
-  const y = kosuYoneticisi({ kok, mdkKok, isciBetigi, adimBetigi, spawn: iz.spawn });
+  const y = kosuYoneticisi({ tavan: () => 2, kok, mdkKok, isciBetigi, adimBetigi, spawn: iz.spawn });
   try {
     y.kostur([91, 92, 93]);
     await bekle(() => existsSync(join(kok, '.basladi-91')), 2500, 'tekil 91 başlaması');

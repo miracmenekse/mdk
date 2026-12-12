@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { adimBlogu } from '../mdk-ortak.mjs';
-import { storyDosyalari, baslatilabilir, paralelTavan } from '../mdk-bagimsiz.mjs';
+import { storyDosyalari, baslatilabilir } from '../mdk-bagimsiz.mjs';
 
 // Senaryo 1
 test('farklı dosyalara dokunan storyler aynı anda başlatılabilir ve satır aralıkları atılır', () => {
@@ -157,24 +157,6 @@ test('ortak dosyaya (PLAN.md, test/hepsi.mjs, package.json) dokunan story tek ba
   assert.deepEqual(baslatilabilir(plan, [30, 33], [], 3), [30]);
   assert.deepEqual(baslatilabilir(plan, [31, 33], [], 3), [31]);
   assert.deepEqual(baslatilabilir(plan, [32, 33], [], 3), [32]);
-});
-
-// Senaryo 4
-test('paralelTavan Görev kod ile Görev eskale birleşimini, yoksa Modeller satırını sayar ve en az 1 döner', () => {
-  const planGorevli = [
-    'Modeller: m9, m8, m7, m6',
-    'Görev kod: m1, m2',
-    'Görev eskale: m2, m3',
-  ].join('\n');
-  assert.equal(paralelTavan(planGorevli), 3);
-
-  const planModeller = [
-    'Modeller: m1, m2, m1, m3, m4',
-  ].join('\n');
-  assert.equal(paralelTavan(planModeller), 4);
-
-  assert.equal(paralelTavan('# Model tanımı olmayan plan\n'), 1);
-  assert.equal(paralelTavan(''), 1);
 });
 
 // Senaryo 4
