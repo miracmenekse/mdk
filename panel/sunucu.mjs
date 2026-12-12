@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { snapshot } from './durum.mjs';
 import { depo, varsayilanCalistir } from './depo.mjs';
 import { parse, epicDurum } from './plan.mjs';
-import { kararEkle } from './karar.mjs';
+import { kararEkle, isMdKararSatiri } from './karar.mjs';
 import { gorevler, gorevModelYaz, SERBEST_MODELLER } from './gorev.mjs';
 import { profilUygula } from './profil.mjs';
 import { yapilacakOku, yapilacakEkle, yapilacakDurum, yapilacakTasi, yapilacakSil, yapilacakYaz, yapilacakEkYaz } from './yapilacak.mjs';
@@ -203,7 +203,7 @@ export async function baslat(dir, port, { calistir } = {}) {
       parcalar.push(parca);
     });
 
-    istek.on('end', () => {
+    istek.on('end', async () => {
       if (kesildi) return;
 
       let girdi;
@@ -215,8 +215,10 @@ export async function baslat(dir, port, { calistir } = {}) {
       }
 
       let plan;
+      let planMetni;
       try {
-        plan = parse(readFileSync(join(kok, 'PLAN.md'), 'utf8'));
+        planMetni = readFileSync(join(kok, 'PLAN.md'), 'utf8');
+        plan = parse(planMetni);
       } catch {
         hata(yanit, 404, 'PLAN.md okunamadı');
         return;
@@ -227,8 +229,25 @@ export async function baslat(dir, port, { calistir } = {}) {
         for (const k of plan.kategoriler) {
           if (k.no === girdi.epic) kategori = k;
         }
-        if (!kategori || epicDurum(kategori) === 'tamamlandi') {
+        if (!kategori) {
+          // parse, `- Durum: iptal` Epic'ini kategoriye almaz; ham metinden ayırt edilir
+          const kacis = String(girdi.epic).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const bas = new RegExp(`^##\\s+Epic\\s+${kacis}(?:\\s|—|$)`);
+          let icinde = false;
+          let iptal = false;
+          for (const satir of planMetni.split('\n')) {
+            if (/^##\s/.test(satir)) icinde = bas.test(satir);
+            else if (icinde && /^-\s*Durum:\s*iptal\s*$/i.test(satir)) iptal = true;
+          }
+          hata(yanit, 404, iptal ? 'Epic yok ya da iptal edilmiş' : 'Epic yok ya da tamamlanmış');
+          return;
+        }
+        if (epicDurum(kategori) === 'tamamlandi') {
           hata(yanit, 404, 'Epic yok ya da tamamlanmış');
+          return;
+        }
+        if (epicDurum(kategori) === 'iptal') {
+          hata(yanit, 404, 'Epic yok ya da iptal edilmiş');
           return;
         }
       } else {
@@ -252,9 +271,123 @@ export async function baslat(dir, port, { calistir } = {}) {
         return;
       }
 
+      if (girdi?.epic !== undefined) {
+        const no = String(girdi.epic);
+        const yol = join(kok, 'epic', no, 'is.md');
+        try {
+          const r = await yazVeUygula(
+            kok,
+            {
+              tur: 'epic_karar_alindi',
+              varlik: 'epic',
+              veri: { no, tur: karar.tur, metin: karar.metin, ts: karar.ts },
+              aktor: 'insan',
+              anahtar: `epic_karar_alindi:${no}:${karar.ts}`,
+            },
+            {
+              mesaj: `epic ${no}: ${karar.tur} kararı`,
+              ekYollar: [`epic/${no}/is.md`],
+              yaz: () => {
+                // is.md yoksa (ya da Epic dizini yoksa) Kararlar bölümüyle oluştur
+                mkdirSync(dirname(yol), { recursive: true });
+                const eski = existsSync(yol) ? readFileSync(yol, 'utf8') : '';
+                writeFileSync(yol, isMdKararSatiri(eski, karar));
+              },
+            },
+          );
+          if (!r.ok) {
+            hata(yanit, 409, r.neden || 'motor reddetti');
+            return;
+          }
+        } catch (e) {
+          hata(yanit, 500, e.message || 'karar yazılamadı');
+          return;
+        }
+      }
+
       etkiIzle();
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       yanit.end(JSON.stringify({ tamam: true, karar }));
+      planla();
+    });
+
+    istek.on('error', () => {
+      if (kesildi) return;
+      kesildi = true;
+      hata(yanit, 400, 'istek okunamadı');
+    });
+  };
+
+  // POST /api/karar-iletildi: kaydedilmiş Epic kararının Claude'a iletildiğini işaretler.
+  const kararIletildiAl = (istek, yanit) => {
+    const izin = yazmaIzni(istek.headers, uzakAyar(kok));
+    if (!izin.izin) {
+      hata(yanit, 403, izin.neden);
+      return;
+    }
+
+    const tip = String(istek.headers['content-type'] || '');
+    if (!tip.startsWith('application/json')) {
+      hata(yanit, 415, 'içerik türü application/json olmalı');
+      return;
+    }
+
+    const parcalar = [];
+    let boy = 0;
+    let kesildi = false;
+    istek.on('data', (parca) => {
+      if (kesildi) return;
+      boy += parca.length;
+      if (boy > 5 * 1024 * 1024) {
+        kesildi = true;
+        yanit.writeHead(413).end();
+        istek.resume();
+        return;
+      }
+      parcalar.push(parca);
+    });
+
+    istek.on('end', async () => {
+      if (kesildi) return;
+
+      let girdi;
+      try {
+        girdi = JSON.parse(Buffer.concat(parcalar).toString('utf8'));
+      } catch {
+        hata(yanit, 400, 'gövde geçerli JSON değil');
+        return;
+      }
+
+      const no = typeof girdi?.epic === 'string' ? girdi.epic : String(girdi?.epic ?? '');
+      const ts = Number(girdi?.ts);
+      if (!/^[0-9.]{1,20}$/.test(no) || !Number.isInteger(ts)) {
+        hata(yanit, 400, 'epic ve ts gerekli');
+        return;
+      }
+
+      try {
+        const r = await yazVeUygula(
+          kok,
+          {
+            tur: 'karar_iletildi',
+            varlik: 'epic',
+            veri: { no, ts },
+            aktor: 'insan',
+            anahtar: `karar_iletildi:${no}:${ts}`,
+          },
+          { mesaj: `epic ${no}: karar iletildi` },
+        );
+        if (!r.ok) {
+          hata(yanit, 409, r.neden || 'motor reddetti');
+          return;
+        }
+      } catch (e) {
+        hata(yanit, 500, e.message || 'iletim yazılamadı');
+        return;
+      }
+
+      yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      yanit.end(JSON.stringify({ tamam: true }));
       planla();
     });
 
@@ -1147,6 +1280,11 @@ export async function baslat(dir, port, { calistir } = {}) {
       return;
     }
 
+    if (istek.method === 'POST' && pathname === '/api/karar-iletildi') {
+      kararIletildiAl(istek, yanit);
+      return;
+    }
+
     if (istek.method === 'POST' && pathname === '/api/plan-onay') {
       planOnayAl(istek, yanit);
       return;
@@ -1425,8 +1563,19 @@ export async function baslat(dir, port, { calistir } = {}) {
       const taslak = taslakMetni !== null ? { yapi: planYapisi(taslakMetni) } : null;
       const onayli = planMetni !== null ? { yapi: planYapisi(planMetni) } : null;
       const gonderilen = gonderilenMetni !== null ? { yapi: planYapisi(gonderilenMetni) } : null;
+      // kararlar: olay durumundaki Epic karar kayıtları (iletildi bilgisi dahil)
+      let kararlar = [];
+      try {
+        const epicler = indirge(olaylariOku(kok).olaylar).epicler;
+        const ep = Array.isArray(epicler)
+          ? epicler.find((x) => x && String(x.no) === String(no))
+          : epicler?.[no];
+        if (Array.isArray(ep?.kararlar)) kararlar = ep.kararlar;
+      } catch {
+        // olay günlüğü okunamazsa kararlar boş kalır
+      }
       yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-      yanit.end(JSON.stringify({ no, tartisma, plan: planMetni, is: isMetni, taslak, onayli, gonderilen, deterministik: deterministikOzet(kok, no) }));
+      yanit.end(JSON.stringify({ no, tartisma, plan: planMetni, is: isMetni, taslak, onayli, gonderilen, kararlar, deterministik: deterministikOzet(kok, no) }));
       return;
     }
 

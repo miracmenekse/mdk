@@ -7,6 +7,8 @@
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { kararlar } from './panel/karar.mjs';
+import { olaylariOku } from './mdk-olay.mjs';
+import { indirge } from './mdk-fsm.mjs';
 
 const argumanlar = process.argv.slice(2);
 const birKez = argumanlar.includes('--bir-kez');
@@ -23,12 +25,31 @@ function isaretOku() {
   return Number.isInteger(sayi) ? sayi : 0;
 }
 
+function iletilenler() {
+  const kume = new Set();
+  try {
+    const epicler = indirge(olaylariOku(kok).olaylar).epicler;
+    const liste = Array.isArray(epicler) ? epicler : Object.values(epicler || {});
+    for (const ep of liste) {
+      if (!ep || ep.no === undefined) continue;
+      for (const karar of ep.kararlar || []) {
+        if (karar?.iletildi) kume.add(`${ep.no}:${karar.ts}`);
+      }
+    }
+  } catch {
+    // olay günlüğü okunamazsa hiçbir karar iletilmiş sayılmaz
+  }
+  return kume;
+}
+
 function tara() {
   const isaret = isaretOku();
+  const iletildi = iletilenler();
   let enBuyuk = isaret;
   for (const karar of kararlar(kok)) {
     if (!(karar.ts > isaret)) continue;
     if (karar.ts > enBuyuk) enBuyuk = karar.ts;
+    if (karar.epic !== undefined && iletildi.has(`${karar.epic}:${karar.ts}`)) continue;
     const metin = typeof karar.metin === 'string' ? karar.metin.replace(/\r?\n/g, ' ') : '';
     const bas = karar.epic !== undefined
       ? `epic ${karar.epic} ${karar.tur}`

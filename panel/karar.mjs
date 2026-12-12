@@ -3,6 +3,32 @@ import { join } from 'node:path';
 
 const TURLER = ['onay', 'red', 'yorum'];
 
+const ikiHane = (n) => String(n).padStart(2, '0');
+
+// is.md metnine karar satırını ekler: `## Kararlar` bölümü yoksa açar, varsa bölüm sonuna yazar.
+export function isMdKararSatiri(metin, karar) {
+  const d = new Date(karar.ts);
+  const damga = `${d.getFullYear()}-${ikiHane(d.getMonth() + 1)}-${ikiHane(d.getDate())} ${ikiHane(d.getHours())}:${ikiHane(d.getMinutes())}`;
+  const yazi = typeof karar.metin === 'string' ? karar.metin.replace(/\r?\n/g, ' ') : '';
+  const satir = `- ${damga} · ${karar.tur ?? ''}${yazi ? ': ' + yazi : ''}`;
+
+  const temel = typeof metin === 'string' ? metin : '';
+  const bitisli = temel === '' || temel.endsWith('\n') ? temel : temel + '\n';
+  const bas = bitisli.lastIndexOf('## Kararlar');
+  if (bas < 0) {
+    return `${bitisli}${bitisli === '' ? '' : '\n'}## Kararlar\n${satir}\n`;
+  }
+
+  const baslikSonu = bitisli.indexOf('\n', bas);
+  const bolum = bitisli.slice(baslikSonu + 1);
+  const sonraki = bolum.search(/^## /m);
+  if (sonraki < 0) return `${bitisli}${satir}\n`;
+
+  const ekle = bitisli.slice(0, baslikSonu + 1 + sonraki);
+  const kalan = bitisli.slice(baslikSonu + 1 + sonraki);
+  return `${ekle}${ekle.endsWith('\n') ? '' : '\n'}${satir}\n${kalan}`;
+}
+
 export function kararEkle(kok, girdi, simdi = Date.now()) {
   if (girdi === null || typeof girdi !== 'object' || Array.isArray(girdi)) {
     throw new Error('karar bir nesne olmalı');

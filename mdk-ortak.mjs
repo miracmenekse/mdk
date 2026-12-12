@@ -229,7 +229,15 @@ export function kilitAl(dizin, model) {
     } catch (e) {
       if (e.code !== 'EEXIST') return null;
       const sahip = Number(oku(kilit).trim());
-      if (sahip && canli(sahip)) return null;
+      if (Number.isInteger(sahip) && sahip > 0) {
+        if (canli(sahip)) return null;
+      } else {
+        // PID henüz yazılmamış olabilir (sahip 'wx' ile açıp sonra yazıyor): yarışta canlı kilidi silme.
+        // Yalnız belirgin biçimde eski (sahibi çökmeden önce açmış) kilidi bayat say.
+        let yas = 0;
+        try { yas = Date.now() - statSync(kilit).mtimeMs; } catch {}
+        if (yas < 5000) return null;
+      }
       try { unlinkSync(kilit); } catch {}
     }
   }
