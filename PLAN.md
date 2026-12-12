@@ -14,7 +14,7 @@ Görev eskale: opencode/mimo-v2.6-flash-free
 Görev mekanik: opencode-go/deepseek-v4.1-flash
 Görev arastirma: opencode-go/deepseek-v4.1-flash
 Görev hakem: opencode-go/deepseek-v4.1-flash
-Görev karar: opencode/deepseek-v4.1-flash-free
+Görev karar: opencode-go/deepseek-v4.1-flash
 
 Bütçe: 300000
 Model politikası: sabit
