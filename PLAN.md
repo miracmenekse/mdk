@@ -508,19 +508,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 90 — Son başarısız denemeden sonra ağaç temiz
 - Durum: tasarim
 
-## Epic 91 — Epic iptal penceresi kapanmıyor
-- Durum: gelistirme
-
-- [x] 366. İptal penceresi Vazgeç ve İptal et ile kapanır, tek pencere kalır; tamamlanmış Epic'te iptal düğmesi yok
-  - Kabul: Verilen gerçek uygulama penceresinde (Electron) bir Epic'in iptal penceresi açık, olunca "Vazgeç"e basılır, beklenen bir saniye içinde sayfada açık `wa-dialog.epic-iptal-pencere` kalmaz ve Epic iptal edilmemiştir; Verilen iptal penceresi iki kez açılıp her seferinde Vazgeç'le kapatılmış, olunca pencere üçüncü kez açılır, beklenen sayfada tek `wa-dialog.epic-iptal-pencere` vardır; Verilen iptal penceresi açık, olunca "İptal et"e basılır, beklenen pencere bir saniye içinde kapanır ve Epic'in durumu iptal olur; Verilen durumu `tamamlandi` olan bir Epic, olunca `epicKararHtml` çizilir, beklenen çıktıda `data-epic-iptal` düğmesi yoktur; Verilen durumu `analiz`, `tasarim` ya da `gelistirme` olan bir Epic, olunca `epicKararHtml` çizilir, beklenen `data-epic-iptal` düğmesi vardır
-  - Kabul onayı: evet
-  - Ne: `uygulama/ekran/epic.mjs:178-185`: `iptalDugme` yalnız durum `tamamlandi` değilse çizilir.
-    `uygulama/ekran/ekran.mjs:432-485`:
-    - Onay ve vazgeç dallarında `close?.()` yerine pencere `open = false` ile kapatılır ve DOM'dan kaldırılır (`remove()`); iki yer tek `kapat` yardımcısını kullanır.
-    - `iptalPenceresiAc` yeni pencere eklemeden önce sağ bölmedeki eski `wa-dialog.epic-iptal-pencere`'yi kaldırır.
-    - Pencerenin kendi kapatma yoluyla (× düğmesi ya da Esc) kapanması da `wa-after-hide` olayında pencereyi kaldırır ve `bekleyenIptal`'i boşaltır.
-  - Kapı: `node test/epic-iptal-pencere-e2e.test.mjs` — `test/yardim` içindeki `electronAc` ile geçici bir depo kopyasında gerçek pencere açılır (kalıp `test/uygulama-epic-wa-e2e` testindeki gibi); Kabul senaryolarının hepsi denetlenir.
-
 ## Epic 92 — panodan yeni bir iş girdiğimde eğer, bu yapılacaklar listesindeki bir epic ile…
 - Durum: analiz
 
@@ -549,7 +536,13 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/model-kilit-yok.test.mjs`
 
 ## Epic 95 — ayarOku paralelTavan düz nesne (374 hilesinin temizliği)
-- Durum: tasarim
+- Durum: gelistirme
+
+- [ ] 376. ayarOku düz nesne döner: paralelTavan görünür alan
+  - Kabul: Verilen ayar dosyasında paralel tavan 3, olunca ayar okunup JSON'a çevrilir, beklenen çıktıda paralel tavan 3 görünür; Verilen ayar dosyası yok, olunca okunan ayar yayılarak kopyalanır, beklenen kopyada paralel tavan 5, proje boş ve otomatik koşu kapalı.
+  - Kabul onayı: evet
+  - Ne: `uygulama/ayar.mjs:7-32`: `ayarSonuc` yardımcısı ve yorumu silinir; `ayarOku` iki dalda da düz nesne `{ proje, otomatikKosu, paralelTavan }` döner (`tavanDeger` kalır). `ayarYaz` değişmez. Var olan `test/paralel-tavan-ayar.test.mjs` ve `test/uygulama-otonom.test.mjs` yeşil kalmalı.
+  - Kapı: `node test/ayar-duz-nesne.test.mjs`
 
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.
