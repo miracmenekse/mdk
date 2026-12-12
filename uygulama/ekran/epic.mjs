@@ -180,7 +180,9 @@ export function epicKararHtml(epik = null, tartisma = null, { ozet = true } = {}
   const aksiyonlar = /^(analiz|tasar)/i.test(asama)
     ? `<div class="epic-karar-dugmeler"><wa-button class="epic-onay" variant="brand" data-epic-karar="onay">Onayla</wa-button><wa-button class="epic-figma" data-epic-karar="figma">Figma'da çiz</wa-button></div><form class="epic-red" data-epic="${kac(epik?.no ?? '')}"><wa-textarea name="metin" placeholder="Ret notu yaz…"></wa-textarea><wa-button class="epic-reddet" data-epic-karar="red">Reddet (not)</wa-button></form>`
     : '';
-  const iptalDugme = `<wa-button class="epic-iptal" variant="danger" data-epic-iptal="1">Epic'i iptal et</wa-button>`;
+  const iptalDugme = /^tamamland/i.test(asama)
+    ? ''
+    : `<wa-button class="epic-iptal" variant="danger" data-epic-iptal="1">Epic'i iptal et</wa-button>`;
   if (!ozetHtml && !storyListeHtml && !bagHtml && !aksiyonlar && !iptalDugme) return '';
   return `<div class="epic-karar-kutu">${ozetHtml}${storyListeHtml}${bagHtml}${aksiyonlar}${iptalDugme}<p class="bos epic-karar-durum"></p></div>`;
 }

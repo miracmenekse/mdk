@@ -429,8 +429,17 @@ export async function ekraniKur({ belge, mdk }) {
   // Açık ekran ve durum çubuğu birlikte yenilenir; biri hata verse öteki çizilir.
   const yenileTumu = () => Promise.all([gorunumYenile().catch((e) => hata(orta, e)), cubukYenile()]);
 
+  // İptal penceresini kapatır: open'ı düşürür ve DOM'dan kaldırır.
+  const iptalPenceresiKapat = (pencere) => {
+    if (!pencere) return;
+    pencere.open = false;
+    pencere.remove?.();
+  };
+
   // Açık Epic'in iptal onay penceresini sağ bölmeye ekler; koşan story'ler metne yazılır.
+  // Yeni pencere eklemeden önce sağ bölmede kalmış eski iptal pencerelerini kaldırır.
   const iptalPenceresiAc = async (epicNo) => {
+    sag.querySelectorAll?.('wa-dialog.epic-iptal-pencere').forEach((p) => p.remove?.());
     const kosu = await kosuDurum();
     const adimlar = (acikAyrinti?.adimlar ?? []).map((s) => String(s.no));
     const nolar = (Array.isArray(kosu?.calisanlar) ? kosu.calisanlar : [])
@@ -440,6 +449,14 @@ export async function ekraniKur({ belge, mdk }) {
     const html = `<wa-dialog class="epic-iptal-pencere" open aria-label="Epic'i iptal et"><p>${kac(iptalOnayMetni(nolar))}</p><div class="epic-iptal-dugmeler"><wa-button variant="danger" data-epic-iptal-onay="1">İptal et</wa-button><wa-button data-epic-iptal-vazgec="1">Vazgeç</wa-button></div></wa-dialog>`;
     sag.insertAdjacentHTML?.('beforeend', html);
   };
+
+  // Pencerenin kendi kapatma yolu (× ya da Esc) da bekleyeni boşaltıp pencereyi kaldırır.
+  sag.addEventListener('wa-after-hide', (olay) => {
+    const pencere = olay.target;
+    if (!pencere?.matches?.('wa-dialog.epic-iptal-pencere')) return;
+    pencere.remove?.();
+    bekleyenIptal = null;
+  });
 
   sol.addEventListener('click', (olay) => {
     const hedef = olay.target.closest?.('button, wa-button');
@@ -464,7 +481,7 @@ export async function ekraniKur({ belge, mdk }) {
     } else if (hedef.hasAttribute('data-epic-iptal-onay')) {
       const iptal = bekleyenIptal;
       bekleyenIptal = null;
-      hedef.closest?.('wa-dialog')?.close?.();
+      iptalPenceresiKapat(hedef.closest?.('wa-dialog'));
       if (!iptal) return;
       yukleniyor(hedef, true);
       const durdur = iptal.nolar.length ? mdk.kosu.durdurNo(iptal.nolar) : Promise.resolve();
@@ -480,7 +497,7 @@ export async function ekraniKur({ belge, mdk }) {
         .finally(() => yukleniyor(hedef, false));
     } else if (hedef.hasAttribute('data-epic-iptal-vazgec')) {
       bekleyenIptal = null;
-      hedef.closest?.('wa-dialog')?.close?.();
+      iptalPenceresiKapat(hedef.closest?.('wa-dialog'));
     } else if (hedef.matches('.kabul-onay')) {
       yukleniyor(hedef, true);
       kabulOnayla(Number(hedef.dataset.adim), api)
