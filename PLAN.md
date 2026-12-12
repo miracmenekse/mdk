@@ -584,7 +584,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - Saf `siraDenetle(metin)` eklenir: `// Senaryo N` yorumlarının dosyadaki sırası artan değilse ya da bir N için `Senaryo N:` ile başlayan hiçbir dize yoksa `{ sorun: '...' }` döner. `kapiUret` senaryo zorunluyken bunu `kapi_senaryo` nedeniyle uygular.
   - Kapı: `node test/kapi-devam.test.mjs`. Kabul senaryolarının hepsi denetlenir. Kalıp `test/kapi-senaryo` testindekiyle aynıdır: geçici depo (`./yardim.mjs` içinden `depo`, `commit`, `git`), `kapiUret`'e sahte `calistir` verilir (model süreci yok), istemler ve metrikler dizilerde toplanır.
 
-- [ ] 362. Kod denemesi: süre dolunca kapıyı koş, her denemenin yamasını sakla
+- [x] 362. Kod denemesi: süre dolunca kapıyı koş, her denemenin yamasını sakla
   - Kabul: Verilen kapıyı geçen kodu yazıp süresi dolan sahte opencode, olunca `mdk-adim.mjs` koşar, beklenen kapı yine koşulur, regresyona ilerlenir ve adım çıkış 0 ile geçer; Verilen kapıyı geçemeyen kod yazıp süresi dolan sahte opencode, olunca deneme biter, beklenen neden `sure` olarak kalır ve ipucu kapı çıktısındaki başarısız iddiayı taşır; Verilen iki başarısız deneme, olunca adım biter, beklenen ana kopyada `.mdk-log/deneme/` altında her deneme için o denemenin `git diff`'ini içeren bir yama dosyası vardır; Verilen değişiklik yapmadan başarısız olan deneme, olunca deneme biter, beklenen boş yama yazılmaz
   - Kabul onayı: evet
   - Ne: `mdk-adim.mjs:336-480` deneme döngüsü:
