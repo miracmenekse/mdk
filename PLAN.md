@@ -528,7 +528,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
     - `panel/sunucu.mjs`: `POST /api/epic-iptal` yolu eklenir.
   - Kapı: `node test/kosu-durdur-no.test.mjs`. Geçici depo + gerçek `git worktree` + sahte işçi (uyuyan süreç ve koşu kaydı) kurulur. Seçici durdurma, yama dosyası, dal ve worktree silinmesi, 360'ın sürmesi ve `/api/epic-iptal` 409/200 denetlenir.
 
-- [ ] 360. Ekran: "Epic'i iptal et" düğmesi, onay penceresi, soluk liste
+- [x] 360. Ekran: "Epic'i iptal et" düğmesi, onay penceresi, soluk liste
   - Bağlı: 357, 359
   - Kabul: Verilen Epic'in story 355'i `mdk.kosu.durum().calisanlar` içinde, olunca "Epic'i iptal et" düğmesine basılır, beklenen onay penceresi açılır ve metninde "Story 355 koşuyor" yazar; Verilen bu pencere açık, olunca kabul edilir, beklenen önce `kosu.durdurNo([355])` sonra `/api/epic-iptal` çağrılır; Verilen pencere açık, olunca Vazgeç'e basılır, beklenen hiçbir API ve `durdurNo` çağrılmaz; Verilen koşan story'si olmayan bir Epic, olunca iptal düğmesine basılıp kabul edilir, beklenen pencere yine açılır ve yalnız `/api/epic-iptal` çağrılır; Verilen biri `durum:'iptal'` olan Epic listesi, olunca liste çizilir, beklenen iptal Epic `iptal` sınıfı ve "İptal" rozeti taşır ve en sonda durur; Verilen iptal edilmiş bir Epic'in ekranı, olunca çizilir, beklenen karar kutusu ve iptal düğmesi yoktur
   - Kabul onayı: evet
