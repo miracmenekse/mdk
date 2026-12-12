@@ -10,7 +10,7 @@ Görev tasarim: opencode/deepseek-v4.1-flash-free, opencode-go/deepseek-v4.1-fla
 Görev persona: agy/gemini-4-carbon-medium, agy/gemini-4-hydrogen-medium
 Görev kapi: opencode-go/deepseek-v4.1-flash
 Görev inceleme: opencode-go/deepseek-v4.1-flash
-Görev eskale: opencode/deepseek-v4.1-flash-free
+Görev eskale: opencode-go/deepseek-v4.1-flash
 Görev mekanik: opencode/deepseek-v4.1-flash-free
 Görev arastirma: opencode/deepseek-v4.1-flash-free
 Görev hakem: opencode/deepseek-v4.1-flash-free
