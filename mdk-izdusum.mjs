@@ -111,24 +111,35 @@ function panoYaz(kok, durum) {
 // Durumu PLAN.md, yapilacaklar.json ve PLAN-gecmis.md'ye yazar; değişen yolları döndürür.
 export async function izdusumUygula(kok, durum) {
   const yollar = [];
+  const ekle = (y) => { if (!yollar.includes(y)) yollar.push(y); };
 
   const planYolu = join(kok, 'PLAN.md');
+  // 1) Geçen story'leri [x] işaretle; arşiv bitmiş story'leri bununla tanır.
   if (existsSync(planYolu)) {
     const onceki = readFileSync(planYolu, 'utf8');
-    let yeni = storyIsaretle(onceki, gecenStoryler(durum));
-    yeni = epicDurumYaz(yeni, durum);
+    const yeni = storyIsaretle(onceki, gecenStoryler(durum));
     if (yeni !== onceki) {
       writeFileSync(planYolu, yeni);
-      yollar.push('PLAN.md');
+      ekle('PLAN.md');
     }
   }
 
-  if (panoYaz(kok, durum)) yollar.push('yapilacaklar.json');
-
+  // 2) Arşiv, Epic durumu yazılmadan önce çalışır: aynı olayla yeni iptal edilen story'siz Epic
+  //    PLAN'dan hemen düşmesin, `- Durum: iptal` görünsün; sonraki izdüşümde arşive taşınır.
   const arsiv = arsivUygula(kok, { tut: 2 });
-  for (const yol of arsiv.yollar || []) {
-    if (!yollar.includes(yol)) yollar.push(yol);
+  for (const yol of arsiv.yollar || []) ekle(yol);
+
+  // 3) Epic durumunu arşivden sonra güncel PLAN metnine yaz.
+  if (existsSync(planYolu)) {
+    const onceki = readFileSync(planYolu, 'utf8');
+    const yeni = epicDurumYaz(onceki, durum);
+    if (yeni !== onceki) {
+      writeFileSync(planYolu, yeni);
+      ekle('PLAN.md');
+    }
   }
+
+  if (panoYaz(kok, durum)) ekle('yapilacaklar.json');
 
   return yollar;
 }

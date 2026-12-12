@@ -127,6 +127,7 @@ app.whenReady().then(async () => {
   });
   ipcMain.handle('kosu:baslat', (_olay, govde) => kosu.kostur(Array.isArray(govde) ? govde : govde?.nolar));
   ipcMain.handle('kosu:durdur', () => kosu.durdur());
+  ipcMain.handle('kosu:durdurNo', (_olay, govde) => kosu.durdurNo(Array.isArray(govde) ? govde : govde?.nolar));
   ipcMain.handle('kosu:durum', () => kosu.durum());
   pencere.on('closed', () => kosu?.zamanlayiciBirak());
 

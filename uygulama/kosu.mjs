@@ -1,8 +1,8 @@
 // Koşu yöneticisi (story 261, 289): bağımsız story'leri paralel, çakışan ya da tekil olanları sırayla koşturur; kota dolunca bekler ve sürdürür.
 // İçe aktarımda yan etki yoktur; süreç çalıştırıcı, saat ve zamanlayıcı dışarıdan enjekte edilebilir.
 
-import { spawn as varsayilanSpawn } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, realpathSync, unlinkSync, watch, writeFileSync } from 'node:fs';
+import { spawn as varsayilanSpawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, unlinkSync, watch, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -377,6 +377,94 @@ export function kosuYoneticisi({
     return durum();
   }
 
+  // mdk-adim.mjs sinyal için ek temizlik yapmaz: SIGTERM'de süreç ölür, worktree ve commit'li
+  // değişiklikler yerinde kalır (process.on('exit') yalnız çalışma kilidini bırakır). Bu yüzden
+  // seçilen story'nin koşu kaydından dalı/worktree'si okunur ve kodu yama olarak saklanır.
+  const git = (...a) => spawnSync('git', a, { cwd: kok, encoding: 'utf8' });
+  function anaDal() {
+    for (const args of [['symbolic-ref', '--quiet', '--short', 'HEAD'], ['rev-parse', '--abbrev-ref', 'HEAD']]) {
+      const r = git(...args);
+      const dal = (r.stdout || '').trim();
+      if (r.status === 0 && dal && dal !== 'HEAD') return dal;
+    }
+    return '';
+  }
+
+  // Yalnız seçilen story'leri durdurur; koşanların kodunu epic/<epic>/iptal/<no>.patch'e saklar.
+  async function durdurNo(nolar) {
+    const liste = (Array.isArray(nolar) ? nolar : [nolar])
+      .map((n) => Number(n))
+      .filter((n) => Number.isInteger(n) && n > 0);
+    if (liste.length === 0) return durum();
+
+    sira = sira.filter((n) => !liste.includes(n));
+
+    const secilenler = liste
+      .map((no) => [no, calisanlar.get(no)])
+      .filter(([, baglam]) => baglam);
+    const beklemeler = secilenler.map(([, baglam]) => {
+      baglam.durduruldu = true;
+      if (baglam.kapandi) return Promise.resolve();
+      return new Promise((coz) => { baglam.bittiCoz = coz; });
+    });
+    await Promise.all(secilenler.map(async ([, baglam]) => {
+      if (baglam.cocuk?.pid) {
+        try { await agacOldur(baglam.cocuk.pid, 'SIGTERM'); } catch {}
+      }
+      try {
+        baglam.cocuk?.kill?.('SIGTERM');
+      } catch {
+        baglam.bittiCoz?.();
+      }
+    }));
+    await Promise.all(beklemeler);
+
+    let kayitlar = [];
+    try {
+      const modul = await import(pathToFileURL(join(mdkKok, 'mdk-uzlas.mjs')).href);
+      kayitlar = modul.kosuKayitlari(kok);
+    } catch {}
+
+    const uyarilar = [];
+    const yamalar = [];
+    for (const no of liste) {
+      const kayit = kayitlar.find((k) => Number(k.no) === no);
+      if (!kayit?.dal) {
+        uyarilar.push(`adım ${no}: koşu kaydı yok, yama alınmadı`);
+        continue;
+      }
+      const epic = Number(kayit.epic) || storyEpikleri(planOku()).get(no) || null;
+      if (!epic) {
+        uyarilar.push(`adım ${no}: Epic bilinmiyor, yama alınmadı`);
+        continue;
+      }
+      const ana = anaDal();
+      const fark = ana ? git('diff', `${ana}...${kayit.dal}`) : null;
+      if (!fark || fark.status !== 0) {
+        uyarilar.push(`adım ${no}: yama üretilemedi`);
+        continue;
+      }
+      const yol = join(kok, 'epic', String(epic), 'iptal', `${no}.patch`);
+      try {
+        mkdirSync(dirname(yol), { recursive: true });
+        writeFileSync(yol, fark.stdout);
+        yamalar.push({ no, dal: kayit.dal });
+      } catch {
+        uyarilar.push(`adım ${no}: yama yazılamadı`);
+      }
+    }
+
+    // Ölü koşuların worktree'sini/kaydını temizle, sonra yamanan story'nin dalını sil.
+    if (yamalar.length > 0) {
+      try { await uzlas(kok); } catch { uyarilar.push('koşu kayıtları uzlaştırılamadı'); }
+      for (const y of yamalar) {
+        try { git('branch', '-D', y.dal || `mdk/${y.no}`); } catch {}
+      }
+    }
+
+    return { ...durum(), uyarilar };
+  }
+
   // Önceki oturumdan kalan bekleme varsa yükle ve kalan süre için zamanlayıcı kur
   try {
     if (existsSync(bekleyenYolu)) {
@@ -405,7 +493,7 @@ export function kosuYoneticisi({
   const izlemeKapat = typeof otomatik === 'function' ? izle(join(kok, '.mdk', 'olaylar.jsonl'), olayTara) : () => {};
   const birak = zamanlayiciBirak;
 
-  return { kostur, durdur, durum, zamanlayiciBirak: () => { birak(); try { izlemeKapat(); } catch {} }, olayTara };
+  return { kostur, durdur, durdurNo, durum, zamanlayiciBirak: () => { birak(); try { izlemeKapat(); } catch {} }, olayTara };
 }
 
 // Günlükteki plan_onaylandi olayları: { seq, anahtar, storyler }

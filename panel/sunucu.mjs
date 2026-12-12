@@ -17,6 +17,7 @@ import { takimDenetle } from './persona.mjs';
 import { doktorRaporu } from '../mdk-doktor.mjs';
 import { planYapisi } from './plan-yapi.mjs';
 import { yazVeUygula } from '../mdk-motor.mjs';
+import { epicIptal } from '../mdk-iptal.mjs';
 import { olaylariOku } from '../mdk-olay.mjs';
 import { indirge } from '../mdk-fsm.mjs';
 import { denetle as bekciDenetle } from '../mdk-bekci.mjs';
@@ -1091,6 +1092,75 @@ export async function baslat(dir, port, { calistir } = {}) {
     });
   };
 
+  // POST /api/epic-iptal: koşan story'si olmayan Epic'i iptal eder; koşan varsa 409 döner.
+  const epicIptalAl = (istek, yanit) => {
+    const izin = yazmaIzni(istek.headers, uzakAyar(kok));
+    if (!izin.izin) {
+      hata(yanit, 403, izin.neden);
+      return;
+    }
+    const tip = String(istek.headers['content-type'] || '');
+    if (!tip.startsWith('application/json')) {
+      hata(yanit, 415, 'içerik türü application/json olmalı');
+      return;
+    }
+
+    const parcalar = [];
+    let boy = 0;
+    let kesildi = false;
+    istek.on('data', (parca) => {
+      if (kesildi) return;
+      boy += parca.length;
+      if (boy > 2048) {
+        kesildi = true;
+        yanit.writeHead(413).end();
+        istek.resume();
+        return;
+      }
+      parcalar.push(parca);
+    });
+
+    istek.on('end', async () => {
+      if (kesildi) return;
+
+      let girdi;
+      try {
+        girdi = JSON.parse(Buffer.concat(parcalar).toString('utf8'));
+      } catch {
+        hata(yanit, 400, 'gövde geçerli JSON değil');
+        return;
+      }
+
+      const no = Number(girdi?.epic);
+      if (!Number.isInteger(no) || no <= 0) {
+        hata(yanit, 400, 'Epic no geçersiz');
+        return;
+      }
+
+      let sonuc;
+      try {
+        sonuc = await epicIptal(kok, no);
+      } catch {
+        hata(yanit, 500, 'Epic iptal edilemedi');
+        return;
+      }
+      if (!sonuc || sonuc.ok === false) {
+        const neden = sonuc?.neden || 'Epic iptal edilemedi';
+        hata(yanit, /koşuyu durdur/.test(neden) ? 409 : 400, neden);
+        return;
+      }
+      yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      yanit.end(JSON.stringify({ tamam: true }));
+      planla();
+    });
+
+    istek.on('error', () => {
+      if (kesildi) return;
+      kesildi = true;
+      hata(yanit, 400, 'istek okunamadı');
+    });
+  };
+
   // POST /api/adim-geri-al: biten bir adımı geri alır.
   const adimGeriAl = (istek, yanit) => {
     const izin = yazmaIzni(istek.headers, uzakAyar(kok));
@@ -1322,6 +1392,11 @@ export async function baslat(dir, port, { calistir } = {}) {
 
     if (istek.method === 'POST' && pathname === '/api/adim-geri-al') {
       adimGeriAl(istek, yanit);
+      return;
+    }
+
+    if (istek.method === 'POST' && pathname === '/api/epic-iptal') {
+      epicIptalAl(istek, yanit);
       return;
     }
 

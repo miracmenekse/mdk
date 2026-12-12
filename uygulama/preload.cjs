@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('mdk', {
   kosu: {
     baslat: (govde) => ipcRenderer.invoke('kosu:baslat', govde),
     durdur: () => ipcRenderer.invoke('kosu:durdur'),
+    durdurNo: (govde) => ipcRenderer.invoke('kosu:durdurNo', govde),
     durum: () => ipcRenderer.invoke('kosu:durum'),
     olay: (geriCagir) => {
       const dinle = (_olay, veri) => geriCagir(veri);
