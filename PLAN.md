@@ -527,9 +527,9 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kabul onayı: evet
   - Ne: `uygulama/ekran/epic.mjs:178-185`: `iptalDugme` yalnız durum `tamamlandi` değilse çizilir.
     `uygulama/ekran/ekran.mjs:432-485`:
-    - Onay ve vazgeç dallarında `close?.()` yerine pencere `open = false` ile kapatılır ve DOM'dan kaldırılır (`remove()`).
+    - Onay ve vazgeç dallarında `close?.()` yerine pencere `open = false` ile kapatılır ve DOM'dan kaldırılır (`remove()`); iki yer tek `kapat` yardımcısını kullanır.
     - `iptalPenceresiAc` yeni pencere eklemeden önce sağ bölmedeki eski `wa-dialog.epic-iptal-pencere`'yi kaldırır.
-    - Pencerenin kendi kapatma (×) düğmesiyle kapanması da `wa-after-hide` olayında pencereyi kaldırır ve `bekleyenIptal`'i boşaltır.
+    - Pencerenin kendi kapatma yoluyla (× düğmesi ya da Esc) kapanması da `wa-after-hide` olayında pencereyi kaldırır ve `bekleyenIptal`'i boşaltır.
   - Kapı: `node test/epic-iptal-pencere-e2e.test.mjs` — `test/yardim` içindeki `electronAc` ile geçici bir depo kopyasında gerçek pencere açılır (kalıp `test/uygulama-epic-wa-e2e` testindeki gibi); Kabul senaryolarının hepsi denetlenir.
 
 ## Sonraki iyileştirmeler
