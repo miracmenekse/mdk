@@ -21,7 +21,7 @@ function anaKopyaYonlendir(no, ekEnv = {}) {
   return r.status ?? 1;
 }
 if (process.argv.length === 3) { const k = anaKopyaYonlendir(process.argv[2]); if (k !== null) process.exit(k); }
-const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs',
+const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-deneme.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs',
   // motor ve bekçi (olay günlüğü) ile bağımlılıkları
   'mdk-motor.mjs', 'mdk-bekci.mjs', 'mdk-standart.mjs', 'mdk-olay.mjs', 'mdk-fsm.mjs', 'mdk-izdusum.mjs', 'mdk-arsiv.mjs', 'panel/plan.mjs'];
 // donmuş kopya: bir adım koşturucuyu değiştirse ya da git geri alsa da çalışan koşturucu etkilenmez
@@ -36,6 +36,14 @@ if (!process.env.MDK_DONMUS) {
 const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, denemeyiGeriAl, depoHaritasi, epicBlogu, grafDilimi, kilitAl, kilitBirak, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
 const { eksikKapilar, izinYapilandirmasi, kabukKos, kapiUret, temizOrtam } = await import('./mdk-adim-kapi.mjs');
 const { senaryoKapisi, kapsamDenetle, senaryolar: senaryoListesi } = await import('./mdk-senaryo.mjs');
+// mdk-deneme.mjs yoksa (ör. modülleri kopyalanmış eski bir depo) en iyi nokta devre dışı kalır
+const deneme = await import('./mdk-deneme.mjs').catch(() => null);
+const { ilerlemeOlcusu, enIyiDurum, yamaUygula, senaryoNumarasi } = deneme || {
+  ilerlemeOlcusu: () => null,
+  enIyiDurum: () => ({ olcu: -1, yama: '', guncelle: () => false }),
+  yamaUygula: () => false,
+  senaryoNumarasi: () => null,
+};
 // mdk-bagimsiz.mjs yoksa (ör. eski bir depo) regresyona yol iletilmez: E2E hızlı kipte atlanır
 const { storyDosyalari } = await import('./mdk-bagimsiz.mjs').catch(() => ({ storyDosyalari: () => ({ dosyalar: [] }) }));
 // donmuş kopya elde mdk-hata.mjs yoksa (ör. eski bir depo) koşturucu yine açılsın: hata yönetimi devre dışı kalır
@@ -313,7 +321,28 @@ function kapiImza() {
   return c.sort().join('\n');
 }
 const kapiImzasi = kapiImza();
+// kapı komutundaki dosya yolundan kapı metnini okur (ilerleme ölçüsü senaryo sırasını buradan alır)
+function kapiDosyaMetni(komut) {
+  for (const p of String(komut || '').split(/\s+/)) {
+    const y = p.replace(/^['"`]+|['"`]+$/g, '');
+    if (/\.(?:mjs|js|cjs|ts|sh)$/.test(y) && existsSync(y)) return oku(y);
+  }
+  return '';
+}
 const sonBayt = (yol, n) => { try { const b = readFileSync(yol); return kirp(b.subarray(Math.max(0, b.length - n)).toString('utf8')); } catch { return ''; } };
+
+// en iyi nokta: ilk denemeden önce kapı CP'de bir kez koşulup başlangıç ölçüsü alınır
+const enIyi = enIyiDurum();
+let enIyiSenaryo = null;
+{
+  let baslangic = Infinity;
+  for (const k of KAPILAR) {
+    const s = kabukKos(k, { env: temizOrtam() });
+    if (!s.ok) { baslangic = ilerlemeOlcusu(s.metin, kapiDosyaMetni(k)); break; }
+  }
+  if (baslangic === null) baslangic = -1;
+  enIyi.guncelle({ olcu: baslangic, yama: '', kurcalama: false });
+}
 
 let sonKapiLog = '';
 let ipucu = '', SAGLAYICI = true, durdu = '', kotaGoruldu = false, sorunIcerik = '', eskaleDenendi = false, saglayiciNeden = '', saglayiciMetin = '';
@@ -354,6 +383,7 @@ while (aday.length) {
       const kapiLog = log + '.kapi'; sonKapiLog = kapiLog;
       let basarisizKapiKomutu = '';
       const sureNedeni = neden === 'sure'; // süre doldu: yine de denetimi koş, kapı geçerse akış sürer
+      let kapiGecti = false;
       if (!neden || sureNedeni) {
         // kurcalama: model kapı dosyasını (test/, *.test.*, PLAN.md) değiştirip ya da silip geçmesin
         let kurcalama = git('diff', '--cached', '--name-only', '--no-renames', '--diff-filter=MD', CP).stdout.split('\n').filter((f) => f && /(^|\/)test\/|^kapi\/|\.test\.[a-z]+$|^PLAN\.md$/.test(f));
@@ -367,6 +397,7 @@ while (aday.length) {
             const s = kabukKos(k, { env: temizOrtam() }); writeFileSync(kapiLog, s.metin);
             if (!s.ok) { neden = 'kapi'; basarisizKapiKomutu = k; break; }
           }
+          kapiGecti = !neden;
           // kapı sonrası regresyon: adım kapısı geçse de başka test kırıldıysa deneme başarısız
           if (!neden && REGRESYON) {
             yazDurum(m, d, 'regresyon');
@@ -456,12 +487,14 @@ while (aday.length) {
         if (geciciTekrar < GECICI_TEKRAR) {
           geciciTekrar++;
           sifirla();
+          if (enIyi.yama) yamaUygula(process.cwd(), enIyi.yama);
           const bekle = bekleMs(geciciTekrar, GECICI_BEKLE, 60000, r.retryAfterMs);
           yaz(`adım ${N}: ${m} deneme ${d} başarısız (${neden}); ${bekle} ms bekleyip yeniden deniyorum`);
           await uyu(bekle);
           continue; // aynı model, aynı deneme numarası: deneme hakkı tüketilmez
         }
         sifirla();
+        if (enIyi.yama) yamaUygula(process.cwd(), enIyi.yama);
         yaz(`adım ${N}: ${m} deneme ${d} başarısız (${neden})`);
         break; // geçici tekrar sınırı doldu: kota gibi sıradaki modele geç
       }
@@ -491,7 +524,18 @@ while (aday.length) {
         mkdirSync(dirname(p), { recursive: true });
         writeFileSync(p, yama);
       }
+      // en iyi nokta: kapı geçmiş ama regresyon/standart kırmızıysa ölçü Infinity
+      const olcu = neden === 'regresyon' || neden === 'standart' || (kapiGecti && neden === 'sure')
+        ? Infinity
+        : (neden === 'kapi' || neden === 'sure')
+          ? ilerlemeOlcusu(oku(kapiLog), kapiDosyaMetni(basarisizKapiKomutu))
+          : null;
+      if (enIyi.guncelle({ olcu, yama, kurcalama: neden === 'kurcalama' })) {
+        enIyiSenaryo = Number.isFinite(olcu) ? senaryoNumarasi(olcu, kapiDosyaMetni(basarisizKapiKomutu)) : null;
+      }
       sifirla(); // temiz başlangıç (ignore'lanan metrik/log dosyaları kalır)
+      const devam = !!enIyi.yama && yamaUygula(process.cwd(), enIyi.yama);
+      if (devam) ipucu += ` Çalışma kopyasında önceki denemenin işi duruyor; onun üzerinden devam et${Number.isFinite(enIyiSenaryo) ? `, Senaryo ${enIyiSenaryo}'den başla` : ''}.`;
       if (neden === 'kota') kotaGoruldu = true;
       if (SAGLAYICI_TURLER.includes(neden)) { saglayiciNeden = neden; saglayiciMetin = oku(log) + '\n' + oku(log + '.err'); }
       yaz(`adım ${N}: ${m} deneme ${d} başarısız (${neden})`);
