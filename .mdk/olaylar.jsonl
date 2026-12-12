@@ -1416,3 +1416,5 @@
 {"seq":1416,"ts":1797084714845,"tur":"epic_acildi","varlik":"epic","veri":{"no":91,"storyler":[],"pano":null},"aktor":"goc","anahtar":"goc:epic:91"}
 {"seq":1417,"ts":1797084714918,"tur":"plan_gonderildi","varlik":"epic","veri":{"no":91,"ozet":"e5da1dccdfbc81417f40edfe22959a344e5e75e4ac5879d4e02f61e02800888f"},"aktor":"yz","anahtar":"plan_gonderildi:91:c1c965fb-0bc9-45bb-85cf-6af12375d2ca"}
 {"seq":1418,"ts":1797084714925,"tur":"plan_bolumu","varlik":"plan","veri":{"kimlik":"epic:91","metin":"## Epic 91 — Epic iptal penceresi kapanmıyor\n- Durum: tasarim\n\n"},"aktor":"yz","anahtar":"plan_bolumu:epic:91:edc078b8-0fae-4cdd-8ae6-4f0f7ef33ed5"}
+{"seq":1419,"ts":1797087080521,"tur":"karar_verildi","varlik":"epic","veri":{"no":91},"aktor":"goc","anahtar":"goc:karar:91"}
+{"seq":1420,"ts":1797087080594,"tur":"plan_gonderildi","varlik":"epic","veri":{"no":91,"ozet":"d0433a84bb15065a91a31d325b3125e2058f533c8f81277d2eb4df84a83aaa17"},"aktor":"yz","anahtar":"plan_gonderildi:91:7e01d99b-117d-4142-8c96-fcc56c66f781"}
