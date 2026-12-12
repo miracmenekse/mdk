@@ -505,49 +505,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 88 — epic'i koştur dedim mac'te böyle bir sürü aynı şeyi açmaya çalıştı sonra…
 - Durum: analiz
 
-## Epic 89 — Başarısız denemede emek korunsun
-- Durum: gelistirme
-
-- [x] 361. Kapı üretimi: süre dolunca değerlendir, doğru kırmızıda bitir, etiketli ve sıralı vakalar, deneme hakkı ve devam
-  - Kabul: Verilen geçerli ve kırmızı kapı dosyasını yazıp `{neden:'sure'}` dönen sahte `calistir`, olunca `kapiUret` koşar, beklenen dosya sözdizimi, kapsam, senaryo ve kırmızılık denetimlerinden geçer ve kapı commit edilir; Verilen ilk çağrıda iki senaryodan yalnız birini etiketleyen, ikinci çağrıda dosyayı diskte bulup eksik etiketi ekleyen sahte `calistir` ve tek kapı modeli, olunca `kapiUret` koşar, beklenen ikinci çağrıdan önce dosya silinmemiştir, ikinci istem eksik senaryo numarasını içerir ve kapı kabul edilir; Verilen herhangi bir kapı adımı, olunca kapı istemi kurulur, beklenen istem testin adımın henüz yazılmamış davranışı yüzünden kırmızı olunca bitirilmesini, yalnız testin kendisi çökünce düzeltilmesini söyleyen kuralı içerir; Verilen istenen kapı dosyasının yanında başka bir dosyayı da değiştiren sahte `calistir`, olunca deneme reddedilir, beklenen başka dosya geri alınır, kapı dosyası sonraki denemeye kalır ve ipucu yalnız istenen dosyanın yazılabileceğini söyler; Verilen hiçbir dosya yazmadan süresi dolan sahte `calistir`, olunca `kapiUret` koşar, beklenen sonuç null olur ve çalışma ağacı temiz kalır; Verilen senaryo etiketleri dosyada 1, 3, 2 sırasıyla duran ya da bir senaryonun hiçbir assert mesajı `Senaryo N:` ile başlamayan kapı yazan sahte `calistir`, olunca `kapiUret` koşar, beklenen kapı reddedilir ve sonraki istem sıra ya da mesaj kuralını söyler
-  - Kabul onayı: evet
-  - Ne: `mdk-adim-kapi.mjs:66-139` `kapiUret`:
-    - Model döngüsünün içine model başına `ctx.deneme ?? 2` deneme eklenir; `kd` her denemede artar, metrik satırı denemeyi yazar.
-    - `r.neden === 'sure'` iken istenen dosyaların hepsi diskteyse `kneden` boşaltılır ve dosya normal denetimlere (`kapi_kapsam`, `kapi_sozdizimi`, `kapi_senaryo`, `kapi_yesil`) girer; dosya yoksa `kneden = 'sure'` kalır.
-    - Başarısız denemede: `kapi_sozdizimi`, `kapi_senaryo`, `kapi_yesil` ve süre nedenlerinde istenen kapı dosyası silinmez, yalnız başka dosyalar geri alınır (`git checkout`/`git clean`, kapı dosyası hariç). `kapi_kapsam`'da başka dosyalar geri alınır, kapı dosyası kalır. `kapi_eksik` ve sağlayıcı nedenlerinde bugünkü gibi temizlenir.
-    - Sonraki denemenin istemine nedene göre ipucu eklenir: eksik ya da fazla senaryo numaraları (`kapsamDenetle`), sözdizimi hatası, "kod yazılmadan geçti, davranışı sınamıyor", "yalnız şu dosyaya yaz". Dosya diskteyse "dosya duruyor, üzerinden düzelt" denir.
-    - Kapı istemine (`kistem`) sabit kural eklenir: "Testi bir kez koş. Adımın henüz yazılmamış davranışı yüzünden kırmızıysa (beklenen olay, alan ya da dosya yok) iş bitti: dur. Yalnız test kendi hatasıyla çöküyorsa (sözdizimi, import, kurulum) düzelt."
-    - Son deneme de başarısızsa bugünkü gibi dosya silinir ve ağaç temizlenir.
-  - `mdk-senaryo.mjs:55-66` `senaryoIstemi` ve `kapsam`:
-    - İstem iki kural daha söyler: vakalar senaryo numarası sırasıyla yazılır; her assert ya da `throw` mesajı `Senaryo N:` ile başlar.
-    - Saf `siraDenetle(metin)` eklenir: `// Senaryo N` yorumlarının dosyadaki sırası artan değilse ya da bir N için `Senaryo N:` ile başlayan hiçbir dize yoksa `{ sorun: '...' }` döner. `kapiUret` senaryo zorunluyken bunu `kapi_senaryo` nedeniyle uygular.
-  - Kapı: `node test/kapi-devam.test.mjs`. Kabul senaryolarının hepsi denetlenir. Kalıp `test/kapi-senaryo` testindekiyle aynıdır: geçici depo (`./yardim.mjs` içinden `depo`, `commit`, `git`), `kapiUret`'e sahte `calistir` verilir (model süreci yok), istemler ve metrikler dizilerde toplanır.
-
-- [x] 362. Kod denemesi: süre dolunca kapıyı koş, her denemenin yamasını sakla
-  - Kabul: Verilen kapıyı geçen kodu yazıp süresi dolan sahte opencode, olunca `mdk-adim.mjs` koşar, beklenen kapı yine koşulur, regresyona ilerlenir ve adım çıkış 0 ile geçer; Verilen kapıyı geçemeyen kod yazıp süresi dolan sahte opencode, olunca deneme biter, beklenen neden `sure` olarak kalır ve ipucu kapı çıktısındaki başarısız iddiayı taşır; Verilen iki başarısız deneme, olunca adım biter, beklenen ana kopyada `.mdk-log/deneme/` altında her deneme için o denemenin `git diff`'ini içeren bir yama dosyası vardır; Verilen değişiklik yapmadan başarısız olan deneme, olunca deneme biter, beklenen boş yama yazılmaz
-  - Kabul onayı: evet
-  - Ne: `mdk-adim.mjs:336-480` deneme döngüsü:
-    - `r.neden === 'sure'` iken kurcalama denetimi ve `KAPILAR` yine koşulur. Hepsi geçerse `neden` boşaltılır ve akış regresyon ile standart denetimine devam eder; biri kırmızıysa `neden = 'sure'` kalır, ipucu "süre doldu" ile birlikte `yapilandirilmisTani` çıktısını taşır.
-    - Başarısız denemede `sifirla()`'dan hemen önce `git add -A` sonrası `git diff --cached --binary <CP>` boş değilse ana kopyanın `.mdk-log/deneme/<N>-<deneme sırası>-<model adı, / yerine _>.patch` dosyasına yazılır. Ana kopya yolu worktree'de koşarken de ana kopyayı göstermelidir (`ANA_KOK`).
-    - Saf yardımcı `yamaYolu(anaKok, n, sira, model)` aynı dosyada ya da `mdk-ortak.mjs`'te tanımlanır.
-  - Kapı: `node test/deneme-yama.test.mjs`. Kabul senaryolarının hepsi denetlenir. Kalıp `test/kosturucu-motor` testindeki gibidir: geçici depo, `STUB_DIR` ve sahte `opencode.mjs` ile `mdk-adim.mjs` alt süreç olarak koşulur (`./yardim.mjs` `kos`), `SURE` ve `POLL` küçük verilir; sahte model hemen bir JSON satırı basar (yoksa `ILK` sınırı `yanit_yok` verir), dosyayı yazar ve süreyi aşmak için uyur; `SURE` `POLL`'un birkaç katı verilir.
-
-- [x] 363. Kod denemesi: en iyi noktadan devam (ilerleme ölçüsü, model geçişi dahil)
-  - Bağlı: 362
-  - Kabul: Verilen üç etiketli vakası olan bir kapı ve ilk denemede ilk iki vakayı geçirip üçüncüde kırmızı kalan sahte model, olunca ikinci deneme başlar, beklenen çalışma kopyasında ilk denemenin değişiklikleri vardır ve istem kalınan senaryo numarasını ve önceki işin üzerinden devam edilmesini söyler; Verilen ilerleme sağlamayan (ilk vakada kırmızı) ikinci deneme ve ardından başka bir modelin üçüncü denemesi, olunca üçüncü deneme başlar, beklenen çalışma kopyası ilk denemenin (en iyi) hâlindedir; Verilen kapı dosyasını değiştiren bir deneme, olunca sonraki deneme başlar, beklenen o denemenin değişikliği çalışma kopyasında yoktur; Verilen kapıyı geçip regresyonu bozan bir deneme, olunca sonraki deneme başlar, beklenen çalışma kopyası o denemenin hâlindedir; Verilen yorum etiketleri dosyada 1, 3, 2 sırasıyla duran bir kapı metni ve saf `ilerlemeOlcusu(cikti, kapiMetni)`, olunca 3 numaralı senaryo etiketli hata çıktısı, etiketsiz ama kapı dosyasının üçüncü vakasının satırını gösteren yığın izi ve boş çıktı verilir, beklenen sırasıyla 1, 2 ve null döner
-  - Kabul onayı: evet
-  - Ne:
-    - Yeni `mdk-deneme.mjs` (~80 satır):
-      - `ilerlemeOlcusu(cikti, kapiMetni)`: başarısız vakanın kapı dosyasındaki sırası (kaç vaka geçti). Önce çıktıdaki `Senaryo N:` etiketine bakar. Yoksa yığın izindeki kapı dosyası satır numarasından geriye doğru en yakın `// Senaryo N` yorumunu bulur. N, dosyadaki yorum sırasına çevrilir. Bulunamazsa null döner. Kapı geçtiyse çağıran `Infinity` kullanır.
-      - `enIyiDurum()` nesnesi: `{ olcu, yama }`; `guncelle({ olcu, yama, kurcalama })` yalnız kurcalama yoksa ve `olcu` en iyi ölçüyü aşıyorsa yamayı en iyi yapar (kapı geçtiyse ölçü `Infinity`; ölçü null ise en iyi olmaz; ölçü `ilerlemeOlcusu` ile alınır).
-      - `yamaUygula(kok, yama)`: `git apply --index --binary` ile uygular, başarısızsa false döner (o zaman temiz başlanır).
-    - `mdk-adim.mjs:129-137` ve `336-480`:
-      - İlk denemeden önce kapı CP'de bir kez koşulup başlangıç ölçüsü alınır.
-      - Her başarısız denemeden sonra ölçü kapı çıktısından alınır (`neden` kapı geçmiş ama regresyon ya da standart kırmızıysa `Infinity`), `guncelle` çağrılır, `sifirla()` sonrası en iyi yama varsa `yamaUygula` ile çalışma kopyasına geri konur.
-      - En iyi yama uygulandıysa ipucuna "Çalışma kopyasında önceki denemenin işi duruyor; onun üzerinden devam et, Senaryo N'den başla." eklenir.
-      - Model ve eskale geçişinde en iyi durum sıfırlanmaz.
-  - Kapı: `node test/deneme-devam.test.mjs`. Kabul senaryolarının hepsi denetlenir. Saf işlevler doğrudan içe aktarılır (`ilerlemeOlcusu` için etiketli, etiketsiz-yığın izli ve boş çıktı). Koşu senaryoları `test/kosturucu-motor` testindeki kalıpla sahte `opencode.mjs` ve `STUB_DIR` ile kurulur; sahte model hangi denemede olduğunu çalışma kopyasındaki dosyalardan ve istem metninden anlar.
-
 ## Epic 90 — Son başarısız denemeden sonra ağaç temiz
 - Durum: tasarim
 
@@ -571,7 +528,19 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: tasarim
 
 ## Epic 94 — paralel koşularını sınırı model seçimi ile ilgil olmamalı eğer paralel…
-- Durum: tasarim
+- Durum: gelistirme
+
+- [ ] 372. paralel tavan: model sayısından ayrılır, ayar.json `paralelTavan` (varsayılan 5)
+  - Kabul: Verilen ayar.json `{"paralelTavan":3}`, olunca ayarOku, beklenen paralelTavan 3; Verilen alan yok ya da 0, -2, "x", 2.5, olunca ayarOku, beklenen paralelTavan 5; Verilen ayar.json paralelTavan 3, olunca ayarYaz(dosya,{proje:'/y'}), beklenen dosyada paralelTavan 3 korunur; Verilen PLAN'da yalnız `Görev kod: m1` ve dosyaları çakışmayan 3 story, olunca kosuYoneticisi({tavan:()=>3}) ile kostur, beklenen üçü aynı anda başlar; Verilen tavan ()=>2 ve çakışmayan 3 story, olunca kostur, beklenen 2 başlar, 3. sırada bekler ve biri bitince başlar; Verilen tavan parametresi yok ve tek modelli planda çakışmayan 6 story, olunca kostur, beklenen 5 başlar, 6. sırada bekler; Verilen 6 bağımsız story, olunca baslatilabilir tavan argümanı olmadan çağrılır, beklenen 6'sı da seçilir ve mdk-bagimsiz.mjs paralelTavan dışa aktarmaz.
+  - Kabul onayı: evet
+  - Ne: `uygulama/ayar.mjs:8-27`: `ayarOku` `paralelTavan` döner (pozitif tam sayı değilse 5), `ayarYaz` korur (otomatikKosu kalıbıyla). `uygulama/kosu.mjs:33`: `paralelTavan` içe aktarımı ve yedeği silinir. `uygulama/kosu.mjs:82-96`: `kosuYoneticisi` parametresine `tavan = () => 5` eklenir. `uygulama/kosu.mjs:314`: `Number(tavan()) || 5` baslatilabilir'e geçer. `uygulama/ana.mjs:122-127`: `tavan: () => ayarOku(ayarDosyasi()).paralelTavan`. `mdk-bagimsiz.mjs:1-3,77-89`: `paralelTavan` silinir, `baslatilabilir` varsayılan tavanı `Infinity` olur, kullanılmayan `modelListesi`/`planSatiri` içe aktarımı ve başlık yorumundaki "model tavanı" kalkar.
+  - Kapı: `node test/paralel-tavan-ayar.test.mjs`
+
+- [ ] 373. mdk-adim: model kilidi kaldırılır, aynı model eşzamanlı story'lerde kullanılabilir
+  - Kabul: Verilen iki ayrı depo aynı anda tek modelli planla (`Görev kod: m/a`) mdk-adim koşar ve A'nın sahte modeli 4 sn uyur, olunca B başlar, beklenen B 3 sn dolmadan m/a ile çağrılır ve ikisi de çıkış 0; Verilen MDK_KILIT dizini ve sahte modeli 4 sn uyuyan koşu, olunca model uyurken (modeller.log yazıldıktan sonra) dizine bakılır, beklenen `m_a.kilit` dosyası yoktur; Verilen `Görev kod: m/a, m/b` ve m/a kapıyı geçemez, olunca mdk-adim koşar, beklenen m/b denenir ve çıkış 0.
+  - Kabul onayı: evet
+  - Ne: `mdk-adim.mjs:349-560`: `KILIT_DIR`, `KILIT_BEKLE`, `KILIT_TAVAN`, `kilitAl`/`kilitBirak` çağrıları (356, 373, 438, 548), `bekleyen` listesi ve "hepsi kilitli → bekle / çıkış 8" dalı silinir. Döngü, aday modelleri sırayla dener, sonra eskale yapar. `mdk-adim.mjs:36`: içe aktarımdan `kilitAl, kilitBirak` çıkar. `mdk-adim.mjs:3`: başlık yorumundan çıkış 8 kalkar. `mdk-ortak.mjs` ve diğer kilit kullanıcıları değişmez.
+  - Kapı: `node test/model-kilit-yok.test.mjs`
 
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.
