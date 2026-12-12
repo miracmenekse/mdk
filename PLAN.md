@@ -9,7 +9,7 @@ Görev kod: opencode-go/deepseek-v4.1-flash, opencode/mimo-v2.6-flash-free
 Görev tasarim: opencode-go/deepseek-v4.1-flash
 Görev persona: agy/gemini-4-carbon-medium, agy/gemini-4-hydrogen-medium
 Görev kapi: opencode/deepseek-v4.1-flash-free
-Görev inceleme: opencode-go/deepseek-v4.1-flash
+Görev inceleme: opencode/deepseek-v4.1-flash-free
 Görev eskale: opencode/mimo-v2.6-flash-free
 Görev mekanik: opencode-go/deepseek-v4.1-flash
 Görev arastirma: opencode-go/deepseek-v4.1-flash
