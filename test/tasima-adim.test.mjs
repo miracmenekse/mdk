@@ -34,7 +34,7 @@ function depo(adim) {
   g('add', '-A'); g('commit', '-qm', 'c0');
   return R;
 }
-const kos = (R, ek = {}) => spawnSync(process.execPath, [ADIM, '1'], { cwd: R, encoding: 'utf8', timeout: 60000, env: { HOME: T, PATH: BIN, MDK_ANA_KOPYA: '1', MDK_OPENCODE: 'opencode', MDK_ONKONTROL_YOK: '1', MDK_KILIT: join(T, 'kilit'), POLL: '1', DENEME: '1', SURE: '20', ...ek } });
+const kos = (R, ek = {}) => spawnSync(process.execPath, [ADIM, '1'], { cwd: R, encoding: 'utf8', timeout: 60000, env: { HOME: T, PATH: BIN, MDK_ANA_KOPYA: '1', MDK_OPENCODE: 'opencode', MDK_ONKONTROL_YOK: '1', MDK_KILIT: join(T, 'kilit'), POLL: '1', DENEME: '1', SURE: '20', ...(process.env.ELECTRON_RUN_AS_NODE ? { ELECTRON_RUN_AS_NODE: process.env.ELECTRON_RUN_AS_NODE } : {}), ...ek } });
 
 try {
   let R = depo('  - Kapı: `test -f cikti.txt`');

@@ -30,7 +30,7 @@ function depo(y1, y2, k2) {
   g('add', '-A'); g('commit', '-qm', 'c0');
   return R;
 }
-const kos = (R, nos) => spawnSync(process.execPath, [PARALEL, ...nos], { cwd: R, encoding: 'utf8', timeout: 90000, env: { HOME: T, PATH: BIN, MDK_OPENCODE: 'opencode', MDK_ONKONTROL_YOK: '1', MDK_KILIT: join(T, 'kilit'), MDK_KILIT_BEKLE: '1', POLL: '1', DENEME: '1', SURE: '20' } });
+const kos = (R, nos) => spawnSync(process.execPath, [PARALEL, ...nos], { cwd: R, encoding: 'utf8', timeout: 90000, env: { HOME: T, PATH: BIN, MDK_OPENCODE: 'opencode', MDK_ONKONTROL_YOK: '1', MDK_KILIT: join(T, 'kilit'), MDK_KILIT_BEKLE: '1', POLL: '1', DENEME: '1', SURE: '20', ...(process.env.ELECTRON_RUN_AS_NODE ? { ELECTRON_RUN_AS_NODE: process.env.ELECTRON_RUN_AS_NODE } : {}) } });
 
 try {
   let R = depo('a.txt=A', 'b.txt=B', 'b.txt');
