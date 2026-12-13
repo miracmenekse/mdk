@@ -514,27 +514,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 93 — Plan onayı tırnaksız Kapı satırını reddetsin
 - Durum: tasarim
 
-## Epic 94 — paralel koşularını sınırı model seçimi ile ilgil olmamalı eğer paralel…
-- Durum: gelistirme
-
-- [x] 374. paralel tavan ayarı: ayar.json `paralelTavan` okunur, korunur, koşuya iletilir (varsayılan 5)
-  - Kabul: Verilen ayar dosyasında paralel tavan 3, yok, 0 ya da "x", olunca ayar okunur, beklenen sırasıyla 3, 5, 5, 5; Verilen ayar dosyasında paralel tavan 3, olunca yalnız proje yazılır, beklenen paralel tavan 3 olarak korunur.
-  - Kabul onayı: evet
-  - Ne: `uygulama/ayar.mjs:8-27`: `ayarOku` `paralelTavan` döner (pozitif tam sayı değilse 5; dosya yok/bozuksa da 5), `ayarYaz` verilmeyen `paralelTavan`'ı eski değeriyle korur (otomatikKosu kalıbı). `uygulama/ana.mjs:122-127`: `kosuYoneticisi({... tavan: () => ayarOku(ayarDosyasi()).paralelTavan })`.
-  - Kapı: `node test/paralel-tavan-ayar.test.mjs`
-
-- [x] 375. koşu yöneticisi: paralellik model sayısına değil verilen tavana bağlı (varsayılan 5)
-  - Kabul: Verilen tek modelli planda dosyaları çakışmayan 3 story ve tavan 3, olunca koştur denir, beklenen üçü aynı anda başlar; Verilen tavan 2 ve çakışmayan 3 story, olunca koştur denir, beklenen 2'si başlar, üçüncüsü biri bitince başlar; Verilen tavan verilmemiş ve tek modelli planda çakışmayan 6 story, olunca koştur denir, beklenen 5'i başlar, altıncısı sırada bekler.
-  - Kabul onayı: evet
-  - Ne: `uygulama/kosu.mjs:33`: `paralelTavan` içe aktarımı ve yedeği silinir. `uygulama/kosu.mjs:82-96`: `kosuYoneticisi` parametresine `tavan = () => 5` eklenir. `uygulama/kosu.mjs:305-316`: `baslatilabilir(plan, sira, [...calisanlar.keys()], Number(tavan()) || 5)`. `mdk-bagimsiz.mjs:1-3,77-89`: `paralelTavan` silinir, `baslatilabilir` varsayılan tavanı `Infinity`, kullanılmayan `modelListesi`/`planSatiri` içe aktarımı ve başlık yorumundaki "model tavanı" kalkar. Kapı `test/uygulama-kosu-paralel.test.mjs`'teki sahte `isciBetigi`/`adimBetigi` kalıbını (`.basladi-<no>`, `.sal-<no>`) kullanır.
-  - Kapı: `node test/kosu-tavan.test.mjs`
-
-- [x] 373. mdk-adim: model kilidi kaldırılır, aynı model eşzamanlı story'lerde kullanılabilir
-  - Kabul: Verilen iki ayrı depo aynı anda tek modelli planla (`Görev kod: m/a`) mdk-adim koşar ve A'nın sahte modeli 4 sn uyur, olunca B başlar, beklenen B 3 sn dolmadan m/a ile çağrılır ve ikisi de çıkış 0; Verilen MDK_KILIT dizini ve sahte modeli 4 sn uyuyan koşu, olunca model uyurken (modeller.log yazıldıktan sonra) dizine bakılır, beklenen `m_a.kilit` dosyası yoktur; Verilen `Görev kod: m/a, m/b` ve m/a kapıyı geçemez, olunca mdk-adim koşar, beklenen m/b denenir ve çıkış 0.
-  - Kabul onayı: evet
-  - Ne: `mdk-adim.mjs:349-560`: `KILIT_DIR`, `KILIT_BEKLE`, `KILIT_TAVAN`, `kilitAl`/`kilitBirak` çağrıları (356, 373, 438, 548), `bekleyen` listesi ve "hepsi kilitli → bekle / çıkış 8" dalı silinir. Döngü, aday modelleri sırayla dener, sonra eskale yapar. `mdk-adim.mjs:36`: içe aktarımdan `kilitAl, kilitBirak` çıkar. `mdk-adim.mjs:3`: başlık yorumundan çıkış 8 kalkar. `mdk-ortak.mjs` ve diğer kilit kullanıcıları değişmez.
-  - Kapı: `node test/model-kilit-yok.test.mjs`
-
 ## Epic 95 — ayarOku paralelTavan düz nesne (374 hilesinin temizliği)
 - Durum: gelistirme
 
@@ -545,7 +524,13 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/ayar-duz-nesne.test.mjs`
 
 ## Epic 96 — Modeller tükenince çalışma kopyası temiz kalsın (363 yama kalıntısı)
-- Durum: tasarim
+- Durum: gelistirme
+
+- [ ] 377. mdk-adim: modeller tükenince en iyi denemenin yaması geri alınır, ağaç temiz kalır
+  - Kabul: Verilen tek model ve tek deneme hakkı ve kapıyı geçip regresyonu bozan deneme, olunca modeller tükenir, beklenen çıkış 2, çalışma kopyası temiz ve adım işaretsiz; Verilen iki deneme hakkı, ilki regresyonu bozar, ikincisi bozanı siler, olunca koşu sürer, beklenen ikinci deneme birincinin işi üzerinde başlar ve çıkış 0.
+  - Kabul onayı: evet
+  - Ne: `mdk-adim.mjs:557-571`: çıkış 6 (`SAGLAYICI`), bütçe çıkışı 2 (559) ve son çıkış 2 (569-571) öncesinde `sifirla()` çağrılır; böylece en iyi yama ağaçta kalmaz. `mdk-adim.mjs:529-531` (denemeler arası yama uygulama) değişmez. Kapı, `mdk-adim` testindeki sahte opencode kalıbını (STUB_DIR, MDK_OPENCODE, `hepsi.mjs` taklidi) kullanır; Kabul senaryolarının hepsi denetlenir.
+  - Kapı: `node test/eskale-temiz.test.mjs`
 
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.

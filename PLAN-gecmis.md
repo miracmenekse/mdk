@@ -2069,3 +2069,23 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
     - `iptalPenceresiAc` yeni pencere eklemeden önce sağ bölmedeki eski `wa-dialog.epic-iptal-pencere`'yi kaldırır.
     - Pencerenin kendi kapatma yoluyla (× düğmesi ya da Esc) kapanması da `wa-after-hide` olayında pencereyi kaldırır ve `bekleyenIptal`'i boşaltır.
   - Kapı: `node test/epic-iptal-pencere-e2e.test.mjs` — `test/yardim` içindeki `electronAc` ile geçici bir depo kopyasında gerçek pencere açılır (kalıp `test/uygulama-epic-wa-e2e` testindeki gibi); Kabul senaryolarının hepsi denetlenir.
+## Epic 94 — paralel koşularını sınırı model seçimi ile ilgil olmamalı eğer paralel…
+- Durum: gelistirme
+
+- [x] 374. paralel tavan ayarı: ayar.json `paralelTavan` okunur, korunur, koşuya iletilir (varsayılan 5)
+  - Kabul: Verilen ayar dosyasında paralel tavan 3, yok, 0 ya da "x", olunca ayar okunur, beklenen sırasıyla 3, 5, 5, 5; Verilen ayar dosyasında paralel tavan 3, olunca yalnız proje yazılır, beklenen paralel tavan 3 olarak korunur.
+  - Kabul onayı: evet
+  - Ne: `uygulama/ayar.mjs:8-27`: `ayarOku` `paralelTavan` döner (pozitif tam sayı değilse 5; dosya yok/bozuksa da 5), `ayarYaz` verilmeyen `paralelTavan`'ı eski değeriyle korur (otomatikKosu kalıbı). `uygulama/ana.mjs:122-127`: `kosuYoneticisi({... tavan: () => ayarOku(ayarDosyasi()).paralelTavan })`.
+  - Kapı: `node test/paralel-tavan-ayar.test.mjs`
+
+- [x] 375. koşu yöneticisi: paralellik model sayısına değil verilen tavana bağlı (varsayılan 5)
+  - Kabul: Verilen tek modelli planda dosyaları çakışmayan 3 story ve tavan 3, olunca koştur denir, beklenen üçü aynı anda başlar; Verilen tavan 2 ve çakışmayan 3 story, olunca koştur denir, beklenen 2'si başlar, üçüncüsü biri bitince başlar; Verilen tavan verilmemiş ve tek modelli planda çakışmayan 6 story, olunca koştur denir, beklenen 5'i başlar, altıncısı sırada bekler.
+  - Kabul onayı: evet
+  - Ne: `uygulama/kosu.mjs:33`: `paralelTavan` içe aktarımı ve yedeği silinir. `uygulama/kosu.mjs:82-96`: `kosuYoneticisi` parametresine `tavan = () => 5` eklenir. `uygulama/kosu.mjs:305-316`: `baslatilabilir(plan, sira, [...calisanlar.keys()], Number(tavan()) || 5)`. `mdk-bagimsiz.mjs:1-3,77-89`: `paralelTavan` silinir, `baslatilabilir` varsayılan tavanı `Infinity`, kullanılmayan `modelListesi`/`planSatiri` içe aktarımı ve başlık yorumundaki "model tavanı" kalkar. Kapı `test/uygulama-kosu-paralel.test.mjs`'teki sahte `isciBetigi`/`adimBetigi` kalıbını (`.basladi-<no>`, `.sal-<no>`) kullanır.
+  - Kapı: `node test/kosu-tavan.test.mjs`
+
+- [x] 373. mdk-adim: model kilidi kaldırılır, aynı model eşzamanlı story'lerde kullanılabilir
+  - Kabul: Verilen iki ayrı depo aynı anda tek modelli planla (`Görev kod: m/a`) mdk-adim koşar ve A'nın sahte modeli 4 sn uyur, olunca B başlar, beklenen B 3 sn dolmadan m/a ile çağrılır ve ikisi de çıkış 0; Verilen MDK_KILIT dizini ve sahte modeli 4 sn uyuyan koşu, olunca model uyurken (modeller.log yazıldıktan sonra) dizine bakılır, beklenen `m_a.kilit` dosyası yoktur; Verilen `Görev kod: m/a, m/b` ve m/a kapıyı geçemez, olunca mdk-adim koşar, beklenen m/b denenir ve çıkış 0.
+  - Kabul onayı: evet
+  - Ne: `mdk-adim.mjs:349-560`: `KILIT_DIR`, `KILIT_BEKLE`, `KILIT_TAVAN`, `kilitAl`/`kilitBirak` çağrıları (356, 373, 438, 548), `bekleyen` listesi ve "hepsi kilitli → bekle / çıkış 8" dalı silinir. Döngü, aday modelleri sırayla dener, sonra eskale yapar. `mdk-adim.mjs:36`: içe aktarımdan `kilitAl, kilitBirak` çıkar. `mdk-adim.mjs:3`: başlık yorumundan çıkış 8 kalkar. `mdk-ortak.mjs` ve diğer kilit kullanıcıları değişmez.
+  - Kapı: `node test/model-kilit-yok.test.mjs`
