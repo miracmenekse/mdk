@@ -10,6 +10,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { planStoryleri } from './mdk-plan-onay.mjs';
 
 const burada = dirname(fileURLToPath(import.meta.url));
 
@@ -47,7 +48,7 @@ function planBul(g) {
 }
 
 const plan = planBul(girdi);
-if (plan === null) bitir(2, 'Plan okunamadı: kanca girdisinde plan metni ya da plan dosyası yok');
+if (taslakKipi && plan === null) bitir(2, 'Plan okunamadı: kanca girdisinde plan metni ya da plan dosyası yok');
 
 // Taslak kipi: planı epic/<no>/plan-taslak.md'ye yaz, plan-onay çağırma, PLAN.md'ye dokunma.
 if (taslakKipi) {
@@ -62,7 +63,8 @@ if (taslakKipi) {
   process.exit(0);
 }
 
-// 339: Epic'in gönderilmiş planı (mdk_plan_gonder) onay bekliyorsa ExitPlanMode metni değil o onaylanır.
+// 381: Epic'in gönderilmiş planı (mdk_plan_gonder) onay bekliyorsa ExitPlanMode planı onunla karşılaştırılır.
+// Aynı story bloklarıysa gönderilmiş plan, farklıysa reddedilir; story'siz/boş ExitPlanMode planında gönderilmiş plan onaylanır.
 async function gonderimBekliyor(kok) {
   try {
     const { olaylariOku } = await import('./mdk-olay.mjs');
@@ -73,16 +75,43 @@ async function gonderimBekliyor(kok) {
   } catch { return false; }
 }
 
+const kokDizin = girdi.cwd || process.cwd();
+const gonderimVar = await gonderimBekliyor(kokDizin);
+
+// Gönderim yoksa plan metni zorunlu; gönderim bekliyorsa boş plan da kabul edilir (gönderilmiş plan onaylanır).
+if (plan === null && !gonderimVar) bitir(2, 'Plan okunamadı: kanca girdisinde plan metni ya da plan dosyası yok');
+
+let kaynak = 'ExitPlanMode planı';
+if (gonderimVar) {
+  kaynak = 'gönderilmiş plan';
+  const exitStoryler = plan === null ? [] : planStoryleri(plan);
+  if (exitStoryler.length) {
+    let gonderilen = null;
+    try { gonderilen = readFileSync(join(kokDizin, 'epic', String(epic), 'plan-gonderilen.md'), 'utf8'); } catch { /* okunamazsa karşılaştırma atlanır */ }
+    if (gonderilen !== null) {
+      const gonderilenStoryler = planStoryleri(gonderilen);
+      const duz = (blok) => blok.replace(/\s+/g, ' ').trim();
+      const a = gonderilenStoryler.map((s) => duz(s.blok));
+      const b = exitStoryler.map((s) => duz(s.blok));
+      if (a.length !== b.length || a.some((x, i) => x !== b[i])) {
+        const aNo = gonderilenStoryler.map((s) => s.no).join(', ') || '—';
+        const bNo = exitStoryler.map((s) => s.no).join(', ');
+        bitir(2, `Plan farklı: gönderilmiş planın story'leri (${aNo}) ile ExitPlanMode planının story'leri (${bNo}) farklı. ExitPlanMode planını mdk_plan_gonder ile (ya da \`node mdk-epic.mjs plan-gonder ${epic} epic/${epic}/plan-taslak.md\`) yeniden gönder, ya da gönderilmiş planı uygulamada "Planı onayla" ile onayla.`);
+      }
+    }
+  }
+}
+
 const gecici = mkdtempSync(join(tmpdir(), 'mdk-plan-'));
 let r;
 try {
-  if (await gonderimBekliyor(girdi.cwd || process.cwd())) {
-    r = spawnSync(process.execPath, [join(burada, 'mdk-epic.mjs'), 'plan-onay', epic], { cwd: girdi.cwd || process.cwd(), encoding: 'utf8' });
+  if (gonderimVar) {
+    r = spawnSync(process.execPath, [join(burada, 'mdk-epic.mjs'), 'plan-onay', epic], { cwd: kokDizin, encoding: 'utf8' });
   } else {
   const dosya = join(gecici, 'plan.md');
   writeFileSync(dosya, plan);
   r = spawnSync(process.execPath, [join(burada, 'mdk-epic.mjs'), 'plan-onay', epic, dosya], {
-    cwd: girdi.cwd || process.cwd(),
+    cwd: kokDizin,
     encoding: 'utf8',
   });
   }
@@ -95,7 +124,7 @@ if (r.status === 0) {
   bitir(0, JSON.stringify({
     hookSpecificOutput: {
       hookEventName: 'PostToolUse',
-      additionalContext: `Plan onaylandı: ${ozet} PLAN.md'ye Kabul onaylı (mdk-epic plan-onay). Story'leri yeniden yazma; kapılarla ve koşuyla devam et.`,
+      additionalContext: `Plan onaylandı (${kaynak}): ${ozet} PLAN.md'ye Kabul onaylı (mdk-epic plan-onay). Story'leri yeniden yazma; kapılarla ve koşuyla devam et.`,
     },
   }));
 } else {
