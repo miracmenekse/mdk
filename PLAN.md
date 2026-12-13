@@ -511,15 +511,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 97 — bilgisayar takılıyordu. claude'ye araştırtım bir rapor yazdı. buna göre bir…
 - Durum: analiz
 
-## Epic 98 — Onay kancası ExitPlanMode planı yerine bekleyen gönderilmiş planı yazıyor
-- Durum: gelistirme
-
-- [ ] 381. Onay kancası gönderilmiş planla ExitPlanMode planı farklıysa reddeder ve kaynağı söyler
-  - Kabul: Verilen bekleyen gönderilmiş plan A, olunca ExitPlanMode story'leri farklı plan B ile onaylanır, beklenen çıkış 2, PLAN.md değişmez, iletide "farklı", "mdk_plan_gonder" ve "Planı onayla" geçer; Verilen bekleyen gönderilmiş plan A, olunca ExitPlanMode aynı story'li (açıklaması farklı) planla onaylanır, beklenen çıkış 0, A yazılır ve iletide "gönderilmiş plan" geçer; Verilen bekleyen gönderim yok, olunca ExitPlanMode plan B ile onaylanır, beklenen çıkış 0, B yazılır ve iletide "ExitPlanMode planı" geçer; Verilen bekleyen gönderilmiş plan A, olunca ExitPlanMode planı boş ya da story'siz gelir, beklenen çıkış 0 ve A yazılır
-  - Kabul onayı: evet
-  - Ne: `mdk-plan-kanca.mjs:49-104`. Taslak kipi (satır 53-63) değişmez. Kalıcı kipte satır 50'deki "plan yok → çıkış 2" kontrolü gönderim kontrolünün arkasına taşınır: gönderim bekliyorsa boş plan da kabul edilir. Gönderim bekliyorsa `epic/<no>/plan-gonderilen.md` okunur ve iki planın story blokları `planStoryleri()` (`mdk-plan-onay.mjs`) ile karşılaştırılır: her `blok` için `replace(/\s+/g,' ').trim()`, sonra sırayla eşitlik. Dosya okunamazsa karşılaştırma atlanır ve bugünkü dosyasız `plan-onay` hatayı kendisi bildirir. ExitPlanMode planında story varsa ve bloklar farklıysa `mdk-epic.mjs` çağrılmadan `bitir(2, …)` ile çıkılır. İleti "farklı" der, iki planın story numaralarını verir ve iki yol sunar: ExitPlanMode planını mdk_plan_gonder ile (ya da `node mdk-epic.mjs plan-gonder <no> epic/<no>/plan-taslak.md`) yeniden gönder, ya da gönderilmiş planı uygulamada "Planı onayla" ile onayla. Bloklar aynıysa ya da ExitPlanMode planı boşsa ya da story'sizse bugünkü dosyasız `plan-onay` çağrısı yapılır. Başarı iletisi kaynağı söyler: `Plan onaylandı (gönderilmiş plan): …` ya da `Plan onaylandı (ExitPlanMode planı): …`; "1 story" ve "yeniden yazma" ifadeleri kalır. Satır 65'teki yorum güncellenir. Mevcut `test/plan-gonder` ve `test/uygulama-plan-kanca` testleri değişmeden yeşil kalmalı. Kapı için kalıp: `test/uygulama-plan-kanca` testindeki `depo`/`commit`/`oku`/kanca girdisi; gönderim için geçici depoda `node <KOK>/mdk-epic.mjs plan-gonder 8 <dosya>` doğrudan koşulur (MCP gerekmez, `test/plan-gonder` testindeki `kur()` gibi yalın depo yeter).
-  - Kapı: `node test/plan-kanca-fark.test.mjs` (Kabul senaryolarının hepsi denetlenir)
-
 ## Epic 99 — Kapı kuralı koşturucuda ve plan görünümünde de ortak olsun
 - Durum: gelistirme
 
