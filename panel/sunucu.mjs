@@ -251,6 +251,16 @@ export async function baslat(dir, port, { calistir } = {}) {
           hata(yanit, 404, 'Epic yok ya da iptal edilmiş');
           return;
         }
+        // Tartışması bitmiş ve henüz onaylanmamış Epic'te onay kararı mdk-epic'e devredilir.
+        if (girdi?.tur === 'onay' && !kategori.onay && epicTartismaOku(girdi.epic)?.durum === 'bitti') {
+          const sonuc = await altSurec(epicBetik(), ['karar', String(girdi.epic), 'onay'], 60000);
+          if (sonuc.kod !== 0) {
+            const neden = String(sonuc.cikti || '').split(/\r?\n/).map((s) => s.trim()).find(Boolean) || 'karar verilemedi';
+            yanit.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+            yanit.end(JSON.stringify({ tamam: false, hata: neden }));
+            return;
+          }
+        }
       } else {
         let adim = null;
         for (const kategori of plan.kategoriler) {
@@ -1238,6 +1248,127 @@ export async function baslat(dir, port, { calistir } = {}) {
     cocuk.on('close', (kod) => { clearTimeout(saat); cozum({ kod: kod ?? 1, cikti }); });
   });
 
+  // Epic betiği: plan-onay, tartışma ve karar aynı betiği kullanır; MDK_EPIC_BETIK ile değiştirilebilir.
+  const epicBetik = () => process.env.MDK_EPIC_BETIK || join(fileURLToPath(new URL('..', import.meta.url)), 'mdk-epic.mjs');
+
+  // epic/<no>/tartisma.json güvenli okuma: realpath kök içinde kalmalı; yoksa ya da bozuksa null.
+  const epicTartismaOku = (no) => {
+    try {
+      const tam = realpathSync(join(kok, 'epic', String(no), 'tartisma.json'));
+      const kokGercek = realpathSync(kok);
+      if (tam !== kokGercek && !tam.startsWith(kokGercek + sep)) return null;
+      return JSON.parse(readFileSync(tam, 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+
+  // Epic başına tek tartışma koşusu (no → çocuk süreç).
+  const epicKosulari = new Map();
+
+  // POST /api/epic-tartis: ağırlıkları doğrular, `mdk-epic.mjs tartis <no> --agirlik "A=2,B=1,C=0"`
+  // arka planda başlar; yanıt betiği beklemeden 202 döner.
+  const epicTartisAl = (istek, yanit) => {
+    const izin = yazmaIzni(istek.headers, uzakAyar(kok));
+    if (!izin.izin) {
+      hata(yanit, 403, izin.neden);
+      return;
+    }
+    const tip = String(istek.headers['content-type'] || '');
+    if (!tip.startsWith('application/json')) {
+      hata(yanit, 415, 'içerik türü application/json olmalı');
+      return;
+    }
+
+    const parcalar = [];
+    let boy = 0;
+    let kesildi = false;
+    istek.on('data', (parca) => {
+      if (kesildi) return;
+      boy += parca.length;
+      if (boy > 5 * 1024 * 1024) {
+        kesildi = true;
+        yanit.writeHead(413).end();
+        istek.resume();
+        return;
+      }
+      parcalar.push(parca);
+    });
+
+    istek.on('end', () => {
+      if (kesildi) return;
+      let girdi;
+      try {
+        girdi = JSON.parse(Buffer.concat(parcalar).toString('utf8'));
+      } catch {
+        hata(yanit, 400, 'gövde geçerli JSON değil');
+        return;
+      }
+
+      const no = String(girdi?.epic ?? '').trim();
+      if (!/^\d+$/.test(no)) {
+        hata(yanit, 400, 'epic no geçersiz');
+        return;
+      }
+
+      const agirlik = girdi?.agirlik;
+      if (agirlik === null || typeof agirlik !== 'object' || Array.isArray(agirlik)) {
+        hata(yanit, 400, 'agirlik nesne olmalı');
+        return;
+      }
+      const personalar = personaTakim()?.personalar;
+      const adlar = Array.isArray(personalar) ? personalar.map((p) => p?.ad).filter((a) => typeof a === 'string') : [];
+      const ciftler = [];
+      let dolu = 0;
+      for (const ad of adlar) {
+        const n = Number(agirlik[ad] ?? 0);
+        if (!Number.isFinite(n) || n < 0) {
+          hata(yanit, 400, `${ad} ağırlığı geçersiz`);
+          return;
+        }
+        if (n !== 0) dolu++;
+        ciftler.push(`${ad}=${n}`);
+      }
+      if (dolu < 2) {
+        hata(yanit, 400, '×0 dışında en az iki persona gerekli');
+        return;
+      }
+
+      if (epicKosulari.has(no) || epicTartismaOku(no)?.durum === 'suruyor') {
+        hata(yanit, 409, `epic ${no} tartışması zaten sürüyor`);
+        return;
+      }
+
+      try {
+        const cocuk = spawn(process.execPath, [epicBetik(), 'tartis', no, '--agirlik', ciftler.join(',')], {
+          cwd: kok,
+          env: { ...process.env, MDK_DIZIN: kok },
+          stdio: 'ignore',
+          windowsHide: true,
+        });
+        epicKosulari.set(no, cocuk);
+        const bitir = () => {
+          if (epicKosulari.get(no) === cocuk) epicKosulari.delete(no);
+        };
+        cocuk.on('close', bitir);
+        cocuk.on('error', bitir);
+        cocuk.unref();
+      } catch (e) {
+        hata(yanit, 500, e.message || 'tartışma başlatılamadı');
+        return;
+      }
+
+      yanit.writeHead(202, { 'content-type': 'application/json; charset=utf-8' });
+      yanit.end(JSON.stringify({ tamam: true, epic: no }));
+    });
+
+    istek.on('error', () => {
+      if (kesildi) return;
+      kesildi = true;
+      hata(yanit, 400, 'istek okunamadı');
+    });
+  };
+
   // POST /api/plan-onay: gönderilmiş planı `node mdk-epic.mjs plan-onay <no>` ile onaylar.
   const planOnayAl = (istek, yanit) => {
     const izin = yazmaIzni(istek.headers, uzakAyar(kok));
@@ -1357,6 +1488,11 @@ export async function baslat(dir, port, { calistir } = {}) {
 
     if (istek.method === 'POST' && pathname === '/api/plan-onay') {
       planOnayAl(istek, yanit);
+      return;
+    }
+
+    if (istek.method === 'POST' && pathname === '/api/epic-tartis') {
+      epicTartisAl(istek, yanit);
       return;
     }
 
@@ -1611,6 +1747,10 @@ export async function baslat(dir, port, { calistir } = {}) {
             tartisma = null;
           }
         }
+      }
+      if (tartisma === null && no && /^\d+$/.test(no)) {
+        // PLAN'da `- Tartışma:` yoksa epic/<no>/tartisma.json doğrudan okunur (aynı yol güvenliği).
+        tartisma = epicTartismaOku(no);
       }
       let planMetni = null;
       let isMetni = null;
