@@ -13,3 +13,14 @@ Kök neden (2026-12-13'te doğrulandı): `mdk-senaryo.mjs` içindeki `mesajDizel
 4. Maliyet doğru ölçülsün. Her kayıtta hangi iyileştirmenin açık olduğu yazılsın. Rehber için aynı dönemde A/B karşılaştırması (story numarasının tek ya da çift oluşuna göre) yapılsın. Rapor, deneme başına değil **geçen kapı başına ve biten story başına toplam maliyeti** (başarısız denemeler dahil) göstersin.
 
 Kaynak: Epic 98 oturumunda kullanıcıyla yapılan inceleme (2026-12-13).
+
+## Hazır çözüm
+- Aranan: assert mesajlarını sağlam ayrıştıran bir yardımcı. Bulunan: depoda yok; `mesajDizeleri` hatalı. Neden yetmedi: ayrıştırmaya gerek yok; kuralın amacı (her senaryonun mesajında adının geçmesi) düz metin aramayla sağlanıyor.
+- Aranan: kapı denetimi için tek kaynak. Bulunan: `kapi-denetle.mjs` (yalnız plan düzeyi ve zayıf kapı uyarısı), `mdk-adim-kapi.mjs:125-148` (satır içi). Neden yetmedi: model aynı kontrolü çalıştıramıyor; ikisi tek işlevde birleşiyor.
+- Aranan: skill dağıtımı. Bulunan: `mdk-esitle.mjs` Claude skill'lerini kuruyor; opencode 1.19.5 `skills/**/SKILL.md` biçimini okuyor. Neden yetmedi: skill'i yüklemek modelin kararına kalıyor; bu yüzden isteme ekleme asıl yol, skill kurulumu ek.
+- Aranan: maliyet raporu. Bulunan: `mdk-maliyet.mjs` (ay ve Epic dökümü), `karsilastir.mjs` (model tablosu). Neden yetmedi: iyileştirme grubuna göre geçen kapı ve biten story başına toplam maliyet yok.
+
+## Sadelik öngörüsü
+Sadelik öngörüsü: düşük · kullanıcıya yeni 2 · kod ~230 satır, +1 dosya, +0 bağımlılık
+- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 2, durum 0
+- Kod: dosya 7, satır ~230, yeni dosya 1, yeni bağımlılık 0
