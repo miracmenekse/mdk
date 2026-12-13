@@ -11,3 +11,8 @@ Kapı başına maliyet = gruptaki bütün kapı denemelerinin maliyeti (hiç ge�
 
 ## Hazır çözüm
 - Aranan: verim hesabında düzeltilecek yer. Bulunan: `verimRaporu` (`mdk-maliyet.mjs:381-451`); story başına hesabı aynı dosyada ve doğru. Neden yetmedi: kapı döngüsündeki koşul yanlış; yalnız bu blok değişir.
+
+## Sadelik öngörüsü
+Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~10 satır, +1 dosya, +0 bağımlılık
+- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0
+- Kod: dosya 1, satır ~10, yeni dosya 1, yeni bağımlılık 0

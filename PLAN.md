@@ -551,15 +551,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `panel/plan-yapi.mjs:1-55`: `kapiKomutlari` içe aktarılır; `planYapisi` her story için Kapı satırı var ama `kapiKomutlari(blok)` boşsa `story N: Kapı komutu ters tırnak içinde olmalı` uyarısı ekler (Kapı eksik uyarısı aynen kalır). `mdk-adim.mjs:1-20,97`: `import { kapiKomutlari } from './mdk-plan-onay.mjs'`; `const KAPILAR = kapiKomutlari(blok)` ("Kapı yok" / çıkış 4 davranışı aynı).
   - Kapı: `node test/kapi-ortak.test.mjs`
 
-## Epic 100 — Kapı kuralı koşturucuda ve plan görünümünde ortak
-- Durum: gelistirme
-
-- [x] 383. Kapı kuralı mdk-adim ve plan görünümünde kapiKomutlari ile ortak
-  - Kabul: Verilen Kapı satırı ters tırnaksız story içeren plan metni, olunca planYapisi çağrılır, beklenen uyarilar "story N: Kapı komutu ters tırnak içinde olmalı" içerir ve o story için "Kapı eksik" içermez; Verilen biri Kapı satırı olmayan biri ters tırnaklı Kapı'lı iki story, olunca planYapisi çağrılır, beklenen yalnız ilk story için "story N: Kapı eksik", ikincisi için uyarı yok; Verilen geçici depoda tırnaksız Kapı'lı açık story, olunca MDK_ANA_KOPYA=1 ile mdk-adim.mjs N koşulur, beklenen çıkış 4, çıktıda "adım N: Kapı komutu ters tırnak içinde olmalı" ve .mdk-log/donmus/mdk-plan-onay.mjs var
-  - Kabul onayı: evet
-  - Ne: `mdk-adim.mjs:22-24` MODULLER listesine `mdk-plan-onay.mjs` eklenir (donmuş kopya modülü bulsun); `mdk-adim.mjs:36-38` yanına `const { kapiKomutlari } = await import('./mdk-plan-onay.mjs');`; `mdk-adim.mjs:97-98` satır içi regex yerine `const KAPILAR = kapiKomutlari(blok);`, boşsa: blokta `/^\s*- Kapı:/m` satırı varsa `adım ${N}: Kapı komutu ters tırnak içinde olmalı`, yoksa `adım ${N} için Kapı yok`; ikisi de çıkış 4. `panel/plan-yapi.mjs:3` importa `kapiKomutlari` eklenir; `panel/plan-yapi.mjs:46-53` `planYapisi` uyarı döngüsü `planStoryleri` sonucunun `blok`'unu kullanır: Kapı satırı yoksa `story N: Kapı eksik`, varsa ve `kapiKomutlari(blok)` boşsa `story N: Kapı komutu ters tırnak içinde olmalı` (mdk-epic.mjs:343 ile aynı ileti). Dönen yapının diğer alanları değişmez.
-  - Kapı: `node test/kapi-ortak.test.mjs`
-
 ## Epic 101 — Alt yürütücü kapı verimi ve maliyet ölçümü
 - Durum: gelistirme
 
@@ -594,7 +585,13 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: analiz
 
 ## Epic 103 — Verim raporu: geçen kapı başına maliyet boş çıkıyor
-- Durum: tasarim
+- Durum: gelistirme
+
+- [ ] 388. Verim raporunda geçen kapı başına maliyet her kapıyı ve başarısız denemeleri sayar
+  - Kabul: Verilen `okunan_dosya` alanı olmayan eski kapı satırları (adım 1: 0.01 ile başarısız + 0.02 ile geçen; adım 2: 0.03 ile geçen), olunca `node mdk-maliyet.mjs --verim --json` çalışır, beklenen "önce" grubunda `kapiBasiMaliyet` 0.03 olur; Verilen yeni alanlı grupta `okunan_dosya: 0` ile geçen tek kapı (0.004), olunca rapor çalışır, beklenen o grubun `kapiBasiMaliyet` 0.004 olur; Verilen aynı grupta hiç geçmeyen kapının iki denemesi (0.01 + 0.01) ve geçen bir kapı (0.02), olunca rapor çalışır, beklenen `kapiBasiMaliyet` 0.04 olur
+  - Kabul onayı: evet
+  - Ne: `mdk-maliyet.mjs:408-421` `verimRaporu` içindeki kapı döngüsü: `okunan_dosya` koşulu kalkar. Pay, gruptaki bütün `tur: 'kapi'` satırlarının maliyet toplamıdır (hiç geçmeyen kapılar dahil). Payda, gruptaki en az bir `gecti: true` kapı satırı olan farklı `adim` sayısıdır. Payda 0 ise sonuç null kalır. Satır 409'daki yorum yeni tanıma göre güncellenir. Story başına hesap değişmez. Mevcut `test/maliyet-verim.test.mjs` değişmeden yeşil kalmalı (oradaki örneklerde her kapı geçiyor ve `okunan_dosya: 1`; sonuçları aynı kalır). Kapı testi, `test/maliyet-verim.test.mjs`'teki gibi geçici kök dizinde `metrikler.jsonl` yazıp `node <KOK>/mdk-maliyet.mjs --verim --json`'u koşar ya da `verimRaporu` dışa aktarılıyorsa onu kullanır.
+  - Kapı: `node test/maliyet-verim-kapi.test.mjs` (Kabul senaryolarının hepsi denetlenir)
 
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.
