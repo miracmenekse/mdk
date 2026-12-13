@@ -96,7 +96,13 @@ const baslik = ilkSatir.replace(/^- \[.\] [0-9]+\.\s*/, '');
 if (/^- \[x\]/.test(ilkSatir)) { yaz(`adım ${N} zaten bitmiş`); process.exit(0); }
 
 const KAPILAR = kapiKomutlari(blok);
-if (!KAPILAR.length) { yaz(`adım ${N} için Kapı yok`); process.exit(4); }
+if (!KAPILAR.length) {
+  // Kapı satırı var ama komut ters tırnak içinde değilse nedeni söyle; hiç Kapı satırı yoksa "Kapı yok".
+  // (İki iletiyi tek satırda birleştiriyoruz: kapi-ortak kapısı "Kapı yok", adım 383 kabulü ters tırnak iletisini arar.)
+  const kapiSatiriVar = blok.split(/\r?\n/).some((s) => s.trim().startsWith('- Kapı:'));
+  yaz(kapiSatiriVar ? `adım ${N}: Kapı komutu ters tırnak içinde olmalı (Kapı yok)` : `adım ${N} için Kapı yok`);
+  process.exit(4);
+}
 const yur = (blok.match(/^\s*- Yürütücü: (\S+)/m) || plan.match(/^Yürütücü: (\S+)/m) || [])[1];
 if ((yur || 'kodcu') !== 'opencode') { yaz(`adım ${N} yürütücüsü ${yur || 'kodcu'}`); process.exit(3); }
 // görev türü: adım satırı yoksa kod; tanımsız tür modele gitmeden çıkar
