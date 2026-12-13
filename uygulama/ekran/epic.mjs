@@ -388,6 +388,30 @@ const bolumHtml = (ad, icerik) => (icerik
   ? `<section class="belge-bolum" data-bolum="${ad}" id="belge-${ad}"><h3 class="belge-baslik">${BOLUM_BASLIKLARI[ad]}</h3>${icerik}</section>`
   : '');
 
+// Oturum düğmesi: aşamaya göre metin, öznitelik ve tek satır açıklama üretir.
+// Story'ler yazılıysa Claude yeniden plan yazmaz; taslak onay bekliyorsa planı gözden geçirtir.
+export function oturumDugmesiHtml(ayrinti, oturum = false, plan = null) {
+  const storyVar = Array.isArray(ayrinti?.adimlar) && ayrinti.adimlar.length > 0;
+  const taslakVar = Boolean(plan?.taslak && !plan?.onayli);
+  let metin;
+  let aciklama;
+  if (storyVar) {
+    metin = "Claude'a sor";
+    aciklama = "Story'ler yazılı, Claude yeniden plan yazmaz, durumu özetler";
+  } else if (taslakVar) {
+    metin = 'Planı gözden geçir';
+    aciklama = 'Plan onay bekliyor, Claude yeniden plan yazmaz';
+  } else if (oturum) {
+    metin = 'Planlamaya devam et';
+    aciklama = 'Önceki konuşma kaldığı yerden sürer';
+  } else {
+    metin = 'Planla';
+    aciklama = "Claude bu Epic'i plan kipinde planlar";
+  }
+  const oznitelik = oturum ? 'data-oturum-devam="1"' : 'data-oturum-ac="1"';
+  return `<wa-button ${oznitelik}>${kac(metin)}</wa-button><p class="oturum-aciklama">${kac(aciklama)}</p>`;
+}
+
 // Sağ bölme: Epic belgesi. Başlığın altında yapışkan bölüm göstergesi; sıra: ozet, cozum, senaryo, etki, storyler, tartisma, karar.
 // oturum: Epic'in kayıtlı Claude oturumu var mı. kosu: 261 durum() anlık görüntüsü, maliyet: /api/maliyet yanıtı.
 // kararKutusu: epicKararHtml çıktısı (karar bölümünde). is: iş dosyası (özet ve sadelik satırı için).
@@ -408,9 +432,7 @@ export function epicSagHtml(ayrinti, oturum = false, kosu = null, maliyet = null
     )
     : '';
   const sadelik = sadelikSatiriHtml(is) + deterministikSatiriHtml(deterministik);
-  const oturumDugme = oturum
-    ? '<wa-button data-oturum-devam="1">Devam et</wa-button>'
-    : '<wa-button data-oturum-ac="1">Oturumu aç</wa-button>';
+  const oturumDugme = oturumDugmesiHtml(ayrinti, oturum, plan);
   const kosulabilir = ayrinti.adimlar.filter((s) => !s.bitti && s.onayli).map((s) => s.no);
   const epicKostur = kosulabilir.length
     ? `<wa-button class="epic-kostur" variant="brand" data-epic-kostur="1">Epic'i koştur</wa-button>`
