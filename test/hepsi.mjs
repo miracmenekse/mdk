@@ -37,6 +37,9 @@ const DISARIDA = ['test/hepsi-hizli.test.mjs', // hepsi.mjs'i kendisi koşar (so
 // e2e testini alt süreç olarak koşan test de (ör. uygulama-temizlik) pencere açar, e2e sayılır
 const E2E_IZ = new RegExp(['electron' + 'Ac\\(', 'spawn\\(' + 'ELECTRON', '-e2e' + '\\.test\\.mjs'].join('|'));
 const e2eMi = (t) => E2E_IZ.test(readFileSync(t, 'utf8'));
+// deney bayrakları (MDK_AB, MDK_REHBER, MDK_OZDENETIM) koşunun kendisi içindir; testlere sızarsa beklenen istemi değiştirir
+const TEST_ENV = { MDK_INCELE_OTO: '0', ...process.env };
+for (const k of ['MDK_AB', 'MDK_REHBER', 'MDK_OZDENETIM']) delete TEST_ENV[k];
 const YOLLAR = (process.env.HEPSI_YOLLAR || '').split(',').map((y) => y.trim().replace(/^\.\//, '')).filter(Boolean);
 const E2E_KOS = process.env.HEPSI_HIZLI !== '1' || YOLLAR.some((y) => y.startsWith('uygulama/'));
 
@@ -46,7 +49,7 @@ for (const d of ['panel', 'etki', 'test']) {
   for (const f of readdirSync(d).sort()) if (f.endsWith('.test.mjs')) dosyalar.push(`${d}/${f}`);
 }
 const kos = (t) => new Promise((coz) => {
-  const c = spawn(process.execPath, [t], { stdio: ['ignore', 'pipe', 'pipe'], env: { MDK_INCELE_OTO: '0', ...process.env } }); // testler gerçek Epic sonu incelemesi başlatmasın
+  const c = spawn(process.execPath, [t], { stdio: ['ignore', 'pipe', 'pipe'], env: TEST_ENV }); // testler gerçek Epic sonu incelemesi başlatmasın
   let o = ''; c.stdout.on('data', (x) => (o += x)); c.stderr.on('data', (x) => (o += x));
   c.on('error', (e) => coz({ t, ok: false, o: String(e) }));
   c.on('close', (k) => coz({ t, ok: k === 0, o }));
