@@ -24,3 +24,8 @@ Kaynak: Epic 98 oturumunda kullanıcıyla yapılan inceleme (2026-12-13).
 Sadelik öngörüsü: düşük · kullanıcıya yeni 2 · kod ~230 satır, +1 dosya, +0 bağımlılık
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 2, durum 0
 - Kod: dosya 7, satır ~230, yeni dosya 1, yeni bağımlılık 0
+
+## Sadelik raporu
+Sadelik raporu: öngörü düşük → gerçek kod düşük · dosya 7→5, satır ~230→165, yeni dosya 1→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 2, durum 0
+- Büyüyen dosya: .mdk/olaylar.jsonl, mdk-adim.mjs
