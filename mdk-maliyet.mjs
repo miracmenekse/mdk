@@ -406,7 +406,8 @@ function verimRaporu(args, kokYolu = KOK) {
     const maliyet = ss.reduce((t, v) => t + (sayiDeger(v.maliyet) ?? 0), 0);
     const sure = ss.reduce((t, v) => t + (sayiDeger(v.sure_sn) ?? 0), 0);
 
-    // kapı başına maliyet: okunan dosyalı ve geçmiş kapıların bütün denemeleri (başarısızlar dahil)
+    // kapı başına maliyet: gruptaki bütün kapı denemeleri (hiç geçmeyen kapılar da dahil) paya girer;
+    // payda yalnız en az bir kez geçen farklı adımlardır. `okunan_dosya` artık koşul değildir.
     const kapilar = new Map();
     for (const v of ss) {
       if (v.tur !== 'kapi' || v.adim == null) continue;
@@ -417,9 +418,8 @@ function verimRaporu(args, kokYolu = KOK) {
     let kapiMaliyet = 0;
     let kapiSayisi = 0;
     for (const denemeler of kapilar.values()) {
-      if (!denemeler.some((v) => v.gecti === true && (sayiDeger(v.okunan_dosya) ?? 0) > 0)) continue;
-      kapiSayisi++;
       kapiMaliyet += denemeler.reduce((t, v) => t + (sayiDeger(v.maliyet) ?? 0), 0);
+      if (denemeler.some((v) => v.gecti === true)) kapiSayisi++;
     }
 
     // story başına maliyet: geçen kodu olan story'lerin bütün satırları (kapı + kod + eskale)
