@@ -24,3 +24,12 @@ Dosyalar: `mdk-plan-kanca.mjs:64-90`. Test kalıbı: `test/uygulama-plan-kanca` 
 Epic 93'e etkisi: story 378 eski planla koştu. Onaylanan plandaki iki parça eksik kalabilir: `mdk-adim.mjs:97`'nin ortak `kapiKomutlari`'yı kullanması ve `panel/plan-yapi.mjs`'deki tırnaksız Kapı uyarısı. Bu Epic bittikten sonra Epic 93'e ek story olarak bakılmalı.
 
 Kaynak: başka bir oturumda görüldü, Epic 87 oturumunda kullanıcı iletti (2026-12-13).
+
+## Hazır çözüm
+- Aranan: depoda plan metinlerini story düzeyinde karşılaştıran bir yardımcı. Bulunan: `planStoryleri()` (`mdk-plan-onay.mjs:10`) her story'nin `blok`unu veriyor; `mdk-epic.mjs:314`'teki `ozetAl` sha256'sı ise tam metin üzerinde çalışıyor. Neden yetmedi: özet tam metne bağlı olduğundan, açıklama farkını story farkından ayıramaz. `planStoryleri` + boşluk normalize eşitlik yeterli; yeni bağımlılık gerekmiyor.
+- Aranan: gönderimi geri çekme komutu. Bulunan: yok; yeniden gönderim (`plan_gonderildi` `onay_bekliyor → onay_bekliyor`, `mdk-fsm.mjs:66`) zaten çalışıyor. Neden yetmedi: gerekmiyor, ileti bu yola yönlendiriyor (kullanıcı kararı).
+
+## Sadelik öngörüsü
+Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~35 satır, +1 dosya, +0 bağımlılık
+- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0
+- Kod: dosya 1, satır ~35, yeni dosya 1, yeni bağımlılık 0

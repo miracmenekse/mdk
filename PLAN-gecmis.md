@@ -2099,3 +2099,11 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
     - `mdk-plan-onay.mjs:1-45`: `kapiKomutlari(blok)` dışa aktarılır. Regex `mdk-adim.mjs:97` ile aynıdır: `/^\s*- Kapı: \x60([^\x60]+)/gm` (\x60 = ters tırnak).
     - `mdk-epic.mjs:340-345` (plan gönderme ve onay story döngüsü): `!s.kapi` denetiminden sonra `kapiKomutlari(s.blok).length === 0` ise şu hata verilir: `story ${s.no}: Kapı komutu ters tırnak içinde olmalı`.
   - Kapı: `node test/kapi-tirnak.test.mjs`
+## Epic 95 — ayarOku paralelTavan düz nesne (374 hilesinin temizliği)
+- Durum: gelistirme
+
+- [x] 376. ayarOku düz nesne döner: paralelTavan görünür alan
+  - Kabul: Verilen ayar dosyasında paralel tavan 3, olunca ayar okunup JSON'a çevrilir, beklenen çıktıda paralel tavan 3 görünür; Verilen ayar dosyası yok, olunca okunan ayar yayılarak kopyalanır, beklenen kopyada paralel tavan 5, proje boş ve otomatik koşu kapalı.
+  - Kabul onayı: evet
+  - Ne: `uygulama/ayar.mjs:7-32`: `ayarSonuc` yardımcısı ve yorumu silinir; `ayarOku` iki dalda da düz nesne `{ proje, otomatikKosu, paralelTavan }` döner (`tavanDeger` kalır). `ayarYaz` değişmez. Var olan `test/paralel-tavan-ayar.test.mjs` ve `test/uygulama-otonom.test.mjs` yeşil kalmalı.
+  - Kapı: `node test/ayar-duz-nesne.test.mjs`
