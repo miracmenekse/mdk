@@ -10,3 +10,14 @@ Epic 93, `mdk-plan-onay.mjs`'e `kapiKomutlari(blok)` ekledi; plan gönderimi ve 
 Kullanıcı kararı (2026-12-13): mdk-adim'de Kapı satırı var ama tırnaksızsa ileti "adım N: Kapı komutu ters tırnak içinde olmalı" (çıkış 4); hiç Kapı satırı yoksa "adım N için Kapı yok" kalır.
 
 Neden yeniden açıldı: Epic 99'a onaylanan plan yerine daha önce gönderilmiş plan yazıldı (Epic 98 hatası); story 382 bu kararı içermiyordu ve MODULLER eksikti. Epic 99 kullanıcı tarafından iptal edildi.
+
+## Hazır çözüm
+- Aranan: Kapı komutu çıkarımı için ortak işlev; bulunan: `mdk-plan-onay.mjs:44` `kapiKomutlari(blok)` (Epic 93, `test/kapi-tirnak.test.mjs` ile sınanmış), `mdk-epic.mjs:343` hazır ileti metni. Yeni işlev yazılmaz, yalnız iki tüketici ona bağlanır.
+- Aranan: plan görünümünde uyarı gösterimi; bulunan: `planKartlariHtml` `uyarilar` dizisini zaten çiziyor (`test/uygulama-plan-gorunum.test.mjs:84`); arayüz değişikliği gerekmez.
+- Aranan: donmuş kopyada bağımlılıklar; bulunan: `mdk-plan-onay.mjs`'in bağımlılıkları (`mdk-senaryo.mjs`, `mdk-fsm.mjs`) MODULLER'de zaten var; yalnız modülün kendisi eklenir.
+
+## Sadelik öngörüsü
+Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~10 satır, +1 dosya, +0 bağımlılık
+- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0 (adlar: yok; plan görünümünde yeni bir uyarı metni)
+- Kod: dosya 2, satır ~10, yeni dosya 1 (kapı testi), yeni bağımlılık 0
+- Sadeleştirme: mdk-adim.mjs:97 regex kopyası kaldırılır; Kapı kuralı tek yerde (kapiKomutlari)
