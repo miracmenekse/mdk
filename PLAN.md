@@ -502,7 +502,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 87 — bir epic açıldı, ancak işlem yapılmadı sonradan girdim. termianl kapalı…
 - Durum: gelistirme
 
-- [ ] 380. Oturum istemi ve kipi Epic aşamasına göre seçilir
+- [x] 380. Oturum istemi ve kipi Epic aşamasına göre seçilir
   - Kabul: Verilen story'siz ve taslaksız Analiz Epic'i, olunca `oturumIstemi(no, ayrinti, plan)` çağrılır, beklenen `kip` 'plan' ve istem bugünkü `ilkIstem` metnidir; Verilen taslağı gönderilmiş ama onaylanmamış Epic, olunca `oturumIstemi` çağrılır, beklenen `kip` 'plan' ve istem "onay bekliyor" ile "yeniden plan yazma" ifadelerini içerir; Verilen story'leri olan Geliştirme Epic'i, olunca `oturumIstemi` çağrılır, beklenen `kip` 'varsayilan', istem story numaralarını içerir ve planlayıcı istemi içermez ("story taslağını sun" yok); Verilen `terminalYoneticisi` sahte pty ile, olunca `ac({ devam: true, istem, kip: 'varsayilan' })` kayıtlı oturumla çağrılır, beklenen spawn argümanları `--resume <kimlik>` ve istemi içerir, `--permission-mode plan` içermez
   - Kabul onayı: evet
   - Ne:
