@@ -2123,3 +2123,24 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Kabul onayı: evet
   - Ne: `mdk-adim.mjs:22-24` MODULLER listesine `mdk-plan-onay.mjs` eklenir (donmuş kopya modülü bulsun); `mdk-adim.mjs:36-38` yanına `const { kapiKomutlari } = await import('./mdk-plan-onay.mjs');`; `mdk-adim.mjs:97-98` satır içi regex yerine `const KAPILAR = kapiKomutlari(blok);`, boşsa: blokta `/^\s*- Kapı:/m` satırı varsa `adım ${N}: Kapı komutu ters tırnak içinde olmalı`, yoksa `adım ${N} için Kapı yok`; ikisi de çıkış 4. `panel/plan-yapi.mjs:3` importa `kapiKomutlari` eklenir; `panel/plan-yapi.mjs:46-53` `planYapisi` uyarı döngüsü `planStoryleri` sonucunun `blok`'unu kullanır: Kapı satırı yoksa `story N: Kapı eksik`, varsa ve `kapiKomutlari(blok)` boşsa `story N: Kapı komutu ters tırnak içinde olmalı` (mdk-epic.mjs:343 ile aynı ileti). Dönen yapının diğer alanları değişmez.
   - Kapı: `node test/kapi-ortak.test.mjs`
+## Epic 87 — bir epic açıldı, ancak işlem yapılmadı sonradan girdim. termianl kapalı…
+- Durum: gelistirme
+
+- [x] 380. Oturum istemi ve kipi Epic aşamasına göre seçilir
+  - Kabul: Verilen story'siz ve taslaksız Analiz Epic'i, olunca `oturumIstemi(no, ayrinti, plan)` çağrılır, beklenen `kip` 'plan' ve istem bugünkü `ilkIstem` metnidir; Verilen taslağı gönderilmiş ama onaylanmamış Epic, olunca `oturumIstemi` çağrılır, beklenen `kip` 'plan' ve istem "onay bekliyor" ile "yeniden plan yazma" ifadelerini içerir; Verilen story'leri olan Geliştirme Epic'i, olunca `oturumIstemi` çağrılır, beklenen `kip` 'varsayilan', istem story numaralarını içerir ve planlayıcı istemi içermez ("story taslağını sun" yok); Verilen `terminalYoneticisi` sahte pty ile, olunca `ac({ devam: true, istem, kip: 'varsayilan' })` kayıtlı oturumla çağrılır, beklenen spawn argümanları `--resume <kimlik>` ve istemi içerir, `--permission-mode plan` içermez
+  - Kabul onayı: evet
+  - Ne:
+    - `uygulama/ekran/ekran.mjs:55-58`: `ilkIstem` kalır (Analiz istemi). Yanına dışa açık, saf bir `oturumIstemi(no, ayrinti, plan)` eklenir ve `{ istem, kip }` döner:
+      - Bitmemiş story yoksa ve hepsi bittiyse: Tamamlandı istemi ("Epic tamamlandı; yalnız sorulanı yanıtla, plan ya da story yazma"), `kip: 'varsayilan'`.
+      - Story varsa: Geliştirme istemi (story no'ları ve bitti/bekliyor durumu; "story'ler yazılı, yeniden plan ya da story yazma; `node mdk-epic.mjs durum` ile durumu özetle ve kullanıcıyı bekle"), `kip: 'varsayilan'`.
+      - `plan?.taslak` var ve `plan?.onayli` yoksa: "plan gönderildi, onay bekliyor; yeniden plan yazma, kullanıcının geri bildirimini bekle", `kip: 'plan'`.
+      - Hiçbiri değilse: `ilkIstem`, `kip: 'plan'`.
+    - `uygulama/ekran/ekran.mjs:365-410` `oturumBaslat`: zaten çekilen `detay` (`/api/epic`) ve `ayrinti` ile `oturumIstemi` çağrılır. `istem` ve `kip` `devam` olsa da olmasa da `mdk.terminal.ac`'a geçer. Bekleyen kararların eklenmesi bugünkü gibi kalır.
+    - `uygulama/terminal.mjs:89-125` `ac`: `kip` parametresi alır (varsayılan 'plan'). Yeni oturumda `kip === 'plan'` değilse `--permission-mode plan` eklenmez. Devamda `['--resume', kimlik, '--settings', ayar]`'ın sonuna `istem` verilmişse o eklenir. `ana.mjs`'teki `terminal:ac` işleyicisi `kip`'i geçirir (`uygulama/ana.mjs:110-111`).
+  - Kapı: `node test/oturum-istem.test.mjs`. Kabul senaryolarının hepsi denetlenir. `ekran.mjs`'ten `oturumIstemi` içe aktarılır. `terminalYoneticisi` sahte pty ve sahte claude yoluyla kurulur. Spawn argümanları kaydedilip doğrulanır.
+
+- [x] 379. Oturum düğmesi aşamayı söyler ve ne yapacağını açıklar
+  - Kabul: Verilen oturumu ve story'si olmayan Analiz Epic'i, olunca `epicSagHtml` çizilir, beklenen düğme metni "Planla", `data-oturum-ac` özniteliği ve "Claude bu Epic'i plan kipinde planlar" açıklamasıdır; Verilen oturumu olan Analiz Epic'i, olunca `epicSagHtml` çizilir, beklenen düğme "Planlamaya devam et", `data-oturum-devam` ve önceki konuşmanın süreceğini söyleyen açıklamadır; Verilen story'leri olan Epic (oturum olsun ya da olmasın), olunca `epicSagHtml` çizilir, beklenen düğme "Claude'a sor" ve açıklama "Story'ler yazılı, Claude yeniden plan yazmaz, durumu özetler" olur, oturum varsa `data-oturum-devam`, yoksa `data-oturum-ac` taşır
+  - Kabul onayı: evet
+  - Ne: `uygulama/ekran/epic.mjs:368-406` `epicSagHtml` içinde `oturumDugme` (bugün 382-384) saf bir `oturumDugmesiHtml(ayrinti, oturum, plan)` yardımcısına taşınır. Bu yardımcı dışa açıktır. Aşamaya göre düğme metnini, aynı `data-oturum-ac` / `data-oturum-devam` özniteliğini ve altında `<p class="oturum-aciklama">` tek satırlık açıklamayı üretir. Taslak onay bekliyorsa metin "Planı gözden geçir", açıklama "Plan onay bekliyor, Claude yeniden plan yazmaz" olur. `ekran.mjs` tıklama işleyicisi değişmez.
+  - Kapı: `node test/oturum-dugme.test.mjs`. Kabul senaryolarının hepsi denetlenir. `epicSagHtml` ve `oturumDugmesiHtml` çıktısı metin ve öznitelik üzerinden doğrulanır.
