@@ -11,7 +11,7 @@
 //   node mdk-epic.mjs ana <no> <ad>
 //   node mdk-epic.mjs durum [no]
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -230,9 +230,18 @@ if (komut === 'ac') {
   const kat = parsed.kategoriler.find((k) => k.no === no);
   if (!kat) hata('Epic yok');
   if (epicDurum(kat) !== 'analiz') hata('Epic analiz durumunda değil');
+  if (tartismaDurum(no) === 'suruyor') hata('tartışma sürüyor; bitmeden yeniden tartışma başlatılamaz');
 
   const olay = { tur: 'tartisma_basladi', varlik: 'epic', veri: { no: Number(no) }, aktor: 'kod', anahtar: olayKimligi('tartisma_basladi', no) };
   await motorHazir(olay);
+
+  // Yeniden tartışma: önceki dosyayı ilk boş tartisma-N.json adına sakla.
+  const tartismaYolu = join('epic', String(no), 'tartisma.json');
+  if (existsSync(tartismaYolu)) {
+    let n = 1;
+    while (existsSync(join('epic', String(no), `tartisma-${n}.json`))) n++;
+    try { renameSync(tartismaYolu, join('epic', String(no), `tartisma-${n}.json`)); } catch (e) { hata(`tartışma saklanamadı: ${e.message}`); }
+  }
 
   const extra = argv.slice(2);
   const betik = process.env.MDK_EPIC_TARTIS || join(betikDizini, 'epic-tartis.mjs');
@@ -310,6 +319,8 @@ if (komut === 'ac') {
   const parsed = parse(plan);
   const kat = parsed.kategoriler.find((k) => k.no === no);
   if (!kat) hata('Epic yok');
+  if (gonder && kat.tartisma && !kat.onay) hata('tartışma sonucu onaylanmadı; plan gönderilemez');
+  if (gonder && tartismaDurum(no) === 'suruyor') hata('tartışma sürüyor; bitmeden plan gönderilemez');
   const gonderilenYol = join('epic', String(no), 'plan-gonderilen.md');
   const ozetAl = (t) => createHash('sha256').update(t).digest('hex');
   let planMetni;

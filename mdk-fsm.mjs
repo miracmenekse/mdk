@@ -61,7 +61,7 @@ const HEDEF = {
 // Epic geçiş izinleri: mevcut durum → izinli hedefler.
 const EPIC_IZIN = {
   analiz: new Set(['tartisma', 'tasarim', 'onay_bekliyor', 'gelistirme', 'iptal']),
-  tartisma: new Set(['tasarim', 'onay_bekliyor', 'gelistirme', 'iptal']),
+  tartisma: new Set(['tartisma', 'tasarim', 'onay_bekliyor', 'gelistirme', 'iptal']),
   tasarim: new Set(['onay_bekliyor', 'gelistirme', 'iptal']),
   onay_bekliyor: new Set(['onay_bekliyor', 'gelistirme', 'iptal']), // yeniden gönderim ya da onay
   gelistirme: new Set(['inceleme_bekliyor', 'tamamlandi', 'iptal']),
