@@ -5,6 +5,10 @@ import { spawnSync } from 'node:child_process';
 import { modelListesi, olaylariTopla, planSatiri } from './mdk-ortak.mjs';
 import { kapsamDenetle, senaryoIstemi, siraDenetle } from './mdk-senaryo.mjs';
 
+// rehber modülü yoksa (donmuş kopyada yalnız dört dosya) rehber açık varsayılır
+const rehberModul = await import('./mdk-rehber.mjs').catch(() => null);
+const rehberAcikMi = (n) => (rehberModul && rehberModul.rehberAcik ? rehberModul.rehberAcik(n, process.env) : true);
+
 const WIN = process.platform === 'win32';
 const IC_DEGISKENLER = ['MDK_DONMUS', 'MDK_METRIK', 'MDK_DURUM', 'MDK_PLAN_DOKUNMA', 'MDK_KILIT'];
 
@@ -150,8 +154,7 @@ ${ctx.rehber ? ctx.rehber + '\n\n' : ''}Görev: KAPI ÜRETME. Aşağıdaki adım
 Yazdığın test mevcut kodda KIRMIZI (çıkış != 0) olmalı, adımın 'Ne:' maddesi uygulandığında YEŞİL (çıkış 0) olmalı.
 ${kural}
 Kapı metnindeki her iddiayı ayrı bir assert ile ve davranışı ÇALIŞTIRARAK doğrula (modülü içe aktar, süreci ya da sunucuyu başlat); yalnız kaynak dosyada metin arayan test zayıf kapıdır. Başarı, hata ve sınır durumunu kapsa.
-Bitirmeden \`node ${join(selfDir, 'kapi-denetle.mjs')} --adim ${n}\` çalıştır; temiz demiyorsa söylediğini düzelt ve yeniden çalıştır.
-${ipucu ? ipucu + '\n' : ''}${ctx.graf || ''}${projeKural}
+${process.env.MDK_OZDENETIM === '0' ? '' : `Bitirmeden \`node ${join(selfDir, 'kapi-denetle.mjs')} --adim ${n}\` çalıştır; temiz demiyorsa söylediğini düzelt ve yeniden çalıştır.\n`}${ipucu ? ipucu + '\n' : ''}${ctx.graf || ''}${projeKural}
 ${ctx.senaryoZorunlu ? senaryoIstemi(blok) + '\n' : ''}Adım (PLAN.md adım ${n}; metnin tamamı burada):
 ${blok}`;
         const r = await calistir(km, `kapi-${n}`, kistem, klog, false);
@@ -172,7 +175,7 @@ ${blok}`;
         const o = olaylariTopla(klog);
         const simdi = Math.floor(Date.now() / 1000);
         // kapı üretimi de ölçülür; tur=kapi satırları model/adım istatistiğine girmez (panel ayrı sayar)
-        yazMetrik({ tur: 'kapi', ts: simdi, adim: Number(n), yurutucu: r.yurm, model: km, gorev: 'kapi', deneme: kd, gecti: !kneden, sure_sn: simdi - r.t0, token: o.token, etkin: o.etkin, istek: o.istek, maliyet: o.maliyet, neden: kneden || null });
+        yazMetrik({ tur: 'kapi', ts: simdi, adim: Number(n), yurutucu: r.yurm, model: km, gorev: 'kapi', deneme: kd, gecti: !kneden, sure_sn: simdi - r.t0, token: o.token, etkin: o.etkin, istek: o.istek, denetim: 2, ozdenetim: process.env.MDK_OZDENETIM === '0' ? 0 : 1, rehber: rehberAcikMi(n) ? 1 : 0, maliyet: o.maliyet, okunan_dosya: o.okunanDosya || 0, okunan_satir: o.okunanSatir || 0, neden: kneden || null });
         if (!kneden) {
           // zayıf kapı uyarısı (reddetmez): yalnız kaynak metni arayan test; planlayan görsün
           const denetle = join(selfDir, 'kapi-denetle.mjs');

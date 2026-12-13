@@ -9,8 +9,15 @@ const DOSYA = {
   mekanik: 'mdk-kod.SKILL.md',
 };
 
-export function rehberMetni(gorev, { selfDir, env = process.env } = {}) {
-  if (env.MDK_REHBER === '0') return '';
+// Rehber açık mı: MDK_REHBER=0 kapatır; MDK_AB=rehber ise yalnız çift numaralı story'lerde açık.
+export function rehberAcik(n, env = process.env) {
+  if (env.MDK_REHBER === '0') return false;
+  if (env.MDK_AB === 'rehber') return Number(n) % 2 === 0;
+  return true;
+}
+
+export function rehberMetni(gorev, { selfDir, env = process.env, n } = {}) {
+  if (!rehberAcik(n, env)) return '';
   const ad = DOSYA[gorev];
   if (!ad || !selfDir) return '';
   const yol = join(selfDir, 'esit', ad);

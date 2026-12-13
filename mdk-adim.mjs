@@ -38,7 +38,8 @@ const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, denemeyiGe
 const { eksikKapilar, izinYapilandirmasi, kabukKos, kapiUret, temizOrtam } = await import('./mdk-adim-kapi.mjs');
 // mdk-rehber.mjs yoksa (ör. eski bir depo) istem eski hâlinde kalır
 const rehberModul = await import('./mdk-rehber.mjs').catch(() => null);
-const rehberAl = (t) => (rehberModul ? rehberModul.rehberMetni(t, { selfDir: SELF, env: e }) : '');
+const rehberAl = (t) => (rehberModul ? rehberModul.rehberMetni(t, { selfDir: SELF, env: e, n: N }) : '');
+const rehberAcikMi = () => (rehberModul && rehberModul.rehberAcik ? rehberModul.rehberAcik(N, e) : true);
 const { senaryoKapisi, kapsamDenetle, senaryolar: senaryoListesi } = await import('./mdk-senaryo.mjs');
 // mdk-deneme.mjs yoksa (ör. modülleri kopyalanmış eski bir depo) en iyi nokta devre dışı kalır
 const deneme = await import('./mdk-deneme.mjs').catch(() => null);
@@ -434,7 +435,7 @@ while (aday.length) {
       const o = olaylariTopla(log); harcanan += o.etkin;
       const boyutSonuc = neden ? null : boyutDenetle({ dosya: dos, satir: ek + sil });
       const baglamSonuc = baglamDenetle(o, BAGLAM_SINIR);
-      yazMetrik({ ts: sn(), adim: Number(N), yurutucu: r.yurm, model: m, ana: ANA ? ANA.ad : null, gorev, deneme: d, gecti: !neden, sure_sn: sn() - r.t0, token: o.token, etkin: o.etkin, istek: o.istek, deney: DENEY, sade: Number(e.MDK_SADE || 0), graf: GRAF ? 1 : 0, maliyet: o.maliyet, eklenen: ek, silinen: sil, dosya: dos, okunan_dosya: o.okunanDosya || 0, okunan_satir: o.okunanSatir || 0, baglam_asim: baglamSonuc.asim, boyut: boyutSonuc ? boyutSonuc.tur : null, neden: neden || null });
+      yazMetrik({ ts: sn(), adim: Number(N), yurutucu: r.yurm, model: m, ana: ANA ? ANA.ad : null, gorev, deneme: d, gecti: !neden, sure_sn: sn() - r.t0, token: o.token, etkin: o.etkin, istek: o.istek, denetim: 2, ozdenetim: e.MDK_OZDENETIM === '0' ? 0 : 1, rehber: rehberAcikMi() ? 1 : 0, deney: DENEY, sade: Number(e.MDK_SADE || 0), graf: GRAF ? 1 : 0, maliyet: o.maliyet, eklenen: ek, silinen: sil, dosya: dos, okunan_dosya: o.okunanDosya || 0, okunan_satir: o.okunanSatir || 0, baglam_asim: baglamSonuc.asim, boyut: boyutSonuc ? boyutSonuc.tur : null, neden: neden || null });
       if (!neden) {
         // kod önce sahnelenir: Epic sonu sadelik ölçümü (motor, 341) son story'nin değişikliğini de görsün
         git('add', '-A');

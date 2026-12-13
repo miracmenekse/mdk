@@ -28,11 +28,18 @@ const yerelAy = (t) => yerelGun(t).slice(0, 7);
 const doneminde = (gun, bas, bit) => gun >= bas && gun <= bit; // YYYY-AA-GG karşılaştırması
 
 export function argumanlar(argv) {
-  const s = { ay: null, epic: null, json: false };
+  const s = { ay: null, epic: null, json: false, verim: false, gun: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') {
       s.json = true;
+    } else if (a === '--verim') {
+      s.verim = true;
+    } else if (a === '--gun') {
+      const v = argv[++i];
+      if (v === undefined || v.startsWith('--')) throw new Error('--gun bir değer ister');
+      if (!/^\d+$/.test(v)) throw new Error('--gun bir gün sayısı olmalı');
+      s.gun = Number(v);
     } else if (a === '--ay' || a === '--epic') {
       const v = argv[++i];
       if (v === undefined || v.startsWith('--')) throw new Error(`${a} bir değer ister`);
@@ -352,6 +359,115 @@ function metinYaz(r, args) {
   return s.join('\n');
 }
 
+// Ham metrik satırları: verim kipi ay/Epic süzgeci kullanmaz, bütün kayıtları gruplar.
+function hamMetrikler(kok) {
+  const yol = join(kok, 'metrikler.jsonl');
+  if (!existsSync(yol)) return [];
+  const satirlar = [];
+  for (const satir of readFileSync(yol, 'utf8').split('\n')) {
+    if (!satir.trim()) continue;
+    try {
+      const v = JSON.parse(satir);
+      if (v && typeof v === 'object') satirlar.push(v);
+    } catch {
+      /* bozuk satır atlanır */
+    }
+  }
+  return satirlar;
+}
+
+const sayiDeger = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+
+// Verim: metrik satırlarını denetim|ozdenetim|rehber grubuna ayırır; alanları olmayanlar "önce".
+function verimRaporu(args, kokYolu = KOK) {
+  const kok = resolve(kokYolu);
+  let satirlar = hamMetrikler(kok);
+  if (args.gun != null) {
+    const sinir = Date.now() - args.gun * 86400000;
+    satirlar = satirlar.filter((v) => {
+      const ms = milisaniye(v.ts);
+      return ms != null && ms >= sinir;
+    });
+  }
+  const gruplar = new Map();
+  for (const v of satirlar) {
+    const alanli = v.denetim != null && v.ozdenetim != null && v.rehber != null;
+    const ad = alanli ? `${sayiDeger(v.denetim)}|${sayiDeger(v.ozdenetim)}|${sayiDeger(v.rehber)}` : 'önce';
+    const g = gruplar.get(ad) ?? { satirlar: [] };
+    g.satirlar.push(v);
+    gruplar.set(ad, g);
+  }
+  const liste = [...gruplar].map(([grup, { satirlar: ss }]) => {
+    const deneme = ss.length;
+    const kabul = ss.filter((v) => v.gecti === true).length;
+    const ilk = ss.filter((v) => Number(v.deneme) === 1);
+    const ilkKabul = ilk.filter((v) => v.gecti === true).length;
+    const tokenlar = ss.map((v) => sayiDeger(v.token)).filter((x) => x != null);
+    const maliyet = ss.reduce((t, v) => t + (sayiDeger(v.maliyet) ?? 0), 0);
+    const sure = ss.reduce((t, v) => t + (sayiDeger(v.sure_sn) ?? 0), 0);
+
+    // kapı başına maliyet: okunan dosyalı ve geçmiş kapıların bütün denemeleri (başarısızlar dahil)
+    const kapilar = new Map();
+    for (const v of ss) {
+      if (v.tur !== 'kapi' || v.adim == null) continue;
+      const a = kapilar.get(v.adim) ?? [];
+      a.push(v);
+      kapilar.set(v.adim, a);
+    }
+    let kapiMaliyet = 0;
+    let kapiSayisi = 0;
+    for (const denemeler of kapilar.values()) {
+      if (!denemeler.some((v) => v.gecti === true && (sayiDeger(v.okunan_dosya) ?? 0) > 0)) continue;
+      kapiSayisi++;
+      kapiMaliyet += denemeler.reduce((t, v) => t + (sayiDeger(v.maliyet) ?? 0), 0);
+    }
+
+    // story başına maliyet: geçen kodu olan story'lerin bütün satırları (kapı + kod + eskale)
+    const storyler = new Map();
+    for (const v of ss) {
+      if (v.adim == null) continue;
+      const a = storyler.get(v.adim) ?? [];
+      a.push(v);
+      storyler.set(v.adim, a);
+    }
+    let storyMaliyet = 0;
+    let storySayisi = 0;
+    for (const rows of storyler.values()) {
+      if (!rows.some((v) => v.tur !== 'kapi' && v.gecti === true)) continue;
+      storySayisi++;
+      storyMaliyet += rows.reduce((t, v) => t + (sayiDeger(v.maliyet) ?? 0), 0);
+    }
+
+    return {
+      grup,
+      deneme,
+      kabulOrani: deneme ? kabul / deneme : null,
+      ilkKabulOrani: ilk.length ? ilkKabul / ilk.length : null,
+      ortalamaToken: tokenlar.length ? tokenlar.reduce((a, b) => a + b, 0) / tokenlar.length : null,
+      maliyet,
+      sure,
+      kapiBasiMaliyet: kapiSayisi ? kapiMaliyet / kapiSayisi : null,
+      storyBasiMaliyet: storySayisi ? storyMaliyet / storySayisi : null,
+    };
+  });
+  return { verim: { gruplar: liste } };
+}
+
+function verimMetni(r) {
+  const yuzde = (x) => (x == null ? '-' : `%${(x * 100).toFixed(0)}`);
+  const sayi = (x) => (x == null ? '-' : Math.round(x).toLocaleString('tr-TR'));
+  const usd = (x) => (x == null ? '-' : x.toFixed(4));
+  const s = [];
+  s.push('MDK maliyet raporu · verim');
+  s.push("maliyet, opencode liste fiyatı tahminidir; Go aboneliği fiyat.json'dan ayrı gelir.");
+  s.push('');
+  s.push('GRUP · deneme · kabul · ilk kabul · ort. token · maliyet · süre · kapı başına · story başına');
+  if (!r.verim.gruplar.length) s.push('  (kayıt yok)');
+  for (const g of r.verim.gruplar)
+    s.push(`  ${g.grup} · ${g.deneme} · ${yuzde(g.kabulOrani)} · ${yuzde(g.ilkKabulOrani)} · ${sayi(g.ortalamaToken)} · ${usd(g.maliyet)} · ${sayi(g.sure)} sn · ${usd(g.kapiBasiMaliyet)} · ${usd(g.storyBasiMaliyet)}`);
+  return s.join('\n');
+}
+
 function calistir(argv) {
   let args;
   try {
@@ -362,12 +478,13 @@ function calistir(argv) {
   }
   let r;
   try {
-    r = rapor(args);
+    r = args.verim ? verimRaporu(args) : rapor(args);
   } catch (e) {
     process.stderr.write(`rapor üretilemedi: ${e.message}\n`);
     return 4;
   }
-  process.stdout.write(args.json ? `${JSON.stringify({ ...r }, null, 2)}\n` : `${metinYaz(r, args)}\n`);
+  const metin = args.verim ? verimMetni(r) : metinYaz(r, args);
+  process.stdout.write(args.json ? `${JSON.stringify({ ...r }, null, 2)}\n` : `${metin}\n`);
   return 0;
 }
 
