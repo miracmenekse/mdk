@@ -554,7 +554,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 100 — Kapı kuralı koşturucuda ve plan görünümünde ortak
 - Durum: gelistirme
 
-- [ ] 383. Kapı kuralı mdk-adim ve plan görünümünde kapiKomutlari ile ortak
+- [x] 383. Kapı kuralı mdk-adim ve plan görünümünde kapiKomutlari ile ortak
   - Kabul: Verilen Kapı satırı ters tırnaksız story içeren plan metni, olunca planYapisi çağrılır, beklenen uyarilar "story N: Kapı komutu ters tırnak içinde olmalı" içerir ve o story için "Kapı eksik" içermez; Verilen biri Kapı satırı olmayan biri ters tırnaklı Kapı'lı iki story, olunca planYapisi çağrılır, beklenen yalnız ilk story için "story N: Kapı eksik", ikincisi için uyarı yok; Verilen geçici depoda tırnaksız Kapı'lı açık story, olunca MDK_ANA_KOPYA=1 ile mdk-adim.mjs N koşulur, beklenen çıkış 4, çıktıda "adım N: Kapı komutu ters tırnak içinde olmalı" ve .mdk-log/donmus/mdk-plan-onay.mjs var
   - Kabul onayı: evet
   - Ne: `mdk-adim.mjs:22-24` MODULLER listesine `mdk-plan-onay.mjs` eklenir (donmuş kopya modülü bulsun); `mdk-adim.mjs:36-38` yanına `const { kapiKomutlari } = await import('./mdk-plan-onay.mjs');`; `mdk-adim.mjs:97-98` satır içi regex yerine `const KAPILAR = kapiKomutlari(blok);`, boşsa: blokta `/^\s*- Kapı:/m` satırı varsa `adım ${N}: Kapı komutu ters tırnak içinde olmalı`, yoksa `adım ${N} için Kapı yok`; ikisi de çıkış 4. `panel/plan-yapi.mjs:3` importa `kapiKomutlari` eklenir; `panel/plan-yapi.mjs:46-53` `planYapisi` uyarı döngüsü `planStoryleri` sonucunun `blok`'unu kullanır: Kapı satırı yoksa `story N: Kapı eksik`, varsa ve `kapiKomutlari(blok)` boşsa `story N: Kapı komutu ters tırnak içinde olmalı` (mdk-epic.mjs:343 ile aynı ileti). Dönen yapının diğer alanları değişmez.
