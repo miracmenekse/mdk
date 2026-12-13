@@ -16,3 +16,7 @@ Kapı başına maliyet = gruptaki bütün kapı denemelerinin maliyeti (hiç ge�
 Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~10 satır, +1 dosya, +0 bağımlılık
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0
 - Kod: dosya 1, satır ~10, yeni dosya 1, yeni bağımlılık 0
+
+## Sadelik raporu
+Sadelik raporu: öngörü düşük → gerçek kod düşük · dosya 1→1, satır ~10→6, yeni dosya 1→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 0, durum 0
