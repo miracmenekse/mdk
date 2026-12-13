@@ -2089,3 +2089,13 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Kabul onayı: evet
   - Ne: `mdk-adim.mjs:349-560`: `KILIT_DIR`, `KILIT_BEKLE`, `KILIT_TAVAN`, `kilitAl`/`kilitBirak` çağrıları (356, 373, 438, 548), `bekleyen` listesi ve "hepsi kilitli → bekle / çıkış 8" dalı silinir. Döngü, aday modelleri sırayla dener, sonra eskale yapar. `mdk-adim.mjs:36`: içe aktarımdan `kilitAl, kilitBirak` çıkar. `mdk-adim.mjs:3`: başlık yorumundan çıkış 8 kalkar. `mdk-ortak.mjs` ve diğer kilit kullanıcıları değişmez.
   - Kapı: `node test/model-kilit-yok.test.mjs`
+## Epic 93 — Plan onayı tırnaksız Kapı satırını reddetsin
+- Durum: gelistirme
+
+- [x] 378. Plan gönderimi ve onayı tırnaksız Kapı'yı reddeder
+  - Kabul: Verilen Kapı satırı tırnaksız `node test/a.test.mjs` olan story'li plan, olunca mdk-epic plan-gonder koşar, beklenen çıkış 1 ve stderr'de "Kapı komutu ters tırnak içinde olmalı"; Verilen aynı tırnaksız plan, olunca mdk-epic onay komutu dosyayla koşar, beklenen çıkış 1 ve PLAN.md değişmez; Verilen Kapı komutu ters tırnak içinde olan plan, olunca mdk-epic plan-gonder koşar, beklenen çıkış 0; Verilen tırnaksız Kapı satırlı blok, olunca kapiKomutlari çağrılır, beklenen boş dizi; Verilen iki ters tırnaklı Kapı satırlı blok, olunca kapiKomutlari çağrılır, beklenen iki komut.
+  - Kabul onayı: evet
+  - Ne:
+    - `mdk-plan-onay.mjs:1-45`: `kapiKomutlari(blok)` dışa aktarılır. Regex `mdk-adim.mjs:97` ile aynıdır: `/^\s*- Kapı: \x60([^\x60]+)/gm` (\x60 = ters tırnak).
+    - `mdk-epic.mjs:340-345` (plan gönderme ve onay story döngüsü): `!s.kapi` denetiminden sonra `kapiKomutlari(s.blok).length === 0` ise şu hata verilir: `story ${s.no}: Kapı komutu ters tırnak içinde olmalı`.
+  - Kapı: `node test/kapi-tirnak.test.mjs`
