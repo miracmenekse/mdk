@@ -311,7 +311,7 @@
     "baslik": "bilgisayar takılıyordu. claude'ye araştırtım bir rapor yazdı. buna göre bir…",
     "not": "bilgisayar takılıyordu. claude'ye araştırtım bir rapor yazdı. buna göre bir çözüm bulalım. bunu sebebi nedir?\nfinder'ı yeniden başlattım; CPU kullanımı %99'dan %0'a indi ve öyle kalıyor. Hiçbir şey kaybolmadı.\n\nRapor hazır: ⧉ Mac ısınma ve Finder takılma raporu (https://claude.ai/artifact/NuvtMYmhesXjjoVcNp1PfE). Okuyabilir, içinde düzeltme yapabilir ya da yorum bırakabilirsin.\n\nGeçici klasördeki 108.324 öğeye dokunmadım. Bunlar silinmedikçe Finder yeniden takılabilir. mdk adımları bitince bu artıkları sileyim mi?",
     "durum": "bekliyor",
-    "epic": null,
+    "epic": 97,
     "ts": "2026-12-13T08:20:17.771Z"
   }
 ]
