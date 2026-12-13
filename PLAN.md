@@ -559,6 +559,9 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `mdk-adim.mjs:557-571`: çıkış 6 (`SAGLAYICI`), bütçe çıkışı 2 (559) ve son çıkış 2 (569-571) öncesinde `sifirla()` çağrılır; böylece en iyi yama ağaçta kalmaz. `mdk-adim.mjs:529-531` (denemeler arası yama uygulama) değişmez. Kapı, `mdk-adim` testindeki sahte opencode kalıbını (STUB_DIR, MDK_OPENCODE, `hepsi.mjs` taklidi) kullanır; Kabul senaryolarının hepsi denetlenir.
   - Kapı: `node test/eskale-temiz.test.mjs`
 
+## Epic 97 — bilgisayar takılıyordu. claude'ye araştırtım bir rapor yazdı. buna göre bir…
+- Durum: analiz
+
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.
 - **Yapılacaklar Epic'lere çevrildi (kullanıcı kararı, 2026-11-15).** Sıra mantığı: önce koşturucunun güvenilirliği (boşa giden deneme), sonra kullanıcının gördüğü güven ekranları, sonra iş girişi, en sonda büyük mimari işler ve kurulum. Eski madde numaraları parantezde.
