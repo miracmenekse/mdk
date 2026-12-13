@@ -9,7 +9,7 @@
 
 ## Story'ler
 
-- [ ] 372. Plan gönderimi ve onayı tırnaksız Kapı'yı reddeder
+- [ ] 378. Plan gönderimi ve onayı tırnaksız Kapı'yı reddeder
   - Kabul: Verilen Kapı satırı tırnaksız `node test/a.test.mjs` olan story'li plan, olunca mdk-epic plan-gonder koşar, beklenen çıkış 1 ve stderr'de "Kapı komutu ters tırnak içinde olmalı"; Verilen aynı tırnaksız plan, olunca mdk-epic onay komutu dosyayla koşar, beklenen çıkış 1 ve PLAN.md değişmez; Verilen Kapı komutu ters tırnak içinde olan plan, olunca mdk-epic plan-gonder koşar, beklenen çıkış 0; Verilen tırnaksız Kapı satırlı blok, olunca kapiKomutlari çağrılır, beklenen boş dizi; Verilen iki ters tırnaklı Kapı satırlı blok, olunca kapiKomutlari çağrılır, beklenen iki komut.
   - Ne:
     - `mdk-plan-onay.mjs:1-45`: `kapiKomutlari(blok)` dışa aktarılır. Regex `mdk-adim.mjs:97` ile aynıdır: `/^\s*- Kapı: \x60([^\x60]+)/gm` (\x60 = ters tırnak).
