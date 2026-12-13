@@ -40,6 +40,11 @@ export function planStoryleri(metin) {
   return sonuc;
 }
 
+// Story bloğundaki Kapı komutları (ters tırnak içinde). mdk-adim.mjs ile aynı kural: tırnaksız Kapı satırı komut sayılmaz.
+export function kapiKomutlari(blok) {
+  return [...String(blok).matchAll(/^\s*- Kapı: `([^`]+)/gm)].map((m) => m[1]);
+}
+
 // Çakışan story numaralarını en büyük dolu numaradan (enBuyuk ve plandaki en büyük) sonraya kaydırır.
 // Yalnız plan içinde tanımlı ve enBuyuk'e eşit/küçük numaralar kaydırılır; plan dışı bağlar (ör. arşivdeki 250) değişmez.
 // Kaydırılan yerler: `- [ ] N.` satırı, `- Bağlı:` listesi ve metindeki "N'e bağlı" kalıbı. Dosya satır aralıkları değişmez.
