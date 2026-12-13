@@ -7,6 +7,7 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { kapiKomutlari } from './mdk-plan-onay.mjs';
 
 const BURASI = dirname(fileURLToPath(import.meta.url));
 const BURASI_YON = BURASI;
@@ -21,7 +22,7 @@ function anaKopyaYonlendir(no, ekEnv = {}) {
   return r.status ?? 1;
 }
 if (process.argv.length === 3) { const k = anaKopyaYonlendir(process.argv[2]); if (k !== null) process.exit(k); }
-const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-deneme.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs',
+const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-plan-onay.mjs', 'mdk-deneme.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs',
   // motor ve bekçi (olay günlüğü) ile bağımlılıkları
   'mdk-motor.mjs', 'mdk-bekci.mjs', 'mdk-standart.mjs', 'mdk-olay.mjs', 'mdk-fsm.mjs', 'mdk-izdusum.mjs', 'mdk-arsiv.mjs', 'panel/plan.mjs'];
 // donmuş kopya: bir adım koşturucuyu değiştirse ya da git geri alsa da çalışan koşturucu etkilenmez
@@ -94,7 +95,7 @@ const ilkSatir = blok.split(/\r?\n/)[0];
 const baslik = ilkSatir.replace(/^- \[.\] [0-9]+\.\s*/, '');
 if (/^- \[x\]/.test(ilkSatir)) { yaz(`adım ${N} zaten bitmiş`); process.exit(0); }
 
-const KAPILAR = [...blok.matchAll(/^\s*- Kapı: `([^`]+)/gm)].map((m) => m[1]);
+const KAPILAR = kapiKomutlari(blok);
 if (!KAPILAR.length) { yaz(`adım ${N} için Kapı yok`); process.exit(4); }
 const yur = (blok.match(/^\s*- Yürütücü: (\S+)/m) || plan.match(/^Yürütücü: (\S+)/m) || [])[1];
 if ((yur || 'kodcu') !== 'opencode') { yaz(`adım ${N} yürütücüsü ${yur || 'kodcu'}`); process.exit(3); }

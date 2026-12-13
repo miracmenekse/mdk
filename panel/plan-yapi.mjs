@@ -1,6 +1,6 @@
 // Plan taslağının yapılandırılması: bağlam, hazır çözüm, senaryolar ve story'ler.
 // Saf fonksiyon; yan etki yok. Story çıkarımı mdk-plan-onay.mjs'ten, senaryo ayrımı mdk-senaryo.mjs'ten yeniden kullanılır.
-import { planStoryleri, hazirCozumBolumu } from '../mdk-plan-onay.mjs';
+import { planStoryleri, hazirCozumBolumu, kapiKomutlari } from '../mdk-plan-onay.mjs';
 import { senaryolar } from '../mdk-senaryo.mjs';
 
 // Başlığı `baslik` olan (2–6 # düzeyi) bölümün gövdesi; yoksa boş metin.
@@ -45,10 +45,12 @@ function storyYapisi(s) {
 
 // Plan metninden yapılandırılmış taslak; eksik Kapı uyarıları `uyarilar` içinde döner.
 export function planYapisi(metin) {
-  const storyler = planStoryleri(metin).map(storyYapisi);
+  const kaynak = planStoryleri(metin);
+  const storyler = kaynak.map(storyYapisi);
   const uyarilar = [];
-  for (const s of storyler) {
+  for (const s of kaynak) {
     if (!s.kapi) uyarilar.push(`story ${s.no}: Kapı eksik`);
+    else if (kapiKomutlari(s.blok).length === 0) uyarilar.push(`story ${s.no}: Kapı komutu ters tırnak içinde olmalı`);
   }
   return {
     baglam: bolumGovdesi(metin, 'bağlam'),
