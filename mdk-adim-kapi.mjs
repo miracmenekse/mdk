@@ -60,6 +60,37 @@ export function kabukKos(komut, { env, cwd, cikti } = {}) {
   return { ok: r.status === 0, kod: r.status, metin, cikti };
 }
 
+// Kapı üretiminin bütün kontrolleri (tek kaynak): eksik dosya, sözdizimi, senaryo kapsamı/sırası ve kırmızılık.
+// Döner: null (temiz) ya da { neden, ileti }. senaryoZorunlu değilse kapsam/sıra atlanır.
+export function kapiDenetimi({ blok, kapilar, kok = '.', senaryoZorunlu = true, log } = {}) {
+  const dosyalar = kapiDosyalari(kapilar);
+  const eksik = dosyalar.filter((f) => !existsSync(join(kok, f)));
+  if (eksik.length) return { neden: 'kapi_eksik', ileti: `kapı dosyası yok: ${eksik.join(', ')}` };
+  for (const f of dosyalar) {
+    if (f.endsWith('.mjs') && spawnSync(process.execPath, ['--check', join(kok, f)], { stdio: 'ignore' }).status !== 0)
+      return { neden: 'kapi_sozdizimi', ileti: `kapı sözdizimi bozuk: ${f}` };
+    if (f.endsWith('.sh') && bashVar() && spawnSync(bashYolu(), ['-n', join(kok, f)], { stdio: 'ignore' }).status !== 0)
+      return { neden: 'kapi_sozdizimi', ileti: `kapı sözdizimi bozuk: ${f}` };
+  }
+  if (senaryoZorunlu) {
+    const sd = kapsamDenetle(blok, kok);
+    if (sd.gerekli && (sd.eksik.length || sd.fazla.length))
+      return { neden: 'kapi_senaryo', ileti: `kapı senaryoları kapsamıyor (eksik: ${sd.eksik.join(', ') || 'yok'}; senaryo dışı: ${sd.fazla.join(', ') || 'yok'})` };
+    for (const f of dosyalar) {
+      const s = siraDenetle(readFileSync(join(kok, f), 'utf8'));
+      if (s?.sorun) return { neden: 'kapi_senaryo', ileti: s.sorun };
+    }
+  }
+  let kirmizi = false;
+  for (const k of kapilar) {
+    const s = kabukKos(k, { env: temizOrtam(), cwd: kok });
+    if (log) log(s.metin);
+    if (!s.ok) { kirmizi = true; break; }
+  }
+  if (!kirmizi) return { neden: 'kapi_yesil', ileti: 'kod yazılmadan geçiyor' };
+  return null;
+}
+
 const git = (...a) => spawnSync('git', a, { encoding: 'utf8', maxBuffer: 256 << 20 });
 
 // başarısız denemede istenen kapı dosyaları kalır; yalnız öteki dosyalar geri alınır
@@ -119,6 +150,7 @@ Görev: KAPI ÜRETME. Aşağıdaki adım için YALNIZCA şu eksik kapı test dos
 Yazdığın test mevcut kodda KIRMIZI (çıkış != 0) olmalı, adımın 'Ne:' maddesi uygulandığında YEŞİL (çıkış 0) olmalı.
 ${kural}
 Kapı metnindeki her iddiayı ayrı bir assert ile ve davranışı ÇALIŞTIRARAK doğrula (modülü içe aktar, süreci ya da sunucuyu başlat); yalnız kaynak dosyada metin arayan test zayıf kapıdır. Başarı, hata ve sınır durumunu kapsa.
+Bitirmeden \`node ${join(selfDir, 'kapi-denetle.mjs')} --adim ${n}\` çalıştır; temiz demiyorsa söylediğini düzelt ve yeniden çalıştır.
 ${ipucu ? ipucu + '\n' : ''}${ctx.graf || ''}${projeKural}
 ${ctx.senaryoZorunlu ? senaryoIstemi(blok) + '\n' : ''}Adım (PLAN.md adım ${n}; metnin tamamı burada):
 ${blok}`;
@@ -132,24 +164,9 @@ ${blok}`;
           if (!hepsiVar) kneden = 'kapi_eksik';            // istenen dosya yazılmadı
           else if (diger.length) kneden = 'kapi_kapsam';   // başka dosyaya dokundu
           else {
-            // doğru nedenle kırmızı: sözdizimi bozuk test de "kırmızı"dır ama hiçbir şeyi sınamaz
-            for (const tf of eksik) {
-              let ok = true;
-              if (tf.endsWith('.mjs')) ok = spawnSync(process.execPath, ['--check', tf], { stdio: 'ignore' }).status === 0;
-              else if (tf.endsWith('.sh') && bashVar()) ok = spawnSync(bashYolu(), ['-n', tf], { stdio: 'ignore' }).status === 0;
-              if (!ok) kneden = 'kapi_sozdizimi';
-            }
-            // senaryo zorunluysa her "Senaryo N" kapıda bulunmalı; eksik/fazla numara ya da sırasız etiket reddedilir
-            if (!kneden && ctx.senaryoZorunlu) {
-              const sd = kapsamDenetle(blok);
-              if (sd.eksik.length || sd.fazla.length) kneden = 'kapi_senaryo';
-              else for (const tf of eksik) if (siraDenetle(readFileSync(tf, 'utf8'))?.sorun) { kneden = 'kapi_senaryo'; break; }
-            }
-            if (!kneden) {
-              let kirmizi = false;
-              for (const k of kapilar) { const s = kabukKos(k, { env: temizOrtam() }); yazLog(`${klog}.kapi`, s.metin); if (!s.ok) { kirmizi = true; break; } }
-              if (!kirmizi) kneden = 'kapi_yesil';         // kod yazılmadan geçen kapı hiçbir şeyi sınamıyor
-            }
+            // tek kaynak: eksik dosya, sözdizimi, senaryo kapsamı/sırası ve kapının kırmızılığı
+            const d = kapiDenetimi({ blok, kapilar, kok: '.', senaryoZorunlu: Boolean(ctx.senaryoZorunlu), log: (m) => yazLog(`${klog}.kapi`, m) });
+            if (d) kneden = d.neden;
           }
         }
         const o = olaylariTopla(klog);
