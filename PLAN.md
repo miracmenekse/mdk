@@ -530,15 +530,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 92 — panodan yeni bir iş girdiğimde eğer, bu yapılacaklar listesindeki bir epic ile…
 - Durum: analiz
 
-## Epic 96 — Modeller tükenince çalışma kopyası temiz kalsın (363 yama kalıntısı)
-- Durum: gelistirme
-
-- [x] 377. mdk-adim: modeller tükenince en iyi denemenin yaması geri alınır, ağaç temiz kalır
-  - Kabul: Verilen tek model ve tek deneme hakkı ve kapıyı geçip regresyonu bozan deneme, olunca modeller tükenir, beklenen çıkış 2, çalışma kopyası temiz ve adım işaretsiz; Verilen iki deneme hakkı, ilki regresyonu bozar, ikincisi bozanı siler, olunca koşu sürer, beklenen ikinci deneme birincinin işi üzerinde başlar ve çıkış 0.
-  - Kabul onayı: evet
-  - Ne: `mdk-adim.mjs:557-571`: çıkış 6 (`SAGLAYICI`), bütçe çıkışı 2 (559) ve son çıkış 2 (569-571) öncesinde `sifirla()` çağrılır; böylece en iyi yama ağaçta kalmaz. `mdk-adim.mjs:529-531` (denemeler arası yama uygulama) değişmez. Kapı, `mdk-adim` testindeki sahte opencode kalıbını (STUB_DIR, MDK_OPENCODE, `hepsi.mjs` taklidi) kullanır; Kabul senaryolarının hepsi denetlenir.
-  - Kapı: `node test/eskale-temiz.test.mjs`
-
 ## Epic 97 — bilgisayar takılıyordu. claude'ye araştırtım bir rapor yazdı. buna göre bir…
 - Durum: analiz
 
@@ -552,7 +543,13 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/plan-kanca-fark.test.mjs` (Kabul senaryolarının hepsi denetlenir)
 
 ## Epic 99 — Kapı kuralı koşturucuda ve plan görünümünde de ortak olsun
-- Durum: tasarim
+- Durum: gelistirme
+
+- [ ] 382. Koşturucu ve plan görünümü Kapı'yı ortak kuralla okur
+  - Kabul: Verilen Kapı satırı tırnaksız story'li plan metni, olunca planYapisi çağrılır, beklenen uyarilar "story 20: Kapı komutu ters tırnak içinde olmalı" içerir; Verilen Kapı'sı ters tırnaklı story'li plan metni, olunca planYapisi çağrılır, beklenen uyarilar boş; Verilen Kapı satırı tırnaksız story'li PLAN.md, olunca mdk-adim.mjs koşulur, beklenen çıkış 4 ve "Kapı yok", mdk-adim.mjs kapiKomutlari'yı mdk-plan-onay.mjs'ten içe aktarır ve satır içi Kapı regex'i kalmaz
+  - Kabul onayı: evet
+  - Ne: `panel/plan-yapi.mjs:1-55`: `kapiKomutlari` içe aktarılır; `planYapisi` her story için Kapı satırı var ama `kapiKomutlari(blok)` boşsa `story N: Kapı komutu ters tırnak içinde olmalı` uyarısı ekler (Kapı eksik uyarısı aynen kalır). `mdk-adim.mjs:1-20,97`: `import { kapiKomutlari } from './mdk-plan-onay.mjs'`; `const KAPILAR = kapiKomutlari(blok)` ("Kapı yok" / çıkış 4 davranışı aynı).
+  - Kapı: `node test/kapi-ortak.test.mjs`
 
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.

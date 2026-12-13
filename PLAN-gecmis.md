@@ -2107,3 +2107,11 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Kabul onayı: evet
   - Ne: `uygulama/ayar.mjs:7-32`: `ayarSonuc` yardımcısı ve yorumu silinir; `ayarOku` iki dalda da düz nesne `{ proje, otomatikKosu, paralelTavan }` döner (`tavanDeger` kalır). `ayarYaz` değişmez. Var olan `test/paralel-tavan-ayar.test.mjs` ve `test/uygulama-otonom.test.mjs` yeşil kalmalı.
   - Kapı: `node test/ayar-duz-nesne.test.mjs`
+## Epic 96 — Modeller tükenince çalışma kopyası temiz kalsın (363 yama kalıntısı)
+- Durum: gelistirme
+
+- [x] 377. mdk-adim: modeller tükenince en iyi denemenin yaması geri alınır, ağaç temiz kalır
+  - Kabul: Verilen tek model ve tek deneme hakkı ve kapıyı geçip regresyonu bozan deneme, olunca modeller tükenir, beklenen çıkış 2, çalışma kopyası temiz ve adım işaretsiz; Verilen iki deneme hakkı, ilki regresyonu bozar, ikincisi bozanı siler, olunca koşu sürer, beklenen ikinci deneme birincinin işi üzerinde başlar ve çıkış 0.
+  - Kabul onayı: evet
+  - Ne: `mdk-adim.mjs:557-571`: çıkış 6 (`SAGLAYICI`), bütçe çıkışı 2 (559) ve son çıkış 2 (569-571) öncesinde `sifirla()` çağrılır; böylece en iyi yama ağaçta kalmaz. `mdk-adim.mjs:529-531` (denemeler arası yama uygulama) değişmez. Kapı, `mdk-adim` testindeki sahte opencode kalıbını (STUB_DIR, MDK_OPENCODE, `hepsi.mjs` taklidi) kullanır; Kabul senaryolarının hepsi denetlenir.
+  - Kapı: `node test/eskale-temiz.test.mjs`

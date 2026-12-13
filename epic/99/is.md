@@ -8,3 +8,11 @@ Epic 93, `mdk-plan-onay.mjs`'e `kapiKomutlari(blok)` ekledi; plan gönderimi ve 
 İstenen: `mdk-adim.mjs` `kapiKomutlari`'yı kullansın; `planYapisi` tırnaksız Kapı'lı story için "story N: Kapı komutu ters tırnak içinde olmalı" uyarısı versin (mdk-epic.mjs ile aynı ileti).
 
 Kaynak: Epic 93 kapanışı (2026-12-13).
+
+## Hazır çözüm
+- Aranan: Kapı komutunu okuyan ortak fonksiyon. Bulunan: Epic 93'te eklenen `mdk-plan-onay.mjs` `kapiKomutlari`. Yeni kod yok; var olan fonksiyon iki yerde daha kullanılır.
+
+## Sadelik öngörüsü
+Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~10 satır, +1 dosya, +0 bağımlılık
+- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0
+- Kod: dosya 2, satır ~10, yeni dosya 1, yeni bağımlılık 0
