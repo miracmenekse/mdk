@@ -576,7 +576,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Bağlı: 384
   - Kapı: `node test/kapi-oz-denetim.test.mjs` (Kabul senaryolarının hepsi denetlenir; istem için `kapiUret`'e sahte `calistir` verilip istem yakalanır)
 
-- [ ] 386. Kapı ve kod görevine kendi rehberi eklenir ve rehberler opencode skill'i olarak kurulur
+- [x] 386. Kapı ve kod görevine kendi rehberi eklenir ve rehberler opencode skill'i olarak kurulur
   - Kabul: Verilen kapı üretim görevi, olunca istem kurulur, beklenen `esit/mdk-kapi.SKILL.md` gövdesi (YAML başlığı olmadan) istemde geçer; Verilen kod görevi, olunca istem kurulur, beklenen `esit/mdk-kod.SKILL.md` gövdesi istemde, kapı rehberi istemde yok; Verilen `MDK_REHBER=0`, olunca kapı ya da kod istemi kurulur, beklenen hiçbir rehber metni yok; Verilen geçici HOME, olunca `node mdk-esitle.mjs` çalışır, beklenen `~/.config/opencode/skills/mdk-kapi/SKILL.md` ve `~/.config/opencode/skills/mdk-kod/SKILL.md` esit kaynaklarıyla aynı
   - Kabul onayı: evet
   - Ne: `mdk-rehber.mjs` (yeni, ~30 satır): `rehberMetni(gorev, { selfDir, env })`: `gorev === 'kapi'` için `esit/mdk-kapi.SKILL.md`, kod görevleri (`kod`, `eskale`, `mekanik`) için `esit/mdk-kod.SKILL.md`; dosyanın başındaki `---` YAML başlığını atar ve `## Rehber` başlığıyla döner; `env.MDK_REHBER === '0'` ise ya da dosya yoksa `''`. `mdk-adim-kapi.mjs:113-121` kapı istemine, `mdk-adim.mjs` kod istemi kurulumuna (`KURALLAR` ile aynı yerde, ~236 ve istem birleştirme satırı) `rehberMetni` eklenir. `mdk-esitle.mjs:13-18`: `ba-pm-bakis` kalıbıyla `esit/mdk-kapi.SKILL.md` ve `esit/mdk-kod.SKILL.md` dosyaları `~/.config/opencode/skills/<ad>/SKILL.md`'ye kopyalanır. Rehber metinlerini planlayıcı yazar (story öncesi commit); story yalnız düzeneği kodlar.
