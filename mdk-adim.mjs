@@ -556,7 +556,7 @@ function kararModeli() {
     yaz(`karar modeli: ${j.secim}${j.gerekce ? ` — ${j.gerekce}` : ''}`);
   } catch {}
 }
-if (durdu === 'butce') { yazDurum('', 0, 'eskale'); yaz(`adım ${N} eskale: modeller tükendi, en az biri token bütçesini (${butce}/model) aştı`); kararModeli(); await motoraYaz(['story_basladi', 'story_basarisiz'], { mesaj: `adım ${N}: başarısız (bütçe)` }); process.exit(2); }
+if (durdu === 'butce') { yazDurum('', 0, 'eskale'); yaz(`adım ${N} eskale: modeller tükendi, en az biri token bütçesini (${butce}/model) aştı`); kararModeli(); sifirla(); await motoraYaz(['story_basladi', 'story_basarisiz'], { mesaj: `adım ${N}: başarısız (bütçe)` }); process.exit(2); }
 if (SAGLAYICI) {
   yazDurum('', 0, 'saglayici', saglayiciNeden || undefined, hata.acilisZamani?.(saglayiciMetin) || undefined);
   if (kotaGoruldu) yaz(`adım ${N}: ücretsiz kota dolu (tüm modeller kota/sessizlik verdi)`);
@@ -564,8 +564,10 @@ if (SAGLAYICI) {
   else yaz(`adım ${N}: sağlayıcı yanıt vermiyor (tüm modeller ${ILK} sn içinde olay üretmedi)`);
   const bilgi = saglayiciNeden && iletiBul('saglayici', saglayiciNeden, saglayiciMetin);
   if (bilgi) { yaz(bilgi.ileti); yaz(bilgi.oneri); }
+  sifirla();
   process.exit(6);
 }
 yazDurum('', 0, 'eskale'); yaz(`adım ${N} eskale: tüm modeller tükendi`); kararModeli();
+sifirla();
 await motoraYaz(['story_basladi', 'story_basarisiz'], { mesaj: `adım ${N}: başarısız (modeller tükendi)` }); // geri almadan sonra, kendi commit'iyle
 process.exit(2);
