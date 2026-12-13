@@ -86,7 +86,7 @@ export function terminalYoneticisi({
     kayit.tampon = (kayit.tampon + metin).slice(-sinir);
   }
 
-  function ac({ epic, istem, devam = false, cols = 100, rows = 30 }) {
+  function ac({ epic, istem, devam = false, kip = 'plan', cols = 100, rows = 30 }) {
     const mevcut = terminaller.get(anahtar(epic));
     if (mevcut?.acik) return { tamam: true, oturum: mevcut.oturum, yeni: false };
 
@@ -112,7 +112,11 @@ export function terminalYoneticisi({
       const ayar = kancaAyarYaz(epic);
       const args = kayitli
         ? ['--resume', kimlik, '--settings', ayar]
-        : ['--permission-mode', 'plan', '--session-id', kimlik, '--settings', ayar, istem];
+        : [
+            ...(kip === 'plan' ? ['--permission-mode', 'plan'] : []),
+            '--session-id', kimlik, '--settings', ayar, istem,
+          ];
+      if (kayitli && istem && kip !== 'plan') args.push(istem);
       surec = pty.spawn(claude, args, { name: 'xterm-256color', cols, rows, cwd: kok, env: process.env });
     } catch (hata) {
       const ileti = hata?.message ?? String(hata);

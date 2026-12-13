@@ -57,6 +57,31 @@ export function ilkIstem(no, baslik) {
   return `Epic ${no}${ad ? ` (${ad})` : ''} için planlayıcısın. epic/${no}/is.md dosyasını oku ve \`node mdk-epic.mjs durum\` ile başla. Önce sorularını sor, sonra planı ve senaryolu ('Verilen…, olunca…, beklenen…') story taslağını sun. Plandaki story'leri PLAN.md biçiminde yaz (\`- [ ] N.\` satırı, altında \`- Kabul:\`, \`- Ne:\`, \`- Kapı:\`), planın sonuna \`## Hazır çözüm\` bölümü koy. Planı şu sabit başlıklarla yaz: ## Bağlam, ## Senaryolar, ## Story'ler, ## Hazır çözüm, ## Sadelik öngörüsü. Planı onayladığımda uygulama story'leri PLAN.md'ye kendisi yazar; onaydan sonra story'leri yeniden yazma.`;
 }
 
+// Epic'in aşamasına göre oturum istemini ve izin kipini seçer.
+export function oturumIstemi(no, ayrinti, plan) {
+  const adimlar = Array.isArray(ayrinti?.adimlar) ? ayrinti.adimlar : [];
+  if (adimlar.length && adimlar.every((s) => s?.bitti === true)) {
+    return {
+      istem: `Epic ${no} tamamlandı; yalnız sorulanı yanıtla, plan ya da story yazma.`,
+      kip: 'varsayilan',
+    };
+  }
+  if (adimlar.length) {
+    const durumlar = adimlar.map((s) => `Story ${s.no}: ${s.bitti ? 'bitti' : 'bekliyor'}`).join(', ');
+    return {
+      istem: `Epic ${no} geliştirme aşamasında. ${durumlar}. Story'ler yazılı, yeniden plan ya da story yazma; \`node mdk-epic.mjs durum\` ile durumu özetle ve kullanıcıyı bekle.`,
+      kip: 'varsayilan',
+    };
+  }
+  if (plan?.taslak && !plan?.onayli) {
+    return {
+      istem: `Epic ${no} için plan gönderildi, onay bekliyor; yeniden plan yazma, kullanıcının geri bildirimini bekle.`,
+      kip: 'plan',
+    };
+  }
+  return { istem: ilkIstem(no, ayrinti?.ad ?? ''), kip: 'plan' };
+}
+
 // Orta bölmede iş dosyası, katlanabilir; altında Claude Code terminali (#terminal-kap) bölmeyi doldurur.
 // Oturumu olan Epic'te iş dosyası kapalı açılır.
 const isIcerik = (is) => (is ? `<pre class="is">${kac(is)}</pre>` : '<p class="bos">İş dosyası yok</p>');
@@ -385,9 +410,9 @@ export async function ekraniKur({ belge, mdk }) {
           bekleyenBirak = null;
         }) ?? null;
       }
-      const taban = ilkIstem(no, ayrinti?.ad ?? '');
-      const istem = !devam && satirlar.length ? `${taban}\n\nBekleyen kararlar:\n${satirlar.join('\n')}` : taban;
-      const sonuc = await mdk.terminal.ac({ epic: String(no), istem, devam, cols: 100, rows: 30 });
+      const secim = oturumIstemi(no, ayrinti ?? {}, { taslak: detay?.taslak ?? null, onayli: detay?.onayli ?? null });
+      const istem = !devam && satirlar.length ? `${secim.istem}\n\nBekleyen kararlar:\n${satirlar.join('\n')}` : secim.istem;
+      const sonuc = await mdk.terminal.ac({ epic: String(no), istem, devam, kip: secim.kip, cols: 100, rows: 30 });
       if (sonuc?.tamam === false) {
         bekleyenBirak?.();
         bekleyenBirak = null;

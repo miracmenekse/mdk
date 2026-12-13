@@ -107,8 +107,8 @@ app.whenReady().then(async () => {
     veri: (epic, parca) => pencereyeGonder('terminal:veri', { epic, parca }),
     cikis: (epic, kod) => pencereyeGonder('terminal:cikis', { epic, kod }),
   });
-  ipcMain.handle('terminal:ac', (_olay, { epic, istem, devam, cols, rows }) =>
-    terminal.ac({ epic, istem, devam: Boolean(devam), cols, rows }));
+  ipcMain.handle('terminal:ac', (_olay, { epic, istem, devam, kip, cols, rows }) =>
+    terminal.ac({ epic, istem, devam: Boolean(devam), kip, cols, rows }));
   ipcMain.handle('terminal:yaz', (_olay, { epic, veri }) => terminal.yaz(epic, veri));
   ipcMain.handle('terminal:boyut', (_olay, { epic, cols, rows }) => terminal.boyut(epic, cols, rows));
   ipcMain.handle('terminal:tampon', (_olay, { epic }) => ({
