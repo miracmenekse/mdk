@@ -16,3 +16,8 @@ Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~6 satır, +0 dosy
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0 (adlar: yok)
 - Kod: dosya 1, satır ~6, yeni dosya 0, yeni bağımlılık 0
 - Sadeleştirme: yok; hata düzeltmesi.
+
+## Sadelik raporu
+Sadelik raporu: öngörü düşük → gerçek kod düşük · dosya 1→1, satır ~6→4, yeni dosya 0→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 0, durum 0 (adlar: yok)
+- Büyüyen dosya: mdk-adim.mjs
