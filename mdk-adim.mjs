@@ -22,7 +22,7 @@ function anaKopyaYonlendir(no, ekEnv = {}) {
   return r.status ?? 1;
 }
 if (process.argv.length === 3) { const k = anaKopyaYonlendir(process.argv[2]); if (k !== null) process.exit(k); }
-const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-plan-onay.mjs', 'mdk-deneme.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs',
+const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-plan-onay.mjs', 'mdk-rehber.mjs', 'mdk-deneme.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs',
   // motor ve bekçi (olay günlüğü) ile bağımlılıkları
   'mdk-motor.mjs', 'mdk-bekci.mjs', 'mdk-standart.mjs', 'mdk-olay.mjs', 'mdk-fsm.mjs', 'mdk-izdusum.mjs', 'mdk-arsiv.mjs', 'panel/plan.mjs'];
 // donmuş kopya: bir adım koşturucuyu değiştirse ya da git geri alsa da çalışan koşturucu etkilenmez
@@ -36,6 +36,9 @@ if (!process.env.MDK_DONMUS) {
 
 const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, denemeyiGeriAl, depoHaritasi, epicBlogu, grafDilimi, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
 const { eksikKapilar, izinYapilandirmasi, kabukKos, kapiUret, temizOrtam } = await import('./mdk-adim-kapi.mjs');
+// mdk-rehber.mjs yoksa (ör. eski bir depo) istem eski hâlinde kalır
+const rehberModul = await import('./mdk-rehber.mjs').catch(() => null);
+const rehberAl = (t) => (rehberModul ? rehberModul.rehberMetni(t, { selfDir: SELF, env: e }) : '');
 const { senaryoKapisi, kapsamDenetle, senaryolar: senaryoListesi } = await import('./mdk-senaryo.mjs');
 // mdk-deneme.mjs yoksa (ör. modülleri kopyalanmış eski bir depo) en iyi nokta devre dışı kalır
 const deneme = await import('./mdk-deneme.mjs').catch(() => null);
@@ -234,6 +237,8 @@ const SADE_IPUCU = SADE ? 'Verimlilik: dosyaları baştan sona okuma: önce grep
 // yürütücü yalıtımı: Claude'un CLAUDE.md'si ve ~/.claude/skills listesi yürütücüye gitmez. MDK_CLAUDE_KURAL=1 eski davranışı açar.
 if (e.MDK_CLAUDE_KURAL !== '1') e.OPENCODE_DISABLE_CLAUDE_CODE = '1';
 const KURALLAR = kirp(oku(join(SELF, 'yurutucu-kurallar.md')));
+// göreve özel rehber (esit/*.SKILL.md gövdesi); MDK_REHBER=0 ise boş
+const REHBER = rehberAl(gorev);
 // PLAN başındaki "Kurallar (tüm adımlar için):" bloğu; model PLAN.md'yi açmadan görsün
 const PROJE_KURAL = (() => { const c = []; let on = false; for (const l of plan.split(/\r?\n/)) { if (/^Kurallar/.test(l)) on = true; if (on && /^\s*$/.test(l)) break; if (on) c.push(l); } return kirp(c.join('\n')); })();
 const BAGLAM_SINIR = baglamSiniri(gorev, plan, blok);
@@ -315,7 +320,7 @@ async function calistir(cm, bas, ist, log, bd) {
 // otomatik kapı üretimi: adımdaki kapı dosyası diskte yoksa ve PLAN'da Görev kapi: varsa önce kapıyı yazdır
 const EKSIK = eksikKapilar(KAPILAR);
 if (EKSIK.length && (planSatiri(plan, 'Görev kapi') !== null || anaGorev('kapi'))) {
-  const yeni = await kapiUret({ n: N, blok, kapilar: KAPILAR, planMetni: plan, kurallar: KURALLAR, projeKural: PROJE_KURAL, cp: CP, logd: LOGD, calistir, yazDurum, yazMetrik, selfDir: SELF, sade: SADE, graf: GRAF_IPUCU, yazLog: (p, m) => writeFileSync(p, m), senaryoZorunlu: /^Kabul onayı:\s*zorunlu\b/m.test(plan.split(/^##\s/m)[0] || ''), deneme: DENEME, modeller: modelListesi(anaGorev('kapi') || planSatiri(plan, 'Görev kapi') || '') });
+  const yeni = await kapiUret({ n: N, blok, kapilar: KAPILAR, planMetni: plan, kurallar: KURALLAR, rehber: rehberAl('kapi'), projeKural: PROJE_KURAL, cp: CP, logd: LOGD, calistir, yazDurum, yazMetrik, selfDir: SELF, sade: SADE, graf: GRAF_IPUCU, yazLog: (p, m) => writeFileSync(p, m), senaryoZorunlu: /^Kabul onayı:\s*zorunlu\b/m.test(plan.split(/^##\s/m)[0] || ''), deneme: DENEME, modeller: modelListesi(anaGorev('kapi') || planSatiri(plan, 'Görev kapi') || '') });
   if (!yeni) { yazDurum('', 0, 'kapi_hata'); yaz(`adım ${N}: eksik kapı (${EKSIK.join(' ')}) üretilemedi veya kırmızı doğrulanamadı`); process.exit(4); }
   CP = yeni;
 }
@@ -364,7 +369,7 @@ while (aday.length) {
       if (wt) process.chdir(wt.yol);
       yazDurum(m, d, 'calisiyor');
       const log = join(LOGD, `adim${N}-${sn()}.jsonl`);
-      const istem = `${KURALLAR}\n\nAşağıdaki adımı yap, yalnızca onu (PLAN.md adım ${N}; metnin tamamı burada).\n${PROJE_KURAL}\nAdım:\n${blok}\n${personaIpucu}\n${BAGLAM_IPUCU}\n${GRAF_IPUCU}${HARITA_IPUCU}${SADE_IPUCU}\n${ipucu}`;
+      const istem = `${KURALLAR}\n\n${REHBER ? REHBER + '\n\n' : ''}Aşağıdaki adımı yap, yalnızca onu (PLAN.md adım ${N}; metnin tamamı burada).\n${PROJE_KURAL}\nAdım:\n${blok}\n${personaIpucu}\n${BAGLAM_IPUCU}\n${GRAF_IPUCU}${HARITA_IPUCU}${SADE_IPUCU}\n${ipucu}`;
       const r = await calistir(m, `adim-${N}`, istem, log, true);
       let neden = r.neden;
       // 0-sn doktor: CLI argüman/ikili hatası varsa (0 olay + stderr'de CLI hatası) diğer modelleri boşuna deneme
