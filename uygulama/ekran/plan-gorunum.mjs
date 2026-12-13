@@ -84,22 +84,38 @@ export function planKartlariHtml(yapi) {
 }
 
 // Epic tartışma turlarını persona balonları olarak çizer; renk personanın sırasına göre.
+// Turlar kapalı wa-details içinde özetlenir; süren/yetersiz durum ve persona ağırlıkları ayrıca gösterilir.
 export function tartismaHtml(tartisma) {
   const turlar = Array.isArray(tartisma?.turlar) ? tartisma.turlar : [];
   if (!turlar.length) return '';
   const personalar = Array.isArray(tartisma.personalar) ? tartisma.personalar : [];
   const renkler = ['persona-a', 'persona-b', 'persona-c', 'persona-d'];
+  const rengi = (ad) => renkler[Math.max(0, personalar.findIndex((p) => p?.ad === ad)) % renkler.length];
   let html = '<div class="pg-tartisma">';
+  const agirliklar = personalar
+    .filter((p) => p && (p.carpan !== undefined || p.yuzde !== undefined))
+    .map((p) => `<span class="pg-agirlik ${rengi(p.ad)}">${esc(p.ad)} ×${esc(p.carpan ?? '')} · %${esc(p.yuzde ?? '')}</span>`)
+    .join('');
+  if (agirliklar) html += `<div class="pg-agirliklar">${agirliklar}</div>`;
   for (const tur of turlar) {
-    html += `<div class="pg-tur-ayrac">${esc(tur?.ad ?? `Tur ${tur?.tur ?? ''}`)}</div>`;
-    for (const m of Array.isArray(tur?.mesajlar) ? tur.mesajlar : []) {
-      const ad = m?.persona ?? '—';
-      const sira = Math.max(0, personalar.findIndex((p) => p?.ad === ad));
-      const renk = renkler[sira % renkler.length];
+    const ad = tur?.ad ?? `Tur ${tur?.tur ?? ''}`;
+    const mesajlar = Array.isArray(tur?.mesajlar) ? tur.mesajlar : [];
+    let ic = `<div class="pg-tur-ayrac">${esc(ad)}</div>`;
+    for (const m of mesajlar) {
+      const kisi = m?.persona ?? '—';
       const govde = esc(m?.metin ?? '').replace(/\n+/g, '<br>');
-      html += `<div class="persona-balon pg-balon ${renk}"><span class="pg-avatar">${esc(String(ad).trim().charAt(0))}</span>` +
-        `<div class="pg-icerik"><span class="pg-rol">${esc(ad)}</span><p class="pg-metin">${govde}</p></div></div>`;
+      ic += `<div class="persona-balon pg-balon ${rengi(kisi)}"><span class="pg-avatar">${esc(String(kisi).trim().charAt(0))}</span>` +
+        `<div class="pg-icerik"><span class="pg-rol">${esc(kisi)}</span><p class="pg-metin">${govde}</p></div></div>`;
     }
+    const ozetAd = esc(ad).replace(/ /g, '&#32;');
+    html += `<wa-details summary="${ozetAd} · ${mesajlar.length} mesaj">${ic}</wa-details>`;
+  }
+  if (tartisma?.durum === 'suruyor') {
+    const son = turlar[turlar.length - 1];
+    html += `<div class="tartisma-suruyor">Tur ${esc(son?.tur ?? turlar.length)} sürüyor</div>`;
+  }
+  if (tartisma?.durum === 'yetersiz') {
+    html += '<wa-callout class="tartisma-yetersiz" variant="warning">Tartışma tamamlanamadı</wa-callout>';
   }
   return html + '</div>';
 }

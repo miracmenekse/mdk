@@ -101,33 +101,51 @@ export function epicVerisi(durum = {}, no, detay = null) {
   };
 }
 
+// "Ad: \"cümle\"" biçimindeki kritik cümle satırını persona ve alıntıya ayırır.
+function kritikParcala(metin) {
+  const m = /^(.+?):\s*(.*)$/.exec(metin);
+  if (!m) return { persona: '', metin: metin.replace(/^["'“]|["'”]$/g, '') };
+  return {
+    persona: m[1].trim(),
+    metin: m[2].trim().replace(/^["'“]|["'”]$/g, ''),
+  };
+}
+
+// Çözüm metnini bölümlere ayırır: Sentez, Kritik cümleler, story başlığı ve eski "Çözüm" özeti.
 function cozumAyristir(tartisma) {
-  if (!tartisma || typeof tartisma !== 'object') return { ozetler: [], storyler: [] };
+  const bos = { ozetler: [], storyler: [], sentez: [], kritikler: [] };
+  if (!tartisma || typeof tartisma !== 'object') return bos;
   const ham = typeof tartisma.cozum === 'string' ? tartisma.cozum : String(tartisma.cozum?.metin ?? tartisma.ozet ?? '');
   const ozetler = [];
+  const sentez = [];
+  const kritikler = [];
   const storyler = Array.isArray(tartisma.storyler) ? tartisma.storyler.map((s) => String(s ?? '').trim()).filter(Boolean) : [];
-  let storyBolumu = false;
+  let bolum = '';
   for (const satir of ham.split(/\r?\n/)) {
     const t = satir.trim();
     if (!t) continue;
-    if (/^#{1,6}\s+/.test(t)) {
-      storyBolumu = /story/i.test(t);
+    const baslik = /^#{1,6}\s+(.*)$/.exec(t);
+    if (baslik) {
+      const b = baslik[1].toLocaleLowerCase('tr');
+      bolum = /sentez/.test(b) ? 'sentez' : /kritik/.test(b) ? 'kritik' : /story/.test(b) ? 'story' : '';
       continue;
     }
     const madde = t.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
-    if (storyBolumu && madde) storyler.push(madde[1].trim());
-    else if (storyBolumu) storyler.push(t);
+    const metin = madde ? madde[1].trim() : t;
+    if (bolum === 'story') storyler.push(metin);
+    else if (bolum === 'sentez') sentez.push(metin);
+    else if (bolum === 'kritik') kritikler.push(kritikParcala(metin));
     else ozetler.push(t.replace(/^(?:[-*•])\s+/, ''));
   }
   const turlar = Array.isArray(tartisma.turlar) ? tartisma.turlar : [];
-  if (!ozetler.length && turlar.length) {
+  if (!ozetler.length && tartisma.durum === 'bitti' && turlar.length) {
     for (const tur of turlar) {
       for (const m of Array.isArray(tur?.mesajlar) ? tur.mesajlar : []) {
         if (m?.metin) ozetler.push(`${m.persona ? `${m.persona}: ` : ''}${String(m.metin).trim()}`);
       }
     }
   }
-  return { ozetler, storyler };
+  return { ozetler, storyler, sentez, kritikler };
 }
 
 // Tartışma çözüm özeti (belgede cozum bölümü ve karar kutusu kullanır); özet yoksa ''.
@@ -136,6 +154,17 @@ export function tartismaOzetHtml(tartisma = null) {
   return ozetler.length
     ? `<div class="tartisma-ozet"><h3>Tartışma özeti</h3>${ozetler.map((p) => `<p>${kac(p)}</p>`).join('')}</div>`
     : '';
+}
+
+// Sentez maddeleri ayrı listede; kritik cümleler persona adıyla ayrı öğelerde çizilir.
+function sentezKritikHtml(sentez, kritikler) {
+  const sentezHtml = sentez.length
+    ? `<div class="tartisma-sentez"><h3>Sentez</h3><ul>${sentez.map((s) => `<li>${kac(s)}</li>`).join('')}</ul></div>`
+    : '';
+  const kritikHtml = kritikler.length
+    ? `<div class="tartisma-kritik"><h3>Kritik cümleler</h3>${kritikler.map((k) => `<p class="kritik-cumle">${k.persona ? `<span class="kritik-persona">${kac(k.persona)}</span> ` : ''}“${kac(k.metin)}”</p>`).join('')}</div>`
+    : '';
+  return sentezHtml + kritikHtml;
 }
 
 // Karar geçmişi: zaman · tür · metin · iletilme rozeti; kayıt yoksa "Karar yok".
@@ -163,8 +192,8 @@ export function kararSatiri(epic, karar) {
 
 // Sağ bölmedeki Epic karar kutusu: tartışma özeti, tahmini story'ler, etki krokisi, Figma ve onay/ret kontrolleri.
 export function epicKararHtml(epik = null, tartisma = null, { ozet = true } = {}) {
-  const { storyler } = cozumAyristir(tartisma);
-  const ozetHtml = ozet ? tartismaOzetHtml(tartisma) : '';
+  const { storyler, sentez, kritikler } = cozumAyristir(tartisma);
+  const ozetHtml = (ozet ? tartismaOzetHtml(tartisma) : '') + sentezKritikHtml(sentez, kritikler);
   const storyListeHtml = storyler.length
     ? `<div class="tahmini-storyler"><h3>Tahmini story listesi</h3><ul class="senaryolar">${storyler.map((s) => `<li>${kac(s)}</li>`).join('')}</ul></div>`
     : '';
