@@ -80,7 +80,12 @@ function kapiIpucu(kneden, blok, eksik, dosyaVar) {
   else if (kneden === 'kapi_senaryo') {
     const sd = kapsamDenetle(blok);
     if (sd.eksik.length || sd.fazla.length) p.push(`Eksik senaryo numaraları: ${sd.eksik.join(', ') || 'yok'}; fazla: ${sd.fazla.join(', ') || 'yok'}.`);
-    else p.push('Senaryo sırası ve mesaj kuralı: vakaları numara sırasıyla yaz; her assert/throw mesajı `Senaryo N:` ile başlasın.');
+    else {
+      let sorun = null;
+      for (const f of eksik)
+        if (existsSync(f) && (sorun = siraDenetle(readFileSync(f, 'utf8'))?.sorun)) break;
+      p.push(sorun ? `Kapı denetimi: ${sorun}. Bunu düzelt.` : 'Senaryo sırası ve mesaj kuralı: vakaları numara sırasıyla yaz; her assert/throw mesajı `Senaryo N:` ile başlasın.');
+    }
   } else if (kneden === 'kapi_yesil') p.push('Kod yazılmadan geçti, davranışı sınamıyor; kapıyı davranışı çalıştıracak ve kırmızı olacak şekilde yaz.');
   else if (kneden === 'sure') p.push('Süre doldu ve istenen kapı dosyası yazılmadı; dosyayı yaz.');
   else p.push(`Kapı üretimi başarısız (${kneden}); düzelt.`);

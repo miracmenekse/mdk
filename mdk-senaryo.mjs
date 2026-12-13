@@ -65,28 +65,26 @@ export function senaryoIstemi(blok) {
   ].join('\n');
 }
 
-// assert/throw çağrılarındaki dize mesajları (basit tek satır biçimleri)
-function mesajDizeleri(metin) {
-  const sonuc = [];
-  for (const m of metin.matchAll(/assert\.[A-Za-z]+\(([^\n]*)\)/g)) {
-    const dm = m[1].match(/,\s*(['"`])(.*?)\1\s*$/);
-    if (dm) sonuc.push(dm[2]);
-  }
-  for (const m of metin.matchAll(/throw\s+(?:new\s+[A-Za-z_$][\w$]*\(\s*)?(['"`])(.*?)\1/g)) sonuc.push(m[2]);
-  return sonuc;
-}
-
-// `// Senaryo N` yorumlarının sırası artan mı ve her senaryonun mesajı `Senaryo N:` ile başlıyor mu
+// `// Senaryo N` etiketlerinin ilk görünüşleri artan sırada mı ve her etiket için
+// tek/çift/ters tırnakla başlayan `Senaryo N:` mesajı var mı
 export function siraDenetle(metin) {
   const yorumlar = [...metin.matchAll(/\/\/\s*Senaryo\s+(\d+)/g)].map((m) => Number(m[1]));
-  for (let i = 1; i < yorumlar.length; i++)
-    if (yorumlar[i] < yorumlar[i - 1])
-      return { sorun: `Senaryo yorumları sıralı değil: ${yorumlar[i - 1]} → ${yorumlar[i]}` };
-  const mesajlar = mesajDizeleri(metin);
-  if (mesajlar.length)
-    for (const n of new Set(yorumlar))
-      if (!mesajlar.some((t) => t.startsWith(`Senaryo ${n}:`)))
-        return { sorun: `Senaryo ${n} için assert/throw mesajı "Senaryo ${n}:" ile başlamıyor` };
+  const ilkler = [];
+  const gorulen = new Set();
+  for (const n of yorumlar) {
+    if (gorulen.has(n)) continue;
+    gorulen.add(n);
+    ilkler.push(n);
+  }
+  for (let i = 1; i < ilkler.length; i++)
+    if (ilkler[i] < ilkler[i - 1])
+      return { sorun: `Senaryo etiketleri sıralı değil: ${ilkler[i - 1]} → ${ilkler[i]}` };
+  // assert/throw mesajı olmayan (yalnız process.exit ile kırmızı) kapıda mesaj kuralı uygulanmaz
+  const mesajli = /\bassert\.[A-Za-z]+\s*\([^\n]*['"`]|\bthrow\b[^\n]*['"`]/.test(metin);
+  if (mesajli)
+    for (const n of gorulen)
+      if (!new RegExp(`['"\`]Senaryo ${n}:`).test(metin))
+        return { sorun: `Senaryo ${n}: hiçbir assert/throw mesajı 'Senaryo ${n}:' ile başlamıyor` };
   return null;
 }
 
