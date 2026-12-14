@@ -27,14 +27,21 @@ const metrikSatirlari = () => oku(join(ANA, 'metrikler.jsonl')).split('\n').filt
 const M0 = metrikSatirlari().length;
 const RC = {}, SN = {}, MOD = {}, CP = {};
 
+const tavanHam = process.env.MDK_PARALEL_TAVAN;
+const tavan = /^[1-9]\d*$/.test(tavanHam ?? '') ? Number(tavanHam) : 5;
+
 // 1) koşu: her story kendi işçisinde; geçen story birleştirilmeden bekletilir (sıra numaraya göre olsun)
-const isler = NOS.map((n) => new Promise((coz) => {
+let sira = 0;
+const isciKos = (n) => new Promise((coz) => {
   const t0 = Date.now();
   const c = spawn(process.execPath, [ISCI, n], { cwd: ANA, env: { ...process.env, MDK_ISCI_BEKLET: '1' }, stdio: 'ignore' });
   c.on('error', () => { RC[n] = 4; SN[n] = 0; coz(); });
   c.on('exit', (k) => { RC[n] = k ?? 4; SN[n] = Math.round((Date.now() - t0) / 1000); coz(); });
-}));
-await Promise.all(isler);
+});
+const isci = async () => {
+  while (sira < NOS.length) await isciKos(NOS[sira++]);
+};
+await Promise.all(Array.from({ length: Math.min(tavan, NOS.length) }, isci));
 
 const yeni = metrikSatirlari().slice(M0);
 for (const n of NOS) {
