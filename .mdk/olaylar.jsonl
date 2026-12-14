@@ -1870,3 +1870,5 @@
 {"seq":1870,"ts":1797263028799,"tur":"plan_bolumu","varlik":"plan","veri":{"kimlik":"epic:104","metin":"## Epic 104 — Epic sonu sadelik raporu stage'de kalıp birleştirmeyi kilitliyor\n- Durum: analiz\n- Tartışma: epic/104\n\n"},"aktor":"kod","anahtar":"plan_bolumu:epic:104:4b58241e-2ae5-4b96-881b-8315e198d882"}
 {"seq":1871,"ts":1797263052629,"tur":"karar_verildi","varlik":"epic","veri":{"no":104},"aktor":"kod","anahtar":"karar_verildi:104:109067c4-9689-46a1-912d-9c773a2d93dd"}
 {"seq":1872,"ts":1797263052639,"tur":"plan_bolumu","varlik":"plan","veri":{"kimlik":"epic:104","metin":"## Epic 104 — Epic sonu sadelik raporu stage'de kalıp birleştirmeyi kilitliyor\n- Durum: tasarim\n- Tartışma: epic/104\n- Onay: evet\n\n"},"aktor":"kod","anahtar":"plan_bolumu:epic:104:1e34d7de-3b72-48b6-9490-2a4f0a449c02"}
+{"seq":1873,"ts":1797263056124,"tur":"karar_verildi","varlik":"epic","veri":{"no":104},"aktor":"goc","anahtar":"goc:karar:104"}
+{"seq":1874,"ts":1797263056280,"tur":"epic_karar_alindi","varlik":"epic","veri":{"no":"104","tur":"onay","metin":"","ts":1797263052711},"aktor":"insan","anahtar":"epic_karar_alindi:104:1797263052711"}

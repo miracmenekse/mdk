@@ -9,3 +9,6 @@ Bir Epic'in son story'si geçince motor (`mdk-motor.mjs` `epicSonuIsle`, ~satır
 ## Beklenen
 - Epic sonu raporu, onu üreten olayın commit'ine (ya da hemen ardından ayrı bir commit'e) girer; ana kopyada stage'de iş bırakılmaz.
 - Ayrıca değerlendirilecek: `anaKirliEngelVarMi` yalnız birleşecek dalın dokunduğu yollarla çakışan stage'li değişikliklerde mi engellemeli (başka oturumun ilgisiz stage'li dosyası da aynı engeli yaratıyor).
+
+## Kararlar
+- 2026-12-14 18:44 · onay
