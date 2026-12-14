@@ -464,21 +464,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 86 — Makineler arası taşıma: git dışı Epic ve ölçüm dosyaları
 - Durum: analiz
 
-## Epic 88 — epic'i koştur dedim mac'te böyle bir sürü aynı şeyi açmaya çalıştı sonra…
-- Durum: gelistirme
-
-- [ ] 393. Uygulama koşuyu ve panel sunucusunu Electron yerine PATH'teki gerçek node ile başlatır
-  - Kabul: Verilen PATH'inde çalıştırılabilir `node` dosyası olan dizin, olunca `nodeBul(env)` çağrılır, beklenen o dosyanın tam yolu döner; Verilen PATH'inde `node` olmayan ya da yalnız çalıştırılamaz bir `node` dosyası olan ortam, olunca `nodeBul(env)` çağrılır, beklenen `null` döner; Verilen sahte `spawn` ve PATH'inde sahte çalıştırılabilir `node` olan `kosuYoneticisi`, olunca bir story koşturulur, beklenen `spawn` ilk argüman olarak o `node` yolunu alır ve ortamda `ELECTRON_RUN_AS_NODE` `'1'`dir; Verilen PATH'inde `node` olmayan aynı yönetici, olunca bir story koşturulur, beklenen `spawn` `process.execPath` ile çağrılır ve story çıktısında `node bulunamadı` geçen bir satır vardır
-  - Kabul onayı: evet
-  - Ne: `uygulama/kopru.mjs:1-19`: dışa açık `nodeBul(env = process.env)`: `env.PATH`'i `delimiter` ile böler, her dizinde `node` (Windows'ta `node.exe`) dosyası varsa ve çalıştırılabilirse (`accessSync(…, X_OK)`; Windows'ta varlığı yeter) ilk bulduğunun tam yolunu döner, yoksa `null`. `yolGenislet` kosu.mjs'ten kopru.mjs'e taşınır, kosu.mjs onu import edip aynı adla yeniden dışa açar (mevcut testler aynı yerden alır). `uygulamaBaslat` sunucu çocuğunu `nodeBul(yolGenislet(process.env)) ?? process.execPath` ile başlatır (Finder'dan açılan uygulamada PATH dar olduğu için önce genişletilir; ortam başka türlü değişmez). `uygulama/kosu.mjs:62-80` ve `216-222`: `storyBaslat` önce `nodeBul(env)` (env = mevcut `yolGenislet({...process.env, ELECTRON_RUN_AS_NODE: '1'})`), bulursa onu, bulamazsa `process.execPath`'i başlatır; bulamadığında story çıktısına `node bulunamadı: koşu Electron ile başlıyor` satırı eklenir. `nodeBul` kosu.mjs'e kopru.mjs'ten import edilir (kopru.mjs Electron'a ve mdk köküne bağımlı değildir).
-  - Kapı: `node test/uygulama-node-yolu.test.mjs` — `test/uygulama-kosu` testindeki kalıpla (sahte adım betiği, `kosuYoneticisi({ spawn })` enjeksiyonu); sahte `node` geçici dizinde `chmod 755` ile yazılır, PATH yalnız o dizini (ya da boş dizini) içerir; Kabul senaryolarının hepsi `Senaryo N:` etiketiyle denetlenir; yalnız `Senaryo 1`–`Senaryo 4` etiketleri kullanılır (Kabul satırındaki 4 senaryo, aynı sırayla), Kabul dışı senaryo yazılmaz.
-
-- [x] 394. Test penceresi nöbetçiyle açılır: onu açan süreç nasıl ölürse ölsün pencere kapanır
-  - Kabul: Verilen kendi süreç grubunda torunu olan uzun ömürlü bir çocuk ve onu `nobetciBaslat({ ebeveyn, cocuk })` ile izleten ebeveyn süreç, olunca ebeveyn SIGKILL ile öldürülür, beklenen 5 sn içinde çocuk ve torunu yaşamıyordur; Verilen aynı düzen, olunca çocuk kendiliğinden çıkar, beklenen nöbetçi süreci 5 sn içinde çıkmıştır; Verilen aynı düzen, olunca ebeveyn yaşamaya devam eder, beklenen 3 sn sonra çocuk hâlâ yaşıyordur
-  - Kabul onayı: evet
-  - Ne: Yeni `mdk-nobetci.mjs` (~60 satır): dışa açık `nobetciBaslat({ ebeveyn, cocuk, aralik = 500 })` kendini ayrık (`detached: true`, `stdio: 'ignore'`, `unref()`) bir Node süreci olarak başlatır (`process.execPath` + bu dosya + `ebeveyn cocuk aralik` argümanları) ve PID'ini döner. CLI kipi her `aralik` ms'de `process.kill(pid, 0)` ile yoklar: çocuk ölmüşse çıkar; ebeveyn ölmüşse `mdk-ortak.mjs` `agacOldur(cocuk, 'SIGTERM')`, 2 sn sonra hâlâ yaşıyorsa `agacOldur(cocuk, 'SIGKILL')`, sonra çıkar. Windows'ta `agacOldur` zaten `taskkill /T /F` kullanır.
-  - Kapı: `node test/nobetci.test.mjs` — ebeveyn `node -e` ile başlatılır; çocuğu `detached: true` ile açar (çocuk bir torun `setInterval` süreci başlatır, PID'leri geçici dosyaya yazar) ve `nobetciBaslat`'ı çağırır; yaşam `process.kill(pid, 0)` ile denetlenir; test sonunda kalan PID'ler PID ile öldürülür; Kabul senaryolarının hepsi `Senaryo N:` etiketiyle denetlenir. Yalnız POSIX'te koşar (Windows'ta atlanır).
-
 ## Epic 92 — panodan yeni bir iş girdiğimde eğer, bu yapılacaklar listesindeki bir epic ile…
 - Durum: analiz
 
