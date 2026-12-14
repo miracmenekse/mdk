@@ -12,3 +12,4 @@ Bir Epic'in son story'si geçince motor (`mdk-motor.mjs` `epicSonuIsle`, ~satır
 
 ## Kararlar
 - 2026-12-14 18:44 · onay
+- 2026-12-14 18:52 · onay
