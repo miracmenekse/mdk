@@ -147,7 +147,11 @@ async function birlestirDeneme(no, dal) {
     // Olay + izdüşüm ([x], pano, Epic durumu) birleştirme kilidinin içinde, [x] commit'inde
     const m = await storySonucu(ANA, no, ['story_basladi', 'story_birlesti'], { sahne: true });
     if (m.hata) yaz(`UYARI: motor: ${m.hata}`);
-    const yollar = ['PLAN.md', '.mdk/olaylar.jsonl', 'yapilacaklar.json', 'PLAN-gecmis.md'].filter((y) => existsSync(join(ANA, y)));
+    for (const satir of m.raporlar || []) yaz(satir);
+    const sabit4 = ['PLAN.md', '.mdk/olaylar.jsonl', 'yapilacaklar.json', 'PLAN-gecmis.md'];
+    const yollar = [...new Set([...sabit4, ...(m.yollar || [])])].filter(
+      (y) => existsSync(join(ANA, y)) || git(ANA, 'ls-files', '--', y).stdout.trim() !== '',
+    );
     if (yollar.length) {
       git(ANA, 'add', '--', ...yollar);
       if (git(ANA, 'diff', '--cached', '--quiet', '--', ...yollar).status !== 0) {

@@ -297,6 +297,7 @@ export async function storySonucu(kok, no, turler, secenek = {}) {
     }
     const raporlar = [];
     const sahnelenen = []; // önceki olayların izdüşüm yolları (ör. arşiv) son commit'e de girsin
+    let sonYollar = [];
     for (let i = 0; i < turler.length; i++) {
       const tur = turler[i];
       const olay = { tur, varlik: 'story', veri: { no: n }, aktor: 'kod', anahtar: `${tur}:${n}:${randomUUID()}` };
@@ -304,8 +305,9 @@ export async function storySonucu(kok, no, turler, secenek = {}) {
       const r = await uygula(kok, olay, sonOlay ? { ...secenek, ekYollar: [...(secenek.ekYollar || []), ...sahnelenen] } : { sahne: true });
       raporlar.push(...(r?.raporlar || []));
       sahnelenen.push(...(r?.yollar || []));
+      sonYollar = r?.yollar || [];
     }
-    return { ok: true, raporlar };
+    return { ok: true, raporlar, yollar: sonYollar };
   } catch (h) {
     if (!vardi) rmSync(gunluk, { force: true });
     return { hata: h?.message || String(h) };
