@@ -497,7 +497,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `mdk-yuk.mjs:1-80` yeni modül. `yukTavani(env)`; `yukAl({ ad, dizin, tavan, beklerken })`, eşzamanlı (sync): `<dizin>/<ad>-<i>.pid` dosyasını `wx` bayrağıyla atomik oluşturur. Ölü PID'yi (`process.kill(pid,0)` ESRCH) yeniden okuyup hâlâ aynıysa siler ve yeniden dener. Boş yuva yoksa `Atomics.wait` ile ~300 ms uyuyup dener; `MDK_YUK_BEKLE` (varsayılan `SURE`, o da yoksa 600) sn dolunca hata fırlatır. `MDK_YUK_TUTULU=1` ise boş `birak` döner. `{ birak }` döner, `process.on('exit')` ile de bırakır. `yukDizini(env)` = `MDK_KILIT || ~/.cache/mdk` + `/yuk`.
   - Kapı: `node test/yuk-yuva.test.mjs`
 
-- [ ] 396. Regresyon yük yuvası içinde koşar; kararsız test tek tek yeniden denenir
+- [x] 396. Regresyon yük yuvası içinde koşar; kararsız test tek tek yeniden denenir
   - Bağlı: 395
   - Kabul: Verilen MDK_YUK_TAVAN=1 ve iki süreç (sahte hepsi.mjs başlangıç/bitiş zamanını dosyaya yazar), aynı anda regresyonKos çağrısı olunca, beklenen iki aralık çakışmaz; Verilen MDK_YUK_TAVAN=3 ve iki süreç HEPSI_YOLLAR='uygulama/x.mjs' ile, aynı anda regresyonKos çağrısı olunca, beklenen e2e yuvası yüzünden aralıklar çakışmaz; Verilen sahte hepsi.mjs 'BAŞARISIZ: test/a.test.mjs' basıp 1 ile çıkıyor ve test/a.test.mjs tek başına 0 dönüyor, regresyonKos çağrısı olunca, beklenen ok true ve metinde 'KARARSIZ: test/a.test.mjs'; Verilen test/a.test.mjs tek başına da 1 dönüyor, olunca, beklenen ok false ve metinde 'BAŞARISIZ: test/a.test.mjs'
   - Kabul onayı: evet

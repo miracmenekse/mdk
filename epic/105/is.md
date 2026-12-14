@@ -88,3 +88,8 @@ Sadelik öngörüsü: orta · kullanıcıya yeni 3 · kod ~220 satır, +1 dosya,
 - Sadeleştirme: üç ayrı regresyon çağrısı (ön, kapı sonrası, işçinin rebase sonrası) tek `regresyonKos`'a toplanır; `mdk-isci.mjs`'teki kopya `spawnSync` kalkar. `paralelTavan` anlamını korur, gerekçesi kota olur. `ayarOku` tam şekil karşılaştıran test yok, `yukTavan` mevcut kapıları kırmaz.
 - Kapsam dışı: Ayarlar menüsü arayüzü (Epic 85), adım kapısının yuvaya alınması, `test/hepsi.mjs` iç paralelliği.
 - Doğrulama: 4 kapı yeşil → planlayıcı yeni testleri `SIRALI`/`YAVAS`'a kaydeder → tam `node test/hepsi.mjs` → 5–6 bağımsız story `MDK_YUK_TAVAN=3` ile aynı anda koşulur; `yuk_bekliyor` görülür, hiçbir story çıkış 4 vermez.
+
+## Sadelik raporu
+Sadelik raporu: öngörü orta → gerçek kod düşük · dosya 7→4, satır ~220→76, yeni dosya 1→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 2, durum 1 (adlar: yük yuvası, KARARSIZ; durum `yuk_bekliyor`; ayar `yukTavan`/`MDK_YUK_TAVAN`, `MDK_PARALEL_TAVAN`)
+- Büyüyen dosya: .mdk/olaylar.jsonl, mdk-adim.mjs
