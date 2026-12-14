@@ -2223,3 +2223,11 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Kabul onayı: evet
   - Ne: `panel/plan-yapi.mjs:1-55`: `kapiKomutlari` içe aktarılır; `planYapisi` her story için Kapı satırı var ama `kapiKomutlari(blok)` boşsa `story N: Kapı komutu ters tırnak içinde olmalı` uyarısı ekler (Kapı eksik uyarısı aynen kalır). `mdk-adim.mjs:1-20,97`: `import { kapiKomutlari } from './mdk-plan-onay.mjs'`; `const KAPILAR = kapiKomutlari(blok)` ("Kapı yok" / çıkış 4 davranışı aynı).
   - Kapı: `node test/kapi-ortak.test.mjs`
+## Epic 103 — Verim raporu: geçen kapı başına maliyet boş çıkıyor
+- Durum: gelistirme
+
+- [x] 388. Verim raporunda geçen kapı başına maliyet her kapıyı ve başarısız denemeleri sayar
+  - Kabul: Verilen `okunan_dosya` alanı olmayan eski kapı satırları (adım 1: 0.01 ile başarısız + 0.02 ile geçen; adım 2: 0.03 ile geçen), olunca `node mdk-maliyet.mjs --verim --json` çalışır, beklenen "önce" grubunda `kapiBasiMaliyet` 0.03 olur; Verilen yeni alanlı grupta `okunan_dosya: 0` ile geçen tek kapı (0.004), olunca rapor çalışır, beklenen o grubun `kapiBasiMaliyet` 0.004 olur; Verilen aynı grupta hiç geçmeyen kapının iki denemesi (0.01 + 0.01) ve geçen bir kapı (0.02), olunca rapor çalışır, beklenen `kapiBasiMaliyet` 0.04 olur
+  - Kabul onayı: evet
+  - Ne: `mdk-maliyet.mjs:408-421` `verimRaporu` içindeki kapı döngüsü: `okunan_dosya` koşulu kalkar. Pay, gruptaki bütün `tur: 'kapi'` satırlarının maliyet toplamıdır (hiç geçmeyen kapılar dahil). Payda, gruptaki en az bir `gecti: true` kapı satırı olan farklı `adim` sayısıdır. Payda 0 ise sonuç null kalır. Satır 409'daki yorum yeni tanıma göre güncellenir. Story başına hesap değişmez. Mevcut `test/maliyet-verim.test.mjs` değişmeden yeşil kalmalı (oradaki örneklerde her kapı geçiyor ve `okunan_dosya: 1`; sonuçları aynı kalır). Kapı testi, `test/maliyet-verim.test.mjs`'teki gibi geçici kök dizinde `metrikler.jsonl` yazıp `node <KOK>/mdk-maliyet.mjs --verim --json`'u koşar ya da `verimRaporu` dışa aktarılıyorsa onu kullanır.
+  - Kapı: `node test/maliyet-verim-kapi.test.mjs` (Kabul senaryolarının hepsi denetlenir)

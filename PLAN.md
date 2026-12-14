@@ -479,19 +479,23 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 102 — Yürütücüye proje kuralları: AGENTS.md'ye bağlı kalmadan her yürütücüye ulaşsın
 - Durum: analiz
 
-## Epic 103 — Verim raporu: geçen kapı başına maliyet boş çıkıyor
-- Durum: gelistirme
-
-- [x] 388. Verim raporunda geçen kapı başına maliyet her kapıyı ve başarısız denemeleri sayar
-  - Kabul: Verilen `okunan_dosya` alanı olmayan eski kapı satırları (adım 1: 0.01 ile başarısız + 0.02 ile geçen; adım 2: 0.03 ile geçen), olunca `node mdk-maliyet.mjs --verim --json` çalışır, beklenen "önce" grubunda `kapiBasiMaliyet` 0.03 olur; Verilen yeni alanlı grupta `okunan_dosya: 0` ile geçen tek kapı (0.004), olunca rapor çalışır, beklenen o grubun `kapiBasiMaliyet` 0.004 olur; Verilen aynı grupta hiç geçmeyen kapının iki denemesi (0.01 + 0.01) ve geçen bir kapı (0.02), olunca rapor çalışır, beklenen `kapiBasiMaliyet` 0.04 olur
-  - Kabul onayı: evet
-  - Ne: `mdk-maliyet.mjs:408-421` `verimRaporu` içindeki kapı döngüsü: `okunan_dosya` koşulu kalkar. Pay, gruptaki bütün `tur: 'kapi'` satırlarının maliyet toplamıdır (hiç geçmeyen kapılar dahil). Payda, gruptaki en az bir `gecti: true` kapı satırı olan farklı `adim` sayısıdır. Payda 0 ise sonuç null kalır. Satır 409'daki yorum yeni tanıma göre güncellenir. Story başına hesap değişmez. Mevcut `test/maliyet-verim.test.mjs` değişmeden yeşil kalmalı (oradaki örneklerde her kapı geçiyor ve `okunan_dosya: 1`; sonuçları aynı kalır). Kapı testi, `test/maliyet-verim.test.mjs`'teki gibi geçici kök dizinde `metrikler.jsonl` yazıp `node <KOK>/mdk-maliyet.mjs --verim --json`'u koşar ya da `verimRaporu` dışa aktarılıyorsa onu kullanır.
-  - Kapı: `node test/maliyet-verim-kapi.test.mjs` (Kabul senaryolarının hepsi denetlenir)
-
 ## Epic 104 — Epic sonu sadelik raporu stage'de kalıp birleştirmeyi kilitliyor
-- Durum: tasarim
+- Durum: gelistirme
 - Tartışma: epic/104
 - Onay: evet
+
+- [ ] 391. İşçi birleştirmesi Epic sonu sadelik raporunu [x] commit'ine alır, ana kopyada stage'de iş bırakmaz
+  - Kabul: Verilen `epic/9/is.md` (`## Sadelik öngörüsü` bloklu) ve Epic 9'un tek açık story'si 7, olunca `node mdk-isci.mjs 7` (sahte adım betiği), beklenen çıkış 0, `git status --porcelain` boş, HEAD konusu `adım 7: [x] işaretlendi (paralel)` ve HEAD dosyalarında `epic/9/is.md` var, dosyada sadelik raporu satırı yazılı; Verilen bu durumdan sonra Epic 10'un story'si 8 için ikinci işçi koşusu, olunca `node mdk-isci.mjs 8`, beklenen çıkış 0 ve `[x] 8` işaretli; Verilen Epic 9'da iki açık story (7, 8) ve `epic/9/is.md`, olunca yalnız 7 birleşir, beklenen `epic/9/is.md` bayt bayt aynı, ağaç temiz; Verilen motor `storySonucu(kok, n, ['story_basladi','story_birlesti'], { sahne: true })` Epic'i tamamlıyor, olunca dönüş okunur, beklenen `yollar` dizisi `epic/9/is.md` ve `.mdk/olaylar.jsonl` içerir
+  - Kabul onayı: evet
+  - Ne: `mdk-motor.mjs:298-308`: `storySonucu` son olayın `r.yollar`'ını (önceki olayların `sahnelenen`'i `ekYollar` ile zaten içinde) `{ ok: true, raporlar, yollar }` olarak döndürür; geriye uyumlu, diğer çağıranlar etkilenmez. `mdk-isci.mjs:148-157`: `[x]` commit'inin yol listesi `[...new Set([...sabit4, ...(m.yollar || [])])]` (diskte ya da git'te var olanlar) olur; commit `-- <yollar>` biçiminde kalır, ilgisiz stage'li iş commit'e girmez; `m.raporlar` satırları `yaz()` ile basılır. Kapı testi fikstürü `test/isci-motor.test.mjs` kalıbıyla kurulur (`depo`, `commit`, `kos`, sahte adım betiği, `MDK_KILIT`), `epic/<n>/is.md` `## Sadelik öngörüsü` blokludur (`test/epic-sonu-motor.test.mjs`'deki `IS` kalıbı), `MDK_INCELE_OTO=0` verilir.
+  - Kapı: `node test/isci-rapor-commit.test.mjs` (Kabul senaryolarının hepsi denetlenir)
+
+- [ ] 392. İşçi birleştirmesi yalnız çakışan kirli yollarda durur, ilgisiz stage'li işi saklayıp geri yükler ve çıkış 10'da engeli tek satırda söyler
+  - Bağlı: 391
+  - Kabul: Verilen ana kopyada dalla ilgisiz `baska.txt` değişikliği stage'li, olunca `node mdk-isci.mjs 7`, beklenen çıkış 0, dalın `yeni.txt`'i HEAD'de, yeni commit'lerin hiçbirinde `baska.txt` yok, `git diff --cached --name-only` hâlâ `baska.txt` verir ve stage'deki blob koşu öncesiyle aynı, çıktıda tek satır `UYARI: ana kopyada ilgisiz commit edilmemiş iş var (baska.txt), dokunulmadı`; Verilen dalın değiştirdiği `yeni.txt` ana kopyada stage'li, olunca işçi koşar, beklenen çıkış 10, çıktıda `yeni.txt` adı ve `commit et ya da geri al, sonra: node mdk-isci.mjs birlestir 7` çözümü tek satırda, `.mdk-log/birlesim-bekliyor.json` 7 kaydında `engel` `["yeni.txt"]`, ana kopya dosyaları bayt bayt aynı; Verilen stage'li ya da kirli `PLAN.md` (dal dokunmasa da), olunca işçi koşar, beklenen çıkış 10 ve `engel` `PLAN.md` içerir; Verilen stage'de silinmiş izlenen `eski.txt` ve stage'e eklenmiş yeni `taslak.txt` (ikisi de dalla ilgisiz), olunca işçi birleştirir, beklenen çıkış 0, `git diff --cached --name-status` koşu öncesiyle aynı (`D eski.txt`, `A taslak.txt`), `taslak.txt` içeriği korunur
+  - Kabul onayı: evet
+  - Ne: `mdk-isci.mjs:74-80`: `bekleyenEkle(no, dal, engel = [])` kayda `engel` yazar. `mdk-isci.mjs:100-111`: `anaKirliEngelVarMi` yerine `anaKirliDurumu(anaHead, dal, epicNo)` → `{ engel, ilgisiz }`; kirli küme = stage'li (`git diff --cached --name-only -z`) ∪ izlenen kirli ∪ izlenmeyen; engel = dal dosyalarıyla çakışanlar (bugünkü önek kuralı) ∪ üstveri yolları (`PLAN.md`, `.mdk/olaylar.jsonl`, `yapilacaklar.json`, `PLAN-gecmis.md`, `epic/<epicNo>/`; `epicNo` `epicBlogu(plan, no)` (`mdk-ortak.mjs:27`) başlığından); kalanı ilgisiz. `mdk-isci.mjs:137-162` (`birlestirDeneme`): engel doluysa `adım N: ana kopya meşgul, birleştirmeye hazır (dal)` ve `engel: a, b — commit et ya da geri al, sonra: node mdk-isci.mjs birlestir N` basılır, `bekleyenEkle(no, dal, engel)`, çıkış 10; değilse stage'li ilgisiz kayıtlar `stageSakla()` ile saklanır, cherry-pick + motor + `[x]` commit'inden sonra `finally` içinde `stageGeriYukle()` (çıkış 9 ve hata yolları dahil), kirli ilgisiz dosya varsa tek satır `UYARI` basılır. Yeni yardımcılar aynı dosyada (~40 satır): `stageSakla()` `git diff-index --cached -z HEAD` ham çıktısından kayıt çıkarır, sonra `git reset -q -- <yollar>`; `stageGeriYukle(kayit)` A/M için `yeniMod yeniSha\tyol`, D için `0 0000…\tyol` satırlarını `git update-index --index-info` stdin'ine verir. `uygulama/kosu.mjs`'e dokunulmaz; mevcut `test/mdk-isci.test.mjs` Senaryo 3 (izlenmeyen kirli `yeni.txt` dalla çakışır → 10) geçmeye devam eder.
+  - Kapı: `node test/isci-stage-esnek.test.mjs` (Kabul senaryolarının hepsi denetlenir)
 
 ## Epic 105 — Paralel tavan: eşzamanlı story sayısını makine yüküne göre sınırla
 - Durum: analiz
