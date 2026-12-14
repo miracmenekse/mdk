@@ -9,6 +9,9 @@ import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const burada = dirname(fileURLToPath(import.meta.url));
+// Epic'ten bağımsız "genel" proje oturumunun anahtarı (story ... adım 389)
+const GENEL = 'genel';
+export const GENEL_ANAHTAR = GENEL;
 const KURULUM_METNI =
   'Claude Code kurulu değil.\r\nKurulum: https://claude.com/claude-code (macOS: curl -fsSL https://claude.ai/install.sh | bash)\r\n';
 
@@ -61,16 +64,19 @@ export function terminalYoneticisi({
     const betik = join(mdkKok, 'mdk-plan-kanca.mjs');
     const komut = `node "${betik}" ${anahtar(epic)}`;
     const taslakKomut = `node "${betik}" --taslak ${anahtar(epic)}`;
-    writeFileSync(yol, JSON.stringify({
-      hooks: {
-        PreToolUse: [
-          { matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: taslakKomut }] },
-          // 340: durum dosyaları ve süreç komutları motorundur; planlayıcı doğrudan dokunamaz
-          { matcher: 'Edit|Write|MultiEdit|Bash', hooks: [{ type: 'command', command: `node "${join(mdkKok, 'mdk-koruma.mjs')}"` }] },
-        ],
-        PostToolUse: [{ matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: komut }] }],
-      },
-    }, null, 2));
+    const koruma = { matcher: 'Edit|Write|MultiEdit|Bash', hooks: [{ type: 'command', command: `node "${join(mdkKok, 'mdk-koruma.mjs')}"` }] };
+    // genel proje oturumunda plan kancası yok: yalnız koruma kancası, PostToolUse boş
+    const hooks = anahtar(epic) === GENEL
+      ? { PreToolUse: [koruma], PostToolUse: [] }
+      : {
+          PreToolUse: [
+            { matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: taslakKomut }] },
+            // 340: durum dosyaları ve süreç komutları motorundur; planlayıcı doğrudan dokunamaz
+            koruma,
+          ],
+          PostToolUse: [{ matcher: 'ExitPlanMode', hooks: [{ type: 'command', command: komut }] }],
+        };
+    writeFileSync(yol, JSON.stringify({ hooks }, null, 2));
     return yol;
   }
 
@@ -116,7 +122,8 @@ export function terminalYoneticisi({
             ...(kip === 'plan' ? ['--permission-mode', 'plan'] : []),
             '--session-id', kimlik, '--settings', ayar, istem,
           ];
-      if (kayitli && istem && kip !== 'plan') args.push(istem);
+      // genel devamda açılış istemi yinelenmez
+      if (kayitli && istem && kip !== 'plan' && anahtar(epic) !== GENEL) args.push(istem);
       surec = pty.spawn(claude, args, { name: 'xterm-256color', cols, rows, cwd: kok, env: process.env });
     } catch (hata) {
       const ileti = hata?.message ?? String(hata);
