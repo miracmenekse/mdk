@@ -3,9 +3,10 @@
 
 import { spawn as varsayilanSpawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, unlinkSync, watch, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { delimiter, dirname, join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { nodeBul, yolGenislet } from './kopru.mjs';
+export { yolGenislet } from './kopru.mjs';
 
 function mdkKokuBul() {
   const buDizin = dirname(fileURLToPath(import.meta.url));
@@ -57,25 +58,6 @@ export function cikisIletisi(kod) {
     return CIKIS_SOZLUGU[kod];
   }
   return 'beklenmeyen bir sorun';
-}
-
-// Finder'dan açılan uygulamada node ve yürütücülerin bulunması için standart ikili dizinlerini PATH'e ekler.
-export function yolGenislet(env = process.env) {
-  const kopya = { ...env };
-  if (process.platform === 'win32') return kopya;
-  const ev = kopya.HOME || homedir();
-  const parcalar = String(kopya.PATH || '').split(delimiter).filter(Boolean);
-  const ekler = [
-    '/opt/homebrew/bin',
-    '/usr/local/bin',
-    join(ev, '.local', 'bin'),
-    join(ev, '.opencode', 'bin'),
-  ];
-  for (const dizin of ekler) {
-    if (!parcalar.includes(dizin)) parcalar.push(dizin);
-  }
-  kopya.PATH = parcalar.join(delimiter);
-  return kopya;
 }
 
 export function kosuYoneticisi({
@@ -216,9 +198,10 @@ export function kosuYoneticisi({
     olay({ tur: 'basla', no, ileti: 'koşu başladı', durum: durum() });
 
     const env = yolGenislet({ ...process.env, ELECTRON_RUN_AS_NODE: '1' });
+    const nodeYolu = nodeBul(env);
     const yuk = yukTavan();
     if (yuk != null) env.MDK_YUK_TAVAN = String(yuk);
-    const cocuk = spawn(process.execPath, [betik, String(no)], {
+    const cocuk = spawn(nodeYolu ?? process.execPath, [betik, String(no)], {
       cwd: kok,
       env,
       detached: process.platform !== 'win32',
@@ -236,6 +219,7 @@ export function kosuYoneticisi({
       cikti.push(satir);
       if (cikti.length > CIKTI_SINIRI) cikti.splice(0, cikti.length - CIKTI_SINIRI);
     };
+    if (nodeYolu === null) satirEkle('node bulunamadı: koşu Electron ile başlıyor');
     const parcaIsle = (onceki, parca) => {
       const parcalar = (onceki + String(parca)).split(/\r?\n/);
       const kalan = parcalar.pop() ?? '';

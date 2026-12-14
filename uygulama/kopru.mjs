@@ -2,8 +2,44 @@
 // Electron'a bağımlı değildir; ana.mjs bu fonksiyonları IPC üzerinden ekrana açar.
 
 import { spawn } from 'node:child_process';
-import { dirname, join } from 'node:path';
+import { accessSync, constants } from 'node:fs';
+import { homedir } from 'node:os';
+import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+// Finder'dan açılan uygulamada node ve yürütücülerin bulunması için standart ikili dizinlerini PATH'e ekler.
+export function yolGenislet(env = process.env) {
+  const kopya = { ...env };
+  if (process.platform === 'win32') return kopya;
+  const ev = kopya.HOME || homedir();
+  const parcalar = String(kopya.PATH || '').split(delimiter).filter(Boolean);
+  const ekler = [
+    '/opt/homebrew/bin',
+    '/usr/local/bin',
+    join(ev, '.local', 'bin'),
+    join(ev, '.opencode', 'bin'),
+  ];
+  for (const dizin of ekler) {
+    if (!parcalar.includes(dizin)) parcalar.push(dizin);
+  }
+  kopya.PATH = parcalar.join(delimiter);
+  return kopya;
+}
+
+// Verilen PATH'teki ilk çalıştırılabilir node dosyasının tam yolunu döner; yoksa null.
+export function nodeBul(env = process.env) {
+  const ad = process.platform === 'win32' ? 'node.exe' : 'node';
+  for (const dizin of String(env?.PATH || '').split(delimiter)) {
+    if (!dizin) continue;
+    const yol = join(dizin, ad);
+    try {
+      if (process.platform === 'win32') accessSync(yol);
+      else accessSync(yol, constants.X_OK);
+      return yol;
+    } catch {}
+  }
+  return null;
+}
 
 // MDK kökü: geliştirmede bu dosyanın bir üstü; paketlenmiş uygulamada ana.mjs process.resourcesPath/mdk verir.
 const VARSAYILAN_MDK = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -14,7 +50,7 @@ const ACILIS_ZAMAN_ASIMI_MS = 15000;
 // Süreç process.execPath ile çalışır: Electron'da ELECTRON_RUN_AS_NODE ile Node gibi, düz Node'da doğrudan.
 // Panel MDK kökünden yüklenir (paketin içinde uygulama.asar dışında, resources/mdk altında).
 export function uygulamaBaslat({ kok, mdkKok = VARSAYILAN_MDK }) {
-  const cocuk = spawn(process.execPath, [SUNUCU_COCUK, kok, mdkKok], {
+  const cocuk = spawn(nodeBul(yolGenislet(process.env)) ?? process.execPath, [SUNUCU_COCUK, kok, mdkKok], {
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
     stdio: ['pipe', 'pipe', 'inherit'],
   });
