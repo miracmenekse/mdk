@@ -1874,3 +1874,4 @@
 {"seq":1874,"ts":1797263056280,"tur":"epic_karar_alindi","varlik":"epic","veri":{"no":"104","tur":"onay","metin":"","ts":1797263052711},"aktor":"insan","anahtar":"epic_karar_alindi:104:1797263052711"}
 {"seq":1875,"ts":1797263131238,"tur":"karar_iletildi","varlik":"epic","veri":{"no":"104","ts":1797263052711},"aktor":"insan","anahtar":"karar_iletildi:104:1797263052711"}
 {"seq":1876,"ts":1797263560067,"tur":"epic_karar_alindi","varlik":"epic","veri":{"no":"104","tur":"onay","metin":"","ts":1797263556510},"aktor":"insan","anahtar":"epic_karar_alindi:104:1797263556510"}
+{"seq":1877,"ts":1797263563705,"tur":"karar_iletildi","varlik":"epic","veri":{"no":"104","ts":1797263556510},"aktor":"insan","anahtar":"karar_iletildi:104:1797263556510"}
