@@ -29,3 +29,8 @@ Sadelik öngörüsü: orta · kullanıcıya yeni 4 · kod ~150 satır, +1 dosya,
 - Kullanıcıya yeni: ekran 1, düğme/karar 3, terim 0, durum 0 (adlar: Proje sohbeti ekranı; Proje sohbeti, Oturumu aç, Yeni sohbet düğmeleri)
 - Kod: dosya 4, satır ~150, yeni dosya 1, yeni bağımlılık 0
 - Sadeleştirme: yeni IPC, sunucu ucu, oturum dosyası biçimi ya da gitignore satırı yok; mevcut Epic terminal yolu (`terminalYoneticisi`, `terminalBagla`, koruma kancası) `genel` anahtarıyla aynen kullanılır. Dışarıda bırakılanlar: harici Terminal.app, sohbet geçmişi listesi, birden çok genel sohbet, menüye ayrı giriş.
+
+## Sadelik raporu
+Sadelik raporu: öngörü orta → gerçek kod düşük · dosya 4→2, satır ~150→35, yeni dosya 1→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 1, düğme/karar 3, terim 0, durum 0 (adlar: Proje sohbeti ekranı; Proje sohbeti, Oturumu aç, Yeni sohbet düğmeleri)
+- Büyüyen dosya: .mdk/olaylar.jsonl

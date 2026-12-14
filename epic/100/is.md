@@ -21,3 +21,8 @@ Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~10 satır, +1 dos
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0 (adlar: yok; plan görünümünde yeni bir uyarı metni)
 - Kod: dosya 2, satır ~10, yeni dosya 1 (kapı testi), yeni bağımlılık 0
 - Sadeleştirme: mdk-adim.mjs:97 regex kopyası kaldırılır; Kapı kuralı tek yerde (kapiKomutlari)
+
+## Sadelik raporu
+Sadelik raporu: öngörü düşük → gerçek kod düşük · dosya 2→1, satır ~10→8, yeni dosya 1→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 0, durum 0 (adlar: yok; plan görünümünde yeni bir uyarı metni)
+- Büyüyen dosya: mdk-adim.mjs
