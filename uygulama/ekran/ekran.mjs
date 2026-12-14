@@ -10,6 +10,7 @@ import { modellerBagla } from './modeller.mjs';
 import { depoBagla } from './depo.mjs';
 import { arastirmaBagla } from './arastirma.mjs';
 import { personaBagla } from './persona.mjs';
+import { tartisBlok, tartisFormHtml, carpanDegis, izlemeGerekli } from './tartis-form.mjs';
 
 const kac = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -132,8 +133,18 @@ export async function ekraniKur({ belge, mdk }) {
   let cekmeceGenislik = 440; // sürüklemeyle güncellenen çekmece genişliği (px)
   let cekmeceSuruk = null; // süren tutamak sürüklemesi: { x, genislik, id }
   let bekleyenIptal = null; // onayı beklenen Epic iptali: { epic, nolar }
+  let tartisPersonalar = [], tartisAgirlik = null, tartisYeniden = false, sonTartisma = null, izleTimer = null; // Epic ağırlık formu ve canlı izleme
 
   const sohbetKapat = () => { sohbetBirak?.(); sohbetBirak = null; };
+  const izleDurdur = () => { if (izleTimer) clearTimeout(izleTimer); izleTimer = null; };
+  function izleBasla(no, zorla = false) {
+    if (izleTimer) return;
+    izleTimer = setTimeout(() => {
+      izleTimer = null;
+      if (gorunum.tur !== 'epic' || String(gorunum.no) !== String(no)) return;
+      if (zorla || izlemeGerekli(sonTartisma)) epicGoster(no).catch(() => {});
+    }, 3000);
+  }
 
   const cekmeceAyarla = (genislik) => {
     cekmeceGenislik = cekmeceSinir(genislik);
@@ -312,7 +323,11 @@ export async function ekraniKur({ belge, mdk }) {
       if (mdk.terminal) sohbetBirak = terminalBagla({ kap: orta.querySelector('#terminal-kap'), mdk, epic: ayrinti.no });
     }
     const epik = { ...epicVerisi(d, ayrinti.no, epicDetay), taban: typeof mdk.taban === 'string' ? mdk.taban : '' };
-    const kararKutusu = epicKararHtml(epik, epicDetay?.tartisma ?? null, { ozet: false });
+    const tartisma = (sonTartisma = epicDetay?.tartisma ?? null);
+    const tb = tartisBlok(d?.personaTakim?.personalar, tartisma, epik);
+    if (tb.gerekli) { tartisPersonalar = tb.personalar; tartisAgirlik = tb.agirlik; tartisYeniden = tb.yeniden; }
+    const kararKutusu = `${tb.html}${epicKararHtml(epik, tartisma, { ozet: false })}`;
+    if (izlemeGerekli(tartisma)) izleBasla(ayrinti.no); else izleDurdur();
     const acik = acikBolumler(sag);
     const plan = { taslak: epicDetay?.taslak ?? null, onayli: epicDetay?.onayli ?? null, tartisma: epicDetay?.tartisma ?? null, gonderilen: epicDetay?.gonderilen ?? null };
     yaz(sag, epicSagHtml(ayrinti, bilgi.oturum, { ...(kosu ?? {}), simdi: d?.simdi ?? null }, maliyet, kararKutusu, isMetni, plan, epicDetay?.deterministik ?? null, epik, Array.isArray(epicDetay?.kararlar) ? epicDetay.kararlar : []));
@@ -539,6 +554,15 @@ export async function ekraniKur({ belge, mdk }) {
           }
           bildir('danger', s?.hata ?? 'Plan onaylanamadı');
         })
+        .catch((e) => bildir('danger', e?.message ?? String(e)))
+        .finally(() => yukleniyor(hedef, false));
+    } else if (hedef.dataset.tartisCarpan) {
+      tartisAgirlik = carpanDegis(tartisAgirlik, hedef.dataset.tartisCarpan, Number(hedef.dataset.tartisYon));
+      const kap = sag.querySelector?.('#tartis-form'); if (kap) kap.innerHTML = tartisFormHtml(tartisPersonalar, tartisAgirlik, { yeniden: tartisYeniden });
+    } else if (hedef.hasAttribute('data-tartis-baslat')) {
+      yukleniyor(hedef, true);
+      api('/api/epic-tartis', { epic: Number(epicNo), agirlik: tartisAgirlik })
+        .then((s) => (s?.tamam === false ? bildir('danger', s?.hata ?? 'Tartışma başlatılamadı') : (bildir('success', 'Tartışma başladı'), izleDurdur(), gorunumYenile().then(() => izleBasla(epicNo, true)))))
         .catch((e) => bildir('danger', e?.message ?? String(e)))
         .finally(() => yukleniyor(hedef, false));
     } else if (hedef.dataset.kostur) {

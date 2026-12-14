@@ -175,6 +175,20 @@ wa-card.story { display: block; margin: 0 0 10px; --padding: 10px 12px; }
 .sag-bildirim wa-callout { margin: 8px 0; }
 .epic-sag wa-details.tartisma-turlar { margin: 8px 0; }
 .epic-karar-durum { font-size: 12px; min-height: 1em; color: var(--yesil); }
+/* Epic tartışma ağırlık formu: çarpan rozeti, soluk ×0 ve süren tartışma göstergesi */
+.tartis-form { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--kenar); border-radius: 8px; padding: 10px; margin: 10px 0 4px; background: var(--bolme); }
+.tartis-form h3 { margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--soluk); }
+.tartis-persona { display: flex; align-items: center; gap: 8px; }
+.tartis-persona .tartis-ad { flex: 1; min-width: 0; }
+.tartis-persona.soluk .tartis-ad { color: var(--soluk); }
+.tartis-carpan { font-variant-numeric: tabular-nums; background: var(--zemin); border: 1px solid var(--kenar); border-radius: 999px; padding: 1px 8px; font-size: 12px; }
+.tartis-yuzde { min-width: 40px; text-align: right; font-size: 12px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+.tartis-eksi, .tartis-arti { width: 26px; height: 26px; border: 1px solid var(--kenar); border-radius: 6px; background: var(--zemin); color: var(--metin); font: inherit; cursor: pointer; }
+.tartis-ipucu { margin: 0; font-size: 12px; color: var(--uyari, var(--soluk)); }
+.tartis-dugmeler { display: flex; justify-content: flex-end; }
+.tartis-baslat { border: 1px solid var(--kenar); border-radius: 6px; background: var(--zemin); color: var(--metin); padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.tartis-baslat[disabled] { opacity: .55; cursor: not-allowed; }
+.tartisma-suruyor { font-size: 12px; color: var(--soluk); }
 /* Epic belgesi: yapışkan bölüm göstergesi, bölüm başlıkları, satır içi önce/sonra krokisi */
 .belge-gosterge { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; margin-bottom: 8px; background: var(--bolme); border-bottom: 1px solid var(--kenar); }
 .belge-git { font-size: 12px; padding: 3px 8px; border: 1px solid var(--kenar); border-radius: 999px; color: var(--soluk); text-decoration: none; }
