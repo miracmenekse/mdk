@@ -477,7 +477,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: analiz
 
 ## Epic 99 — Kapı kuralı koşturucuda ve plan görünümünde de ortak olsun
-- Durum: gelistirme
+- Durum: iptal
 
 - [ ] 382. Koşturucu ve plan görünümü Kapı'yı ortak kuralla okur
   - Kabul: Verilen Kapı satırı tırnaksız story'li plan metni, olunca planYapisi çağrılır, beklenen uyarilar "story 20: Kapı komutu ters tırnak içinde olmalı" içerir; Verilen Kapı'sı ters tırnaklı story'li plan metni, olunca planYapisi çağrılır, beklenen uyarilar boş; Verilen Kapı satırı tırnaksız story'li PLAN.md, olunca mdk-adim.mjs koşulur, beklenen çıkış 4 ve "Kapı yok", mdk-adim.mjs kapiKomutlari'yı mdk-plan-onay.mjs'ten içe aktarır ve satır içi Kapı regex'i kalmaz
