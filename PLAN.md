@@ -490,6 +490,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 
 ## Epic 104 — Epic sonu sadelik raporu stage'de kalıp birleştirmeyi kilitliyor
 - Durum: analiz
+- Tartışma: epic/104
 
 ## Epic 105 — Paralel tavan: eşzamanlı story sayısını makine yüküne göre sınırla
 - Durum: analiz

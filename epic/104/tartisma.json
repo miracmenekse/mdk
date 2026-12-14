@@ -1,0 +1,88 @@
+{
+  "epic": "104",
+  "is": "# Epic sonu sadelik raporu commit edilmeden stage'de kalıyor\n\n## Sorun\nBir Epic'in son story'si geçince motor (`mdk-motor.mjs` `epicSonuIsle`, ~satır 197-235) sadelik raporunu `epic/<no>/is.md`'ye yazar ve `git add` eder. Sahne kipinde (`sahne` doğru) commit'i çağırana bırakır. Paralel/işçi akışında bu dosya commit'e girmeden ana kopyada stage'de kalıyor.\n\n## Etkisi\n`mdk-isci.mjs` `anaKirliEngelVarMi` (~satır 100) ana kopyada stage'de herhangi bir değişiklik görünce birleştirmeyi durdurur (çıkış 10). Epic 101 ve Epic 103 bitince sıradaki story'lerin birleştirmesi bu yüzden iki kez durdu; rapor elle commit edildi.\n\n## Beklenen\n- Epic sonu raporu, onu üreten olayın commit'ine (ya da hemen ardından ayrı bir commit'e) girer; ana kopyada stage'de iş bırakılmaz.\n- Ayrıca değerlendirilecek: `anaKirliEngelVarMi` yalnız birleşecek dalın dokunduğu yollarla çakışan stage'li değişikliklerde mi engellemeli (başka oturumun ilgisiz stage'li dosyası da aynı engeli yaratıyor).",
+  "neden": "",
+  "odak": null,
+  "durum": "bitti",
+  "personalar": [
+    {
+      "ad": "Bilişsel Yük Bekçisi",
+      "carpan": 1,
+      "yuzde": 25
+    },
+    {
+      "ad": "Geliştirme Yöneticisi",
+      "carpan": 1,
+      "yuzde": 25
+    },
+    {
+      "ad": "Ürün Yöneticisi",
+      "carpan": 1,
+      "yuzde": 25
+    },
+    {
+      "ad": "UI/UX Uzmanı",
+      "carpan": 1,
+      "yuzde": 25
+    }
+  ],
+  "turlar": [
+    {
+      "tur": 1,
+      "ad": "Değerlendirme",
+      "mesajlar": [
+        {
+          "persona": "Bilişsel Yük Bekçisi",
+          "model": "agy/gemini-4-carbon-medium",
+          "metin": "**Etki:** Sistemin ürettiği raporu yarım bırakması, kullanıcıya \"stage temizliği\" ve \"çıkış 10\" gibi ek durumlar hatırlatıp akışı elle kurtarma kararına zorluyor.\n\n**Gereksinim:** Rapor üretildiği anda sistemce otomatik commitlenmeli; birleştirme yeni bayrak eklemeden varsayılan olarak yalnız çakışan yollarda durmalı, ilgisiz dosyaları sessizce geçmeli.\n\n**Endişe:** Çözümün yeni kip, parametre veya elle onay adımı getirerek hatırlama yükünü kullanıcıya yıkması."
+        },
+        {
+          "persona": "Geliştirme Yöneticisi",
+          "model": "agy/gemini-4-hydrogen-medium",
+          "metin": "**Etki:** Epic sonu takılmasını ve elle commit angaryasını kaldırır; paralel koşturmada beklemeyi sıfırlar.\n\n**Gereksinim:** Sadelik raporu otomatik commit'lensin. `anaKirliEngelVarMi` yalnız çakışan yollarda dursun; çıkış 10 verince hangi dosyanın engellediğini ve çözümü tek satırda göstersin.\n\n**Endişe:** Otomatik commit ilgisiz stage dosyalarını yutmasın; çakışma yoksa kirli ana kopya sessizce geçip kapıyı bozmasın."
+        },
+        {
+          "persona": "Ürün Yöneticisi",
+          "model": "agy/gemini-4-carbon-medium",
+          "metin": "**Etki:** Paralel akışın Epic sonlarında durup elle müdahale gerektirmesi otonom teslimat değerini kırıyor; şimdi çözmezsek kesintisiz akış vaadimizi ve hızımızı kaybederiz.\n\n**Gereksinim:** En küçük değerli sürüm, yalnız sadelik raporunun otomatik commit edilmesidir. Başarı ölçütü: Epic geçişlerinde sıfır manuel müdahale.\n\n**Endişe:** Kirli kontrolünü yol bazlı esnetmek kapsamı şişirir; acil engeli hemen kaldırmak için ikinci madde ertelenmeli."
+        },
+        {
+          "persona": "UI/UX Uzmanı",
+          "model": "agy/gemini-4-hydrogen-medium",
+          "metin": "**Etki:** Stage'de kalan rapor, sonraki story birleştirmesini çıkış 10 ile durdurup kullanıcıyı elle commit atmaya zorlayarak kesintisiz akışı bozar.\n**Gereksinim:** Rapor otomatik commitlenmeli; çıkış 10 hata durumunda ise panelde hangi dosyanın neden engellediği ve çözüm adımı net gösterilmelidir.\n**Endişe:** Çakışma kontrolü daraltılırsa ilgisiz stage'li değişikliklerin sessizce kalıp kullanıcıya geç sürpriz üretmesi."
+        }
+      ]
+    },
+    {
+      "tur": 2,
+      "ad": "Tartışma",
+      "mesajlar": [
+        {
+          "persona": "Bilişsel Yük Bekçisi",
+          "model": "agy/gemini-4-carbon-medium",
+          "metin": "**Katıldığım:** Raporun yalnız kendi dosyasıyla otomatik commitlenmesine ve çıkış 10'da engelleyen dosya ile çözümün tek satırda gösterilmesine katılıyorum.\n\n**İtirazım:** Ürün Yöneticisinin yol bazlı kontrolü ertelemesine itiraz ediyorum; ilgisiz taslak yüzünden akışın durması gereksiz karar yüküdür.\n\n**Fikir değişikliğim:** Geç sürpriz endişesi haklı; ilgisiz kirli dosyaları tamamen sessiz geçmek yerine akışı durdurmadan tek satırlık bilgi notu düşülmeli."
+        },
+        {
+          "persona": "Geliştirme Yöneticisi",
+          "model": "agy/gemini-4-hydrogen-medium",
+          "metin": "**Katıldığım:** Sadelik raporunun yalnız kendi dosyasıyla otomatik commitlenmesine ve çıkış 10'da engelleyen dosya ile çözümün tek satırda gösterilmesine katılıyorum.\n\n**İtirazım:** Ürün Yöneticisinin yol bazlı kontrolü ertelemesine itiraz ediyorum; ilgisiz dosya yüzünden durmak paralel hızı kırar.\n\n**Fikir değişikliğim:** Çakışmayan kirli dosyaları sessiz geçmek yerine akışı durdurmadan tek satır uyarıyla bildirmek geç sürprizi önler."
+        },
+        {
+          "persona": "Ürün Yöneticisi",
+          "model": "agy/gemini-4-carbon-medium",
+          "metin": "**Katıldığım:** Sadelik raporunun yalnız kendi dosyasıyla otomatik commitlenmesine katılıyorum.\n\n**İtirazım:** Yol bazlı kirli kontrolünün acil düzeltmeye bağlanmasına itiraz ediyorum; birleştirme kenar durumları kapsamı büyütüp hızlı teslimatı geciktirir.\n\n**Fikir değişikliğim:** Yalnız otomatik commit yetmez; çıkış 10'da engelleyen dosyayı ve çözümü tek satırda göstermeyi ilk sürüme eklemeye ikna oldum."
+        },
+        {
+          "persona": "UI/UX Uzmanı",
+          "model": "agy/gemini-4-hydrogen-medium",
+          "metin": "**Katıldığım:** Raporun yalnız kendi dosyasıyla otomatik commitlenmesine ve çıkış 10'da engelleyen dosya ile çözümün tek satırda net gösterilmesine katılıyorum.\n\n**İtirazım:** Ürün Yöneticisinin yol bazlı kontrolü ertelemesine itiraz ediyorum; ilgisiz dosyalar yüzünden akışı durdurmak kötü deneyim üretir.\n\n**Fikir değişikliğim:** İlgisiz kirli dosyaları akışı kesmeden tek satır uyarıyla bildirme fikrine ikna oldum; geç sürpriz endişemi çözüyor."
+        }
+      ]
+    }
+  ],
+  "cozum": {
+    "model": "agy/gemini-4-carbon-medium",
+    "metin": "## Sentez\n\n- **Otomatik ve izole rapor commit'i (%100 uzlaşı):** Bilişsel Yük Bekçisi, Geliştirme Yöneticisi, Ürün Yöneticisi ve UI/UX Uzmanı; yeni bayrak, kip veya elle onay eklemeden Epic sonu sadelik raporunun (`epic/<no>/is.md`) paralel birleştirme akışında yalnız kendi dosya yolu hedeflenerek otomatik commit edilmesinde ve ilgisiz stage dosyalarının bu commit'e yutulmamasında tam uzlaşı sağladı.\n- **Yol bazlı stage kontrolünde kapsam ayrılığı (%75'e karşı %25):** Ürün Yöneticisi (%25) birleştirme kenar durumlarının kapsamı büyütüp acil düzeltmeyi geciktireceği gerekçesiyle yol bazlı kontrolün ertelenmesine itiraz etti; buna karşılık Bilişsel Yük Bekçisi (%25), Geliştirme Yöneticisi (%25) ve UI/UX Uzmanı (%25) ilgisiz dosyaların otonom paralel akışı durdurmaması için `anaKirliEngelVarMi` kontrolünün yalnız çakışan yollarda engellemesini %75 ağırlıkla kapsama aldı.\n- **Emniyet ve acil teslimat dengesi:** Geliştirme Yöneticisi'nin kırmızı kapı ve kirli index riski şerhi doğrultusunda, çakışmasız geçişin `git cherry-pick` ve motor üstveri commit'lerinde index bütünlüğünü bozmaması zorunlu emniyet koşulu sayıldı; Ürün Yöneticisi'nin hız endişesini karşılamak üzere iş, acil rapor commit'ini ilk adımda bağımsız teslim edecek biçimde ayrı story'lere bölündü.\n- **Sessiz geçiş yerine tek satır uyarı uzlaşısı:** Tur 1'de Bilişsel Yük Bekçisi ilgisiz kirli dosyaların tamamen sessiz geçilmesini savunurken UI/UX Uzmanı bunun geç sürpriz üreteceğine itiraz etti; Tur 2'de Bilişsel Yük Bekçisi, Geliştirme Yöneticisi ve UI/UX Uzmanı çakışmayan kirli dosyalar için akışı kesmeden tek satırlık bilgi/uyarı notu basılmasında birleşti.\n- **Çıkış 10 engelinde eyleme dönük tanı mesajı (%100 uzlaşı):** Ürün Yöneticisi'nin Tur 2'de fikir değiştirmesiyle dört persona da birleştirme çıkış 10 ile durduğunda hangi dosyanın engellediğinin ve çözüm adımının tek satırda net gösterilmesini ilk sürüm gereksinimi olarak onayladı.\n\n## Kritik cümleler\n\nBilişsel Yük Bekçisi: \"Geç sürpriz endişesi haklı; ilgisiz kirli dosyaları tamamen sessiz geçmek yerine akışı durdurmadan tek satırlık bilgi notu düşülmeli.\"\nGeliştirme Yöneticisi: \"Otomatik commit ilgisiz stage dosyalarını yutmasın; çakışma yoksa kirli ana kopya sessizce geçip kapıyı bozmasın.\"\nÜrün Yöneticisi: \"Yalnız otomatik commit yetmez; çıkış 10'da engelleyen dosyayı ve çözümü tek satırda göstermeyi ilk sürüme eklemeye ikna oldum.\"\nUI/UX Uzmanı: \"İlgisiz kirli dosyaları akışı kesmeden tek satır uyarıyla bildirme fikrine ikna oldum; geç sürpriz endişemi çözüyor.\"\n\n## Tahmini story listesi\n\n1. **Paralel birleştirmede Epic sonu sadelik raporunun otomatik commit edilmesi:** `mdk-isci.mjs` içindeki `sahne: true` motor çağrısından dönen `epic/<no>/is.md` yolunun yol-kısıtlı (`-- <yollar>`) birleştirme/rapor commit'ine dahil edilmesi, yabancı stage dosyalarının dışarıda bırakılması ve regresyon testi.\n2. **Çıkış 10 durumunda engelleyen dosya ve çözümün tek satırda raporlanması:** `anaKirliEngelVarMi` kontrolünün yalnız boolean yerine engelleyen dosya yollarını döndürmesi; çıkış 10 mesajında (ve panel yüzeyinde) engelleyen dosya ile tek satırlık çözüm önerisinin yazdırılması.\n3. **Stage kontrolünün yol bazlı daraltılması ve çakışmayan kirli dosyalar için tek satır uyarı:** `anaKirliEngelVarMi` içindeki stage kontrolünün birleşecek dalın yolları ve motor üstveri dosyalarıyla (`PLAN.md`, `.mdk/olaylar.jsonl`, `yapilacaklar.json`, `PLAN-gecmis.md`, `epic/<no>/is.md`) sınırlandırılması, index emniyeti korunarak çakışmayan kirli dosyalar bulunduğunda akışı durdurmadan tek satırlık bilgi notu düşülmesi.\n\n## Açık sorular\n\n1. Epic sonu sadelik raporu (`epic/<no>/is.md`), paralel akışta story'nin `adım <no>: [x] işaretlendi (paralel)` commit'ine mi dahil edilmeli, yoksa hemen ardından ayrı bir `epic <no>: sadelik raporu` commit'i olarak mı atılmalı?\n2. Ana kopyada çakışmayan bir dosya stage'de (`--cached`) dururken `git cherry-pick` komutu kirli index nedeniyle birleştirmeyi reddederse, stage içeriğini koruyup geri yükleyen geçici izolasyon mu uygulanacak yoksa yol bazlı stage esnekliği yalnız `cherry-pick` gerektirmeyen/index-güvenli durumlarla mı sınırlandırılacak?"
+  },
+  "ts": "2026-12-14T15:43:45.287Z"
+}
