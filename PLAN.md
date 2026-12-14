@@ -504,7 +504,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `mdk-yuk.mjs:80-130` `regresyonKos({ kok, hepsi, env, beklerken })`: e2e koşacaksa (`env.HEPSI_HIZLI!=='1'` ya da `HEPSI_YOLLAR`'da `uygulama/`) önce `e2e` yuvasını (tavan 1), sonra genel yuvayı alır. Çocuk ortama `MDK_YUK_TUTULU=1` koyar. `node <hepsi>` koşar; kırmızıysa `BAŞARISIZ: (\S+)` dosyalarını tek tek `node <t>` ile, `hepsi.mjs:41-42` ortamıyla (`MDK_INCELE_OTO=0`, `MDK_AB`/`MDK_REHBER`/`MDK_OZDENETIM` silinmiş) yeniden koşar. `{ ok, metin, kararsiz[] }` döner ve yuvaları ters sırada bırakır. Yuva hatası `{ ok:false, metin: hata }` olur. `mdk-adim.mjs:197-216` `regresyon()` .mjs dalında `regresyonKos`'u kullanır; yuva beklenirken `yazDurum('',0,'yuk_bekliyor')`. `mdk-isci.mjs:168-176` rebase sonrası regresyon da `regresyonKos` ile koşar.
   - Kapı: `node test/yuk-regresyon.test.mjs`
 
-- [ ] 397. CLI mdk-paralel.mjs kayan havuzla MDK_PARALEL_TAVAN'a uyar
+- [x] 397. CLI mdk-paralel.mjs kayan havuzla MDK_PARALEL_TAVAN'a uyar
   - Kabul: Verilen MDK_PARALEL_TAVAN=1 ve iki ayrı dosyalı story (sahte opencode başlangıç/bitiş zamanını yazar), mdk-paralel.mjs 1 2 koşusu olunca, beklenen iki koşu aralığı çakışmaz, ikisi de ana dala alınır, çıkış 0; Verilen MDK_PARALEL_TAVAN='x', aynı koşu olunca, beklenen iki story aynı anda başlar (aralıklar çakışır), çıkış 0
   - Kabul onayı: evet
   - Ne: `mdk-paralel.mjs:25-37` `Promise.all` yerine en çok `tavan` işçi açık tutan kayan havuz; `tavan` = `MDK_PARALEL_TAVAN` pozitif tam sayıysa o, değilse 5. Birleştirme sırası (`:46-56`) değişmez.
