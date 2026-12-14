@@ -491,7 +491,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 105 — Paralel tavan: eşzamanlı story sayısını makine yüküne göre sınırla
 - Durum: gelistirme
 
-- [ ] 395. Makine çapında yük yuvası: yukTavani, yukAl/birak
+- [x] 395. Makine çapında yük yuvası: yukTavani, yukAl/birak
   - Kabul: Verilen MDK_YUK_TAVAN=2 ve iki yuva başka canlı süreçlerde dolu, üçüncü sürecin yukAl çağrısı olunca, beklenen biri bırakana kadar bekler sonra alır; Verilen yuva dosyasındaki PID ölü, yukAl çağrısı olunca, beklenen o yuva hemen geri alınır; Verilen MDK_YUK_TUTULU=1 ya da yuvalar dolu ve MDK_YUK_BEKLE=1, yukAl çağrısı olunca, beklenen ilkinde beklemeden boş birak, ikincisinde ~1 sn sonra 'yük yuvası' geçen hata; Verilen MDK_YUK_TAVAN yok/'x'/'0', yukTavani çağrısı olunca, beklenen max(1, min(3, floor(os.cpus().length/2)))
   - Kabul onayı: evet
   - Ne: `mdk-yuk.mjs:1-80` yeni modül. `yukTavani(env)`; `yukAl({ ad, dizin, tavan, beklerken })`, eşzamanlı (sync): `<dizin>/<ad>-<i>.pid` dosyasını `wx` bayrağıyla atomik oluşturur. Ölü PID'yi (`process.kill(pid,0)` ESRCH) yeniden okuyup hâlâ aynıysa siler ve yeniden dener. Boş yuva yoksa `Atomics.wait` ile ~300 ms uyuyup dener; `MDK_YUK_BEKLE` (varsayılan `SURE`, o da yoksa 600) sn dolunca hata fırlatır. `MDK_YUK_TUTULU=1` ise boş `birak` döner. `{ birak }` döner, `process.on('exit')` ile de bırakır. `yukDizini(env)` = `MDK_KILIT || ~/.cache/mdk` + `/yuk`.
