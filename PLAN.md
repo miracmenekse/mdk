@@ -488,26 +488,33 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 102 — Yürütücüye proje kuralları: AGENTS.md'ye bağlı kalmadan her yürütücüye ulaşsın
 - Durum: analiz
 
-## Epic 104 — Epic sonu sadelik raporu stage'de kalıp birleştirmeyi kilitliyor
-- Durum: gelistirme
-- Tartışma: epic/104
-- Onay: evet
-
-- [x] 391. İşçi birleştirmesi Epic sonu sadelik raporunu [x] commit'ine alır, ana kopyada stage'de iş bırakmaz
-  - Kabul: Verilen `epic/9/is.md` (`## Sadelik öngörüsü` bloklu) ve Epic 9'un tek açık story'si 7, olunca `node mdk-isci.mjs 7` (sahte adım betiği), beklenen çıkış 0, `git status --porcelain` boş, HEAD konusu `adım 7: [x] işaretlendi (paralel)` ve HEAD dosyalarında `epic/9/is.md` var, dosyada sadelik raporu satırı yazılı; Verilen bu durumdan sonra Epic 10'un story'si 8 için ikinci işçi koşusu, olunca `node mdk-isci.mjs 8`, beklenen çıkış 0 ve `[x] 8` işaretli; Verilen Epic 9'da iki açık story (7, 8) ve `epic/9/is.md`, olunca yalnız 7 birleşir, beklenen `epic/9/is.md` bayt bayt aynı, ağaç temiz; Verilen motor `storySonucu(kok, n, ['story_basladi','story_birlesti'], { sahne: true })` Epic'i tamamlıyor, olunca dönüş okunur, beklenen `yollar` dizisi `epic/9/is.md` ve `.mdk/olaylar.jsonl` içerir
-  - Kabul onayı: evet
-  - Ne: `mdk-motor.mjs:298-308`: `storySonucu` son olayın `r.yollar`'ını (önceki olayların `sahnelenen`'i `ekYollar` ile zaten içinde) `{ ok: true, raporlar, yollar }` olarak döndürür; geriye uyumlu, diğer çağıranlar etkilenmez. `mdk-isci.mjs:148-157`: `[x]` commit'inin yol listesi `[...new Set([...sabit4, ...(m.yollar || [])])]` (diskte ya da git'te var olanlar) olur; commit `-- <yollar>` biçiminde kalır, ilgisiz stage'li iş commit'e girmez; `m.raporlar` satırları `yaz()` ile basılır. Kapı testi fikstürü `test/isci-motor.test.mjs` kalıbıyla kurulur (`depo`, `commit`, `kos`, sahte adım betiği, `MDK_KILIT`), `epic/<n>/is.md` `## Sadelik öngörüsü` blokludur (`test/epic-sonu-motor.test.mjs`'deki `IS` kalıbı), `MDK_INCELE_OTO=0` verilir.
-  - Kapı: `node test/isci-rapor-commit.test.mjs` (Kabul senaryolarının hepsi denetlenir)
-
-- [x] 392. İşçi birleştirmesi yalnız çakışan kirli yollarda durur, ilgisiz stage'li işi saklayıp geri yükler ve çıkış 10'da engeli tek satırda söyler
-  - Bağlı: 391
-  - Kabul: Verilen ana kopyada dalla ilgisiz `baska.txt` değişikliği stage'li, olunca `node mdk-isci.mjs 7`, beklenen çıkış 0, dalın `yeni.txt`'i HEAD'de, yeni commit'lerin hiçbirinde `baska.txt` yok, `git diff --cached --name-only` hâlâ `baska.txt` verir ve stage'deki blob koşu öncesiyle aynı, çıktıda tek satır `UYARI: ana kopyada ilgisiz commit edilmemiş iş var (baska.txt), dokunulmadı`; Verilen dalın değiştirdiği `yeni.txt` ana kopyada stage'li, olunca işçi koşar, beklenen çıkış 10, çıktıda `yeni.txt` adı ve `commit et ya da geri al, sonra: node mdk-isci.mjs birlestir 7` çözümü tek satırda, `.mdk-log/birlesim-bekliyor.json` 7 kaydında `engel` `["yeni.txt"]`, ana kopya dosyaları bayt bayt aynı; Verilen stage'li ya da kirli `PLAN.md` (dal dokunmasa da), olunca işçi koşar, beklenen çıkış 10 ve `engel` `PLAN.md` içerir; Verilen stage'de silinmiş izlenen `eski.txt` ve stage'e eklenmiş yeni `taslak.txt` (ikisi de dalla ilgisiz), olunca işçi birleştirir, beklenen çıkış 0, `git diff --cached --name-status` koşu öncesiyle aynı (`D eski.txt`, `A taslak.txt`), `taslak.txt` içeriği korunur
-  - Kabul onayı: evet
-  - Ne: `mdk-isci.mjs:74-80`: `bekleyenEkle(no, dal, engel = [])` kayda `engel` yazar. `mdk-isci.mjs:100-111`: `anaKirliEngelVarMi` yerine `anaKirliDurumu(anaHead, dal, epicNo)` → `{ engel, ilgisiz }`; kirli küme = stage'li (`git diff --cached --name-only -z`) ∪ izlenen kirli ∪ izlenmeyen; engel = dal dosyalarıyla çakışanlar (bugünkü önek kuralı) ∪ üstveri yolları (`PLAN.md`, `.mdk/olaylar.jsonl`, `yapilacaklar.json`, `PLAN-gecmis.md`, `epic/<epicNo>/`; `epicNo` `epicBlogu(plan, no)` (`mdk-ortak.mjs:27`) başlığından); kalanı ilgisiz. `mdk-isci.mjs:137-162` (`birlestirDeneme`): engel doluysa `adım N: ana kopya meşgul, birleştirmeye hazır (dal)` ve `engel: a, b — commit et ya da geri al, sonra: node mdk-isci.mjs birlestir N` basılır, `bekleyenEkle(no, dal, engel)`, çıkış 10; değilse stage'li ilgisiz kayıtlar `stageSakla()` ile saklanır, cherry-pick + motor + `[x]` commit'inden sonra `finally` içinde `stageGeriYukle()` (çıkış 9 ve hata yolları dahil), kirli ilgisiz dosya varsa tek satır `UYARI` basılır. Yeni yardımcılar aynı dosyada (~40 satır): `stageSakla()` `git diff-index --cached -z HEAD` ham çıktısından kayıt çıkarır, sonra `git reset -q -- <yollar>`; `stageGeriYukle(kayit)` A/M için `yeniMod yeniSha\tyol`, D için `0 0000…\tyol` satırlarını `git update-index --index-info` stdin'ine verir. `uygulama/kosu.mjs`'e dokunulmaz; mevcut `test/mdk-isci.test.mjs` Senaryo 3 (izlenmeyen kirli `yeni.txt` dalla çakışır → 10) geçmeye devam eder.
-  - Kapı: `node test/isci-stage-esnek.test.mjs` (Kabul senaryolarının hepsi denetlenir)
-
 ## Epic 105 — Paralel tavan: eşzamanlı story sayısını makine yüküne göre sınırla
-- Durum: analiz
+- Durum: gelistirme
+
+- [ ] 395. Makine çapında yük yuvası: yukTavani, yukAl/birak
+  - Kabul: Verilen MDK_YUK_TAVAN=2 ve iki yuva başka canlı süreçlerde dolu, üçüncü sürecin yukAl çağrısı olunca, beklenen biri bırakana kadar bekler sonra alır; Verilen yuva dosyasındaki PID ölü, yukAl çağrısı olunca, beklenen o yuva hemen geri alınır; Verilen MDK_YUK_TUTULU=1 ya da yuvalar dolu ve MDK_YUK_BEKLE=1, yukAl çağrısı olunca, beklenen ilkinde beklemeden boş birak, ikincisinde ~1 sn sonra 'yük yuvası' geçen hata; Verilen MDK_YUK_TAVAN yok/'x'/'0', yukTavani çağrısı olunca, beklenen max(1, min(3, floor(os.cpus().length/2)))
+  - Kabul onayı: evet
+  - Ne: `mdk-yuk.mjs:1-80` yeni modül. `yukTavani(env)`; `yukAl({ ad, dizin, tavan, beklerken })`, eşzamanlı (sync): `<dizin>/<ad>-<i>.pid` dosyasını `wx` bayrağıyla atomik oluşturur. Ölü PID'yi (`process.kill(pid,0)` ESRCH) yeniden okuyup hâlâ aynıysa siler ve yeniden dener. Boş yuva yoksa `Atomics.wait` ile ~300 ms uyuyup dener; `MDK_YUK_BEKLE` (varsayılan `SURE`, o da yoksa 600) sn dolunca hata fırlatır. `MDK_YUK_TUTULU=1` ise boş `birak` döner. `{ birak }` döner, `process.on('exit')` ile de bırakır. `yukDizini(env)` = `MDK_KILIT || ~/.cache/mdk` + `/yuk`.
+  - Kapı: `node test/yuk-yuva.test.mjs`
+
+- [ ] 396. Regresyon yük yuvası içinde koşar; kararsız test tek tek yeniden denenir
+  - Bağlı: 395
+  - Kabul: Verilen MDK_YUK_TAVAN=1 ve iki süreç (sahte hepsi.mjs başlangıç/bitiş zamanını dosyaya yazar), aynı anda regresyonKos çağrısı olunca, beklenen iki aralık çakışmaz; Verilen MDK_YUK_TAVAN=3 ve iki süreç HEPSI_YOLLAR='uygulama/x.mjs' ile, aynı anda regresyonKos çağrısı olunca, beklenen e2e yuvası yüzünden aralıklar çakışmaz; Verilen sahte hepsi.mjs 'BAŞARISIZ: test/a.test.mjs' basıp 1 ile çıkıyor ve test/a.test.mjs tek başına 0 dönüyor, regresyonKos çağrısı olunca, beklenen ok true ve metinde 'KARARSIZ: test/a.test.mjs'; Verilen test/a.test.mjs tek başına da 1 dönüyor, olunca, beklenen ok false ve metinde 'BAŞARISIZ: test/a.test.mjs'
+  - Kabul onayı: evet
+  - Ne: `mdk-yuk.mjs:80-130` `regresyonKos({ kok, hepsi, env, beklerken })`: e2e koşacaksa (`env.HEPSI_HIZLI!=='1'` ya da `HEPSI_YOLLAR`'da `uygulama/`) önce `e2e` yuvasını (tavan 1), sonra genel yuvayı alır. Çocuk ortama `MDK_YUK_TUTULU=1` koyar. `node <hepsi>` koşar; kırmızıysa `BAŞARISIZ: (\S+)` dosyalarını tek tek `node <t>` ile, `hepsi.mjs:41-42` ortamıyla (`MDK_INCELE_OTO=0`, `MDK_AB`/`MDK_REHBER`/`MDK_OZDENETIM` silinmiş) yeniden koşar. `{ ok, metin, kararsiz[] }` döner ve yuvaları ters sırada bırakır. Yuva hatası `{ ok:false, metin: hata }` olur. `mdk-adim.mjs:197-216` `regresyon()` .mjs dalında `regresyonKos`'u kullanır; yuva beklenirken `yazDurum('',0,'yuk_bekliyor')`. `mdk-isci.mjs:168-176` rebase sonrası regresyon da `regresyonKos` ile koşar.
+  - Kapı: `node test/yuk-regresyon.test.mjs`
+
+- [ ] 397. CLI mdk-paralel.mjs kayan havuzla MDK_PARALEL_TAVAN'a uyar
+  - Kabul: Verilen MDK_PARALEL_TAVAN=1 ve iki ayrı dosyalı story (sahte opencode başlangıç/bitiş zamanını yazar), mdk-paralel.mjs 1 2 koşusu olunca, beklenen iki koşu aralığı çakışmaz, ikisi de ana dala alınır, çıkış 0; Verilen MDK_PARALEL_TAVAN='x', aynı koşu olunca, beklenen iki story aynı anda başlar (aralıklar çakışır), çıkış 0
+  - Kabul onayı: evet
+  - Ne: `mdk-paralel.mjs:25-37` `Promise.all` yerine en çok `tavan` işçi açık tutan kayan havuz; `tavan` = `MDK_PARALEL_TAVAN` pozitif tam sayıysa o, değilse 5. Birleştirme sırası (`:46-56`) değişmez.
+  - Kapı: `node test/paralel-tavan-cli.test.mjs`
+
+- [ ] 398. Uygulama ayar.json yukTavan değerini koşulara MDK_YUK_TAVAN olarak geçirir
+  - Kabul: Verilen ayar.json {yukTavan:2}, ayarOku çağrısı olunca, beklenen yukTavan 2; Verilen değer yok/0/'x', ayarOku çağrısı olunca, beklenen null ve ayarYaz verilmeyen yukTavan'ı korur; Verilen kosuYoneticisi({ yukTavan: () => 2, spawn: sahte }), story başlatılması olunca, beklenen sahte spawn'a giden env.MDK_YUK_TAVAN '2'; yukTavan null dönerse env'de MDK_YUK_TAVAN anahtarı yok
+  - Kabul onayı: evet
+  - Ne: `uygulama/ayar.mjs:7-38` `yukTavan` alanı (pozitif tam sayı ya da null) okuma/yazma/koruma; `uygulama/kosu.mjs:80-90` `yukTavan = () => null` seçeneği, `:215-222` env'e koşullu `MDK_YUK_TAVAN`; `uygulama/ana.mjs:125-128` `yukTavan: () => ayarOku(ayarDosyasi()).yukTavan`.
+  - Kapı: `node test/yuk-tavan-ayar.test.mjs`
 
 ## Epic 106 — pano'dan mevcutta'ki tüm epicleri yönetebileceğim bir claude chat'i terminalde…
 - Durum: gelistirme
