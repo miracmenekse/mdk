@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
+import { nobetciBaslat } from '../mdk-nobetci.mjs';
+import { agacOldur } from '../mdk-ortak.mjs';
 
 export const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const WIN = process.platform === 'win32';
@@ -139,15 +141,18 @@ export async function electronAc({ proje, env = {}, kullanici, cwd = join(KOK, '
   // uygulama içinden (Electron Node kipinde) koşarken bu değişken miras kalır; pencere açılsın diye kaldırılır
   delete ortam.ELECTRON_RUN_AS_NODE;
   if (ortam.MDK_E2E_GORUNUR === '1') delete ortam.MDK_TEST_GIZLI; else ortam.MDK_TEST_GIZLI = '1';
-  const c = spawn(ELECTRON, args, { cwd, env: ortam, stdio: ['ignore', 'pipe', 'pipe'] });
+  // kendi süreç grubunda açılır; nöbetçi, bu test süreci nasıl ölürse ölsün (SIGKILL dahil) pencereyi kapatır (Epic 88)
+  const AYRIK = process.platform !== 'win32';
+  const c = spawn(ELECTRON, args, { cwd, env: ortam, stdio: ['ignore', 'pipe', 'pipe'], detached: AYRIK });
+  nobetciBaslat({ ebeveyn: process.pid, cocuk: c.pid });
   let cikti = '';
   c.stdout.on('data', (x) => (cikti += x)); c.stderr.on('data', (x) => (cikti += x));
   const kapat = async () => {
     try { ws?.close(); } catch {}
     if (c.exitCode === null && c.signalCode === null) {
-      c.kill('SIGTERM');
+      (AYRIK ? agacOldur(c.pid, 'SIGTERM') : c.kill('SIGTERM'));
       for (let i = 0; i < 30 && c.exitCode === null && c.signalCode === null; i++) await uyu(100);
-      if (c.exitCode === null && c.signalCode === null) c.kill('SIGKILL');
+      if (c.exitCode === null && c.signalCode === null) (AYRIK ? agacOldur(c.pid, 'SIGKILL') : c.kill('SIGKILL'));
     }
   };
   let sayfa = null, ws = null;
