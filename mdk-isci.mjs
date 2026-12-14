@@ -72,10 +72,10 @@ function bekleyenOku() {
   try { const d = JSON.parse(oku(BEKLEYEN_YOL)); return Array.isArray(d) ? d : []; } catch { return []; }
 }
 
-function bekleyenEkle(no, dal) {
+function bekleyenEkle(no, dal, engel = []) {
   const n = Number.isFinite(Number(no)) ? Number(no) : no;
   const liste = bekleyenOku().filter((r) => String(r?.no) !== String(no));
-  liste.push({ no: n, dal, ts: new Date().toISOString() });
+  liste.push({ no: n, dal, engel, ts: new Date().toISOString() });
   mkdirSync(LOGD, { recursive: true });
   writeFileSync(BEKLEYEN_YOL, JSON.stringify(liste, null, 2) + '\n');
 }
@@ -97,16 +97,56 @@ async function birlestirKilidiAl() {
   }
 }
 
-function anaKirliEngelVarMi(anaHead, dal) {
-  if (git(ANA, 'diff', '--cached', '--quiet').status !== 0) return true;
+function epicNoBul(plan, no) {
+  const bas = new RegExp(`^- \\[[ x]\\] ${no}\\.`);
+  let epic = null;
+  for (const l of plan.split(/\r?\n/)) {
+    const m = l.match(/^## Epic (\d+)/);
+    if (m) epic = m[1];
+    if (bas.test(l)) return epic;
+  }
+  return epic;
+}
+
+function anaKirliDurumu(anaHead, dal, no) {
+  const stage = git(ANA, 'diff', '--cached', '--name-only', '-z').stdout.split('\0').filter(Boolean);
   const izlenen = git(ANA, 'diff', '--name-only', '-z').stdout.split('\0').filter(Boolean);
   const izlenmeyen = git(ANA, 'ls-files', '--others', '--exclude-standard', '-z').stdout.split('\0').filter(Boolean);
-  const kirli = [...izlenen, ...izlenmeyen];
-  if (!kirli.length) return false;
-  if (kirli.includes('PLAN.md')) return true;
+  const kirli = [...new Set([...stage, ...izlenen, ...izlenmeyen])];
   const dalDosyalari = git(ANA, 'log', '--no-renames', '--name-only', '--pretty=format:', '-z', `${anaHead}..${dal}`)
     .stdout.split('\0').filter(Boolean);
-  return dalDosyalari.some((f) => kirli.some((k) => k === f || k.startsWith(f + '/') || f.startsWith(k + '/')));
+  const plan = oku(join(ANA, 'PLAN.md'));
+  const epicNo = epicNoBul(plan, no);
+  const sabit = ['PLAN.md', '.mdk/olaylar.jsonl', 'yapilacaklar.json', 'PLAN-gecmis.md'];
+  const ustveri = (k) => sabit.includes(k) || (epicNo && (k === `epic/${epicNo}` || k.startsWith(`epic/${epicNo}/`)));
+  const engel = kirli.filter((k) => ustveri(k) || dalDosyalari.some((f) => k === f || k.startsWith(f + '/') || f.startsWith(k + '/')));
+  const ilgisiz = kirli.filter((k) => !engel.includes(k));
+  return { engel, ilgisiz };
+}
+
+function stageSakla() {
+  const ham = git(ANA, 'diff-index', '--cached', '-z', '--no-renames', 'HEAD').stdout.split('\0');
+  const kayit = [];
+  for (let i = 0; i + 1 < ham.length; i += 2) {
+    const meta = ham[i];
+    const yol = ham[i + 1];
+    if (!meta || !yol) continue;
+    const alan = meta.replace(/^:/, '').split(' ');
+    const durum = (alan[4] || '').trim()[0];
+    kayit.push({ yol, durum, mod: alan[1], sha: alan[3] });
+  }
+  if (kayit.length) git(ANA, 'reset', '-q', '--', ...kayit.map((k) => k.yol));
+  return kayit;
+}
+
+function stageGeriYukle(kayit) {
+  if (!kayit.length) return;
+  const satirlar = kayit.map((k) => (
+    k.durum === 'D'
+      ? `0 ${'0'.repeat(40)}\t${k.yol}`
+      : `${k.mod} ${k.sha}\t${k.yol}`
+  ));
+  spawnSync('git', ['update-index', '--index-info'], { cwd: ANA, input: satirlar.join('\n') + '\n', encoding: 'utf8' });
 }
 
 async function birlestirDeneme(no, dal) {
@@ -134,34 +174,42 @@ async function birlestirDeneme(no, dal) {
         if (t.status !== 0) { wtSil(wt); return 4; }
       }
     }
-    if (anaKirliEngelVarMi(anaHead, dal)) {
-      bekleyenEkle(no, dal);
+    const { engel, ilgisiz } = anaKirliDurumu(anaHead, dal, no);
+    if (engel.length) {
+      bekleyenEkle(no, dal, engel);
       wtSil(wt);
       yaz(`adım ${no}: ana kopya meşgul, birleştirmeye hazır (${dal})`);
+      yaz(`engel: ${engel.join(', ')} — commit et ya da geri al, sonra: node mdk-isci.mjs birlestir ${no}`);
       return 10;
     }
-    const commits = git(ANA, 'rev-list', '--reverse', `${anaHead}..${dal}`).stdout.split('\n').filter(Boolean);
-    if (commits.length) {
-      if (git(ANA, 'cherry-pick', ...commits).status !== 0) { git(ANA, 'cherry-pick', '--abort'); wtSil(wt); return 9; }
-    }
-    // Olay + izdüşüm ([x], pano, Epic durumu) birleştirme kilidinin içinde, [x] commit'inde
-    const m = await storySonucu(ANA, no, ['story_basladi', 'story_birlesti'], { sahne: true });
-    if (m.hata) yaz(`UYARI: motor: ${m.hata}`);
-    for (const satir of m.raporlar || []) yaz(satir);
-    const sabit4 = ['PLAN.md', '.mdk/olaylar.jsonl', 'yapilacaklar.json', 'PLAN-gecmis.md'];
-    const yollar = [...new Set([...sabit4, ...(m.yollar || [])])].filter(
-      (y) => existsSync(join(ANA, y)) || git(ANA, 'ls-files', '--', y).stdout.trim() !== '',
-    );
-    if (yollar.length) {
-      git(ANA, 'add', '--', ...yollar);
-      if (git(ANA, 'diff', '--cached', '--quiet', '--', ...yollar).status !== 0) {
-        git(ANA, 'commit', '-qm', `adım ${no}: [x] işaretlendi (paralel)`, '--', ...yollar);
+    const saklanan = stageSakla();
+    try {
+      const commits = git(ANA, 'rev-list', '--reverse', `${anaHead}..${dal}`).stdout.split('\n').filter(Boolean);
+      if (commits.length) {
+        if (git(ANA, 'cherry-pick', ...commits).status !== 0) { git(ANA, 'cherry-pick', '--abort'); wtSil(wt); return 9; }
       }
+      // Olay + izdüşüm ([x], pano, Epic durumu) birleştirme kilidinin içinde, [x] commit'inde
+      const m = await storySonucu(ANA, no, ['story_basladi', 'story_birlesti'], { sahne: true });
+      if (m.hata) yaz(`UYARI: motor: ${m.hata}`);
+      for (const satir of m.raporlar || []) yaz(satir);
+      const sabit4 = ['PLAN.md', '.mdk/olaylar.jsonl', 'yapilacaklar.json', 'PLAN-gecmis.md'];
+      const yollar = [...new Set([...sabit4, ...(m.yollar || [])])].filter(
+        (y) => existsSync(join(ANA, y)) || git(ANA, 'ls-files', '--', y).stdout.trim() !== '',
+      );
+      if (yollar.length) {
+        git(ANA, 'add', '--', ...yollar);
+        if (git(ANA, 'diff', '--cached', '--quiet', '--', ...yollar).status !== 0) {
+          git(ANA, 'commit', '-qm', `adım ${no}: [x] işaretlendi (paralel)`, '--', ...yollar);
+        }
+      }
+      bekleyenCikar(no);
+      wtSil(wt);
+      yaz(`adım ${no}: ana dala alındı`);
+      return 0;
+    } finally {
+      stageGeriYukle(saklanan);
+      if (ilgisiz.length) yaz(`UYARI: ana kopyada ilgisiz commit edilmemiş iş var (${ilgisiz.join(', ')}), dokunulmadı`);
     }
-    bekleyenCikar(no);
-    wtSil(wt);
-    yaz(`adım ${no}: ana dala alındı`);
-    return 0;
   } finally {
     kilitBirak(kilit);
   }
