@@ -510,7 +510,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Ne: `mdk-paralel.mjs:25-37` `Promise.all` yerine en çok `tavan` işçi açık tutan kayan havuz; `tavan` = `MDK_PARALEL_TAVAN` pozitif tam sayıysa o, değilse 5. Birleştirme sırası (`:46-56`) değişmez.
   - Kapı: `node test/paralel-tavan-cli.test.mjs`
 
-- [ ] 398. Uygulama ayar.json yukTavan değerini koşulara MDK_YUK_TAVAN olarak geçirir
+- [x] 398. Uygulama ayar.json yukTavan değerini koşulara MDK_YUK_TAVAN olarak geçirir
   - Kabul: Verilen ayar.json {yukTavan:2}, ayarOku çağrısı olunca, beklenen yukTavan 2; Verilen değer yok/0/'x', ayarOku çağrısı olunca, beklenen null ve ayarYaz verilmeyen yukTavan'ı korur; Verilen kosuYoneticisi({ yukTavan: () => 2, spawn: sahte }), story başlatılması olunca, beklenen sahte spawn'a giden env.MDK_YUK_TAVAN '2'; yukTavan null dönerse env'de MDK_YUK_TAVAN anahtarı yok
   - Kabul onayı: evet
   - Ne: `uygulama/ayar.mjs:7-38` `yukTavan` alanı (pozitif tam sayı ya da null) okuma/yazma/koruma; `uygulama/kosu.mjs:80-90` `yukTavan = () => null` seçeneği, `:215-222` env'e koşullu `MDK_YUK_TAVAN`; `uygulama/ana.mjs:125-128` `yukTavan: () => ayarOku(ayarDosyasi()).yukTavan`.
