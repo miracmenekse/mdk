@@ -101,6 +101,7 @@ export function panoHtml(veri, { ekler = !veri } = {}) {
   return `
 <div class="pano">
   <h1>Ne geliştirmek istiyorsun?</h1>
+  <wa-button type="button" data-sohbet-ac>Proje sohbeti</wa-button>
   <form id="istek" class="istek">
     <wa-textarea id="istek-metin" resize="auto" rows="2" placeholder="Bir iş yaz…" autocomplete="off"></wa-textarea>
 ${ekler ? `    <div id="istek-ekler"></div>

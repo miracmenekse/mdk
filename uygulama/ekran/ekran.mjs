@@ -4,7 +4,7 @@
 import { panoVerisi, panoHtml, panoKartlarHtml, istekGonder, gonderilsinMi, ekCipleriHtml, dosyaOku } from './pano.mjs';
 import { epicListesi, epicAyrinti, epicVerisi, epicKararHtml, epicListeHtml, epicSagHtml, epicIsBilgi, kabulOnayla, kararGonder, kararSatiri, iptalOnayMetni } from './epic.mjs';
 import { cubukVerisi } from './durum-cubugu.mjs';
-import { terminalBagla } from './terminal-ekran.mjs';
+import { terminalBagla } from './terminal-ekran.mjs'; import { SOHBET_ANAHTAR, sohbetOrtaHtml, sohbetSagHtml, sohbetAc, sohbetHataHtml } from './proje-sohbet.mjs';
 import { menuHtml } from './menu.mjs';
 import { modellerBagla } from './modeller.mjs';
 import { depoBagla } from './depo.mjs';
@@ -353,7 +353,7 @@ export async function ekraniKur({ belge, mdk }) {
     const d = (await dene(api('/api/durum'))) ?? {};
     if (sira !== cizimSirasi) return;
     cekmeceSinifUygula(false);
-    solYaz(d, null, tur);
+    solYaz(d, null, tur === 'sohbet' ? 'pano' : tur);
     sonYazilan.delete(orta);
     sonYazilan.delete(sag);
     if (tur === 'modeller') {
@@ -372,7 +372,7 @@ export async function ekraniKur({ belge, mdk }) {
       orta.innerHTML = '';
       sag.innerHTML = '';
       await arastirmaBagla({ kap: orta, mdk });
-    } else if (YAKINDA.has(tur)) {
+    } else if (tur === 'sohbet') { orta.innerHTML = sohbetOrtaHtml(); if (mdk.terminal) sohbetBirak = terminalBagla({ kap: orta.querySelector?.('#terminal-kap'), mdk, epic: SOHBET_ANAHTAR }); yaz(sag, sohbetSagHtml()); } else if (YAKINDA.has(tur)) {
       orta.innerHTML = '<p class="bos">Bu ekran yakında</p>';
       sag.innerHTML = '';
     }
@@ -452,7 +452,7 @@ export async function ekraniKur({ belge, mdk }) {
   const gorunumYenile = () => {
     if (gorunum.tur === 'epic') return epicGoster(gorunum.no);
     if (gorunum.tur === 'pano') return panoGoster();
-    return ekranGoster(gorunum.tur);
+    return gorunum.tur === 'sohbet' ? undefined : ekranGoster(gorunum.tur);
   };
 
   // Durum çubuğu: abonelik payı, Orca, git. Pano/Epic yenilemesinden bağımsız çalışır.
@@ -515,7 +515,7 @@ export async function ekraniKur({ belge, mdk }) {
     if (!hedef) return;
     const epicNo = String(acikAyrinti?.no ?? gorunum.no ?? '');
     const bildir = (tur, metin) => sagBildirim({ epic: epicNo, tur, metin });
-    if (hedef.hasAttribute('data-epic-iptal')) {
+    if (hedef.dataset.sohbet) { sohbetAc(mdk, hedef.dataset.sohbet).catch((e) => yaz(sag, sohbetHataHtml(e))); } else if (hedef.hasAttribute('data-epic-iptal')) {
       if (hedef.closest?.('wa-dialog')) return;
       iptalPenceresiAc(epicNo).catch((e) => bildir('danger', e?.message ?? String(e)));
     } else if (hedef.hasAttribute('data-epic-iptal-onay')) {
@@ -617,6 +617,7 @@ export async function ekraniKur({ belge, mdk }) {
   });
 
   orta.addEventListener?.('click', (olay) => {
+    if (olay.target?.closest?.('[data-sohbet-ac]')) return void gecis(belge, () => guvenli(orta, ekranGoster('sohbet')));
     const hedef = olay.target.closest?.('button[data-etki-kapat], wa-button[data-etki-kapat]');
     if (!hedef) return;
     acikEtki = null;
