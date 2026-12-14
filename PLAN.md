@@ -476,15 +476,6 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 ## Epic 97 — bilgisayar takılıyordu. claude'ye araştırtım bir rapor yazdı. buna göre bir…
 - Durum: analiz
 
-## Epic 99 — Kapı kuralı koşturucuda ve plan görünümünde de ortak olsun
-- Durum: iptal
-
-- [ ] 382. Koşturucu ve plan görünümü Kapı'yı ortak kuralla okur
-  - Kabul: Verilen Kapı satırı tırnaksız story'li plan metni, olunca planYapisi çağrılır, beklenen uyarilar "story 20: Kapı komutu ters tırnak içinde olmalı" içerir; Verilen Kapı'sı ters tırnaklı story'li plan metni, olunca planYapisi çağrılır, beklenen uyarilar boş; Verilen Kapı satırı tırnaksız story'li PLAN.md, olunca mdk-adim.mjs koşulur, beklenen çıkış 4 ve "Kapı yok", mdk-adim.mjs kapiKomutlari'yı mdk-plan-onay.mjs'ten içe aktarır ve satır içi Kapı regex'i kalmaz
-  - Kabul onayı: evet
-  - Ne: `panel/plan-yapi.mjs:1-55`: `kapiKomutlari` içe aktarılır; `planYapisi` her story için Kapı satırı var ama `kapiKomutlari(blok)` boşsa `story N: Kapı komutu ters tırnak içinde olmalı` uyarısı ekler (Kapı eksik uyarısı aynen kalır). `mdk-adim.mjs:1-20,97`: `import { kapiKomutlari } from './mdk-plan-onay.mjs'`; `const KAPILAR = kapiKomutlari(blok)` ("Kapı yok" / çıkış 4 davranışı aynı).
-  - Kapı: `node test/kapi-ortak.test.mjs`
-
 ## Epic 102 — Yürütücüye proje kuralları: AGENTS.md'ye bağlı kalmadan her yürütücüye ulaşsın
 - Durum: analiz
 
@@ -517,6 +508,9 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kabul onayı: evet
   - Ne: `uygulama/ekran/sohbet.mjs` (yeni, ~40 satır, DOM'a dokunmaz): `SOHBET_ANAHTAR = 'genel'`, `sohbetIstemi()` (Türkçe açılış: "MDK projesinin genel sohbetisin; tüm Epic'leri ve projeyi konuşuruz. Önce `node mdk-epic.mjs durum` çalıştır ve kısaca özetle. PLAN.md ve Epic akışı komutları koruma altında; story yazma/onay uygulamadan yapılır."), `sohbetOrtaHtml()` (`<h1>Proje sohbeti</h1><div id="terminal-kap" class="terminal-kap" data-anahtar="genel"></div>`), `sohbetSagHtml()` (iki `wa-button`: `data-sohbet="ac"` "Oturumu aç", `data-sohbet="yeni"` "Yeni sohbet"). `uygulama/ekran/pano.mjs:126-141` `panoHtml` başlığın altına, `<form>` dışında `<wa-button type="button" data-sohbet-ac>Proje sohbeti</wa-button>` (menüye dokunulmaz: menü testleri beş düğme sayar). `uygulama/ekran/ekran.mjs`: `sohbetGoster()` (`ekranGoster` kalıbı, ~352-395 yanına): `gorunum = { tur: 'sohbet' }`, `sohbetKapat()`, `solYaz(d, null, 'pano')`, orta/sağ yazılır, `mdk.terminal` varsa `sohbetBirak = terminalBagla({ kap, mdk, epic: SOHBET_ANAHTAR })`; `gorunumYenile` (~452) `sohbet` türünde sohbeti yeniden çizmez (terminal bağı korunur); orta tıklama dinleyicisi (~619) `[data-sohbet-ac]` → `sohbetGoster()`; sağ tıklama dinleyicisi (~510) `data-sohbet="ac"` → `terminal.ac({ epic: SOHBET_ANAHTAR, istem: sohbetIstemi(), devam: true, kip: 'normal', cols: 100, rows: 30 })`, `"yeni"` → önce `terminal.durdur`, sonra aynı `ac` `devam: false`; hata sağ bölmede metin olarak yazılır. Kapı testi, mevcut ekran testlerindeki sahte DOM/mdk kalıbını kullanır ve `mdk.terminal` çağrılarını kaydeder (sahte DOM'da xterm kurulmaz; bağ `data-anahtar` ile denetlenir).
   - Kapı: `node test/uygulama-sohbet-ekran.test.mjs` (Kabul senaryolarının hepsi denetlenir)
+
+## Epic 107 — İptal edilen Epic durum listesinde açık iş gibi görünüyor
+- Durum: analiz
 
 ## Sonraki iyileştirmeler
 - **Kullanıcı kararları (2026-12-03), strateji sırası onaylı (`strateji/katman-raporu.md`):** Epic 56 bağlam diyeti → senaryo kapısı → maliyet politikası → Orca adaptörü → ACP + "Claude çıktı" → panel küçültme. **Panel donduruldu:** küçültme Epic'ine kadar panele yeni özellik eklenmez, yalnız hata düzeltme ve veri kaynağı uyumu yapılır. **Ücretsiz modeller bu kurulumun ana akışından çıkacak** (maliyet politikası Epic'inde; o zamana kadar story'ler `mdk-rol kodcu` ile koşar); ücretsiz modeller Orca üzerinden kullanılacak. Katman kontrolü kural değil kod: `mdk-epic gelistir` iş dosyasında dolu `## Hazır çözüm` ister (story 229). Bitmiş Epic'ler `PLAN-gecmis.md`'de (`node mdk-arsiv.mjs`); eski `PLAN-ARSIV.md` ayrı, eski bir anlık kopya.

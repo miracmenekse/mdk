@@ -2215,3 +2215,11 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Ne: `mdk-rehber.mjs`: `rehberAcik(n, env)` eklenir: `MDK_REHBER === '0'` ise kapalı; `MDK_AB === 'rehber'` ise story numarası çiftse açık, tekse kapalı; yoksa açık. `rehberMetni` de buna uyar. `mdk-adim-kapi.mjs:150-153` kapı `yazMetrik` satırına ve `mdk-adim.mjs:432` kod `yazMetrik` satırına `denetim: 2`, `ozdenetim: env.MDK_OZDENETIM === '0' ? 0 : 1` (kapı istemindeki öz-denetim satırı da bu bayrağa uyar), `rehber: rehberAcik(...) ? 1 : 0` eklenir; kapı satırına `okunan_dosya`/`okunan_satir` (`olaylariTopla` zaten veriyor) eklenir. `mdk-maliyet.mjs`: yeni `--verim` kipi (`--gun N`, `--json` ile): satırları `denetim|ozdenetim|rehber` grubuna ayırır (alan yoksa "önce"), tabloyu basar. Başlığa `maliyet` alanının opencode liste fiyatı tahmini olduğu, Go aboneliğinin `fiyat.json`'dan ayrı geldiği yazılır.
   - Bağlı: 386
   - Kapı: `node test/maliyet-verim.test.mjs` (Kabul senaryolarının hepsi denetlenir; rapor geçici `metrikler.jsonl` ile, A/B için `rehberAcik` saf işlevi ve kapı istemi sahte `calistir` ile)
+## Epic 99 — Kapı kuralı koşturucuda ve plan görünümünde de ortak olsun
+- Durum: iptal
+
+- [ ] 382. Koşturucu ve plan görünümü Kapı'yı ortak kuralla okur
+  - Kabul: Verilen Kapı satırı tırnaksız story'li plan metni, olunca planYapisi çağrılır, beklenen uyarilar "story 20: Kapı komutu ters tırnak içinde olmalı" içerir; Verilen Kapı'sı ters tırnaklı story'li plan metni, olunca planYapisi çağrılır, beklenen uyarilar boş; Verilen Kapı satırı tırnaksız story'li PLAN.md, olunca mdk-adim.mjs koşulur, beklenen çıkış 4 ve "Kapı yok", mdk-adim.mjs kapiKomutlari'yı mdk-plan-onay.mjs'ten içe aktarır ve satır içi Kapı regex'i kalmaz
+  - Kabul onayı: evet
+  - Ne: `panel/plan-yapi.mjs:1-55`: `kapiKomutlari` içe aktarılır; `planYapisi` her story için Kapı satırı var ama `kapiKomutlari(blok)` boşsa `story N: Kapı komutu ters tırnak içinde olmalı` uyarısı ekler (Kapı eksik uyarısı aynen kalır). `mdk-adim.mjs:1-20,97`: `import { kapiKomutlari } from './mdk-plan-onay.mjs'`; `const KAPILAR = kapiKomutlari(blok)` ("Kapı yok" / çıkış 4 davranışı aynı).
+  - Kapı: `node test/kapi-ortak.test.mjs`
