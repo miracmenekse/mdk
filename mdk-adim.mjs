@@ -22,7 +22,7 @@ function anaKopyaYonlendir(no, ekEnv = {}) {
   return r.status ?? 1;
 }
 if (process.argv.length === 3) { const k = anaKopyaYonlendir(process.argv[2]); if (k !== null) process.exit(k); }
-const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-plan-onay.mjs', 'mdk-rehber.mjs', 'mdk-deneme.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs',
+const MODULLER = ['mdk-adim.mjs', 'mdk-ortak.mjs', 'mdk-adim-kapi.mjs', 'mdk-senaryo.mjs', 'mdk-plan-onay.mjs', 'mdk-rehber.mjs', 'mdk-deneme.mjs', 'mdk-hata.mjs', 'mdk-denetim.mjs', 'mdk-ana.mjs', 'mdk-bagimsiz.mjs', 'mdk-yuk.mjs',
   // motor ve bekçi (olay günlüğü) ile bağımlılıkları
   'mdk-motor.mjs', 'mdk-bekci.mjs', 'mdk-standart.mjs', 'mdk-olay.mjs', 'mdk-fsm.mjs', 'mdk-izdusum.mjs', 'mdk-arsiv.mjs', 'panel/plan.mjs'];
 // donmuş kopya: bir adım koşturucuyu değiştirse ya da git geri alsa da çalışan koşturucu etkilenmez
@@ -36,6 +36,8 @@ if (!process.env.MDK_DONMUS) {
 
 const { adimBlogu, agacKilidi, denemeWorktreeAc, denemeWorktreeAktar, denemeyiGeriAl, depoHaritasi, epicBlogu, grafDilimi, kos, modelListesi, olaylariTopla, opencodeSec, oturumKapat, planSatiri, yalitimEtkinMi, zombiTemizle } = await import('./mdk-ortak.mjs');
 const { eksikKapilar, izinYapilandirmasi, kabukKos, kapiUret, temizOrtam } = await import('./mdk-adim-kapi.mjs');
+// mdk-yuk.mjs yoksa (ör. eski bir depo) regresyon eski biçimde koşar
+const yukModul = await import('./mdk-yuk.mjs').catch(() => null);
 // mdk-rehber.mjs yoksa (ör. eski bir depo) istem eski hâlinde kalır
 const rehberModul = await import('./mdk-rehber.mjs').catch(() => null);
 const rehberAl = (t) => (rehberModul ? rehberModul.rehberMetni(t, { selfDir: SELF, env: e, n: N }) : '');
@@ -200,7 +202,11 @@ const REGRESYON = !!HEPSI && !e.MDK_ONKONTROL_YOK;
 const regresyon = () => {
   const yollar = storyDosyalari(blok).dosyalar.join(',');
   if (HEPSI.endsWith('.sh')) return kabukKos('bash test/hepsi.sh', { env: temizOrtam({ HEPSI_HIZLI: '1', HEPSI_YOLLAR: yollar }) });
-  const r = spawnSync(process.execPath, [HEPSI], { env: temizOrtam({ HEPSI_HIZLI: '1', HEPSI_YOLLAR: yollar }), encoding: 'utf8', maxBuffer: 256 << 20 });
+  const ortam = temizOrtam({ HEPSI_HIZLI: '1', HEPSI_YOLLAR: yollar });
+  if (yukModul?.regresyonKos) {
+    return yukModul.regresyonKos({ kok: process.cwd(), hepsi: HEPSI, env: ortam, beklerken: () => yazDurum('', 0, 'yuk_bekliyor') });
+  }
+  const r = spawnSync(process.execPath, [HEPSI], { env: ortam, encoding: 'utf8', maxBuffer: 256 << 20 });
   return { ok: r.status === 0, metin: (r.stdout || '') + (r.stderr || '') };
 };
 if (REGRESYON) {

@@ -11,6 +11,7 @@ import { adimBlogu, komutHazirla, kilitAl, kilitBirak } from './mdk-ortak.mjs';
 import { storyDosyalari } from './mdk-bagimsiz.mjs';
 import { storySonucu } from './mdk-motor.mjs';
 import { kosuKaydiYaz, kosuKaydiSil } from './mdk-uzlas.mjs';
+import { regresyonKos } from './mdk-yuk.mjs';
 
 const SELF = dirname(fileURLToPath(import.meta.url));
 // git'in yok saydığı, worktree'ye ana kopyadan bağlanan dizinler: tek kaynak `.mdk/bagla.json` (dizi), yoksa bu varsayılan
@@ -168,10 +169,12 @@ async function birlestirDeneme(no, dal) {
       const planYolu = existsSync(join(wt, 'PLAN.md')) ? join(wt, 'PLAN.md') : join(ANA, 'PLAN.md');
       const yollar = storyDosyalari(adimBlogu(oku(planYolu), no)).dosyalar.join(',');
       if (existsSync(join(wt, 'test', 'hepsi.mjs'))) {
-        const t = spawnSync(process.execPath, [join(wt, 'test', 'hepsi.mjs')], {
-          cwd: wt, env: { ...process.env, HEPSI_HIZLI: '1', HEPSI_YOLLAR: yollar }, encoding: 'utf8', maxBuffer: 64 << 20,
+        const r = regresyonKos({
+          kok: wt,
+          hepsi: join(wt, 'test', 'hepsi.mjs'),
+          env: { ...process.env, HEPSI_HIZLI: '1', HEPSI_YOLLAR: yollar },
         });
-        if (t.status !== 0) { wtSil(wt); return 4; }
+        if (!r.ok) { wtSil(wt); return 4; }
       }
     }
     const { engel, ilgisiz } = anaKirliDurumu(anaHead, dal, no);
