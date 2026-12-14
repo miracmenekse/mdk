@@ -69,3 +69,8 @@ Sadelik öngörüsü: düşük · kullanıcıya yeni 0 · kod ~75 satır, +2 dos
 - Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 0 (adlar: yok; çıkış 10 iletisine bir bilgi satırı eklenir)
 - Kod: dosya 2, satır ~75, yeni dosya 2, yeni bağımlılık 0
 - Sadeleştirme: tanı ayrı story değil esnetmeye katıldı; yeni kip/bayrak yok; motor dönüşü tek alanla (`yollar`) genişler, sabit yol listesi işçide kalır.
+
+## Sadelik raporu
+Sadelik raporu: öngörü düşük → gerçek kod düşük · dosya 2→2, satır ~75→114, yeni dosya 2→0, bağımlılık 0→0
+- Kullanıcıya yeni (yalnız öngörü): ekran 0, düğme/karar 0, terim 0, durum 0 (adlar: yok; çıkış 10 iletisine bir bilgi satırı eklenir)
+- Büyüyen dosya: .mdk/olaylar.jsonl
