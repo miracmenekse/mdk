@@ -489,8 +489,9 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
   - Kapı: `node test/maliyet-verim-kapi.test.mjs` (Kabul senaryolarının hepsi denetlenir)
 
 ## Epic 104 — Epic sonu sadelik raporu stage'de kalıp birleştirmeyi kilitliyor
-- Durum: analiz
+- Durum: tasarim
 - Tartışma: epic/104
+- Onay: evet
 
 ## Epic 105 — Paralel tavan: eşzamanlı story sayısını makine yüküne göre sınırla
 - Durum: analiz

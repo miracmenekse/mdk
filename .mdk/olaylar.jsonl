@@ -1868,3 +1868,5 @@
 {"seq":1868,"ts":1797263028656,"tur":"epic_acildi","varlik":"epic","veri":{"no":107,"storyler":[],"pano":null},"aktor":"goc","anahtar":"goc:epic:107"}
 {"seq":1869,"ts":1797263028788,"tur":"tartisma_basladi","varlik":"epic","veri":{"no":104},"aktor":"kod","anahtar":"tartisma_basladi:104:abad3e43-b5c9-4cc7-b856-d3d4546fb431"}
 {"seq":1870,"ts":1797263028799,"tur":"plan_bolumu","varlik":"plan","veri":{"kimlik":"epic:104","metin":"## Epic 104 — Epic sonu sadelik raporu stage'de kalıp birleştirmeyi kilitliyor\n- Durum: analiz\n- Tartışma: epic/104\n\n"},"aktor":"kod","anahtar":"plan_bolumu:epic:104:4b58241e-2ae5-4b96-881b-8315e198d882"}
+{"seq":1871,"ts":1797263052629,"tur":"karar_verildi","varlik":"epic","veri":{"no":104},"aktor":"kod","anahtar":"karar_verildi:104:109067c4-9689-46a1-912d-9c773a2d93dd"}
+{"seq":1872,"ts":1797263052639,"tur":"plan_bolumu","varlik":"plan","veri":{"kimlik":"epic:104","metin":"## Epic 104 — Epic sonu sadelik raporu stage'de kalıp birleştirmeyi kilitliyor\n- Durum: tasarim\n- Tartışma: epic/104\n- Onay: evet\n\n"},"aktor":"kod","anahtar":"plan_bolumu:epic:104:1e34d7de-3b72-48b6-9490-2a4f0a449c02"}
