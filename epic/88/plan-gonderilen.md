@@ -1,0 +1,34 @@
+# Epic 88 — Koşu Dock'ta kapanmayan Electron pencereleri bırakmasın
+
+## Bağlam
+Uygulamadan "Koştur" denince koşu ağacındaki her süreç Electron ikilisiyle (`process.execPath`) başlıyor. Node gibi davranmaları yalnız `ELECTRON_RUN_AS_NODE=1` değişkenine bağlı. Ortamı sıfırdan kuran bir alt süreç bu değişkeni düşürürse tam pencereli bir Electron açılıyor, Dock'ta ikon bırakıyor ve hiç kapanmıyor. 12 Aralık'taki `test:` commit'leri (`09fe72e`, `1bd8f05`, `1dd0343`) bunu dört testte tek tek yamadı; kök neden (`uygulama/kosu.mjs:217-218`) duruyor.
+İkinci yol: e2e testinin açtığı Electron penceresi (`test/yardim.mjs` `electronAc`), test yarıda öldürülünce (zaman aşımı, durdurma ya da worktree silinmesi) kapanmıyor. 14 Aralık'ta silinmiş `isci-379` worktree'sinden kalan 19 saatlik pencere (PID 75441) elle kapatıldı.
+Hedef: koşu ağacı gerçek `node` ile çalışsın; test penceresi, onu açan süreç nasıl ölürse ölsün kapansın.
+
+## Senaryolar
+- Verilen PATH'inde çalıştırılabilir `node` olan uygulama, olunca story koşturulur, beklenen koşu süreci o `node` ile başlar (Electron değil) ve ortamında `ELECTRON_RUN_AS_NODE=1` yine vardır.
+- Verilen PATH'inde `node` olmayan uygulama, olunca story koşturulur, beklenen koşu bugünkü gibi Electron ikilisiyle (`ELECTRON_RUN_AS_NODE=1`) başlar ve koşu çıktısına "node bulunamadı" uyarı satırı düşer.
+- Verilen bir test penceresini nöbetçiyle açmış bir test süreci, olunca test süreci SIGKILL ile öldürülür, beklenen pencere ve alt süreçleri birkaç saniye içinde kapanır.
+- Verilen nöbetçili bir pencere, olunca pencere kendiliğinden kapanır, beklenen nöbetçi de çıkar (geride süreç kalmaz).
+
+## Story'ler
+
+- [ ] 393. Uygulama koşuyu ve panel sunucusunu Electron yerine PATH'teki gerçek node ile başlatır
+  - Kabul: Verilen PATH'inde çalıştırılabilir `node` dosyası olan dizin, olunca `nodeBul(env)` çağrılır, beklenen o dosyanın tam yolu döner; Verilen PATH'inde `node` olmayan ya da yalnız çalıştırılamaz bir `node` dosyası olan ortam, olunca `nodeBul(env)` çağrılır, beklenen `null` döner; Verilen sahte `spawn` ve PATH'inde sahte çalıştırılabilir `node` olan `kosuYoneticisi`, olunca bir story koşturulur, beklenen `spawn` ilk argüman olarak o `node` yolunu alır ve ortamda `ELECTRON_RUN_AS_NODE` `'1'`dir; Verilen PATH'inde `node` olmayan aynı yönetici, olunca bir story koşturulur, beklenen `spawn` `process.execPath` ile çağrılır ve story çıktısında `node bulunamadı` geçen bir satır vardır
+  - Ne: `uygulama/kopru.mjs:1-19`: dışa açık `nodeBul(env = process.env)`: `env.PATH`'i `delimiter` ile böler, her dizinde `node` (Windows'ta `node.exe`) dosyası varsa ve çalıştırılabilirse (`accessSync(…, X_OK)`; Windows'ta varlığı yeter) ilk bulduğunun tam yolunu döner, yoksa `null`. `yolGenislet` kosu.mjs'ten kopru.mjs'e taşınır, kosu.mjs onu import edip aynı adla yeniden dışa açar (mevcut testler aynı yerden alır). `uygulamaBaslat` sunucu çocuğunu `nodeBul(yolGenislet(process.env)) ?? process.execPath` ile başlatır (Finder'dan açılan uygulamada PATH dar olduğu için önce genişletilir; ortam başka türlü değişmez). `uygulama/kosu.mjs:62-80` ve `216-222`: `storyBaslat` önce `nodeBul(env)` (env = mevcut `yolGenislet({...process.env, ELECTRON_RUN_AS_NODE: '1'})`), bulursa onu, bulamazsa `process.execPath`'i başlatır; bulamadığında story çıktısına `node bulunamadı: koşu Electron ile başlıyor` satırı eklenir. `nodeBul` kosu.mjs'e kopru.mjs'ten import edilir (kopru.mjs Electron'a ve mdk köküne bağımlı değildir).
+  - Kapı: `node test/uygulama-node-yolu.test.mjs` — `test/uygulama-kosu.test.mjs` kalıbıyla (sahte adım betiği, `kosuYoneticisi({ spawn })` enjeksiyonu); sahte `node` geçici dizinde `chmod 755` ile yazılır, PATH yalnız o dizini (ya da boş dizini) içerir; Kabul senaryolarının hepsi `Senaryo N:` etiketiyle denetlenir.
+
+- [ ] 394. Test penceresi nöbetçiyle açılır: onu açan süreç nasıl ölürse ölsün pencere kapanır
+  - Kabul: Verilen kendi süreç grubunda torunu olan uzun ömürlü bir çocuk ve onu `nobetciBaslat({ ebeveyn, cocuk })` ile izleten ebeveyn süreç, olunca ebeveyn SIGKILL ile öldürülür, beklenen 5 sn içinde çocuk ve torunu yaşamıyordur; Verilen aynı düzen, olunca çocuk kendiliğinden çıkar, beklenen nöbetçi süreci 5 sn içinde çıkmıştır; Verilen aynı düzen, olunca ebeveyn yaşamaya devam eder, beklenen 3 sn sonra çocuk hâlâ yaşıyordur
+  - Ne: Yeni `mdk-nobetci.mjs` (~60 satır): dışa açık `nobetciBaslat({ ebeveyn, cocuk, aralik = 500 })` kendini ayrık (`detached: true`, `stdio: 'ignore'`, `unref()`) bir Node süreci olarak başlatır (`process.execPath` + bu dosya + `ebeveyn cocuk aralik` argümanları) ve PID'ini döner. CLI kipi her `aralik` ms'de `process.kill(pid, 0)` ile yoklar: çocuk ölmüşse çıkar; ebeveyn ölmüşse `mdk-ortak.mjs` `agacOldur(cocuk, 'SIGTERM')`, 2 sn sonra hâlâ yaşıyorsa `agacOldur(cocuk, 'SIGKILL')`, sonra çıkar. Windows'ta `agacOldur` zaten `taskkill /T /F` kullanır.
+  - Kapı: `node test/nobetci.test.mjs` — ebeveyn `node -e` ile başlatılır; çocuğu `detached: true` ile açar (çocuk bir torun `setInterval` süreci başlatır, PID'leri geçici dosyaya yazar) ve `nobetciBaslat`'ı çağırır; yaşam `process.kill(pid, 0)` ile denetlenir; test sonunda kalan PID'ler PID ile öldürülür; Kabul senaryolarının hepsi `Senaryo N:` etiketiyle denetlenir. Yalnız POSIX'te koşar (Windows'ta atlanır).
+
+## Hazır çözüm
+- 393: Ortamdaki `ELECTRON_RUN_AS_NODE=1` bilerek bırakılır. Gerçek `node` bu değişkeni yok sayar; mevcut `test/uygulama-kosu.test.mjs:204` ve `test/yardim.mjs` (`electronAc`, değişkeni zaten siliyor) değişmeden yeşil kalır. Böylece koşu ağacındaki `process.execPath` her yerde `node` olur; 12 Aralık'taki test yamaları gereksizleşir ama zararsızdır, kalır.
+- 394 bittikten sonra planlayıcı `test/yardim.mjs` `electronAc`'e iki satırlık bağlantıyı `test:` commit'i olarak ekler: `spawn(ELECTRON, …)` çağrısına `detached: process.platform !== 'win32'`, hemen ardından `nobetciBaslat({ ebeveyn: process.pid, cocuk: c.pid })`; `kapat` ise `c.kill` yerine `agacOldur(c.pid, …)` kullanır. Bu bağlantıyı kod görevine vermiyoruz, çünkü koşturucu kod görevinde `test/*` yazmayı yasaklıyor. Bağlantıdan sonra tam `node test/hepsi.mjs` koşulur, e2e'ler yeşil olmalı.
+- Doğrulama (elle, uygulamada): bir `uygulama/` story'si koştururken `ps -axo pid,command | grep Electron.app/Contents/MacOS/Electron` yalnız uygulamanın kendisini ve e2e penceresini göstermeli; `mdk-adim`/`mdk-isci`/`hepsi.mjs` satırları `node` ile başlamalı. Koşu "Durdur" ile kesilince Dock'ta yeni ikon kalmamalı.
+
+## Sadelik öngörüsü
+- Kullanıcıya yeni: ekran 0, düğme/karar 0, terim 0, durum 1 (adlar: koşu çıktısında "node bulunamadı" uyarısı)
+- Kod: dosya 3, satır ~90, yeni dosya 1 (`mdk-nobetci.mjs`), yeni bağımlılık 0; ayrıca planlayıcının `test/yardim.mjs` bağlantısı +4
+- Sadeleştirme: `nodeBul` ve `yolGenislet` tek yerde (kopru.mjs) durur, kosu.mjs kopyalamaz; 393 ile 394 farklı dosyalara dokunur, paralel koşabilir.

@@ -2231,3 +2231,5 @@ Yalın kip. Kullanıcı (2026-11-16): Faz/Epic'e tıklayınca sağda açılan da
   - Kabul onayı: evet
   - Ne: `mdk-maliyet.mjs:408-421` `verimRaporu` içindeki kapı döngüsü: `okunan_dosya` koşulu kalkar. Pay, gruptaki bütün `tur: 'kapi'` satırlarının maliyet toplamıdır (hiç geçmeyen kapılar dahil). Payda, gruptaki en az bir `gecti: true` kapı satırı olan farklı `adim` sayısıdır. Payda 0 ise sonuç null kalır. Satır 409'daki yorum yeni tanıma göre güncellenir. Story başına hesap değişmez. Mevcut `test/maliyet-verim.test.mjs` değişmeden yeşil kalmalı (oradaki örneklerde her kapı geçiyor ve `okunan_dosya: 1`; sonuçları aynı kalır). Kapı testi, `test/maliyet-verim.test.mjs`'teki gibi geçici kök dizinde `metrikler.jsonl` yazıp `node <KOK>/mdk-maliyet.mjs --verim --json`'u koşar ya da `verimRaporu` dışa aktarılıyorsa onu kullanır.
   - Kapı: `node test/maliyet-verim-kapi.test.mjs` (Kabul senaryolarının hepsi denetlenir)
+## Epic 90 — Son başarısız denemeden sonra ağaç temiz
+- Durum: iptal

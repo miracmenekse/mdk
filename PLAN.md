@@ -465,10 +465,7 @@ Sonuç: doğrulandı (3 geçerli kart, 3 ayrı eksen; 6 seçenek, mentör kartı
 - Durum: analiz
 
 ## Epic 88 — epic'i koştur dedim mac'te böyle bir sürü aynı şeyi açmaya çalıştı sonra…
-- Durum: analiz
-
-## Epic 90 — Son başarısız denemeden sonra ağaç temiz
-- Durum: iptal
+- Durum: tasarim
 
 ## Epic 92 — panodan yeni bir iş girdiğimde eğer, bu yapılacaklar listesindeki bir epic ile…
 - Durum: analiz
