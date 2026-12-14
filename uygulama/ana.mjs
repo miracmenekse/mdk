@@ -125,6 +125,7 @@ app.whenReady().then(async () => {
     olay: (veri) => pencereyeGonder('kosu:olay', veri),
     otomatik: () => ayarOku(ayarDosyasi()).otomatikKosu, // 343: ayar.json'da "otomatikKosu": true
     tavan: () => ayarOku(ayarDosyasi()).paralelTavan, // 374: ayar.json'da "paralelTavan"
+    yukTavan: () => ayarOku(ayarDosyasi()).yukTavan, // 398: ayar.json'da "yukTavan"
   });
   ipcMain.handle('kosu:baslat', (_olay, govde) => kosu.kostur(Array.isArray(govde) ? govde : govde?.nolar));
   ipcMain.handle('kosu:durdur', () => kosu.durdur());

@@ -82,6 +82,7 @@ export function kosuYoneticisi({
   kok,
   mdkKok,
   tavan = () => 5,
+  yukTavan = () => null,
   adimBetigi = join(mdkKok, 'mdk-adim.mjs'),
   isciBetigi = join(mdkKok, 'mdk-isci.mjs'),
   spawn = varsayilanSpawn,
@@ -215,6 +216,8 @@ export function kosuYoneticisi({
     olay({ tur: 'basla', no, ileti: 'koşu başladı', durum: durum() });
 
     const env = yolGenislet({ ...process.env, ELECTRON_RUN_AS_NODE: '1' });
+    const yuk = yukTavan();
+    if (yuk != null) env.MDK_YUK_TAVAN = String(yuk);
     const cocuk = spawn(process.execPath, [betik, String(no)], {
       cwd: kok,
       env,
